@@ -69,7 +69,7 @@ jobs:
 
       - name: Create Pull Request
         if: steps.check.outputs.count > 0
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: "📦 [Harbook] chore: update dependencies"
@@ -114,7 +114,7 @@ jobs:
 
       - name: Create Pull Request
         if: steps.check.outputs.next_version
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: "🔧 [Harbook] ci: update GitHub Actions"
