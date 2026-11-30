@@ -1,0 +1,363 @@
+name: 🚀 Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target deployment environment"
+        required: true
+        default: production
+        type: choice
+        options:
+          - production
+          - staging
+          - preview
+
+      skip_tests:
+        description: "Skip tests (use with caution)"
+        required: false
+        default: false
+        type: boolean
+
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: deploy-${{ github.event.inputs.environment || 'production' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  deployments: write
+  statuses: write
+
+env:
+  NODE_VERSION: "20"
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  DEPLOY_ENV: ${{ github.event.inputs.environment || 'production' }}
+
+jobs:
+
+  # ═══════════════════════════════════════════════════════════
+  # 1. Pre-deployment Checks
+  # ═══════════════════════════════════════════════════════════
+
+  pre-deploy:
+    name: Pre-deployment Checks
+    runs-on: ubuntu-latest
+
+    outputs:
+      should_deploy: ${{ steps.check.outputs.should_deploy }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check if deployment is needed
+        id: check
+        shell: bash
+        run: |
+          set -e
+
+          BASE_SHA="${{ github.event.before }}"
+          CURRENT_SHA="${{ github.sha }}"
+
+          # Manual deployments always proceed.
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+            echo "Manual deployment requested."
+            exit 0
+          fi
+
+          # First push or missing base commit: deploy safely.
+          if [ -z "$BASE_SHA" ] || \
+             [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+            echo "No valid base commit. Proceeding with deployment."
+            exit 0
+          fi
+
+          # Detect changed files.
+          CHANGED_FILES=$(git diff --name-only "$BASE_SHA" "$CURRENT_SHA")
+
+          if [ -z "$CHANGED_FILES" ]; then
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+            echo "No changed files detected. Proceeding safely."
+            exit 0
+          fi
+
+          # Skip deployment only when every changed file is documentation.
+          if ! echo "$CHANGED_FILES" | grep -qvE \
+            '^(docs/|README\.md$|CHANGELOG\.md$)'; then
+
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping deployment: documentation-only changes."
+
+          else
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+            echo "Deployment required."
+          fi
+
+  # ═══════════════════════════════════════════════════════════
+  # 2. Tests
+  # ═══════════════════════════════════════════════════════════
+
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+
+    needs:
+      - pre-deploy
+
+    if: needs.pre-deploy.outputs.should_deploy == 'true' && !inputs.skip_tests
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Run Lint
+        run: npm run lint
+
+      - name: Run Typecheck
+        run: npm run typecheck
+
+      - name: Run Tests
+        run: npm test
+
+      - name: Build application
+        run: npm run build
+        env:
+          SKIP_ENV_VALIDATION: "1"
+
+  # ═══════════════════════════════════════════════════════════
+  # 3. Build & Deploy to Vercel
+  # ═══════════════════════════════════════════════════════════
+
+  deploy:
+    name: Build & Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    needs:
+      - pre-deploy
+      - test
+
+    # Continue when tests are intentionally skipped,
+    # but never deploy if tests failed.
+    if: |
+      always() &&
+      needs.pre-deploy.result == 'success' &&
+      needs.pre-deploy.outputs.should_deploy == 'true' &&
+      (
+        needs.test.result == 'success' ||
+        needs.test.result == 'skipped'
+      )
+
+    environment:
+      name: ${{ github.event.inputs.environment || 'production' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      # ───────────────────────────────────────────────────────
+      # Database Migrations
+      # ───────────────────────────────────────────────────────
+
+      - name: Run database migrations
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+        run: npx prisma migrate deploy
+
+      # ───────────────────────────────────────────────────────
+      # Vercel Setup
+      # ───────────────────────────────────────────────────────
+
+      - name: Setup Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Link Vercel project
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          vercel link \
+            --yes \
+            --project "$VERCEL_PROJECT_ID" \
+            --token "$VERCEL_TOKEN"
+
+      - name: Determine Vercel environment
+        id: vercel-env
+        shell: bash
+        run: |
+          if [ "$DEPLOY_ENV" = "production" ]; then
+            echo "target=production" >> "$GITHUB_OUTPUT"
+          else
+            # Staging and preview use Vercel Preview deployments.
+            echo "target=preview" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pull Vercel Environment
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          vercel pull \
+            --yes \
+            --environment="${{ steps.vercel-env.outputs.target }}" \
+            --token="$VERCEL_TOKEN"
+
+      # ───────────────────────────────────────────────────────
+      # Vercel Build
+      # ───────────────────────────────────────────────────────
+
+      - name: Build with Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          SKIP_ENV_VALIDATION: "1"
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
+        run: |
+          if [ "$DEPLOY_ENV" = "production" ]; then
+            vercel build --prod --token="$VERCEL_TOKEN"
+          else
+            vercel build --token="$VERCEL_TOKEN"
+          fi
+
+      # ───────────────────────────────────────────────────────
+      # Deploy
+      # ───────────────────────────────────────────────────────
+
+      - name: Deploy to Vercel
+        id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ "$DEPLOY_ENV" = "production" ]; then
+            URL=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          else
+            URL=$(vercel deploy --prebuilt --token="$VERCEL_TOKEN")
+          fi
+
+          if [ -z "$URL" ]; then
+            echo "Deployment failed: no deployment URL returned."
+            exit 1
+          fi
+
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Deployment URL: $URL"
+
+      # ───────────────────────────────────────────────────────
+      # Smoke Test
+      # ───────────────────────────────────────────────────────
+
+      - name: Smoke test deployment
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+          NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
+        run: |
+          set -e
+
+          sleep 10
+
+          TARGET="${DEPLOY_URL:-$NEXT_PUBLIC_APP_URL}"
+
+          if [ -z "$TARGET" ]; then
+            echo "No deployment URL available."
+            exit 1
+          fi
+
+          STATUS=$(curl \
+            --silent \
+            --output /dev/null \
+            --write-out "%{http_code}" \
+            --location \
+            --retry 5 \
+            --retry-delay 5 \
+            --retry-connrefused \
+            "$TARGET/api/v1/health")
+
+          if [ "$STATUS" != "200" ]; then
+            echo "Health check failed: HTTP $STATUS"
+            exit 1
+          fi
+
+          echo "Deployment health check passed."
+
+      # ───────────────────────────────────────────────────────
+      # GitHub Commit Status
+      # ───────────────────────────────────────────────────────
+
+      - name: Notify Deployment
+        uses: actions/github-script@v7
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+          DEPLOY_ENV: ${{ env.DEPLOY_ENV }}
+        with:
+          script: |
+            await github.rest.repos.createCommitStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              sha: context.sha,
+              state: 'success',
+              context: `Harbook Deploy (${process.env.DEPLOY_ENV})`,
+              description: `Deployed to ${process.env.DEPLOY_URL}`,
+              target_url: process.env.DEPLOY_URL
+            });
+
+      # ───────────────────────────────────────────────────────
+      # GitHub Deployment Record
+      # ───────────────────────────────────────────────────────
+
+      - name: Create Deployment Record
+        uses: actions/github-script@v7
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+          DEPLOY_ENV: ${{ env.DEPLOY_ENV }}
+        with:
+          script: |
+            const deployment = await github.rest.repos.createDeployment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref: context.sha,
+              environment: process.env.DEPLOY_ENV,
+              auto_merge: false,
+              required_contexts: []
+            });
+
+            await github.rest.repos.createDeploymentStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              deployment_id: deployment.data.id,
+              state: 'success',
+              environment_url: process.env.DEPLOY_URL,
+              description: 'Deployed successfully by Harbook Bot'
+            });

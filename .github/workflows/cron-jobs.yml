@@ -1,0 +1,73 @@
+name: Cron Jobs
+
+on:
+  schedule:
+    # Feed fanout - every 5 minutes (GitHub Actions minimum)
+    - cron: "*/5 * * * *"
+    # Wallet release - every hour
+    - cron: "0 * * * *"
+    # Wallet payout - every 15 minutes
+    - cron: "*/15 * * * *"
+    # Subscription renewals - daily at midnight UTC
+    - cron: "0 0 * * *"
+    # Formatting worker - every 5 minutes
+    - cron: "*/5 * * * *"
+
+env:
+  CRON_SECRET: ${{ secrets.CRON_SECRET }}
+
+jobs:
+  feed-fanout:
+    name: Feed Fanout
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Trigger feed fanout
+        run: |
+          curl -s -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "${{ secrets.NEXT_PUBLIC_APP_URL }}/api/v1/jobs/feed-fanout"
+
+  wallet-release:
+    name: Wallet Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger wallet release
+        run: |
+          curl -s -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "${{ secrets.NEXT_PUBLIC_APP_URL }}/api/v1/cron/wallet-release"
+
+  wallet-payout:
+    name: Wallet Payout
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Trigger wallet payout
+        run: |
+          curl -s -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "${{ secrets.NEXT_PUBLIC_APP_URL }}/api/v1/cron/wallet-payout"
+
+  subscription-renewals:
+    name: Subscription Renewals
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Trigger subscription renewals
+        run: |
+          curl -s -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "${{ secrets.NEXT_PUBLIC_APP_URL }}/api/v1/cron/subscription-renewals"
+
+  formatting-worker:
+    name: Formatting Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger formatting worker
+        run: |
+          curl -s -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "${{ secrets.NEXT_PUBLIC_APP_URL }}/api/v1/jobs/formatting-worker"

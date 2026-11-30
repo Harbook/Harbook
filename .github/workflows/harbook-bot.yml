@@ -1,0 +1,297 @@
+name: 🤖 Harbook Bot
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  pull_request_review:
+    types: [submitted]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  checks: write
+
+jobs:
+  # ═══════════════════════════════════════════════════════════
+  # Automated Code Review
+  # ═══════════════════════════════════════════════════════════
+  review:
+    name: 🤖 Automated Review
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint check
+        id: lint
+        continue-on-error: true
+        run: |
+          npm run lint 2>&1 | tee lint-output.txt
+          echo "exit_code=$?" >> $GITHUB_OUTPUT
+
+      - name: Type check
+        id: typecheck
+        continue-on-error: true
+        run: |
+          npm run typecheck 2>&1 | tee typecheck-output.txt
+          echo "exit_code=$?" >> $GITHUB_OUTPUT
+
+      - name: Run tests
+        id: test
+        continue-on-error: true
+        run: |
+          npm test 2>&1 | tee test-output.txt
+          echo "exit_code=$?" >> $GITHUB_OUTPUT
+
+      - name: Build check
+        id: build
+        continue-on-error: true
+        run: |
+          npm run build 2>&1 | tee build-output.txt
+          echo "exit_code=$?" >> $GITHUB_OUTPUT
+
+      - name: Post review comment
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            
+            let comment = '## 🤖 Harbook Bot Review Report\n\n';
+            
+            // Lint
+            const lintCode = '${{ steps.lint.outputs.exit_code }}';
+            if (lintCode === '0') {
+              comment += '✅ **Lint**: Passed\n';
+            } else {
+              comment += '❌ **Lint**: Failed\n';
+              try {
+                const output = fs.readFileSync('lint-output.txt', 'utf8');
+                comment += '<details><summary>View errors</summary>\n\n```\n' + output.slice(0, 2000) + '\n```\n</details>\n';
+              } catch {}
+            }
+            
+            // TypeCheck
+            const typecheckCode = '${{ steps.typecheck.outputs.exit_code }}';
+            if (typecheckCode === '0') {
+              comment += '✅ **TypeScript**: Passed\n';
+            } else {
+              comment += '❌ **TypeScript**: Failed\n';
+              try {
+                const output = fs.readFileSync('typecheck-output.txt', 'utf8');
+                comment += '<details><summary>View errors</summary>\n\n```\n' + output.slice(0, 2000) + '\n```\n</details>\n';
+              } catch {}
+            }
+            
+            // Tests
+            const testCode = '${{ steps.test.outputs.exit_code }}';
+            if (testCode === '0') {
+              comment += '✅ **Tests**: Passed\n';
+            } else {
+              comment += '❌ **Tests**: Failed\n';
+              try {
+                const output = fs.readFileSync('test-output.txt', 'utf8');
+                comment += '<details><summary>View output</summary>\n\n```\n' + output.slice(0, 2000) + '\n```\n</details>\n';
+              } catch {}
+            }
+            
+            // Build
+            const buildCode = '${{ steps.build.outputs.exit_code }}';
+            if (buildCode === '0') {
+              comment += '✅ **Build**: Passed\n';
+            } else {
+              comment += '❌ **Build**: Failed\n';
+              try {
+                const output = fs.readFileSync('build-output.txt', 'utf8');
+                comment += '<details><summary>View errors</summary>\n\n```\n' + output.slice(0, 2000) + '\n```\n</details>\n';
+              } catch {}
+            }
+            
+            comment += '\n### Summary\n';
+            const allPassed = lintCode === '0' && typecheckCode === '0' && testCode === '0' && buildCode === '0';
+            if (allPassed) {
+              summary += '✅ **All checks passed!** Ready for review.\n';
+            } else {
+              summary += '❌ **Some checks failed.** Please fix the issues above.\n';
+            }
+            
+            comment += summary;
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+  # ═══════════════════════════════════════════════════════════
+  # PR Size Analysis
+  # ═══════════════════════════════════════════════════════════
+  pr-size:
+    name: 📏 PR Size Analysis
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Calculate PR size
+        id: size
+        run: |
+          BASE_SHA=${{ github.event.pull_request.base.sha }}
+          HEAD_SHA=${{ github.event.pull_request.head.sha }}
+          
+          ADDED=$(git diff --numstat $BASE_SHA...$HEAD_SHA | awk '{sum+=$1} END {print sum+0}')
+          DELETED=$(git diff --numstat $BASE_SHA...$HEAD_SHA | awk '{sum+=$2} END {print sum+0}')
+          FILES=$(git diff --name-only $BASE_SHA...$HEAD_SHA | wc -l)
+          
+          echo "added=$ADDED" >> $GITHUB_OUTPUT
+          echo "deleted=$DELETED" >> $GITHUB_OUTPUT
+          echo "files=$FILES" >> $GITHUB_OUTPUT
+          
+          TOTAL=$((ADDED + DELETED))
+          if [ $TOTAL -lt 100 ]; then
+            SIZE="XS"
+            LABEL="size/xs"
+          elif [ $TOTAL -lt 300 ]; then
+            SIZE="S"
+            LABEL="size/s"
+          elif [ $TOTAL -lt 1000 ]; then
+            SIZE="M"
+            LABEL="size/m"
+          elif [ $TOTAL -lt 3000 ]; then
+            SIZE="L"
+            LABEL="size/l"
+          else
+            SIZE="XL"
+            LABEL="size/xl"
+          fi
+          
+          echo "size=$SIZE" >> $GITHUB_OUTPUT
+          echo "label=$LABEL" >> $GITHUB_OUTPUT
+
+      - name: Add size label
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const size = '${{ steps.size.outputs.size }}';
+            const label = '${{ steps.size.outputs.label }}';
+            const added = '${{ steps.size.outputs.added }}';
+            const deleted = '${{ steps.size.outputs.deleted }}';
+            const files = '${{ steps.size.outputs.files }}';
+            
+            // Remove existing size labels
+            const labels = await github.rest.issues.listLabelsOnIssue({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number
+            });
+            
+            for (const label of labels.data) {
+              if (label.name.startsWith('size/')) {
+                await github.rest.issues.removeLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: context.issue.number,
+                  name: label.name
+                });
+              }
+            }
+            
+            // Add new size label
+            try {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                labels: [label]
+              });
+            } catch {
+              // Label doesn't exist, create it
+              const colors = {
+                'size/xs': '0e8a16',
+                'size/s': '5cafc9',
+                'size/m': 'fbca04',
+                'size/l': 'e99695',
+                'size/xl': 'b60205'
+              };
+              
+              await github.rest.issues.createLabel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                name: label,
+                color: colors[label],
+                description: `PR size: ${size}`
+              });
+              
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                labels: [label]
+              });
+            }
+            
+            // Comment if PR is too large
+            if (size === 'XL') {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: `## ⚠️ Large PR Warning\n\nThis PR is very large (+${added}/-${deleted} lines across ${files} files).\n\nConsider breaking it into smaller PRs for easier review.`
+              });
+            }
+
+  # ═══════════════════════════════════════════════════════════
+  # Auto-merge for Dependabot
+  # ═══════════════════════════════════════════════════════════
+  auto-merge-dependabot:
+    name: 🤖 Auto-merge Dependabot
+    runs-on: ubuntu-latest
+    if: |
+      github.event_name == 'pull_request' &&
+      github.actor == 'dependabot[bot]' &&
+      contains(github.event.pull_request.labels.*.name, 'dependencies')
+    
+    steps:
+      - name: Enable auto-merge
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const pr = context.payload.pull_request;
+            
+            // Check if PR is from dependabot and is a patch/minor update
+            const title = pr.title;
+            const isPatch = title.includes('bump') && (title.includes('patch') || !title.includes('major'));
+            
+            if (isPatch) {
+              await github.rest.pulls.merge({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: pr.number,
+                merge_method: 'squash'
+              });
+              
+              console.log(`Auto-merged PR #${prNumber}`);
+            }

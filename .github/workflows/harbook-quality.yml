@@ -1,0 +1,82 @@
+name: ✅ Harbook · Quality Gate
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+  statuses: write
+  pull-requests: write
+
+jobs:
+  quality-gate:
+    name: Quality Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx prisma generate
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type Check
+        run: npm run typecheck
+
+      - name: Unit Tests
+        run: npx vitest run --coverage
+
+      - name: Build Check
+        run: npm run build
+        env:
+          SKIP_ENV_VALIDATION: "1"
+
+      - name: Check Coverage Threshold
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            if (!fs.existsSync('coverage/coverage-summary.json')) {
+              core.warning('No coverage report found');
+              return;
+            }
+            const cov = JSON.parse(fs.readFileSync('coverage/coverage-summary.json', 'utf8'));
+            const lines = cov.total.lines.pct;
+            const branches = cov.total.branches.pct;
+            if (lines < 60 || branches < 50) {
+              core.setFailed(`Coverage below threshold: lines=${lines}%, branches=${branches}% (need >=60/50)`);
+            } else {
+              core.info(`Coverage OK: lines=${lines}%, branches=${branches}%`);
+            }
+
+      - name: Set PR Status
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const sha = context.payload.pull_request.head.sha;
+            const state = '${{ job.status }}' === 'success' ? 'success' : 'failure';
+            await github.rest.repos.createCommitStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              sha: sha,
+              state: state,
+              context: 'Harbook Quality Gate',
+              description: state === 'success' ? 'All quality checks passed' : 'Quality checks failed',
+              target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+            });

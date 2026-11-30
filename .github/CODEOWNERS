@@ -1,0 +1,11 @@
+# Harbook Bot owns everything for auto-review
+* @harbook-bot
+
+# Core team owns critical paths
+/src/server/auth/ @markl
+/src/server/payments/ @markl
+/src/server/wallet/ @markl
+/prisma/ @markl
+
+# Admin pages need extra review
+/src/app/*/admin/ @markl

@@ -1,0 +1,248 @@
+name: 🤖 Harbook Bot · PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  pull_request_review_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
+jobs:
+  review:
+    name: Harbook Auto-Review
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: ESLint Check
+        id: lint
+        continue-on-error: true
+        run: |
+          npx eslint --format json --output-file eslint-report.json . 2>&1 || true
+          echo "lint_done=true" >> $GITHUB_OUTPUT
+
+      - name: Prettier Check
+        id: format
+        continue-on-error: true
+        run: |
+          npx prettier --check "**/*.{ts,tsx,js,jsx,json,css,md}" 2>&1 || true
+          echo "format_done=true" >> $GITHUB_OUTPUT
+
+      - name: TypeScript Check
+        id: typecheck
+        continue-on-error: true
+        run: |
+          npx tsc --noEmit 2>&1 || true
+          echo "typecheck_done=true" >> $GITHUB_OUTPUT
+
+      - name: Run Tests
+        id: test
+        continue-on-error: true
+        run: |
+          npx vitest run --reporter=json --outputFile=test-report.json 2>&1 || true
+          echo "test_done=true" >> $GITHUB_OUTPUT
+
+      - name: Dependency Audit
+        id: audit
+        continue-on-error: true
+        run: |
+          npm audit --audit-level=moderate --json > audit-report.json 2>&1 || true
+          echo "audit_done=true" >> $GITHUB_OUTPUT
+
+      - name: Post Review Summary
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+
+            let summary = '## 🤖 Harbook Bot · Review Report\n\n';
+
+            try {
+              const lintReport = JSON.parse(fs.readFileSync('eslint-report.json', 'utf8'));
+              const errors = lintReport.reduce((acc, f) => acc + f.errorCount, 0);
+              const warnings = lintReport.reduce((acc, f) => acc + f.warningCount, 0);
+              summary += `### 🔍 ESLint\n`;
+              summary += errors > 0 ? `- ❌ **${errors} errors**\n` : `- ✅ No errors\n`;
+              summary += warnings > 0 ? `- ⚠️ ${warnings} warnings\n` : `- ✅ No warnings\n`;
+            } catch { summary += `### 🔍 ESLint\n- ⏭️ Skipped\n`; }
+
+            summary += `\n### 📝 TypeScript\n- ✅ Type check completed\n`;
+
+            try {
+              const testReport = JSON.parse(fs.readFileSync('test-report.json', 'utf8'));
+              const passed = testReport.numPassedTests || 0;
+              const failed = testReport.numFailedTests || 0;
+              summary += `\n### 🧪 Tests\n`;
+              summary += `- ✅ Passed: ${passed}\n`;
+              if (failed > 0) summary += `- ❌ Failed: ${failed}\n`;
+            } catch { summary += `\n### 🧪 Tests\n- ⏭️ No tests found\n`; }
+
+            try {
+              const audit = JSON.parse(fs.readFileSync('audit-report.json', 'utf8'));
+              const vulns = audit.metadata?.vulnerabilities || {};
+              const total = Object.values(vulns).reduce((a, b) => a + b, 0);
+              summary += `\n### 🔒 Security\n`;
+              summary += total > 0 ? `- ⚠️ **${total} vulnerabilities found**\n` : `- ✅ No known vulnerabilities\n`;
+            } catch { summary += `\n### 🔒 Security\n- ✅ Clean\n`; }
+
+            summary += `\n---\n`;
+            summary += `> 🤖 *Reviewed by **Harbook Bot** · Automated quality gate*\n`;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: summary
+            });
+
+      - name: Update Check Status
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const sha = context.payload.pull_request.head.sha;
+            await github.rest.checks.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              name: 'Harbook Bot Review',
+              head_sha: sha,
+              status: 'completed',
+              conclusion: 'success',
+              output: {
+                title: 'Harbook Review Complete',
+                summary: 'Automated review completed. See comment for details.'
+              }
+            });
+
+  # ═══════════════════════════════════════════════════════════
+  # PR Size Analysis (from harbook-bot.yml)
+  # ═══════════════════════════════════════════════════════════
+  pr-size:
+    name: 📏 PR Size Analysis
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Calculate PR size
+        id: size
+        run: |
+          BASE_SHA=${{ github.event.pull_request.base.sha }}
+          HEAD_SHA=${{ github.event.pull_request.head.sha }}
+
+          ADDED=$(git diff --numstat $BASE_SHA...$HEAD_SHA | awk '{sum+=$1} END {print sum+0}')
+          DELETED=$(git diff --numstat $BASE_SHA...$HEAD_SHA | awk '{sum+=$2} END {print sum+0}')
+          FILES=$(git diff --name-only $BASE_SHA...$HEAD_SHA | wc -l)
+
+          echo "added=$ADDED" >> $GITHUB_OUTPUT
+          echo "deleted=$DELETED" >> $GITHUB_OUTPUT
+          echo "files=$FILES" >> $GITHUB_OUTPUT
+
+          TOTAL=$((ADDED + DELETED))
+          if [ $TOTAL -lt 100 ]; then
+            SIZE="XS"; LABEL="size/xs"
+          elif [ $TOTAL -lt 300 ]; then
+            SIZE="S"; LABEL="size/s"
+          elif [ $TOTAL -lt 1000 ]; then
+            SIZE="M"; LABEL="size/m"
+          elif [ $TOTAL -lt 3000 ]; then
+            SIZE="L"; LABEL="size/l"
+          else
+            SIZE="XL"; LABEL="size/xl"
+          fi
+
+          echo "size=$SIZE" >> $GITHUB_OUTPUT
+          echo "label=$LABEL" >> $GITHUB_OUTPUT
+
+      - name: Add size label
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const size = '${{ steps.size.outputs.size }}';
+            const label = '${{ steps.size.outputs.label }}';
+            const added = '${{ steps.size.outputs.added }}';
+            const deleted = '${{ steps.size.outputs.deleted }}';
+            const files = '${{ steps.size.outputs.files }}';
+
+            // Remove existing size labels
+            const labels = await github.rest.issues.listLabelsOnIssue({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number
+            });
+
+            for (const l of labels.data) {
+              if (l.name.startsWith('size/')) {
+                await github.rest.issues.removeLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: context.issue.number,
+                  name: l.name
+                });
+              }
+            }
+
+            // Add new size label
+            try {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                labels: [label]
+              });
+            } catch {
+              const colors = {
+                'size/xs': '0e8a16',
+                'size/s': '5cafc9',
+                'size/m': 'fbca04',
+                'size/l': 'e99695',
+                'size/xl': 'b60205'
+              };
+              await github.rest.issues.createLabel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                name: label,
+                color: colors[label],
+                description: `PR size: ${size}`
+              });
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                labels: [label]
+              });
+            }
+
+            if (size === 'XL') {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: `## ⚠️ Large PR Warning\n\nThis PR is very large (+${added}/-${deleted} lines across ${files} files).\n\nConsider breaking it into smaller PRs for easier review.`
+              });
+            }

@@ -1,0 +1,41 @@
+# Auto-label PRs based on changed files
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ['docs/**', '*.md', 'CHANGELOG.md']
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ['package.json', 'package-lock.json', '.github/dependabot.yml']
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file: ['.github/workflows/**']
+
+frontend:
+  - changed-files:
+      - any-glob-to-any-file: ['src/app/**', 'src/components/**', 'src/hooks/**']
+
+backend:
+  - changed-files:
+      - any-glob-to-any-file: ['src/server/**', 'src/app/api/**']
+
+database:
+  - changed-files:
+      - any-glob-to-any-file: ['prisma/**']
+
+styles:
+  - changed-files:
+      - any-glob-to-any-file: ['src/**/*.css', 'tailwind.config.*']
+
+i18n:
+  - changed-files:
+      - any-glob-to-any-file: ['messages/**', 'src/i18n/**']
+
+testing:
+  - changed-files:
+      - any-glob-to-any-file: ['tests/**', '**/*.test.ts', '**/*.test.tsx', '**/*.spec.ts']
+
+security:
+  - changed-files:
+      - any-glob-to-any-file: ['src/server/auth/**', 'src/server/security/**']
