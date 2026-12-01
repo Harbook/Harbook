@@ -1,0 +1,70 @@
+# ============================================================================
+# Harbook Bot - App Bridge (ADDITIVE LAYER)
+# ============================================================================
+# This workflow is purely additive. It does NOT replace or modify any
+# existing workflows in this repository. It connects this repo to the
+# central Harbook-Bot reusable workflows for extra bot-powered checks.
+#
+# Required secrets (org-level or repo-level):
+#   - HARBOOK_APP_ID
+#   - HARBOOK_APP_PRIVATE_KEY
+#
+# NOTE: Adjust the central repo path below if your central repository
+#       has a different name (e.g., Harbook/Bot).
+# ============================================================================
+
+name: Harbook Bot · App Bridge
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+concurrency:
+  group: harbook-app-bridge-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Extra quality gate from the central bot repository
+  bot-code-quality:
+    name: Bot Quality Gate
+    uses: Harbook/Harbook-Bot/.github/workflows/code-quality.yml@main
+    with:
+      language: typescript
+      node-version: "20"
+    secrets:
+      HARBOOK_APP_ID: ${{ secrets.HARBOOK_APP_ID }}
+      HARBOOK_APP_PRIVATE_KEY: ${{ secrets.HARBOOK_APP_PRIVATE_KEY }}
+
+  # Extra security scan from the central bot repository
+  # This repo deploys to Vercel (no Dockerfile), so image scan is disabled
+  bot-security-scan:
+    name: Bot Security Gate
+    uses: Harbook/Harbook-Bot/.github/workflows/security-scan.yml@main
+    with:
+      dockerfile-path: ""
+      scan-image: false
+      image-name: "universal-publishing"
+      severity: "HIGH,CRITICAL"
+      ignore-unfixed: true
+      exit-code: "1"
+
+  # Auto-fix that opens PRs as harbook-bot[bot] with the Harbook logo
+  bot-auto-fix:
+    name: Bot Auto Fix
+    uses: Harbook/Harbook-Bot/.github/workflows/auto-fix.yml@main
+    permissions:
+      contents: write
+      pull-requests: write
+    with:
+      language: typescript
+      node-version: "20"
+      branch-prefix: "harbook-bot/app-fix"
+      labels: "automated pr, code quality, harbook-bot"
+    secrets:
+      HARBOOK_APP_ID: ${{ secrets.HARBOOK_APP_ID }}
+      HARBOOK_APP_PRIVATE_KEY: ${{ secrets.HARBOOK_APP_PRIVATE_KEY }}

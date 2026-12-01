@@ -108,7 +108,7 @@ jobs:
           echo "Commit: ${{ github.sha }}"
       
       - name: Create GitHub Deployment
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             await github.rest.repos.createDeployment({

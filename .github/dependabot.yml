@@ -1,8 +1,10 @@
 version: 2
+
 updates:
   # ═══════════════════════════════════════════════════════════
   # Main Application Dependencies
   # ═══════════════════════════════════════════════════════════
+
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
@@ -11,28 +13,35 @@ updates:
       time: "06:00"
       timezone: "UTC"
     open-pull-requests-limit: 10
+
     reviewers:
       - "markl"
+
     assignees:
       - "markl"
+
     commit-message:
       prefix: "deps"
       prefix-development: "deps(dev)"
       include: "scope"
+
     labels:
       - "dependencies"
       - "automated"
+
     groups:
       production:
         dependency-type: "production"
         update-types:
           - "minor"
           - "patch"
+
       development:
         dependency-type: "development"
         update-types:
           - "minor"
           - "patch"
+
       major:
         update-types:
           - "major"
@@ -40,6 +49,7 @@ updates:
   # ═══════════════════════════════════════════════════════════
   # GitHub Actions
   # ═══════════════════════════════════════════════════════════
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -47,25 +57,26 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "UTC"
+
     reviewers:
       - "markl"
+
     labels:
       - "ci"
       - "dependencies"
+
     commit-message:
       prefix: "ci"
 
   # ═══════════════════════════════════════════════════════════
-  # Docker Images
+  # PDF Service
+  # External repository: Harbook/PdfService
+  # Dependabot is managed in that repository independently.
   # ═══════════════════════════════════════════════════════════
-  - package-ecosystem: "docker"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    reviewers:
-      - "markl"
-    labels:
-      - "docker"
-      - "dependencies"
-    commit-message:
-      prefix: "docker"
+  # Repository:
+  # https://github.com/Harbook/PdfService
+  #
+  # Python, Docker and GitHub Actions updates are configured in:
+  # Harbook/PdfService/.github/dependabot.yml
+  #
+  # No Docker entry is required in this repository.

@@ -1,0 +1,182 @@
+# ============================================================================
+# Harbook Bot - Identity Review (ADDITIVE LAYER)
+# ============================================================================
+# Posts a single sticky review comment, a formal PR review, labels, and a
+# check run — ALL under the harbook-bot[bot] identity via the GitHub App
+# installation token. Existing workflows are not touched.
+#
+# Identity mechanism:
+#   actions/create-github-app-token generates a short-lived installation
+#   token. Any API call made with it appears as harbook-bot[bot] with the
+#   app logo (comments, reviews, labels, checks, PRs).
+# ============================================================================
+
+name: Harbook Bot · Identity Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main, develop]
+
+concurrency:
+  group: harbook-identity-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  checks: write
+
+jobs:
+  identity-review:
+    name: Identity Review
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Generate Harbook Bot Token
+        id: bot-token
+        continue-on-error: true
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.HARBOOK_APP_ID }}
+          private-key: ${{ secrets.HARBOOK_APP_PRIVATE_KEY }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Lint check
+        id: lint
+        continue-on-error: true
+        run: |
+          if npm run lint > lint-output.txt 2>&1; then
+            echo "status=pass" >> $GITHUB_OUTPUT
+          else
+            echo "status=fail" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Type check
+        id: typecheck
+        continue-on-error: true
+        run: |
+          if npm run typecheck > typecheck-output.txt 2>&1; then
+            echo "status=pass" >> $GITHUB_OUTPUT
+          else
+            echo "status=fail" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Format check
+        id: format
+        continue-on-error: true
+        run: |
+          if npm run format:check > format-output.txt 2>&1; then
+            echo "status=pass" >> $GITHUB_OUTPUT
+          else
+            echo "status=fail" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Post Bot Review (sticky comment + review + labels + check)
+        uses: actions/github-script@v9
+        with:
+          github-token: ${{ steps.bot-token.outputs.token || secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- harbook-app-identity-review -->';
+            const viaApp = '${{ steps.bot-token.outcome }}' === 'success';
+
+            const lint = '${{ steps.lint.outputs.status }}';
+            const typecheck = '${{ steps.typecheck.outputs.status }}';
+            const format = '${{ steps.format.outputs.status }}';
+            const allPassed = lint === 'pass' && typecheck === 'pass' && format === 'pass';
+
+            const readTail = (file) => {
+              try { return fs.readFileSync(file, 'utf8').slice(-1500); }
+              catch { return 'No output captured.'; }
+            };
+
+            const icon = (s) => s === 'pass' ? '✅' : '❌';
+            let body = `${marker}\n## 🤖 Harbook Bot · Identity Review\n\n`;
+            body += `| Check | Result |\n|---|---|\n`;
+            body += `| ESLint | ${icon(lint)} ${lint} |\n`;
+            body += `| TypeScript | ${icon(typecheck)} ${typecheck} |\n`;
+            body += `| Prettier | ${icon(format)} ${format} |\n\n`;
+
+            if (lint !== 'pass') {
+              body += `<details><summary>Lint output</summary>\n\n\`\`\`\n${readTail('lint-output.txt')}\n\`\`\`\n</details>\n\n`;
+            }
+            if (typecheck !== 'pass') {
+              body += `<details><summary>Type check output</summary>\n\n\`\`\`\n${readTail('typecheck-output.txt')}\n\`\`\`\n</details>\n\n`;
+            }
+
+            body += allPassed
+              ? `### ✅ Verdict: All identity-gate checks passed.\n\n`
+              : `### ❌ Verdict: Changes requested. Please fix the issues above.\n\n`;
+            body += `---\n`;
+            body += viaApp
+              ? `> Posted as **harbook-bot[bot]** via GitHub App installation token.\n`
+              : `> ⚠️ App token unavailable (fork PR or missing secrets) — posted with fallback token.\n`;
+
+            const { owner, repo } = context.repo;
+            const prNumber = context.payload.pull_request.number;
+            const headSha = context.payload.pull_request.head.sha;
+            const prAuthor = context.payload.pull_request.user.login;
+
+            // 1) Sticky comment: update existing bot comment instead of spamming
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number: prNumber, per_page: 100
+            });
+            const existing = comments.find(c => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number: prNumber, body });
+            }
+
+            // 2) Formal review (bots cannot approve their own PRs -> fallback to COMMENT)
+            const event = allPassed ? 'APPROVE' : 'REQUEST_CHANGES';
+            try {
+              if (prAuthor === 'harbook-bot[bot]') {
+                await github.rest.pulls.createReview({ owner, repo, pull_number: prNumber, event: 'COMMENT', body: 'Harbook Bot identity review completed.' });
+              } else {
+                await github.rest.pulls.createReview({ owner, repo, pull_number: prNumber, event, body: 'Harbook Bot identity review.' });
+              }
+            } catch (e) {
+              core.warning(`Review submission fallback: ${e.message}`);
+              await github.rest.pulls.createReview({ owner, repo, pull_number: prNumber, event: 'COMMENT', body: 'Harbook Bot identity review (comment mode).' });
+            }
+
+            // 3) Labels
+            const label = allPassed ? 'harbook-bot/approved' : 'harbook-bot/changes-requested';
+            const color = allPassed ? '0e8a16' : 'b60205';
+            try {
+              await github.rest.issues.addLabels({ owner, repo, issue_number: prNumber, labels: [label] });
+            } catch {
+              await github.rest.issues.createLabel({ owner, repo, name: label, color });
+              await github.rest.issues.addLabels({ owner, repo, issue_number: prNumber, labels: [label] });
+            }
+
+            // 4) Check run under the app identity (shows app name + logo in PR checks)
+            await github.rest.checks.create({
+              owner, repo,
+              name: 'Harbook Bot · Identity Gate',
+              head_sha: headSha,
+              status: 'completed',
+              conclusion: allPassed ? 'success' : 'failure',
+              output: {
+                title: allPassed ? 'Identity gate passed' : 'Identity gate failed',
+                summary: `Lint: ${lint} | TypeScript: ${typecheck} | Prettier: ${format}`
+              }
+            });
