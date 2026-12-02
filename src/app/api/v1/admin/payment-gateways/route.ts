@@ -52,16 +52,6 @@ export const GET = withApi(
   { auth: false }, // public read — admins see more
 );
 
-/** Admin: list with full detail. */
-export const adminList = withApi(
-  async (req: NextRequest) => {
-    const query = parseQuery(req, listQuery);
-    const result = await listGatewaysPaginated(query);
-    return ok({ gateways: result.items, meta: result.meta, adapters: listAdaptersFn() });
-  },
-  { auth: true, permissions: ["admin:finance"] },
-);
-
 export const POST = withApi(
   async (req: NextRequest) => {
     const input = await parseBody(req, createSchema);

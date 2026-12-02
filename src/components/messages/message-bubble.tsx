@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
 import { Avatar } from "@/components/ui";
 import { formatRelativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -24,7 +24,7 @@ interface MessageBubbleProps {
 }
 
 export function MessageBubble({ message, currentUserId }: MessageBubbleProps) {
-  const t = useTranslations("messages");
+  // const t = useTranslations("messages");
   const locale = useLocale();
   const mine = message.mine || message.sender.id === currentUserId;
 

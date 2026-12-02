@@ -18,6 +18,9 @@ if (!dsn) {
 
     tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
 
+    // Required by the new tunnel API (replaces deprecated tunnelRoute in next.config).
+    integrations: [Sentry.serveTunnelIntegration()],
+
     dataCollection: {
       userInfo: false,
       graphQL: { document: false, variables: false },

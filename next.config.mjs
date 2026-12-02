@@ -91,7 +91,6 @@ export default sentryEnabled
       project: "javascript-nextjs",
       silent: !process.env.CI,
       widenClientFileUpload: true,
-      tunnelRoute: "/monitoring",
       webpack: {
         automaticVercelMonitors: true,
         treeshake: { removeDebugLogging: true },

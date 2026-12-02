@@ -1,6 +1,6 @@
-
 "use client";
 
+import Image from "next/image";
 import { useBranding } from "../providers/branding-provider";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +12,19 @@ export interface LogoProps {
 export function Logo({ className, showText = false }: LogoProps) {
   const { branding } = useBranding();
 
+  const lightSrc = branding.logoLightUrl || branding.logoUrl;
+  const darkSrc = branding.logoDarkUrl || branding.logoUrl;
+  const alt = branding.appName || "Logo";
+
+  // لو مفيش أي صورة، اعرض النص فقط لتجنب src فارغ
+  if (!lightSrc && !darkSrc) {
+    return showText ? (
+      <span className={cn("text-lg font-bold tracking-tight", className)}>
+        {branding.appName}
+      </span>
+    ) : null;
+  }
+
   return (
     <span
       className={cn(
@@ -19,17 +32,27 @@ export function Logo({ className, showText = false }: LogoProps) {
         className,
       )}
     >
-      <img
-        src={branding.logoLightUrl || branding.logoUrl}
-        alt={branding.appName}
-        className="block h-12 w-auto max-w-none shrink-0 object-contain dark:hidden"
-      />
+      {lightSrc && (
+        <Image
+          src={lightSrc}
+          alt={alt}
+          width={48}
+          height={48}
+          className="block h-12 w-auto max-w-none shrink-0 object-contain dark:hidden"
+          priority
+        />
+      )}
 
-      <img
-        src={branding.logoDarkUrl || branding.logoUrl}
-        alt={branding.appName}
-        className="hidden h-12 w-auto max-w-none shrink-0 object-contain dark:block"
-      />
+      {darkSrc && (
+        <Image
+          src={darkSrc}
+          alt={alt}
+          width={48}
+          height={48}
+          className="hidden h-12 w-auto max-w-none shrink-0 object-contain dark:block"
+          priority
+        />
+      )}
 
       {showText && (
         <span className="whitespace-nowrap text-lg font-bold tracking-tight">

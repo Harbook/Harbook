@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { api } from "@/lib/api-client";
-// import { Skeleton } from "@/components/ui";
 import { ErrorState } from "../shared/error-state";
 import { MessageBubble } from "./message-bubble";
 import { Skeleton } from "../ui/skeleton";
@@ -42,11 +41,13 @@ export function ConversationView({ conversationId, currentUserId }: Conversation
     refetchInterval: 10_000,
   });
 
+  const messageCount = data?.length ?? 0;
+
   useEffect(() => {
-    if (data) {
+    if (messageCount > 0) {
       bottomRef.current?.scrollIntoView({ behavior: "smooth" });
     }
-  }, [data?.length]);
+  }, [messageCount]);
 
   if (isLoading) {
     return (

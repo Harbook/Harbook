@@ -13,6 +13,7 @@ if (dsn && !isDev) {
     replaysSessionSampleRate: 0,
     replaysOnErrorSampleRate: 1.0,
     integrations: [Sentry.replayIntegration()],
+    tunnel: true, // replaces deprecated tunnelRoute; routes events through same-origin endpoint
     dataCollection: {
       userInfo: false,
       graphQL: { document: false, variables: false },
