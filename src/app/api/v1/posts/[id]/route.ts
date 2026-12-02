@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { withApi } from "@/server/core/middleware";
 import { ok } from "@/server/core/response";
-import { idParamSchema, parseParams, z } from "@/server/core/validation";
+import { parseParams, z } from "@/server/core/validation";
 import { deletePost } from "@/server/social/post.service";
 
 type Params = { id: string };

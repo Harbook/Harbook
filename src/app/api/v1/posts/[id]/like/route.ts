@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { prisma } from "@/server/database/prisma";
 import { withApi } from "@/server/core/middleware";
 import { ok } from "@/server/core/response";
-import { idParamSchema, parseParams, z } from "@/server/core/validation";
+import { parseParams, z } from "@/server/core/validation";
 import { notFound } from "@/server/core/errors";
 
 type Params = { id: string };

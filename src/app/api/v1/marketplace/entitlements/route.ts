@@ -5,7 +5,6 @@ import { parseQuery, z } from "@/server/core/validation";
 import { notFound } from "@/server/core/errors";
 import { marketplaceRepository } from "@/server/marketplace/marketplace.repository";
 import { hasEntitlement } from "@/server/content/entitlement.service";
-import { idParamSchema } from "@/server/core/validation";
 
 const querySchema = z.object({ productId: z.string().min(1).max(64) });
 
@@ -31,6 +30,3 @@ export const GET = withApi(async (req: NextRequest, { auth }) => {
 
   return ok({ owned, author, targetType, targetId });
 });
-
-// Keep the `idParamSchema` import alive for routes that destructure params via it.
-export { idParamSchema };
