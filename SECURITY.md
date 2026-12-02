@@ -208,7 +208,7 @@ Security researchers who report valid vulnerabilities will be:
 
 ## Contact
 
-- **Security Email**: security@example.com
+- **Security Email**: yourharbook@gmail.com
 - **PGP Key**: [Download PGP Key](security@example.com.asc)
 - **Emergency**: +1-555-SECURITY (for critical incidents only)
 

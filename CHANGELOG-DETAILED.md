@@ -2,7 +2,7 @@
 
 This file contains detailed technical changes for each release.
 
-## [1.0.0] - 2026-01-XX
+## [1.0.0] - 2026-11-26
 
 ### Core Infrastructure
 

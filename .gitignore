@@ -18,8 +18,8 @@ next-env.d.ts
 # env — never commit real secrets
 .env
 .env.*
-!.env.example
-!.env.production.example
+.env.example
+.env.production.example
 
 # vercel
 .vercel
@@ -44,8 +44,9 @@ Thumbs.db
 # prisma local artifacts
 /prisma/*.db
 /prisma/*.db-journal
-
+prisma\migrations/*
 # uploads (local dev only)
 /public/uploads
 # Sentry Config File
 .env.sentry-build-plugin
+commit-message.txt

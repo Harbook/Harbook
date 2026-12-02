@@ -1,6 +1,6 @@
-# Contributing to Universal Publishing
+# Contributing to Harbook
 
-Thank you for your interest in contributing to Universal Publishing! This document provides guidelines and information for contributors.
+Thank you for your interest in contributing to Harbook! This document provides guidelines and information for contributors.
 
 ## Table of Contents
 
@@ -24,40 +24,6 @@ This project adheres to a Code of Conduct that all contributors are expected to 
 - Node.js 20+ and npm
 - PostgreSQL 15+
 - Git
-
-### Local Development Setup
-
-1. **Fork and Clone**
-   ```bash
-   git clone https://github.com/Harbook/Harbook.git
-   cd Harbook
-   ```
-
-2. **Install Dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Environment Setup**
-   ```bash
-   cp .env.example .env
-   # Edit .env with your local configuration
-   ```
-
-4. **Database Setup**
-   ```bash
-   npm run db:migrate
-   npm run db:seed
-   ```
-
-5. **Start Development Server**
-   ```bash
-   npm run dev
-   ```
-
-6. **Verify Setup**
-   - Visit http://localhost:3000
-   - Run `npm run check-env` to verify configuration
 
 ## Development Process
 
@@ -255,4 +221,4 @@ If you have questions about contributing, please:
 3. Open a new discussion
 4. Contact maintainers
 
-Thank you for contributing to Universal Publishing! 🚀
+Thank you for contributing to Harbook!
