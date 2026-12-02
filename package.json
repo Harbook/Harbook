@@ -4,7 +4,7 @@
   "private": true,
   "description": "Harbook platform: articles, books, marketplace, subscriptions, wallet, social feed, AI writing assistant.",
   "engines": {
-    "node": "20.x"
+    "node": "26.x"
   },
   "scripts": {
     "dev": "next dev",
