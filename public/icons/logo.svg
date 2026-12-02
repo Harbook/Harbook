@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harbook Animated Logo</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: #f5f5f5;
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.logo-scene {
+    width: min(600px, 96vw);
+    height: 250px;
+    position: relative;
+    overflow: hidden;
+    background: transparent;
+}
+
+/* =========================
+   BOOK 3D STAGE
+========================= */
+
+.book-stage {
+    position: absolute;
+    width: 180px;
+    height: 112px;
+    left: 50%;
+    top: 22px;
+    transform: translateX(-50%);
+    perspective: 1000px;
+    perspective-origin: 50% 50%;
+}
+
+.book {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+}
+
+/* صفحات الكتاب الأساسية */
+
+.base-page {
+    position: absolute;
+    top: 8px;
+    width: 82px;
+    height: 94px;
+    background: #fffdf7;
+    border: 1px solid #d8d0bf;
+    transform-style: preserve-3d;
+}
+
+.base-page.left {
+    left: 8px;
+    border-radius: 3px 0 0 3px;
+    transform: rotateY(2deg);
+}
+
+.base-page.right {
+    left: 90px;
+    border-radius: 0 3px 3px 0;
+    transform: rotateY(-2deg);
+}
+
+/* خطوط خفيفة على الصفحات */
+
+.base-page::after {
+    content: "";
+    position: absolute;
+    left: 13px;
+    right: 13px;
+    top: 24px;
+    height: 42px;
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 8px,
+        #e9e2d5 9px,
+        transparent 10px
+    );
+}
+
+/* كعب الكتاب */
+
+.spine {
+    position: absolute;
+    left: 87px;
+    top: 7px;
+    width: 6px;
+    height: 96px;
+    background: linear-gradient(
+        to right,
+        #8e6a24,
+        #d5ad55,
+        #8e6a24
+    );
+    border-radius: 2px;
+    z-index: 8;
+}
+
+/* =========================
+   TURNING PAGES
+========================= */
+
+.sheet {
+    position: absolute;
+    left: 90px;
+    top: 8px;
+    width: 82px;
+    height: 94px;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    animation-duration: 16s;
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+}
+
+.sheet-face {
+    position: absolute;
+    inset: 0;
+    border: 1px solid #d8d0bf;
+    background: #fffdf7;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 0 3px 3px 0;
+}
+
+.sheet-face::after {
+    content: "";
+    position: absolute;
+    left: 13px;
+    right: 13px;
+    top: 23px;
+    height: 43px;
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 8px,
+        #e9e2d5 9px,
+        transparent 10px
+    );
+}
+
+.sheet-face.back {
+    transform: rotateY(180deg);
+    border-radius: 3px 0 0 3px;
+}
+
+.sheet.one {
+    z-index: 7;
+    animation-name: flip-one;
+}
+
+.sheet.two {
+    z-index: 6;
+    animation-name: flip-two;
+}
+
+.sheet.three {
+    z-index: 5;
+    animation-name: flip-three;
+}
+
+/* الصفحة الأولى */
+@keyframes flip-one {
+    0%, 22% {
+        transform: rotateY(0deg);
+    }
+    30% {
+        transform: rotateY(-180deg);
+    }
+    84% {
+        transform: rotateY(-180deg);
+    }
+    91% {
+        transform: rotateY(0deg);
+    }
+    100% {
+        transform: rotateY(0deg);
+    }
+}
+
+/* الصفحة الثانية */
+@keyframes flip-two {
+    0%, 27% {
+        transform: rotateY(0deg);
+    }
+    35% {
+        transform: rotateY(-180deg);
+    }
+    79% {
+        transform: rotateY(-180deg);
+    }
+    86% {
+        transform: rotateY(0deg);
+    }
+    100% {
+        transform: rotateY(0deg);
+    }
+}
+
+/* الصفحة الثالثة */
+@keyframes flip-three {
+    0%, 32% {
+        transform: rotateY(0deg);
+    }
+    40% {
+        transform: rotateY(-180deg);
+    }
+    74% {
+        transform: rotateY(-180deg);
+    }
+    81% {
+        transform: rotateY(0deg);
+    }
+    100% {
+        transform: rotateY(0deg);
+    }
+}
+
+/* =========================
+   FRONT COVER
+========================= */
+
+.cover {
+    position: absolute;
+    left: 90px;
+    top: 7px;
+    width: 82px;
+    height: 96px;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    z-index: 12;
+    animation: cover-motion 16s ease-in-out infinite;
+}
+
+.cover-face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border: 2px solid #b38a38;
+    border-radius: 2px 5px 5px 2px;
+}
+
+.cover-front {
+    background: #080808;
+    color: #d6b15d;
+}
+
+.cover-front svg {
+    width: 52px;
+    height: 52px;
+}
+
+.cover-inside {
+    transform: rotateY(180deg);
+    background: #17130c;
+    border-color: #b38a38;
+}
+
+.cover-inside::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 1px solid #b38a38;
+    border-radius: 2px;
+}
+
+/*
+  الغلاف يبدأ مغلقًا فوق الصفحات.
+  يفتح حول الحافة اليسرى عند مفصلة الكتاب.
+*/
+
+@keyframes cover-motion {
+    0%, 8% {
+        transform: rotateY(0deg);
+    }
+    18%, 88% {
+        transform: rotateY(-165deg);
+    }
+    98%, 100% {
+        transform: rotateY(0deg);
+    }
+}
+
+/* =========================
+   GOLD ARC
+========================= */
+
+.logo-arc {
+    position: absolute;
+    width: 270px;
+    height: 48px;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    overflow: visible;
+}
+
+.logo-arc path {
+    fill: none;
+    stroke: #bd963e;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+}
+
+/* =========================
+   HARBOOK LETTERS
+========================= */
+
+.word {
+    position: absolute;
+    left: 50%;
+    bottom: 27px;
+    width: 250px;
+    height: 42px;
+    transform: translateX(-50%);
+    z-index: 20;
+}
+
+.letter {
+    position: absolute;
+    bottom: 0;
+    width: 32px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    color: #080808;
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1;
+    opacity: 0;
+    transform: translateY(-65px) scale(.35) rotate(-18deg);
+    animation-duration: 16s;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+}
+
+/*
+  كل حرف له توقيت مستقل.
+  الخروج متتابع، والعودة بترتيب عكسي.
+*/
+
+.letter:nth-child(1) {
+    left: 0;
+    animation-name: letter-one;
+}
+
+.letter:nth-child(2) {
+    left: 32px;
+    animation-name: letter-two;
+}
+
+.letter:nth-child(3) {
+    left: 64px;
+    animation-name: letter-three;
+}
+
+.letter:nth-child(4) {
+    left: 96px;
+    animation-name: letter-four;
+}
+
+.letter:nth-child(5) {
+    left: 128px;
+    animation-name: letter-five;
+}
+
+.letter:nth-child(6) {
+    left: 160px;
+    animation-name: letter-six;
+}
+
+.letter:nth-child(7) {
+    left: 192px;
+    animation-name: letter-seven;
+}
+
+@keyframes letter-one {
+    0%, 25% { opacity: 0; transform: translateY(-65px) scale(.35) rotate(-18deg); }
+    31% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    72% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    78% { opacity: 0; transform: translateY(-65px) scale(.35) rotate(18deg); }
+    100% { opacity: 0; }
+}
+
+@keyframes letter-two {
+    0%, 27% { opacity: 0; transform: translateY(-65px) scale(.35) rotate(-18deg); }
+    33% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    70% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    76% { opacity: 0; transform: translateY(-65px) scale(.35) rotate(18deg); }
+    100% { opacity: 0; }
+}
+
+@keyframes letter-three {
+    0%, 29% { opacity: 0; transform: translateY(-65px) scale(.35) rotate(-18deg); }
+    35% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    68% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    74% { opacity: 0; transform: translateY(-65px) scale(.35) rotate(18deg); }
+    100% { opacity: 0; }
+}
+
+@keyframes letter-four {
+    0%, 31% { opacity: 0; transform: translateY(-65px) scale(.35) rotate(-18deg); }
+    37% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    66% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    72% { opacity: 0; transform: translateY(-65px) scale(.35) rotate(18deg); }
+    100% { opacity: 0; }
+}
+
+@keyframes letter-five {
+    0%, 33% { opacity: 0; transform: translateY(-65px) scale(.35) rotate(-18deg); }
+    39% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    64% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    70% { opacity: 0; transform: translateY(-65px) scale(.35) rotate(18deg); }
+    100% { opacity: 0; }
+}
+
+@keyframes letter-six {
+    0%, 35% { opacity: 0; transform: translateY(-65px) scale(.35) rotate(-18deg); }
+    41% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    62% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    68% { opacity: 0; transform: translateY(-65px) scale(.35) rotate(18deg); }
+    100% { opacity: 0; }
+}
+
+@keyframes letter-seven {
+    0%, 37% { opacity: 0; transform: translateY(-65px) scale(.35) rotate(-18deg); }
+    43% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    60% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    66% { opacity: 0; transform: translateY(-65px) scale(.35) rotate(18deg); }
+    100% { opacity: 0; }
+}
+
+/* =========================
+   ACCESSIBILITY
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .cover,
+    .sheet,
+    .letter {
+        animation: none !important;
+    }
+
+    .cover {
+        transform: rotateY(-165deg);
+    }
+
+    .sheet {
+        transform: rotateY(-180deg);
+    }
+
+    .letter {
+        opacity: 1;
+        transform: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="logo-scene">
+
+    <div class="book-stage">
+        <div class="book">
+
+            <div class="base-page left"></div>
+            <div class="base-page right"></div>
+
+            <div class="spine"></div>
+
+            <!-- الصفحات المتحركة -->
+            <div class="sheet one">
+                <div class="sheet-face front"></div>
+                <div class="sheet-face back"></div>
+            </div>
+
+            <div class="sheet two">
+                <div class="sheet-face front"></div>
+                <div class="sheet-face back"></div>
+            </div>
+
+            <div class="sheet three">
+                <div class="sheet-face front"></div>
+                <div class="sheet-face back"></div>
+            </div>
+
+            <!-- الغلاف المتصل بمفصلة الكتاب -->
+            <div class="cover">
+
+                <div class="cover-face cover-front">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M15 22 Q33 12 50 24 Q67 12 85 22 L85 75 Q67 65 50 77 Q33 65 15 75 Z"
+                              fill="none"
+                              stroke="#d6b15d"
+                              stroke-width="4"
+                              stroke-linejoin="round"/>
+                        <path d="M50 24 V77"
+                              stroke="#d6b15d"
+                              stroke-width="3"/>
+                        <path d="M23 34 Q35 28 43 34 M57 34 Q68 28 77 34"
+                              fill="none"
+                              stroke="#ffffff"
+                              stroke-width="2"/>
+                        <path d="M23 45 Q35 39 43 45 M57 45 Q68 39 77 45"
+                              fill="none"
+                              stroke="#ffffff"
+                              stroke-width="2"/>
+                    </svg>
+                </div>
+
+                <div class="cover-face cover-inside"></div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- القوس الذهبي -->
+    <svg class="logo-arc" viewBox="0 0 270 48"
+         xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 43 Q135 -28 262 43"/>
+    </svg>
+
+    <!-- الحروف -->
+    <div class="word">
+        <span class="letter">H</span>
+        <span class="letter">a</span>
+        <span class="letter">r</span>
+        <span class="letter">b</span>
+        <span class="letter">o</span>
+        <span class="letter">o</span>
+        <span class="letter">k</span>
+    </div>
+
+</div>
+
+</body>
+</html>

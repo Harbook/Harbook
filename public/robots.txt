@@ -1,0 +1,27 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /settings/
+Disallow: /wallet/
+Disallow: /messages/
+Disallow: /notifications/
+Disallow: /editor/
+Disallow: /library/
+Disallow: /checkout/
+Disallow: /*/admin/
+Disallow: /*/dashboard/
+Disallow: /*/settings/
+Disallow: /*/wallet/
+Disallow: /*/messages/
+Disallow: /*/notifications/
+Disallow: /*/editor/
+Disallow: /*/library/
+Disallow: /*/checkout/
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /

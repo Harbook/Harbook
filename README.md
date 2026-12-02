@@ -1,8 +1,18 @@
 # Harbook
+<p align="center">
+  <img src="public/logo.svg" alt="Harbook Logo" width="180" />
+</p>
+
+<h1 align="center">Harbook</h1>
+
+<p align="center">
+  A comprehensive, multilingual publishing platform for independent authors, bloggers, and content creators.
+</p>
 
 A comprehensive, multilingual publishing platform for independent authors, bloggers, and content creators. Write, publish, sell, and grow your audience — all in one place.
 
-[![CI](https://github.com/Harbook/Harbook/workflows/CI/badge.svg)](https://github.com/Harbook/Harbook/actions)
+[![CI](https://github.com/Harbook/Harbook/actions/workflows/ci.yml/badge.svg)](https://github.com/Harbook/Harbook/actions/workflows/ci.yml)
+[![CD](https://github.com/Harbook/Harbook/actions/workflows/cd.yml/badge.svg)](https://github.com/Harbook/Harbook/actions/workflows/cd.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue.svg)](https://www.typescriptlang.org/)

@@ -1,0 +1,24 @@
+{
+  "name": "Harbook",
+  "short_name": "Universal",
+  "description": "Publish articles and books, grow your audience, and earn — in any language.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#faf7f0",
+  "theme_color": "#3b3f8f",
+  "lang": "en",
+  "dir": "auto",
+  "categories": ["books", "education", "productivity"],
+  "icons": [
+    { "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "New draft", "short_name": "Write", "url": "/editor", "icons": [{ "src": "/logo.svg", "sizes": "any" }] },
+    { "name": "My library", "short_name": "Library", "url": "/library", "icons": [{ "src": "/logo.svg", "sizes": "any" }] },
+    { "name": "Wallet", "short_name": "Wallet", "url": "/wallet", "icons": [{ "src": "/logo.svg", "sizes": "any" }] }
+  ]
+}
