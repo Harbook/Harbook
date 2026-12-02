@@ -1,6 +1,6 @@
 # Harbook
 <p align="center">
-  <img src="public/logo.svg" alt="Harbook Logo" width="180" />
+  <img src="public/logo-dark.svg" alt="Harbook Logo" width="180" />
 </p>
 
 <h1 align="center">Harbook</h1>
