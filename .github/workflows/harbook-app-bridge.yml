@@ -32,7 +32,7 @@ jobs:
   # Extra quality gate from the central bot repository
   bot-code-quality:
     name: Bot Quality Gate
-    uses: Harbook/Harbook-Bot/.github/workflows/code-quality.yml@main
+    uses: Harbook/Bot/.github/workflows/code-quality.yml@main
     with:
       language: typescript
       node-version: "20"
@@ -44,7 +44,7 @@ jobs:
   # This repo deploys to Vercel (no Dockerfile), so image scan is disabled
   bot-security-scan:
     name: Bot Security Gate
-    uses: Harbook/Harbook-Bot/.github/workflows/security-scan.yml@main
+    uses: Harbook/Bot/.github/workflows/security-scan.yml@main
     with:
       dockerfile-path: ""
       scan-image: false
@@ -56,7 +56,7 @@ jobs:
   # Auto-fix that opens PRs as harbook-bot[bot] with the Harbook logo
   bot-auto-fix:
     name: Bot Auto Fix
-    uses: Harbook/Harbook-Bot/.github/workflows/auto-fix.yml@main
+    uses: Harbook/Bot/.github/workflows/auto-fix.yml@main
     permissions:
       contents: write
       pull-requests: write
