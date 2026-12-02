@@ -1,0 +1,246 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useLocale, useTranslations } from "next-intl";
+import { z } from "zod";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
+
+// import { MediaPicker } from "@/components/shared/media-picker";
+import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
+import { ApiClientError, api } from "@/lib/api-client";
+import { BIO_MAX_LENGTH, USERNAME_REGEX } from "@/config/constants";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import { Textarea } from "../ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { MediaPicker } from "../shared/media-picker";
+
+interface FormValues {
+  name: string;
+  username: string;
+  bio: string;
+  locale: string;
+  timezone: string;
+}
+
+interface ProfileResponse {
+  user: {
+    name: string | null;
+    username: string;
+    bio: string | null;
+    locale: string;
+    timezone: string;
+    avatarUrl: string | null;
+  };
+}
+
+export function ProfileForm() {
+  const t = useTranslations("profile");
+  const tAuth = useTranslations("auth");
+  const tCommon = useTranslations("common");
+  const tRoot = useTranslations();
+  const currentLocale = useLocale();
+  const router = useRouter();
+  const pathname = usePathname();
+  const { user, refreshUser } = useAuth();
+  const toast = useToast();
+
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(user?.avatarUrl ?? null);
+
+  const timezones = useMemo(() => {
+    const supported = (Intl as unknown as { supportedValuesOf?: (key: string) => string[] })
+      .supportedValuesOf;
+    return supported ? supported("timeZone") : ["UTC"];
+  }, []);
+
+  const schema = useMemo(
+    () =>
+      z.object({
+        name: z.string().trim().max(100),
+        username: z
+          .string()
+          .trim()
+          .toLowerCase()
+          .min(3, tAuth("usernameRequirements"))
+          .max(30)
+          .regex(USERNAME_REGEX, tAuth("usernameRequirements")),
+        bio: z.string().trim().max(BIO_MAX_LENGTH, t("bioHint")),
+        locale: z.string(),
+        timezone: z.string().min(1),
+      }),
+    [t, tAuth],
+  );
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    reset,
+    setError,
+    formState: { errors, isSubmitting, isDirty },
+  } = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      name: user?.name ?? "",
+      username: user?.username ?? "",
+      bio: "",
+      locale: user?.locale ?? currentLocale,
+      timezone: "UTC",
+    },
+  });
+
+  // Load full profile (bio/timezone live on /users/me, not /auth/me).
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const data = await api.get<ProfileResponse>("/users/me");
+        if (cancelled) return;
+        setAvatarUrl(data.user.avatarUrl ?? null);
+        reset({
+          name: data.user.name ?? "",
+          username: data.user.username,
+          bio: data.user.bio ?? "",
+          locale: data.user.locale,
+          timezone: data.user.timezone,
+        });
+      } catch {
+        // defaults remain; user can still edit
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [reset]);
+
+  const onSubmit = handleSubmit(async (values) => {
+    try {
+      await api.patch<ProfileResponse>("/users/me", {
+        name: values.name.trim() || null,
+        username: values.username,
+        bio: values.bio.trim() || null,
+        locale: values.locale,
+        timezone: values.timezone,
+      });
+      await refreshUser();
+      toast.success(t("updated"));
+
+      if (values.locale !== currentLocale) {
+        router.replace(pathname, { locale: values.locale });
+      }
+    } catch (error) {
+      if (error instanceof ApiClientError && error.code === "CONFLICT") {
+        setError("username", { message: tAuth("usernameTaken") });
+        return;
+      }
+      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    }
+  });
+
+  const handleAvatarChange = async (url: string | null) => {
+    setAvatarUrl(url);
+    try {
+      await api.patch("/users/me", { avatarUrl: url });
+      await refreshUser();
+      toast.success(t("updated"));
+    } catch (error) {
+      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("title")}</CardTitle>
+        <CardDescription>{t("subtitle")}</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+          <MediaPicker
+            kind="AVATAR"
+            label={t("avatar")}
+            hint={t("avatarHint")}
+            aspect="1 / 1"
+            value={avatarUrl ?? null}
+            onChange={handleAvatarChange}
+            className="w-full max-w-[240px]"
+          />
+          {user?.username && (
+            <div className="flex items-end sm:pb-1">
+              <Link
+                href={`/authors/${user.username}`}
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                {t("viewPublic")}
+              </Link>
+            </div>
+          )}
+        </div>
+
+        <form onSubmit={onSubmit} className="space-y-4" noValidate>
+          <Input label={t("displayName")} error={errors.name?.message} {...register("name")} />
+          <Input
+            label={t("username")}
+            hint={tAuth("usernameRequirements")}
+            error={errors.username?.message}
+            {...register("username")}
+          />
+          <Textarea
+            label={t("bio")}
+            hint={t("bioHint")}
+            rows={4}
+            error={errors.bio?.message}
+            {...register("bio")}
+          />
+
+          <Controller
+            control={control}
+            name="locale"
+            render={({ field }) => (
+              <Select value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger label={t("language")}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {routing.locales.map((locale) => (
+                    <SelectItem key={locale} value={locale}>
+                      {tRoot(`locales.${locale}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />
+
+          <Controller
+            control={control}
+            name="timezone"
+            render={({ field }) => (
+              <Select value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger label={t("timezone")}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {timezones.map((zone) => (
+                    <SelectItem key={zone} value={zone}>
+                      {zone}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />
+
+          <Button type="submit" loading={isSubmitting} disabled={!isDirty}>
+            {tCommon("save")}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}

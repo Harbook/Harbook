@@ -1,0 +1,305 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { BookOpen, ChevronLeft, ChevronRight, Layers, Lock, Star } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { api, ApiClientError } from "@/lib/api-client";
+import { ArticleContent } from "@/components/articles/article-content";
+import { BuyButton } from "@/components/marketplace/buy-button";
+import { Avatar, Badge, Button, Spinner } from "@/components/ui";
+import { ErrorState } from "@/components/shared/error-state";
+import { LoadingState } from "@/components/shared/loading-state";
+// import { CommentList } from "@/components/social";
+import { formatCompact, formatCurrency } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { CommentList } from "@/components/social/comment-list";
+
+interface BookResponse {
+  book: {
+    id: string;
+    slug: string;
+    title: string;
+    subtitle: string | null;
+    description: string | null;
+    coverImageUrl: string | null;
+    access: string;
+    priceCents: number;
+    currencyCode: string;
+    wordCount: number;
+    viewCount: number;
+    ratingAvg: number;
+    ratingCount: number;
+    language: string;
+    author: { id: string; username: string; name: string | null; avatarUrl: string | null };
+    category: { id: string; slug: string; name: string } | null;
+  };
+  chapters: Array<{
+    id: string;
+    slug: string;
+    title: string;
+    orderIndex: number;
+    isFreePreview: boolean;
+    wordCount: number;
+    locked: boolean;
+  }>;
+  locked: boolean;
+  accessReason: string;
+}
+
+interface ChapterResponse {
+  chapter: { id: string; title: string; orderIndex: number; wordCount: number };
+  content: unknown;
+  contentText: string;
+  locked: boolean;
+  accessReason: string;
+}
+
+export default function BookReaderPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const locale = useLocale();
+  const t = useTranslations();
+
+  const [book, setBook] = useState<BookResponse | null>(null);
+  const [bookError, setBookError] = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [chapter, setChapter] = useState<ChapterResponse | null>(null);
+  const [chapterLoading, setChapterLoading] = useState(false);
+  const [chapterError, setChapterError] = useState<string | null>(null);
+
+  const loadBook = useCallback(async () => {
+    setBookError(false);
+    try {
+      const data = await api.get<BookResponse>(`/books/${slug}`);
+      setBook(data);
+      const firstReadable = data.chapters.find((item) => !item.locked) ?? data.chapters[0];
+      setActiveId((current) => current ?? firstReadable?.id ?? null);
+    } catch {
+      setBookError(true);
+    }
+  }, [slug]);
+
+  useEffect(() => {
+    void loadBook();
+  }, [loadBook]);
+
+  useEffect(() => {
+    if (!activeId) return;
+    let cancelled = false;
+    setChapterLoading(true);
+    setChapterError(null);
+
+    void (async () => {
+      try {
+        const data = await api.get<ChapterResponse>(`/chapters/${activeId}`);
+        if (!cancelled) setChapter(data);
+      } catch (error) {
+        if (!cancelled) {
+          setChapterError(error instanceof ApiClientError ? error.message : t("errors.generic"));
+        }
+      } finally {
+        if (!cancelled) setChapterLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeId, t]);
+
+  const activeIndex = useMemo(
+    () => book?.chapters.findIndex((item) => item.id === activeId) ?? -1,
+    [book, activeId],
+  );
+
+  if (bookError) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-20">
+        <ErrorState onRetry={() => void loadBook()} />
+      </div>
+    );
+  }
+
+  if (!book) return <LoadingState className="py-32" />;
+
+  const { book: meta, chapters } = book;
+  const previous = activeIndex > 0 ? chapters[activeIndex - 1] : null;
+  const next = activeIndex >= 0 && activeIndex < chapters.length - 1 ? chapters[activeIndex + 1] : null;
+
+  return (
+    <div className="relative">
+      {/* ── Header ── */}
+      <header className="relative isolate overflow-hidden border-b">
+        <div className="aurora absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
+        <div className="grain absolute inset-0 -z-10" aria-hidden="true" />
+
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 pb-14 pt-16 sm:px-6 md:flex-row">
+          <div className="stage-in stage-1 relative h-64 w-44 shrink-0 overflow-hidden rounded-xl border bg-secondary shadow-2xl">
+            {meta.coverImageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={meta.coverImageUrl} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <div className="aurora flex h-full w-full flex-col items-center justify-center gap-3 p-4 text-center">
+                <BookOpen className="h-7 w-7 ink-text" aria-hidden="true" />
+                <span className="font-serif text-sm font-semibold leading-tight">{meta.title}</span>
+              </div>
+            )}
+            <span className="absolute inset-y-0 start-0 w-2 bg-gradient-to-b from-[hsl(var(--ink)/0.6)] to-[hsl(var(--scrim)/0.4)]" />
+          </div>
+
+          <div className="stage-in stage-2 min-w-0 flex-1 space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {meta.category && (
+                <Badge className="bg-primary text-primary-foreground">{meta.category.name}</Badge>
+              )}
+              {meta.access === "FREE" ? (
+                <Badge variant="success">{t("common.free")}</Badge>
+              ) : (
+                <Badge className="gap-1 bg-[hsl(var(--amber))] text-[hsl(var(--warning-foreground))]">
+                  <Lock className="h-3 w-3" aria-hidden="true" />
+                  {meta.access === "PAID"
+                    ? formatCurrency(meta.priceCents, meta.currencyCode, locale)
+                    : t("common.subscribersOnly")}
+                </Badge>
+              )}
+              <Badge variant="outline" className="uppercase">
+                {meta.language}
+              </Badge>
+            </div>
+
+            <h1 className="text-balance text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+              {meta.title}
+            </h1>
+            {meta.subtitle && <p className="text-lg italic text-muted-foreground">{meta.subtitle}</p>}
+            {meta.description && (
+              <p className="max-w-2xl text-pretty leading-8 text-muted-foreground">{meta.description}</p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t pt-5">
+              <div className="flex items-center gap-3">
+                <Avatar src={meta.author.avatarUrl} name={meta.author.name ?? meta.author.username} />
+                <div>
+                  <p className="text-sm font-semibold">{meta.author.name ?? meta.author.username}</p>
+                  <p className="text-xs text-muted-foreground">@{meta.author.username}</p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1 tabular-nums">
+                  <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                  {chapters.length}
+                </span>
+                <span className="tabular-nums">{t("common.words", { count: meta.wordCount })}</span>
+                <span className="tabular-nums">{formatCompact(meta.viewCount, locale)}</span>
+                {meta.ratingCount > 0 && (
+                  <span className="inline-flex items-center gap-1 tabular-nums amber-text">
+                    <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                    {meta.ratingAvg.toFixed(1)}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* ── Reader Grid ── */}
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            {t("nav.chapters")}
+          </h2>
+          <ol className="no-scrollbar max-h-[60vh] space-y-1 overflow-y-auto pe-1">
+            {chapters.map((item, index) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  onClick={() => setActiveId(item.id)}
+                  className={cn(
+                    "flex w-full items-start gap-2 rounded-lg px-3 py-2.5 text-start text-sm transition-colors",
+                    item.id === activeId
+                      ? "bg-primary/10 font-semibold text-primary"
+                      : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                  )}
+                >
+                  <span className="mt-0.5 w-5 shrink-0 text-xs tabular-nums opacity-70">{index + 1}</span>
+                  <span className="min-w-0 flex-1">{item.title}</span>
+                  {item.locked && (
+                    <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 amber-text" aria-hidden="true" />
+                  )}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </aside>
+
+        <section className="min-w-0">
+          {chapterLoading ? (
+            <LoadingState />
+          ) : chapterError ? (
+            <ErrorState description={chapterError} onRetry={() => setActiveId((value) => value)} />
+          ) : chapter ? (
+            <>
+              <h2 className="mb-8 text-balance text-3xl font-bold tracking-tight">
+                {chapter.chapter.title}
+              </h2>
+
+              {chapter.locked ? (
+                <div className="ink-card grain space-y-5 p-10 text-center">
+                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[hsl(var(--amber)/0.18)]">
+                    <Lock className="h-5 w-5 amber-text" aria-hidden="true" />
+                  </span>
+                  <p className="text-pretty leading-8 text-muted-foreground">{chapter.contentText}</p>
+                  <p className="text-sm font-semibold">
+                    {chapter.accessReason === "subscription_required"
+                      ? t("common.subscribersOnly")
+                      : formatCurrency(meta.priceCents, meta.currencyCode, locale)}
+                  </p>
+                  <BuyButton
+                    targetType="BOOK"
+                    targetId={meta.id}
+                    targetSlug={meta.slug}
+                    priceCents={meta.priceCents}
+                    currencyCode={meta.currencyCode}
+                    access={meta.access as "FREE" | "PAID" | "SUBSCRIBERS"}
+                    className="mx-auto"
+                  />
+                </div>
+              ) : (
+                <ArticleContent content={chapter.content} dropCap />
+              )}
+
+              <nav className="mt-14 flex items-center justify-between gap-3 border-t pt-6">
+                <Button
+                  variant="outline"
+                  disabled={!previous}
+                  onClick={() => previous && setActiveId(previous.id)}
+                >
+                  <ChevronLeft className="me-1.5 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                  {t("common.previous")}
+                </Button>
+                <span className="text-xs tabular-nums text-muted-foreground">
+                  {activeIndex + 1} / {chapters.length}
+                </span>
+                <Button disabled={!next} onClick={() => next && setActiveId(next.id)}>
+                  {t("common.next")}
+                  <ChevronRight className="ms-1.5 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                </Button>
+              </nav>
+            </>
+          ) : (
+            <div className="ink-card flex flex-col items-center gap-3 p-14 text-center">
+              <Spinner size="lg" />
+              <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* ── Comments (outside the reader grid, full-width) ── */}
+      <section className="mx-auto max-w-3xl px-4 pb-14 sm:px-6">
+        <CommentList targetType="BOOK" targetId={meta.id} />
+      </section>
+    </div>
+  );
+}

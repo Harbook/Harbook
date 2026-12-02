@@ -1,0 +1,68 @@
+import { READING_WORDS_PER_MINUTE } from "@/config/constants";
+
+/** Format minor units as a localized currency string. */
+export function formatCurrency(
+  amountMinor: number,
+  currencyCode: string,
+  locale = "en",
+  decimals = 2,
+): string {
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: currencyCode,
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(amountMinor / 10 ** decimals);
+}
+
+export function formatNumber(value: number, locale = "en"): string {
+  return new Intl.NumberFormat(locale).format(value);
+}
+
+export function formatCompact(value: number, locale = "en"): string {
+  return new Intl.NumberFormat(locale, { notation: "compact" }).format(value);
+}
+
+export function formatDate(
+  date: Date | string,
+  locale = "en",
+  options: Intl.DateTimeFormatOptions = { year: "numeric", month: "short", day: "numeric" },
+): string {
+  const d = typeof date === "string" ? new Date(date) : date;
+  return new Intl.DateTimeFormat(locale, options).format(d);
+}
+
+/** Localized relative time, e.g. "3 hours ago" / "منذ ٣ ساعات". */
+export function formatRelativeTime(date: Date | string, locale = "en"): string {
+  const d = typeof date === "string" ? new Date(date) : date;
+  const diffSeconds = Math.round((d.getTime() - Date.now()) / 1000);
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+
+  const ranges: Array<[Intl.RelativeTimeFormatUnit, number]> = [
+    ["year", 31_536_000],
+    ["month", 2_592_000],
+    ["week", 604_800],
+    ["day", 86_400],
+    ["hour", 3_600],
+    ["minute", 60],
+    ["second", 1],
+  ];
+
+  for (const [unit, seconds] of ranges) {
+    if (Math.abs(diffSeconds) >= seconds || unit === "second") {
+      return rtf.format(Math.round(diffSeconds / seconds), unit);
+    }
+  }
+  return rtf.format(0, "second");
+}
+
+export function formatBytes(bytes: number): string {
+  if (bytes === 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB"];
+  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  return `${(bytes / 1024 ** i).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+}
+
+export function readingTimeMinutes(wordCount: number): number {
+  return Math.max(1, Math.ceil(wordCount / READING_WORDS_PER_MINUTE));
+}

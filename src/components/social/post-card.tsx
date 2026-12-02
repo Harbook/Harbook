@@ -1,0 +1,194 @@
+"use client";
+
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocale, useTranslations } from "next-intl";
+import { Heart, MessageSquare, MoreHorizontal, Share2, Trash2 } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { api, ApiClientError } from "@/lib/api-client";
+import {
+  Avatar,
+  Badge,
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
+import { formatRelativeTime } from "@/lib/format";
+
+export interface PostCardData {
+  id: string;
+  body: string;
+  visibility: string;
+  likeCount: number;
+  commentCount: number;
+  shareCount: number;
+  publishedAt: string;
+  author: { id: string; username: string; name: string | null; avatarUrl: string | null };
+  article?: { id: string; slug: string; title: string } | null;
+  book?: { id: string; slug: string; title: string } | null;
+  viewerLiked: boolean;
+}
+
+export interface PostCardProps {
+  post: PostCardData;
+  onCommentsClick?(): void;
+}
+
+export function PostCard({ post, onCommentsClick }: PostCardProps) {
+  const t = useTranslations("social");
+  const tCommon = useTranslations("common");
+  const tRoot = useTranslations();
+  const locale = useLocale();
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [localLiked, setLocalLiked] = useState(post.viewerLiked);
+  const [localLikeCount, setLocalLikeCount] = useState(post.likeCount);
+
+  const likeMutation = useMutation({
+    mutationFn: () =>
+      localLiked
+        ? api.del(`/posts/${post.id}/like`)
+        : api.post(`/posts/${post.id}/like`, {}),
+    onMutate: () => {
+      setLocalLiked((v) => !v);
+      setLocalLikeCount((c) => (localLiked ? c - 1 : c + 1));
+    },
+    onError: (error) => {
+      setLocalLiked(post.viewerLiked);
+      setLocalLikeCount(post.likeCount);
+      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: () => api.del(`/posts/${post.id}`),
+    onSuccess: () => {
+      toast.success(t("postDeleted"));
+      void queryClient.invalidateQueries({ queryKey: ["feed"] });
+      void queryClient.invalidateQueries({ queryKey: ["posts"] });
+    },
+    onError: (error) => {
+      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    },
+  });
+
+  const isOwner = user?.id === post.author.id;
+  const canDelete = isOwner || user?.roleKey === "ADMIN";
+  const authorHref = `/authors/${post.author.username}`;
+  const contentHref = post.article
+    ? `/articles/${post.article.slug}`
+    : post.book
+      ? `/books/${post.book.slug}`
+      : null;
+  const contentTitle = post.article?.title ?? post.book?.title;
+
+  return (
+    <>
+      <article className="ink-card space-y-3 p-5">
+        <header className="flex items-start justify-between gap-3">
+          <Link href={authorHref} className="flex min-w-0 items-center gap-3">
+            <Avatar src={post.author.avatarUrl} name={post.author.name ?? post.author.username} size="md" />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">
+                {post.author.name ?? post.author.username}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                @{post.author.username} · {formatRelativeTime(post.publishedAt, locale)}
+              </p>
+            </div>
+          </Link>
+
+          <div className="flex items-center gap-1">
+            {post.visibility !== "PUBLIC" && (
+              <Badge variant="secondary" className="text-[10px]">
+                {post.visibility === "FOLLOWERS" ? t("followersOnly") : t("private")}
+              </Badge>
+            )}
+            {canDelete && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={tCommon("actions")}>
+                    <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    className="text-destructive"
+                    onClick={() => setDeleteOpen(true)}
+                  >
+                    <Trash2 className="me-2 h-4 w-4" aria-hidden="true" />
+                    {t("deletePost")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </div>
+        </header>
+
+        <p className="whitespace-pre-wrap text-sm leading-7">{post.body}</p>
+
+        {contentHref && contentTitle && (
+          <Link
+            href={contentHref}
+            className="block rounded-lg border bg-muted/40 p-3 text-sm transition-colors hover:border-[hsl(var(--ink)/0.45)]"
+          >
+            <p className="text-xs uppercase tracking-wider text-muted-foreground">
+              {post.article ? tRoot("nav.articles") : tRoot("nav.books")}
+            </p>
+            <p className="mt-1 font-medium">{contentTitle}</p>
+          </Link>
+        )}
+
+        <div className="flex items-center gap-4 border-t pt-3 text-sm">
+          <button
+            type="button"
+            onClick={() => likeMutation.mutate()}
+            disabled={likeMutation.isPending || !user}
+            className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-destructive disabled:opacity-50"
+          >
+            <Heart
+              className={`h-4 w-4 ${localLiked ? "fill-destructive text-destructive" : ""}`}
+              aria-hidden="true"
+            />
+            <span className="tabular-nums">{localLikeCount}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onCommentsClick}
+            className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <MessageSquare className="h-4 w-4" aria-hidden="true" />
+            <span className="tabular-nums">{post.commentCount}</span>
+          </button>
+
+          <button
+            type="button"
+            className="ms-auto inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <Share2 className="h-4 w-4" aria-hidden="true" />
+            <span className="tabular-nums">{post.shareCount}</span>
+          </button>
+        </div>
+      </article>
+
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title={t("deletePost")}
+        description={tRoot("common.confirm")}
+        confirmLabel={tCommon("delete")}
+        destructive
+        onConfirm={() => deleteMutation.mutate()}
+      />
+    </>
+  );
+}

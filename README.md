@@ -1,15 +1,17 @@
-# Harbook
 <p align="center">
-  <img src="public/logo-dark.svg" alt="Harbook Logo" width="180" />
+  <img
+    src="https://avatars.githubusercontent.com/u/358972107?s=400&u=5042b96c70333d4d23716b17e31e26d3d3d34351&v=4"
+    alt="Harbook Logo"
+    width="180"
+  />
 </p>
 
 <h1 align="center">Harbook</h1>
 
 <p align="center">
-  A comprehensive, multilingual publishing platform for independent authors, bloggers, and content creators.
+  A comprehensive, multilingual publishing platform for independent authors, bloggers, and content creators. Write, publish, sell, and grow your audience — all in one place.
 </p>
 
-A comprehensive, multilingual publishing platform for independent authors, bloggers, and content creators. Write, publish, sell, and grow your audience — all in one place.
 
 [![CI](https://github.com/Harbook/Harbook/actions/workflows/ci.yml/badge.svg)](https://github.com/Harbook/Harbook/actions/workflows/ci.yml)
 [![CD](https://github.com/Harbook/Harbook/actions/workflows/cd.yml/badge.svg)](https://github.com/Harbook/Harbook/actions/workflows/cd.yml)
