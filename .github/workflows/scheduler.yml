@@ -1,0 +1,136 @@
+# ============================================================================
+# Harbook Scheduler
+# ============================================================================
+# Replaces sub-daily Vercel cron jobs, which the Hobby plan does not allow.
+# Lives in a PUBLIC repository so GitHub Actions minutes are free and unlimited;
+# it only performs outbound HTTPS calls and never reads application source code.
+#
+# Required configuration in THIS repository:
+#   Variable: HARBOOK_APP_URL     -> https://<production-domain>
+#   Secret:   HARBOOK_CRON_SECRET -> identical to CRON_SECRET on Vercel
+#
+# SECURITY: this repository must never run workflows for fork pull requests,
+# because that would expose the cron secret to untrusted contributors.
+# ============================================================================
+
+name: Harbook Scheduler
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+    - cron: "*/15 * * * *"
+    - cron: "7 * * * *"
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+    inputs:
+      tier:
+        description: "Tier to invoke manually"
+        required: true
+        default: "all"
+        type: choice
+        options: [fast, payout, hourly, daily, all]
+
+# No repository permissions are required for outbound HTTP calls.
+permissions: {}
+
+concurrency:
+  group: scheduler-${{ github.event.schedule || github.event.inputs.tier }}
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    name: Dispatch scheduled work
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+
+    steps:
+      - name: Resolve tier and targets
+        id: plan
+        run: |
+          SCHEDULE="${{ github.event.schedule }}"
+          MANUAL="${{ github.event.inputs.tier }}"
+
+          case "$SCHEDULE" in
+            "*/5 * * * *")  TIER="fast" ;;
+            "*/15 * * * *") TIER="payout" ;;
+            "7 * * * *")    TIER="hourly" ;;
+            "30 2 * * *")   TIER="daily" ;;
+            *)              TIER="fast" ;;
+          esac
+
+          if [ -n "$MANUAL" ]; then TIER="$MANUAL"; fi
+
+          case "$TIER" in
+            fast)
+              TARGETS="/api/v1/jobs/formatting-worker /api/v1/jobs/notification-dispatch /api/v1/cron/keep-weasyprint-alive" ;;
+            payout)
+              TARGETS="/api/v1/cron/wallet-payout" ;;
+            hourly)
+              TARGETS="/api/v1/cron/wallet-release" ;;
+            daily)
+              TARGETS="/api/v1/cron/subscription-renewals" ;;
+            all)
+              TARGETS="/api/v1/jobs/formatting-worker /api/v1/jobs/notification-dispatch /api/v1/cron/keep-weasyprint-alive /api/v1/cron/wallet-payout /api/v1/cron/wallet-release /api/v1/cron/subscription-renewals" ;;
+          esac
+
+          echo "tier=$TIER" >> "$GITHUB_OUTPUT"
+          echo "targets=$TARGETS" >> "$GITHUB_OUTPUT"
+          echo "Resolved tier: $TIER"
+
+      - name: Invoke endpoints
+        env:
+          BASE_URL: ${{ vars.HARBOOK_APP_URL }}
+          CRON_SECRET: ${{ secrets.HARBOOK_CRON_SECRET }}
+          TARGETS: ${{ steps.plan.outputs.targets }}
+          TIER: ${{ steps.plan.outputs.tier }}
+        run: |
+          if [ -z "$BASE_URL" ]; then
+            echo "::error::HARBOOK_APP_URL variable is not configured"
+            exit 1
+          fi
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::HARBOOK_CRON_SECRET secret is not configured"
+            exit 1
+          fi
+
+          ORIGIN="${BASE_URL%/}"
+          FAILURES=0
+
+          {
+            echo "## Harbook Scheduler"
+            echo ""
+            echo "Tier: \`$TIER\`"
+            echo ""
+            echo "| Endpoint | Status | Duration |"
+            echo "|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          for PATH_SUFFIX in $TARGETS; do
+            START=$(date +%s)
+            HTTP_CODE=$(curl --silent --show-error --output /tmp/body.txt \
+              --write-out "%{http_code}" --max-time 55 \
+              --retry 2 --retry-delay 5 --retry-all-errors \
+              --header "Authorization: Bearer $CRON_SECRET" \
+              --header "User-Agent: Harbook-Scheduler" \
+              "$ORIGIN$PATH_SUFFIX" || echo "000")
+            END=$(date +%s)
+            ELAPSED=$((END - START))
+
+            if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
+              echo "OK   $PATH_SUFFIX ($HTTP_CODE, ${ELAPSED}s)"
+              echo "| \`$PATH_SUFFIX\` | $HTTP_CODE | ${ELAPSED}s |" >> "$GITHUB_STEP_SUMMARY"
+            else
+              FAILURES=$((FAILURES + 1))
+              echo "FAIL $PATH_SUFFIX ($HTTP_CODE, ${ELAPSED}s)"
+              echo "| \`$PATH_SUFFIX\` | $HTTP_CODE | ${ELAPSED}s |" >> "$GITHUB_STEP_SUMMARY"
+              head -c 400 /tmp/body.txt || true
+              echo ""
+            fi
+          done
+
+          if [ "$FAILURES" -gt 0 ]; then
+            echo "::error::$FAILURES endpoint(s) failed"
+            exit 1
+          fi
+
+          echo "All endpoints invoked successfully"

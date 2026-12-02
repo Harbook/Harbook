@@ -7,24 +7,13 @@
   "outputDirectory": ".next",
   "crons": [
     {
-      "path": "/api/v1/cron/wallet-release",
-      "schedule": "0 * * * *"
-    },
-    {
-      "path": "/api/v1/cron/wallet-payout",
-      "schedule": "*/15 * * * *"
-    },
-    {
       "path": "/api/v1/cron/subscription-renewals",
       "schedule": "0 0 * * *"
     },
     {
-      "path": "/api/v1/jobs/formatting-worker",
-      "schedule": "*/5 * * * *"
-    },
-    { "path": "/api/v1/jobs/notification-dispatch", "schedule": "*/5 * * * *" },
-    { "path": "/api/v1/cron/keep-weasyprint-alive", "schedule": "*/300 * * * *" }
-
+      "path": "/api/v1/cron/sweep",
+      "schedule": "0 3 * * *"
+    }
   ],
   "headers": [
     {
