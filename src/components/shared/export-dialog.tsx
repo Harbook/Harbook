@@ -27,7 +27,12 @@ import { api } from "@/lib/api-client";
 //   Switch,
 // } from "@/components/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import { useExport, type ExportFormat, type ExportOptions, type ExportSource } from "@/hooks/use-export";
+import {
+  useExport,
+  type ExportFormat,
+  type ExportOptions,
+  type ExportSource,
+} from "@/hooks/use-export";
 import { useToast } from "@/hooks/use-toast";
 import { printPdf } from "@/lib/pdf";
 import { FORMAT_NOTES } from "@/lib/epub";
@@ -131,7 +136,10 @@ export function ExportDialog({
 
   const capabilities = useQuery({
     queryKey: ["export", "capabilities"],
-    queryFn: () => api.get<{ capabilities: Capabilities }>("/exports/capabilities").then((data) => data.capabilities),
+    queryFn: () =>
+      api
+        .get<{ capabilities: Capabilities }>("/exports/capabilities")
+        .then((data) => data.capabilities),
     enabled: open,
     staleTime: 60_000,
     retry: false,
@@ -163,7 +171,8 @@ export function ExportDialog({
     try {
       const result = await start({ format, options, force, async: sourceType === "BOOK" });
       if (result.job.status === "COMPLETED") toast.success(t("ready"));
-      else if (result.job.status === "FAILED") toast.error(t("failed"), result.job.error ?? undefined);
+      else if (result.job.status === "FAILED")
+        toast.error(t("failed"), result.job.error ?? undefined);
       else toast.info(t("queued"));
     } catch (error) {
       toast.error(t("failed"), error instanceof Error ? error.message : undefined);
@@ -222,7 +231,10 @@ export function ExportDialog({
                     aria-pressed={active}
                   >
                     <span className="flex items-center gap-2">
-                      <Icon className={cn("h-4 w-4", active ? "ink-text" : "text-muted-foreground")} aria-hidden="true" />
+                      <Icon
+                        className={cn("h-4 w-4", active ? "ink-text" : "text-muted-foreground")}
+                        aria-hidden="true"
+                      />
                       <span className="text-sm font-semibold">{item.key}</span>
                       {notes.reflowable && (
                         <Badge variant="secondary" className="text-[9px]">
@@ -230,7 +242,9 @@ export function ExportDialog({
                         </Badge>
                       )}
                     </span>
-                    <span className="block text-[10px] leading-4 text-muted-foreground">{notes.devices}</span>
+                    <span className="block text-[10px] leading-4 text-muted-foreground">
+                      {notes.devices}
+                    </span>
                   </button>
                 );
               })}
@@ -239,10 +253,15 @@ export function ExportDialog({
             {capabilities.isSuccess && (
               <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/30 px-3 py-2 text-[11px]">
                 <span
-                  className={cn("h-2 w-2 rounded-full", pdfReady ? "bg-[hsl(var(--teal))]" : "bg-[hsl(var(--amber))]")}
+                  className={cn(
+                    "h-2 w-2 rounded-full",
+                    pdfReady ? "bg-[hsl(var(--teal))]" : "bg-[hsl(var(--amber))]",
+                  )}
                   aria-hidden="true"
                 />
-                <span className="font-medium">{pdfReady ? t("engineOnline") : t("engineOffline")}</span>
+                <span className="font-medium">
+                  {pdfReady ? t("engineOnline") : t("engineOffline")}
+                </span>
                 {capabilities.data.pdf.version && (
                   <Badge variant="outline" className="text-[9px]">
                     {capabilities.data.pdf.engine} {capabilities.data.pdf.version}
@@ -264,20 +283,38 @@ export function ExportDialog({
             )}
 
             <div className="flex flex-wrap gap-2">
-              <Button className="flex-1" onClick={() => void generate(false)} loading={starting || busy} disabled={pdfBlocked}>
+              <Button
+                className="flex-1"
+                onClick={() => void generate(false)}
+                loading={starting || busy}
+                disabled={pdfBlocked}
+              >
                 {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
                 {busy ? t("working") : t("generate")}
               </Button>
-              <Button variant="outline" onClick={() => void generate(true)} disabled={pdfBlocked || busy} aria-label={t("regenerate")}>
+              <Button
+                variant="outline"
+                onClick={() => void generate(true)}
+                disabled={pdfBlocked || busy}
+                aria-label={t("regenerate")}
+              >
                 <RefreshCw className="h-4 w-4" aria-hidden="true" />
               </Button>
-              <Button variant="outline" onClick={() => setOptions(DEFAULTS)} disabled={busy} aria-label={t("reset")}>
+              <Button
+                variant="outline"
+                onClick={() => setOptions(DEFAULTS)}
+                disabled={busy}
+                aria-label={t("reset")}
+              >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
 
             {startError && (
-              <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              <p
+                role="alert"
+                className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive"
+              >
                 {startError}
               </p>
             )}
@@ -286,7 +323,15 @@ export function ExportDialog({
               <div className="space-y-3 rounded-xl border bg-muted/30 p-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold">{job.format}</span>
-                  <Badge variant={job.status === "COMPLETED" ? "success" : job.status === "FAILED" ? "destructive" : "warning"}>
+                  <Badge
+                    variant={
+                      job.status === "COMPLETED"
+                        ? "success"
+                        : job.status === "FAILED"
+                          ? "destructive"
+                          : "warning"
+                    }
+                  >
                     {t(`status.${job.status}`)}
                   </Badge>
                 </div>
@@ -303,7 +348,12 @@ export function ExportDialog({
                 {job.status === "FAILED" && (
                   <div className="space-y-2">
                     <p className="text-xs text-destructive">{job.error ?? t("failed")}</p>
-                    <Button size="sm" variant="outline" onClick={() => void retry(job.id)} loading={retrying}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => void retry(job.id)}
+                      loading={retrying}
+                    >
                       <RefreshCw className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                       {tCommon("retry")}
                     </Button>
@@ -312,12 +362,17 @@ export function ExportDialog({
 
                 {job.status === "COMPLETED" && (
                   <div className="space-y-2">
-                    <p className="text-[11px] text-muted-foreground tabular-nums">
+                    <p className="text-[11px] tabular-nums text-muted-foreground">
                       {job.fileSizeBytes ? formatBytes(job.fileSizeBytes) : "—"}
                       {job.completedAt ? ` · ${formatRelativeTime(job.completedAt)}` : ""}
                     </p>
                     <div className="flex flex-wrap gap-2">
-                      <Button size="sm" className="flex-1" onClick={() => void doDownload()} loading={downloading}>
+                      <Button
+                        size="sm"
+                        className="flex-1"
+                        onClick={() => void doDownload()}
+                        loading={downloading}
+                      >
                         <Download className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                         {tCommon("download")}
                       </Button>
@@ -334,7 +389,9 @@ export function ExportDialog({
             )}
 
             <div className="space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("recentExports")}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                {t("recentExports")}
+              </p>
               {historyLoading ? (
                 <p className="text-xs text-muted-foreground">{tCommon("loading")}</p>
               ) : history.length === 0 ? (
@@ -342,18 +399,25 @@ export function ExportDialog({
               ) : (
                 <ul className="max-h-40 space-y-1.5 overflow-y-auto pe-1">
                   {history.map((item) => (
-                    <li key={item.id} className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs">
+                    <li
+                      key={item.id}
+                      className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs"
+                    >
                       <span className="flex min-w-0 items-center gap-2">
                         <Badge variant="outline" className="text-[9px]">
                           {item.format}
                         </Badge>
-                        <span className="truncate text-muted-foreground">{formatRelativeTime(item.createdAt)}</span>
+                        <span className="truncate text-muted-foreground">
+                          {formatRelativeTime(item.createdAt)}
+                        </span>
                       </span>
                       <span className="flex shrink-0 items-center gap-1">
                         {item.status === "COMPLETED" && (
                           <button
                             type="button"
-                            onClick={() => void download(item).catch(() => toast.error(t("failed")))}
+                            onClick={() =>
+                              void download(item).catch(() => toast.error(t("failed")))
+                            }
                             className="rounded p-1 text-primary hover:bg-accent"
                             aria-label={tCommon("download")}
                           >
@@ -377,9 +441,14 @@ export function ExportDialog({
           </div>
 
           <div className="space-y-3 rounded-xl border bg-muted/30 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("typesetting")}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              {t("typesetting")}
+            </p>
 
-            <Select value={options.pageSize} onValueChange={(value) => set("pageSize", value as ExportOptions["pageSize"])}>
+            <Select
+              value={options.pageSize}
+              onValueChange={(value) => set("pageSize", value as ExportOptions["pageSize"])}
+            >
               <SelectTrigger label={t("pageSize")} className="h-9 text-xs">
                 <SelectValue />
               </SelectTrigger>
@@ -392,7 +461,10 @@ export function ExportDialog({
               </SelectContent>
             </Select>
 
-            <Select value={options.fontFamily} onValueChange={(value) => set("fontFamily", value as ExportOptions["fontFamily"])}>
+            <Select
+              value={options.fontFamily}
+              onValueChange={(value) => set("fontFamily", value as ExportOptions["fontFamily"])}
+            >
               <SelectTrigger label={t("typeface")} className="h-9 text-xs">
                 <SelectValue />
               </SelectTrigger>
@@ -403,18 +475,54 @@ export function ExportDialog({
               </SelectContent>
             </Select>
 
-            <Slider label={t("margin")} value={options.marginMm} min={0} max={60} suffix=" mm" onChange={(value) => set("marginMm", value)} />
-            <Slider label={t("fontSize")} value={options.fontSizePt} min={7} max={18} step={0.5} suffix=" pt" onChange={(value) => set("fontSizePt", value)} />
-            <Slider label={t("lineHeight")} value={options.lineHeight} min={1} max={2.4} step={0.05} onChange={(value) => set("lineHeight", value)} />
+            <Slider
+              label={t("margin")}
+              value={options.marginMm}
+              min={0}
+              max={60}
+              suffix=" mm"
+              onChange={(value) => set("marginMm", value)}
+            />
+            <Slider
+              label={t("fontSize")}
+              value={options.fontSizePt}
+              min={7}
+              max={18}
+              step={0.5}
+              suffix=" pt"
+              onChange={(value) => set("fontSizePt", value)}
+            />
+            <Slider
+              label={t("lineHeight")}
+              value={options.lineHeight}
+              min={1}
+              max={2.4}
+              step={0.05}
+              onChange={(value) => set("lineHeight", value)}
+            />
 
             <div className="space-y-2 border-t pt-3">
-              <Switch label={t("toc")} checked={options.includeToc} onCheckedChange={(value) => set("includeToc", value)} />
-              <Switch label={t("chapterBreaks")} checked={options.chapterBreaks} onCheckedChange={(value) => set("chapterBreaks", value)} />
-              <Switch label={t("hyphenate")} checked={options.hyphenate} onCheckedChange={(value) => set("hyphenate", value)} />
+              <Switch
+                label={t("toc")}
+                checked={options.includeToc}
+                onCheckedChange={(value) => set("includeToc", value)}
+              />
+              <Switch
+                label={t("chapterBreaks")}
+                checked={options.chapterBreaks}
+                onCheckedChange={(value) => set("chapterBreaks", value)}
+              />
+              <Switch
+                label={t("hyphenate")}
+                checked={options.hyphenate}
+                onCheckedChange={(value) => set("hyphenate", value)}
+              />
             </div>
 
             <div className="rounded-lg border bg-background/60 p-3">
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{t("preview")}</p>
+              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                {t("preview")}
+              </p>
               <p
                 className={cn(
                   "text-foreground",
@@ -430,8 +538,9 @@ export function ExportDialog({
               >
                 {title}
               </p>
-              <p className="mt-1 text-[10px] text-muted-foreground tabular-nums">
-                {options.pageSize} · {options.marginMm}mm · {options.fontSizePt}pt / {options.lineHeight}
+              <p className="mt-1 text-[10px] tabular-nums text-muted-foreground">
+                {options.pageSize} · {options.marginMm}mm · {options.fontSizePt}pt /{" "}
+                {options.lineHeight}
               </p>
             </div>
           </div>

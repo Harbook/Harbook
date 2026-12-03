@@ -101,6 +101,9 @@ export async function reindexAll(): Promise<{ articles: number; books: number; a
   for (const book of books) await reindexBook(book.id);
   for (const author of authors) await reindexAuthor(author.id);
 
-  logger.info({ articles: articles.length, books: books.length, authors: authors.length }, "Full reindex complete");
+  logger.info(
+    { articles: articles.length, books: books.length, authors: authors.length },
+    "Full reindex complete",
+  );
   return { articles: articles.length, books: books.length, authors: authors.length };
 }

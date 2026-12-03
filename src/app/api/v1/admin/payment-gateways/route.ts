@@ -58,5 +58,9 @@ export const POST = withApi(
     const gateway = await createGateway(input);
     return created({ gateway });
   },
-  { auth: true, permissions: ["admin:finance"], rateLimit: { limit: 30, windowSeconds: 60, name: "admin:gateways:create" } },
+  {
+    auth: true,
+    permissions: ["admin:finance"],
+    rateLimit: { limit: 30, windowSeconds: 60, name: "admin:gateways:create" },
+  },
 );

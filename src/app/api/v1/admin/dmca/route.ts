@@ -34,12 +34,12 @@ export const GET = withApi(
     const query = parseQuery(req, querySchema);
     const { page, pageSize, skip, take } = getPagination(query);
     const where = query.status ? { status: query.status } : {};
-    
+
     const [rows, total] = await Promise.all([
       prisma.dmcaCase.findMany({ where, skip, take, orderBy: { createdAt: "desc" }, select }),
       prisma.dmcaCase.count({ where }),
     ]);
-    
+
     return paginated(rows, paginatedResult(rows, total, page, pageSize).meta);
   },
   { auth: true, permissions: ["admin:dmca"] },

@@ -14,10 +14,22 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useToast } from "@/hooks/use-toast";
 import { formatRelativeTime } from "@/lib/format";
 import { ApiClientError } from "@/lib/api-client";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Pagination } from "@/components/ui/pagination";
 
@@ -35,19 +47,23 @@ export default function EditorDraftsPage() {
   const [pendingDelete, setPendingDelete] = useState<{ id: string; title: string } | null>(null);
   const debouncedSearch = useDebounce(search, 300);
 
-  const { drafts, meta, isLoading, isError, refetch, createDraft, isCreating, deleteDraft } = useDrafts({
-    page,
-    pageSize: 10,
-    q: debouncedSearch.trim() || undefined,
-    sort: "updated",
-  });
+  const { drafts, meta, isLoading, isError, refetch, createDraft, isCreating, deleteDraft } =
+    useDrafts({
+      page,
+      pageSize: 10,
+      q: debouncedSearch.trim() || undefined,
+      sort: "updated",
+    });
 
   const create = async (type: "ARTICLE" | "BOOK") => {
     try {
       const draft = await createDraft({ type, title: t("untitled") });
       router.push(`/editor/${draft.id}`);
     } catch (error) {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     }
   };
 

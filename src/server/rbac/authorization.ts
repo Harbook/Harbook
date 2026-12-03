@@ -23,7 +23,10 @@ export function assertAuthorized(
   message?: string,
 ): void {
   if (!authorize(ctx, required)) {
-    throw new Error(message ?? `Missing required permission: ${Array.isArray(required) ? required.join(", ") : required}`);
+    throw new Error(
+      message ??
+        `Missing required permission: ${Array.isArray(required) ? required.join(", ") : required}`,
+    );
   }
 }
 

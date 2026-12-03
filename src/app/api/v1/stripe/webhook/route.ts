@@ -42,21 +42,27 @@ export async function POST(req: NextRequest): Promise<Response> {
           signature,
           headers: { "stripe-signature": signature },
         });
-        
+
         if (result.processed) {
           processed = true;
           eventId = result.eventId;
           break;
         }
       } catch (error) {
-        logger.warn({ err: error, gatewayKey: gateway.key }, "Gateway webhook processing failed, trying next");
+        logger.warn(
+          { err: error, gatewayKey: gateway.key },
+          "Gateway webhook processing failed, trying next",
+        );
       }
     }
 
     if (!processed) {
       metrics.inc(METRIC_NAMES.WEBHOOK_FAILED, 1, "Failed webhooks");
       return NextResponse.json(
-        { success: false, error: { code: "BAD_REQUEST", message: "No matching Stripe gateway processed the event" } },
+        {
+          success: false,
+          error: { code: "BAD_REQUEST", message: "No matching Stripe gateway processed the event" },
+        },
         { status: 400 },
       );
     }

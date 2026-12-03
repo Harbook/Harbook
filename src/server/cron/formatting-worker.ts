@@ -65,6 +65,9 @@ export async function runFormattingWorker(): Promise<WorkerResult> {
     }
   }
 
-  logger.info({ processed, failed, requeued, recovered: stale.count }, "Formatting worker finished");
+  logger.info(
+    { processed, failed, requeued, recovered: stale.count },
+    "Formatting worker finished",
+  );
   return { processed, failed, requeued, recovered: stale.count };
 }
