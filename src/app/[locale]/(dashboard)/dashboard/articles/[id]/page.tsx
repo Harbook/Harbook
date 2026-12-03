@@ -102,21 +102,21 @@ export default function ArticleDetailPage() {
                       <FileText className="h-3 w-3" aria-hidden="true" />
                       {tCommon("articles")}
                     </Badge>
-                    <Badge variant={statusVariant as "success" | "secondary" | "destructive" | "warning"}>
+                    <Badge
+                      variant={statusVariant as "success" | "secondary" | "destructive" | "warning"}
+                    >
                       {data.status}
                     </Badge>
                     <Badge variant="secondary">{accessLabel}</Badge>
-                    {data.category && (
-                      <Badge variant="outline">{data.category.name}</Badge>
-                    )}
+                    {data.category && <Badge variant="outline">{data.category.name}</Badge>}
                   </div>
                   <h1 className="text-balance text-2xl font-bold tracking-tight sm:text-3xl">
                     {data.title}
                   </h1>
                   <p className="text-xs text-muted-foreground">
                     {formatDate(data.publishedAt ?? data.createdAt, locale)} ·{" "}
-                    {formatCompact(data.wordCount, locale)} {t("words")} ·{" "}
-                    {data.readingMinutes} {t("minRead")}
+                    {formatCompact(data.wordCount, locale)} {t("words")} · {data.readingMinutes}{" "}
+                    {t("minRead")}
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-2">

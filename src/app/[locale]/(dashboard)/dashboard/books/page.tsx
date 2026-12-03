@@ -3,7 +3,16 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { BookOpen, Download, Eye, Layers, MoreHorizontal, Search, Send, Trash2 } from "lucide-react";
+import {
+  BookOpen,
+  Download,
+  Eye,
+  Layers,
+  MoreHorizontal,
+  Search,
+  Send,
+  Trash2,
+} from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
 // import {
@@ -33,9 +42,21 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { formatCompact, formatCurrency, formatRelativeTime } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown";
 import { Pagination } from "@/components/ui/pagination";
 
 interface BookRow {
@@ -86,7 +107,8 @@ export default function MyBooksPage() {
     toast.error(tErrors("generic"), error instanceof ApiClientError ? error.message : undefined);
 
   const publish = useMutation({
-    mutationFn: (id: string) => api.post("/publishing/publish", { targetType: "BOOK", targetId: id }),
+    mutationFn: (id: string) =>
+      api.post("/publishing/publish", { targetType: "BOOK", targetId: id }),
     onSuccess: () => {
       toast.success(t("published"));
       void invalidate();
@@ -95,7 +117,8 @@ export default function MyBooksPage() {
   });
 
   const unpublish = useMutation({
-    mutationFn: (id: string) => api.post("/publishing/unpublish", { targetType: "BOOK", targetId: id }),
+    mutationFn: (id: string) =>
+      api.post("/publishing/unpublish", { targetType: "BOOK", targetId: id }),
     onSuccess: () => {
       toast.success(t("unpublished"));
       void invalidate();
@@ -119,7 +142,10 @@ export default function MyBooksPage() {
         title={t("books")}
         description={t("booksDesc")}
         actions={
-          <Link href="/chapters" className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground">
+          <Link
+            href="/chapters"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
+          >
             <Layers className="h-4 w-4" aria-hidden="true" />
             {t("manageChapters")}
           </Link>
@@ -141,7 +167,10 @@ export default function MyBooksPage() {
           </Button>
         ))}
         <div className="relative ms-auto min-w-[220px] flex-1 sm:max-w-xs">
-          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Search
+            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
           <Input
             value={search}
             onChange={(event) => {
@@ -186,7 +215,10 @@ export default function MyBooksPage() {
               {data!.items.map((book) => (
                 <TableRow key={book.id}>
                   <TableCell>
-                    <Link href={`/books/${book.slug}`} className="block truncate font-medium hover:text-primary">
+                    <Link
+                      href={`/books/${book.slug}`}
+                      className="block truncate font-medium hover:text-primary"
+                    >
                       {book.title}
                     </Link>
                     <p className="text-[11px] text-muted-foreground">
@@ -194,7 +226,15 @@ export default function MyBooksPage() {
                     </p>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={book.status === "PUBLISHED" ? "success" : book.status === "ARCHIVED" ? "destructive" : "secondary"}>
+                    <Badge
+                      variant={
+                        book.status === "PUBLISHED"
+                          ? "success"
+                          : book.status === "ARCHIVED"
+                            ? "destructive"
+                            : "secondary"
+                      }
+                    >
                       {book.status}
                     </Badge>
                   </TableCell>
@@ -210,11 +250,18 @@ export default function MyBooksPage() {
                       </span>
                     )}
                   </TableCell>
-                  <TableCell className="text-end tabular-nums">{formatCompact(book.viewCount, locale)}</TableCell>
+                  <TableCell className="text-end tabular-nums">
+                    {formatCompact(book.viewCount, locale)}
+                  </TableCell>
                   <TableCell className="text-end">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={tCommon("actions")}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          aria-label={tCommon("actions")}
+                        >
                           <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -246,7 +293,10 @@ export default function MyBooksPage() {
                           <Download className="me-2 h-4 w-4" aria-hidden="true" />
                           {t("export")}
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive" onClick={() => setArchiveTarget(book)}>
+                        <DropdownMenuItem
+                          className="text-destructive"
+                          onClick={() => setArchiveTarget(book)}
+                        >
                           <Trash2 className="me-2 h-4 w-4" aria-hidden="true" />
                           {t("archive")}
                         </DropdownMenuItem>
@@ -257,7 +307,13 @@ export default function MyBooksPage() {
               ))}
             </TableBody>
           </Table>
-          {data!.meta.totalPages > 1 && <Pagination page={data!.meta.page} totalPages={data!.meta.totalPages} onPageChange={setPage} />}
+          {data!.meta.totalPages > 1 && (
+            <Pagination
+              page={data!.meta.page}
+              totalPages={data!.meta.totalPages}
+              onPageChange={setPage}
+            />
+          )}
         </>
       )}
 

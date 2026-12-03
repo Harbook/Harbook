@@ -47,10 +47,7 @@ export async function traceStep<T>(
   // so we pass it directly — no cast needed.
   const runWithSentry = async (): Promise<T> => {
     if (!SENTRY_ENABLED) return fn(child);
-    return Sentry.startSpan(
-      { name: operation, op: "custom", attributes },
-      async () => fn(child),
-    );
+    return Sentry.startSpan({ name: operation, op: "custom", attributes }, async () => fn(child));
   };
 
   try {

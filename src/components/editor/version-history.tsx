@@ -58,14 +58,20 @@ export function VersionHistory({ draftId, open, onOpenChange, onRestore }: Versi
         ) : (
           <ul className="max-h-[60dvh] space-y-2 overflow-y-auto pe-1">
             {versions.data!.items.map((version) => (
-              <li key={version.id} className="flex items-center justify-between gap-3 rounded-lg border p-3">
+              <li
+                key={version.id}
+                className="flex items-center justify-between gap-3 rounded-lg border p-3"
+              >
                 <div className="min-w-0 space-y-0.5">
                   <p className="text-sm font-medium">
                     v{version.version}
-                    {version.note && <span className="ms-2 font-normal text-muted-foreground">{version.note}</span>}
+                    {version.note && (
+                      <span className="ms-2 font-normal text-muted-foreground">{version.note}</span>
+                    )}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {formatDate(version.createdAt, locale)} · {formatRelativeTime(version.createdAt, locale)} ·{" "}
+                    {formatDate(version.createdAt, locale)} ·{" "}
+                    {formatRelativeTime(version.createdAt, locale)} ·{" "}
                     {tCommon("words", { count: version.wordCount })}
                   </p>
                 </div>

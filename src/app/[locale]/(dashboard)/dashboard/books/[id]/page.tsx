@@ -104,14 +104,10 @@ export default function BookDetailPage() {
             <div className="relative h-40 w-full">
               {data.coverImageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={data.coverImageUrl}
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
+                <img src={data.coverImageUrl} alt="" className="h-full w-full object-cover" />
               ) : (
                 <div className="aurora flex h-full w-full items-center justify-center">
-                  <BookOpen className="h-12 w-12 ink-text" aria-hidden="true" />
+                  <BookOpen className="ink-text h-12 w-12" aria-hidden="true" />
                 </div>
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-[hsl(var(--scrim)/0.8)] to-transparent" />
@@ -121,7 +117,9 @@ export default function BookDetailPage() {
                     <BookOpen className="h-3 w-3" aria-hidden="true" />
                     {tCommon("books")}
                   </Badge>
-                  <Badge variant={statusVariant as "success" | "secondary" | "destructive" | "warning"}>
+                  <Badge
+                    variant={statusVariant as "success" | "secondary" | "destructive" | "warning"}
+                  >
                     {data.status}
                   </Badge>
                   <Badge variant="secondary">{accessLabel}</Badge>
@@ -154,7 +152,7 @@ export default function BookDetailPage() {
                       style={{ width: `${chapterProgress}%` }}
                     />
                   </div>
-                  <p className="text-[11px] text-muted-foreground tabular-nums">
+                  <p className="text-[11px] tabular-nums text-muted-foreground">
                     {chapterProgress}% {t("chapterProgress")}
                   </p>
                 </div>

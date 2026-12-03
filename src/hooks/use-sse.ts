@@ -103,7 +103,8 @@ export function useSSE(options: UseSSEOptions = {}): UseSSEResult {
     source.addEventListener("error", () => {
       // EventSource auto-reconnects; we only step in when readyState is CLOSED.
       if (source.readyState === EventSource.CLOSED) {
-        const delay = RECONNECT_DELAYS[Math.min(reconnectAttempt.current, RECONNECT_DELAYS.length - 1)]!;
+        const delay =
+          RECONNECT_DELAYS[Math.min(reconnectAttempt.current, RECONNECT_DELAYS.length - 1)]!;
         reconnectAttempt.current += 1;
         reconnectTimer.current = setTimeout(() => connect(), delay);
       }

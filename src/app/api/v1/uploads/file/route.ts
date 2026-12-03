@@ -15,7 +15,8 @@ export const POST = withApi(
   async (req: NextRequest, { auth }) => {
     const form = await req.formData();
     const file = form.get("file");
-    if (!(file instanceof File)) throw badRequest("Attach a document in the 'file' field.", { field: "file" });
+    if (!(file instanceof File))
+      throw badRequest("Attach a document in the 'file' field.", { field: "file" });
 
     const validated = await readFile(file);
 

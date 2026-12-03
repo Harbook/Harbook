@@ -50,7 +50,10 @@ export default function AdminPayoutsPage() {
 
   const [status, setStatus] = useState<string | undefined>("REQUESTED");
   const [page, setPage] = useState(1);
-  const [actionTarget, setActionTarget] = useState<{ id: string; kind: "approve" | "reject" } | null>(null);
+  const [actionTarget, setActionTarget] = useState<{
+    id: string;
+    kind: "approve" | "reject";
+  } | null>(null);
   const [note, setNote] = useState("");
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -71,7 +74,10 @@ export default function AdminPayoutsPage() {
     await queryClient.invalidateQueries({ queryKey: ["admin", "payouts"] });
   };
 
-  const statusColor: Record<string, "default" | "secondary" | "warning" | "success" | "destructive"> = {
+  const statusColor: Record<
+    string,
+    "default" | "secondary" | "warning" | "success" | "destructive"
+  > = {
     REQUESTED: "warning",
     APPROVED: "default",
     PROCESSING: "secondary",
@@ -121,19 +127,31 @@ export default function AdminPayoutsPage() {
                 <TableRow key={payout.id}>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <Avatar src={payout.user.avatarUrl} name={payout.user.name ?? payout.user.username} size="sm" />
+                      <Avatar
+                        src={payout.user.avatarUrl}
+                        name={payout.user.name ?? payout.user.username}
+                        size="sm"
+                      />
                       <div>
                         <p className="font-medium">{payout.user.name ?? payout.user.username}</p>
                         <p className="text-xs text-muted-foreground">@{payout.user.username}</p>
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="tabular-nums">{formatCurrency(payout.amountCents, payout.currencyCode, locale)}</TableCell>
-                  <TableCell>
-                    <Badge variant={statusColor[payout.status] ?? "secondary"}>{payout.status}</Badge>
-                    {payout.failureReason && <p className="mt-1 text-xs text-destructive">{payout.failureReason}</p>}
+                  <TableCell className="tabular-nums">
+                    {formatCurrency(payout.amountCents, payout.currencyCode, locale)}
                   </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">{formatDate(payout.requestedAt, locale)}</TableCell>
+                  <TableCell>
+                    <Badge variant={statusColor[payout.status] ?? "secondary"}>
+                      {payout.status}
+                    </Badge>
+                    {payout.failureReason && (
+                      <p className="mt-1 text-xs text-destructive">{payout.failureReason}</p>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {formatDate(payout.requestedAt, locale)}
+                  </TableCell>
                   <TableCell className="text-end">
                     {payout.status === "REQUESTED" && (
                       <div className="flex justify-end gap-2">
@@ -144,7 +162,10 @@ export default function AdminPayoutsPage() {
                         >
                           {t("reject")}
                         </Button>
-                        <Button size="sm" onClick={() => setActionTarget({ id: payout.id, kind: "approve" })}>
+                        <Button
+                          size="sm"
+                          onClick={() => setActionTarget({ id: payout.id, kind: "approve" })}
+                        >
                           {t("approve")}
                         </Button>
                       </div>
@@ -155,7 +176,13 @@ export default function AdminPayoutsPage() {
             </TableBody>
           </Table>
 
-          {data?.meta && <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPageChange={setPage} />}
+          {data?.meta && (
+            <Pagination
+              page={data.meta.page}
+              totalPages={data.meta.totalPages}
+              onPageChange={setPage}
+            />
+          )}
         </>
       )}
 
@@ -171,10 +198,14 @@ export default function AdminPayoutsPage() {
             rows={3}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder={actionTarget?.kind === "approve" ? t("approveNoteHint") : t("rejectNoteHint")}
+            placeholder={
+              actionTarget?.kind === "approve" ? t("approveNoteHint") : t("rejectNoteHint")
+            }
           />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setActionTarget(null)}>{tCommon.cancel}</Button>
+            <Button variant="outline" onClick={() => setActionTarget(null)}>
+              {tCommon.cancel}
+            </Button>
             <Button
               variant={actionTarget?.kind === "reject" ? "destructive" : "default"}
               onClick={submit}

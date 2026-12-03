@@ -1,7 +1,12 @@
 import JSZip from "jszip";
 import { createHash, randomUUID } from "node:crypto";
 import { createLogger } from "@/server/core/logger";
-import { buildStylesheet, escapeHtml, type ExportDocument, type RenderOptions } from "@/server/formatting/renderer.service";
+import {
+  buildStylesheet,
+  escapeHtml,
+  type ExportDocument,
+  type RenderOptions,
+} from "@/server/formatting/renderer.service";
 
 const logger = createLogger("formatting:epub");
 
@@ -18,7 +23,13 @@ export interface EpubResult {
   hasCover: boolean;
 }
 
-function xhtml(title: string, language: string, dir: "ltr" | "rtl", body: string, cssHref = "styles/book.css"): string {
+function xhtml(
+  title: string,
+  language: string,
+  dir: "ltr" | "rtl",
+  body: string,
+  cssHref = "styles/book.css",
+): string {
   return `<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${escapeHtml(language)}" xml:lang="${escapeHtml(language)}" dir="${dir}">
@@ -33,7 +44,9 @@ ${body}
 </html>`;
 }
 
-async function fetchCover(url: string): Promise<{ data: Buffer; mediaType: string; extension: string } | null> {
+async function fetchCover(
+  url: string,
+): Promise<{ data: Buffer; mediaType: string; extension: string } | null> {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20_000);
@@ -48,7 +61,13 @@ async function fetchCover(url: string): Promise<{ data: Buffer; mediaType: strin
     if (data.byteLength > 8 * 1024 * 1024) return null;
 
     const extension =
-      mediaType === "image/png" ? "png" : mediaType === "image/webp" ? "webp" : mediaType === "image/gif" ? "gif" : "jpg";
+      mediaType === "image/png"
+        ? "png"
+        : mediaType === "image/webp"
+          ? "webp"
+          : mediaType === "image/gif"
+            ? "gif"
+            : "jpg";
     return { data, mediaType, extension };
   } catch (error) {
     logger.warn({ err: error }, "Cover fetch failed — exporting without cover art");
@@ -56,7 +75,10 @@ async function fetchCover(url: string): Promise<{ data: Buffer; mediaType: strin
   }
 }
 
-export async function renderEpub(document: ExportDocument, options: RenderOptions = {}): Promise<EpubResult> {
+export async function renderEpub(
+  document: ExportDocument,
+  options: RenderOptions = {},
+): Promise<EpubResult> {
   const zip = new JSZip();
   const uid = `urn:uuid:${randomUUID()}`;
   const dir: "ltr" | "rtl" = /^(ar|he|fa|ur)/i.test(document.language) ? "rtl" : "ltr";
@@ -92,7 +114,10 @@ export async function renderEpub(document: ExportDocument, options: RenderOption
   <p class="cover-author">${escapeHtml(document.author)}</p>
   <p class="meta">${document.totalWords.toLocaleString("en")} words · ${document.readingMinutes} min</p>
 </section>`;
-  zip.file("OEBPS/text/title.xhtml", xhtml(document.title, document.language, dir, titleBody, "../styles/book.css"));
+  zip.file(
+    "OEBPS/text/title.xhtml",
+    xhtml(document.title, document.language, dir, titleBody, "../styles/book.css"),
+  );
 
   // 5. Chapters.
   document.chapters.forEach((chapter, index) => {
@@ -108,13 +133,46 @@ export async function renderEpub(document: ExportDocument, options: RenderOption
   });
 
   // 6. EPUB 3 navigation document — labels follow the book's language.
-  const TOC_LABELS: Record<string, { toc: string; titlePage: string; startReading: string; landmarks: string }> = {
-    ar: { toc: "المحتويات", titlePage: "صفحة العنوان", startReading: "بداية المحتوى", landmarks: "المعالم" },
-    en: { toc: "Contents", titlePage: "Title page", startReading: "Start of content", landmarks: "Landmarks" },
-    fr: { toc: "Table des matières", titlePage: "Page de titre", startReading: "Début du contenu", landmarks: "Repères" },
-    de: { toc: "Inhalt", titlePage: "Titelseite", startReading: "Beginn des Inhalts", landmarks: "Marken" },
-    es: { toc: "Índice", titlePage: "Portada", startReading: "Inicio del contenido", landmarks: "Puntos de referencia" },
-    tr: { toc: "İçindekiler", titlePage: "Başlık sayfası", startReading: "İçeriğin başlangıcı", landmarks: "Yer işaretleri" },
+  const TOC_LABELS: Record<
+    string,
+    { toc: string; titlePage: string; startReading: string; landmarks: string }
+  > = {
+    ar: {
+      toc: "المحتويات",
+      titlePage: "صفحة العنوان",
+      startReading: "بداية المحتوى",
+      landmarks: "المعالم",
+    },
+    en: {
+      toc: "Contents",
+      titlePage: "Title page",
+      startReading: "Start of content",
+      landmarks: "Landmarks",
+    },
+    fr: {
+      toc: "Table des matières",
+      titlePage: "Page de titre",
+      startReading: "Début du contenu",
+      landmarks: "Repères",
+    },
+    de: {
+      toc: "Inhalt",
+      titlePage: "Titelseite",
+      startReading: "Beginn des Inhalts",
+      landmarks: "Marken",
+    },
+    es: {
+      toc: "Índice",
+      titlePage: "Portada",
+      startReading: "Inicio del contenido",
+      landmarks: "Puntos de referencia",
+    },
+    tr: {
+      toc: "İçindekiler",
+      titlePage: "Başlık sayfası",
+      startReading: "İçeriğin başlangıcı",
+      landmarks: "Yer işaretleri",
+    },
   };
 
   const labels = TOC_LABELS[document.language.toLowerCase()] ?? TOC_LABELS.en;
@@ -171,7 +229,10 @@ export async function renderEpub(document: ExportDocument, options: RenderOption
     ...document.chapters.map((_chapter, index) => `<itemref idref="ch${index + 1}"/>`),
   ].join("\n    ");
 
-  const identifierDigest = createHash("sha1").update(`${document.title}|${document.author}|${modified}`).digest("hex").slice(0, 12);
+  const identifierDigest = createHash("sha1")
+    .update(`${document.title}|${document.author}|${modified}`)
+    .digest("hex")
+    .slice(0, 12);
 
   zip.file(
     "OEBPS/content.opf",
