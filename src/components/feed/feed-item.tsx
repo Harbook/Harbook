@@ -69,30 +69,27 @@ export function FeedItem({ item, onLike, onShare, onComment }: FeedItemProps) {
               <p className="text-xs uppercase tracking-wider text-muted-foreground">
                 {item.article ? tCommon("articles") : tCommon("books")}
               </p>
-              <p className="mt-1 font-medium">
-                {item.article?.title ?? item.book?.title}
-              </p>
+              <p className="mt-1 font-medium">{item.article?.title ?? item.book?.title}</p>
             </div>
           </Link>
         )}
       </div>
 
       {/* Actions */}
-      <div className="flex items-center gap-4 border-t pt-3 ps-12 text-sm">
+      <div className="flex items-center gap-4 border-t ps-12 pt-3 text-sm">
         <button
           type="button"
           onClick={() => onLike?.(item.id)}
           disabled={!onLike}
           className={cn(
             "inline-flex items-center gap-1.5 transition-colors",
-            item.viewerLiked ? "text-[hsl(var(--vermillion))]" : "text-muted-foreground hover:text-foreground",
+            item.viewerLiked
+              ? "text-[hsl(var(--vermillion))]"
+              : "text-muted-foreground hover:text-foreground",
             !onLike && "cursor-not-allowed opacity-50",
           )}
         >
-          <Heart
-            className={cn("h-4 w-4", item.viewerLiked && "fill-current")}
-            aria-hidden="true"
-          />
+          <Heart className={cn("h-4 w-4", item.viewerLiked && "fill-current")} aria-hidden="true" />
           <span className="tabular-nums">{formatCompact(item.likeCount, locale)}</span>
         </button>
 

@@ -16,7 +16,17 @@ import { Textarea } from "../ui/textarea";
 
 type ReportTarget = "ARTICLE" | "BOOK" | "CHAPTER" | "POST" | "COMMENT" | "USER" | "PRODUCT";
 
-const REASONS = ["spam", "harassment", "hate", "sexual", "violence", "misinformation", "copyright", "impersonation", "other"] as const;
+const REASONS = [
+  "spam",
+  "harassment",
+  "hate",
+  "sexual",
+  "violence",
+  "misinformation",
+  "copyright",
+  "impersonation",
+  "other",
+] as const;
 type Reason = (typeof REASONS)[number];
 
 export interface ReportDialogProps {
@@ -68,7 +78,10 @@ export function ReportDialog({
       <button
         type="button"
         onClick={() => toast.info(t("loginRequired"))}
-        className={cn("inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground", triggerClassName)}
+        className={cn(
+          "inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground",
+          triggerClassName,
+        )}
       >
         <Flag className="h-3.5 w-3.5" aria-hidden="true" />
         {tCommon("report")}
@@ -81,7 +94,7 @@ export function ReportDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Flag className="h-4 w-4 vermillion-text" aria-hidden="true" />
+            <Flag className="vermillion-text h-4 w-4" aria-hidden="true" />
             {t("title")}
           </DialogTitle>
           <DialogDescription>{targetLabel ?? t("subtitle")}</DialogDescription>
@@ -90,10 +103,12 @@ export function ReportDialog({
         {sent ? (
           <div className="space-y-4 py-6 text-center">
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[hsl(var(--teal)/0.16)]">
-              <ShieldCheck className="h-6 w-6 teal-text" aria-hidden="true" />
+              <ShieldCheck className="teal-text h-6 w-6" aria-hidden="true" />
             </span>
             <p className="text-sm font-semibold">{t("receivedTitle")}</p>
-            <p className="mx-auto max-w-xs text-xs leading-6 text-muted-foreground">{t("receivedBody")}</p>
+            <p className="mx-auto max-w-xs text-xs leading-6 text-muted-foreground">
+              {t("receivedBody")}
+            </p>
             <Button variant="outline" size="sm" onClick={() => close(false)}>
               {tCommon("close")}
             </Button>
@@ -132,7 +147,11 @@ export function ReportDialog({
               <Button variant="outline" onClick={() => close(false)} disabled={submit.isPending}>
                 {tCommon("cancel")}
               </Button>
-              <Button variant="destructive" onClick={() => submit.mutate()} loading={submit.isPending}>
+              <Button
+                variant="destructive"
+                onClick={() => submit.mutate()}
+                loading={submit.isPending}
+              >
                 {t("submit")}
               </Button>
             </div>

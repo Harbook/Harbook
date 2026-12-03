@@ -23,11 +23,7 @@ export async function generateMetadata({
   return { title: t("title"), robots: { index: false, follow: false } };
 }
 
-export default async function MyProfilePage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function MyProfilePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
@@ -50,8 +46,16 @@ export default async function MyProfilePage({
   const tCommon = await getTranslations("common");
 
   const stats = [
-    { icon: FileText, label: t("publishedArticles", { count: profile.stats.articles }), value: profile.stats.articles },
-    { icon: BookOpen, label: t("publishedBooks", { count: profile.stats.books }), value: profile.stats.books },
+    {
+      icon: FileText,
+      label: t("publishedArticles", { count: profile.stats.articles }),
+      value: profile.stats.articles,
+    },
+    {
+      icon: BookOpen,
+      label: t("publishedBooks", { count: profile.stats.books }),
+      value: profile.stats.books,
+    },
     { icon: Users, label: tCommon("followers"), value: profile.stats.followers },
   ];
 
@@ -60,7 +64,12 @@ export default async function MyProfilePage({
       <Card className="overflow-hidden">
         <div className="h-28 bg-gradient-to-r from-primary/25 via-primary/10 to-transparent" />
         <CardContent className="-mt-12 space-y-4 pb-6">
-          <Avatar src={me.avatarUrl} name={me.name ?? me.username} size="xl" className="ring-4 ring-card" />
+          <Avatar
+            src={me.avatarUrl}
+            name={me.name ?? me.username}
+            size="xl"
+            className="ring-4 ring-card"
+          />
 
           <div className="space-y-1">
             <h1 className="text-2xl font-semibold tracking-tight">{me.name ?? me.username}</h1>

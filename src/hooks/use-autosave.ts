@@ -34,7 +34,15 @@ export interface UseAutosaveResult {
 }
 
 export function useAutosave(options: UseAutosaveOptions): UseAutosaveResult {
-  const { draftId, content, title, updatedAt, enabled = true, delay = AUTOSAVE_DEBOUNCE_MS, onSaved } = options;
+  const {
+    draftId,
+    content,
+    title,
+    updatedAt,
+    enabled = true,
+    delay = AUTOSAVE_DEBOUNCE_MS,
+    onSaved,
+  } = options;
 
   const [status, setStatus] = useState<AutosaveStatus>("idle");
   const [wordCount, setWordCount] = useState<number | null>(null);
@@ -65,7 +73,7 @@ export function useAutosave(options: UseAutosaveOptions): UseAutosaveResult {
 
   const persist = useCallback(async () => {
     if (!draftId || saving.current) return;
-    
+
     // BULLETPROOF FIX: Do not attempt to save if content is undefined or null
     if (!payload.current.content) return;
 
@@ -75,7 +83,10 @@ export function useAutosave(options: UseAutosaveOptions): UseAutosaveResult {
 
     try {
       // Ensure we always send a valid Tiptap document structure
-      const safeContent = payload.current.content ?? { type: "doc", content: [{ type: "paragraph" }] };
+      const safeContent = payload.current.content ?? {
+        type: "doc",
+        content: [{ type: "paragraph" }],
+      };
 
       const result = await api.patch<AutosaveResponse>(
         `/documents/${draftId}`,
@@ -86,7 +97,7 @@ export function useAutosave(options: UseAutosaveOptions): UseAutosaveResult {
         },
         { timeoutMs: 20_000 },
       );
-      
+
       version.current = result.updatedAt;
       setWordCount(result.wordCount);
       setLastSavedAt(result.savedAt);

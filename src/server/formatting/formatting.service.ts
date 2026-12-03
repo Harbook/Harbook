@@ -9,7 +9,12 @@ import { buildExportDocument, type RenderOptions } from "@/server/formatting/ren
 import { renderPdf } from "@/server/formatting/pdf.service";
 import { renderEpub } from "@/server/formatting/epub.service";
 import { renderDocx } from "@/server/formatting/docx.service";
-import { formattingRepository, mapFormattingJob, MAX_ATTEMPTS, type FormattingJobView } from "@/server/formatting/formatting.repository";
+import {
+  formattingRepository,
+  mapFormattingJob,
+  MAX_ATTEMPTS,
+  type FormattingJobView,
+} from "@/server/formatting/formatting.repository";
 
 const logger = createLogger("formatting:service");
 
@@ -81,11 +86,17 @@ export async function createJob(userId: string, input: CreateJobInput): Promise<
     options: { ...options, optionsHash },
   });
 
-  logger.info({ jobId: job.id, format: input.format, sourceType: input.sourceType }, "Export queued");
+  logger.info(
+    { jobId: job.id, format: input.format, sourceType: input.sourceType },
+    "Export queued",
+  );
   return mapFormattingJob(job);
 }
 
-export async function getJob(userId: string, id: string): Promise<FormattingJobView & { downloadUrl: string | null }> {
+export async function getJob(
+  userId: string,
+  id: string,
+): Promise<FormattingJobView & { downloadUrl: string | null }> {
   const job = await formattingRepository.findById(id);
   if (!job) throw notFound("Export job not found");
   if (job.userId !== userId) throw forbidden();
@@ -93,7 +104,10 @@ export async function getJob(userId: string, id: string): Promise<FormattingJobV
   let downloadUrl: string | null = job.fileUrl;
   if (job.status === "COMPLETED" && job.fileUrl && job.fileUrl.includes(".s3.")) {
     try {
-      const assetKey = job.options && typeof job.options === "object" ? (job.options as Record<string, unknown>).assetKey : null;
+      const assetKey =
+        job.options && typeof job.options === "object"
+          ? (job.options as Record<string, unknown>).assetKey
+          : null;
       if (typeof assetKey === "string") {
         const signed = await signedDownloadUrl(assetKey, { expiresInSeconds: 3600 });
         downloadUrl = signed.url;
@@ -106,7 +120,10 @@ export async function getJob(userId: string, id: string): Promise<FormattingJobV
   return { ...mapFormattingJob(job), downloadUrl };
 }
 
-export async function listJobs(userId: string, query: Parameters<typeof formattingRepository.list>[1]) {
+export async function listJobs(
+  userId: string,
+  query: Parameters<typeof formattingRepository.list>[1],
+) {
   return formattingRepository.list(userId, query);
 }
 
@@ -173,7 +190,13 @@ export async function processJob(jobId: string): Promise<FormattingJobView> {
     });
 
     logger.info(
-      { jobId: job.id, format: job.format, engine, bytes: buffer.byteLength, ms: Date.now() - started },
+      {
+        jobId: job.id,
+        format: job.format,
+        engine,
+        bytes: buffer.byteLength,
+        ms: Date.now() - started,
+      },
       "Export completed",
     );
 
@@ -181,7 +204,8 @@ export async function processJob(jobId: string): Promise<FormattingJobView> {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const attempts = job.attempts + 1;
-    const requeue = attempts < MAX_ATTEMPTS && !message.toLowerCase().includes("only export your own");
+    const requeue =
+      attempts < MAX_ATTEMPTS && !message.toLowerCase().includes("only export your own");
     await formattingRepository.markFailed(job.id, message, requeue);
     logger.warn({ jobId: job.id, attempts, requeue, err: error }, "Export failed");
     throw error;
@@ -192,7 +216,10 @@ export async function processJob(jobId: string): Promise<FormattingJobView> {
  * Runs a job immediately so the writer gets a file in one request on small
  * documents; the queue remains the path for heavy books and cron retries.
  */
-export async function createAndRunJob(userId: string, input: CreateJobInput): Promise<FormattingJobView> {
+export async function createAndRunJob(
+  userId: string,
+  input: CreateJobInput,
+): Promise<FormattingJobView> {
   const job = await createJob(userId, input);
   if (job.status === "COMPLETED") return job;
   try {

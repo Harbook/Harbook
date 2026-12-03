@@ -66,9 +66,7 @@ export function StripeProvider({ publishableKey, children }: StripeProviderProps
   }, [publishableKey]);
 
   return (
-    <StripeContext.Provider value={{ stripe, loading, error }}>
-      {children}
-    </StripeContext.Provider>
+    <StripeContext.Provider value={{ stripe, loading, error }}>{children}</StripeContext.Provider>
   );
 }
 
