@@ -171,7 +171,7 @@ export async function renderEpub(document: ExportDocument, options: RenderOption
     ...document.chapters.map((_chapter, index) => `<itemref idref="ch${index + 1}"/>`),
   ].join("\n    ");
 
-  const identifierDigest = createHash("sha1").update(`${document.title}|${document.author}|${modified}`).digest("hex").slice(0, 12);
+  const identifierDigest = createHash("sha256").update(`${document.title}|${document.author}|${modified}`).digest("hex").slice(0, 12);
 
   zip.file(
     "OEBPS/content.opf",

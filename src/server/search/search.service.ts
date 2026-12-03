@@ -270,7 +270,7 @@ async function searchProducts(q: string, query: PaginationQuery): Promise<Search
 
 export async function search(
   input: SearchQuery,
-  viewerId: string | null,
+  // viewerId: string | null,
 ): Promise<SearchResponse> {
   const scope = input.scope ?? "all";
   const baseQuery = { page: input.page ?? 1, pageSize: input.pageSize ?? 12 };

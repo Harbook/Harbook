@@ -1,8 +1,8 @@
 import { prisma } from "@/server/database/prisma";
-import { createLogger } from "@/server/core/logger";
+// import { createLogger } from "@/server/core/logger";
 import type { NotificationRecord } from "./notification.service";
 
-const logger = createLogger("sse-service");
+// const logger = createLogger("sse-service");
 
 export interface SSEMessage<T = unknown> {
   event: string;

@@ -5,7 +5,7 @@ import { getPagination, paginatedResult } from "@/server/core/pagination";
 import { hasPermission } from "@/config/permissions";
 import { encryptCredentials, decryptCredentials, redactCredential } from "@/server/payments/credentials.crypto";
 import { ADAPTER_REGISTRY, getAdapter } from "@/server/payments/gateway-registry";
-import { invalidatePlatformSettingsCache } from "@/server/payments/settings.service";
+import { invalidatePlatformSettingsCache, updatePlatformSettings } from "@/server/payments/settings.service";
 import type { Paginated, PaginationQuery } from "@/types/api.types";
 
 export interface GatewaySummary {
@@ -341,6 +341,27 @@ export async function deleteGateway(id: string): Promise<void> {
 }
 
 /**
+ * Set a gateway as the default for checkout.
+ * This updates the platform settings and invalidates the cache immediately.
+ */
+export async function setDefaultGateway(
+  gatewayKey: string,
+  actor: { id: string; username: string }
+): Promise<void> {
+  const gateway = await prisma.paymentGateway.findUnique({ where: { key: gatewayKey } });
+  if (!gateway) throw notFound("Gateway not found");
+  if (!gateway.isEnabled) {
+    throw badRequest("Cannot set a disabled gateway as default");
+  }
+  if (!gateway.credentialsEncrypted) {
+    throw badRequest("Gateway must have credentials configured before being set as default");
+  }
+
+  await updatePlatformSettings({ defaultGatewayKey: gatewayKey }, actor);
+  invalidatePlatformSettingsCache(); // ✅ الاستخدام الصحيح هنا
+}
+
+/**
  * Resolve a gateway row for checkout. Throws when checkout is disabled or
  * the selected gateway is not ready.
  */
@@ -395,6 +416,3 @@ export async function listGatewaysPaginated(
       : null;
   return paginatedResult(rows.map((row) => summarize(row, defaultKey)), total, page, pageSize);
 }
-
-export { ADAPTER_REGISTRY };
-export { listAdapters } from "@/server/payments/gateway-registry";

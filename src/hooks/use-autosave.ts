@@ -55,7 +55,6 @@ export function useAutosave(options: UseAutosaveOptions): UseAutosaveResult {
     version.current = updatedAt;
   }, [updatedAt]);
 
-  // Reset the dirty baseline whenever the target draft changes.
   useEffect(() => {
     initialized.current = false;
     setStatus("idle");
@@ -66,20 +65,28 @@ export function useAutosave(options: UseAutosaveOptions): UseAutosaveResult {
 
   const persist = useCallback(async () => {
     if (!draftId || saving.current) return;
+    
+    // BULLETPROOF FIX: Do not attempt to save if content is undefined or null
+    if (!payload.current.content) return;
+
     saving.current = true;
     setStatus("saving");
     setError(null);
 
     try {
+      // Ensure we always send a valid Tiptap document structure
+      const safeContent = payload.current.content ?? { type: "doc", content: [{ type: "paragraph" }] };
+
       const result = await api.patch<AutosaveResponse>(
         `/documents/${draftId}`,
         {
-          content: payload.current.content,
+          content: safeContent,
           title: payload.current.title,
           ...(version.current ? { expectedUpdatedAt: version.current } : {}),
         },
         { timeoutMs: 20_000 },
       );
+      
       version.current = result.updatedAt;
       setWordCount(result.wordCount);
       setLastSavedAt(result.savedAt);
@@ -91,7 +98,7 @@ export function useAutosave(options: UseAutosaveOptions): UseAutosaveResult {
         setError(caught.message);
       } else {
         setStatus("error");
-        setError(caught instanceof ApiClientError ? caught.message : null);
+        setError(caught instanceof ApiClientError ? caught.message : "Autosave failed");
       }
     } finally {
       saving.current = false;

@@ -1,7 +1,6 @@
 import { prisma } from "@/server/database/prisma";
 import { badRequest, notFound } from "@/server/core/errors";
 import { createLogger } from "@/server/core/logger";
-import { getPlatformSettings } from "@/server/payments/settings.service";
 import { recordSale, recordFee } from "@/server/wallet/ledger.service";
 
 const logger = createLogger("wallet-service");
@@ -49,6 +48,10 @@ export async function listWallets(userId: string): Promise<WalletSummary[]> {
 /**
  * When an order is paid, credit the seller's wallet as PENDING.
  * The cron job moves pending → available after the refund window closes.
+ * 
+ * NOTE: We use order.sellerNetCents which was snapshotted at checkout time.
+ * This ensures the seller's earnings don't change retroactively if the admin 
+ * updates the platformFeeBps later.
  */
 export async function creditPendingFromOrder(orderId: string): Promise<void> {
   const order = await prisma.order.findUnique({
@@ -62,7 +65,6 @@ export async function creditPendingFromOrder(orderId: string): Promise<void> {
   }
 
   const wallet = await getOrCreateWallet(order.sellerId, order.currencyCode);
-  const settings = await getPlatformSettings();
 
   // Credit the net amount (after platform fee) as pending.
   await prisma.$transaction([

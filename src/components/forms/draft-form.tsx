@@ -34,20 +34,20 @@ export function DraftForm({ draft }: DraftFormProps) {
   const queryClient = useQueryClient();
 
   // BULLETPROOF FIX: Use ?? [] to prevent .map() from crashing if draft.tags is undefined or null
-  const initialTags = (draft.tags ?? []).map((tag) => tag.name).join(", ");
+  const initialTags = (draft?.tags ?? []).map((tag) => tag.name).join(", ");
   
-  const [excerpt, setExcerpt] = useState(draft.excerpt ?? "");
-  const [coverImageUrl, setCoverImageUrl] = useState(draft.coverImageUrl ?? "");
-  const [categoryId, setCategoryId] = useState(draft.categoryId ?? "none");
+  const [excerpt, setExcerpt] = useState(draft?.excerpt ?? "");
+  const [coverImageUrl, setCoverImageUrl] = useState(draft?.coverImageUrl ?? "");
+  const [categoryId, setCategoryId] = useState(draft?.categoryId ?? "none");
   const [tags, setTags] = useState(initialTags);
   const [saving, setSaving] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
 
   useEffect(() => {
+    if (!draft) return; // Guard against undefined draft during initial render
     setExcerpt(draft.excerpt ?? "");
     setCoverImageUrl(draft.coverImageUrl ?? "");
     setCategoryId(draft.categoryId ?? "none");
-    // BULLETPROOF FIX: Ensure tags is always an array before mapping
     setTags((draft.tags ?? []).map((tag) => tag.name).join(", "));
   }, [draft]);
 
@@ -58,6 +58,12 @@ export function DraftForm({ draft }: DraftFormProps) {
   });
 
   const save = async () => {
+    // BULLETPROOF FIX: Prevent saving if draft ID is undefined to avoid /drafts/undefined 404
+    if (!draft?.id) {
+      toast.error(tRoot("errors.generic"));
+      return;
+    }
+
     setSaving(true);
     try {
       await api.patch(`/editor/drafts/${draft.id}`, {
@@ -121,12 +127,12 @@ export function DraftForm({ draft }: DraftFormProps) {
       <Dialog open={studioOpen} onOpenChange={setStudioOpen}>
         <DialogContent className="max-h-[92dvh] max-w-4xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{draft.title || t("untitled")}</DialogTitle>
+            <DialogTitle>{draft?.title || t("untitled")}</DialogTitle>
           </DialogHeader>
           <CoverStudio
-            title={draft.title || t("untitled")}
+            title={draft?.title || t("untitled")}
             excerpt={excerpt || null}
-            category={draft.category?.name ?? null}
+            category={draft?.category?.name ?? null}
             currentCoverUrl={coverImageUrl || null}
             onApply={(url) => {
               setCoverImageUrl(url);

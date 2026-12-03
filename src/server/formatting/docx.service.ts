@@ -17,12 +17,6 @@ import type { ExportDocument, RenderOptions, TiptapNode } from "@/server/formatt
 
 const logger = createLogger("formatting:docx");
 
-/**
- * DOCX writer built on the `docx` package.
- * Right-to-left paragraphs are marked bidirectional so Word lays Arabic out
- * correctly, and the document keeps a live table of contents field.
- */
-
 export interface DocxResult {
   buffer: Buffer;
   paragraphCount: number;
@@ -52,7 +46,7 @@ function collectRuns(node: TiptapNode, style: RunStyle, out: TextRun[]): void {
         italics: style.italics,
         strike: style.strike,
         underline: style.underline ? {} : undefined,
-        font: style.code ? { name: "Consolas" } : undefined,
+        font: style.code ? "Consolas" : undefined,
         shading: style.highlight ? { fill: "FFE9A8" } : undefined,
       }),
     );
@@ -87,6 +81,82 @@ function inlineRuns(nodes: TiptapNode[] | undefined, base: RunStyle = {}): TextR
   return out.length ? out : [new TextRun({ text: "" })];
 }
 
+// ✅ NEW: Function to convert Tiptap JSON blocks to DOCX Paragraphs using the helpers above
+function renderTiptapBlockToDocx(block: TiptapNode, rtl: boolean, bodySize: number, lineSpacing: number): Paragraph[] {
+  const alignment = rtl ? AlignmentType.RIGHT : AlignmentType.LEFT;
+  const paragraphs: Paragraph[] = [];
+
+  if (block.type === "paragraph") {
+    paragraphs.push(
+      new Paragraph({
+        bidirectional: rtl,
+        alignment,
+        spacing: { after: 140, line: lineSpacing },
+        children: inlineRuns(block.content, {}),
+      })
+    );
+  } else if (block.type === "heading") {
+    const raw = Number(block.attrs?.level);
+    const level = Number.isInteger(raw) && raw >= 1 && raw <= 3 ? raw : 1;
+    paragraphs.push(
+      new Paragraph({
+        heading: HEADING_MAP[level],
+        bidirectional: rtl,
+        alignment,
+        spacing: { after: 200 },
+        border: level === 1 ? { bottom: { style: BorderStyle.SINGLE, size: 6, color: "D9D4C8", space: 6 } } : undefined,
+        children: inlineRuns(block.content, { bold: true }),
+      })
+    );
+  } else if (block.type === "bulletList" || block.type === "orderedList") {
+    // Simplified list handling for DOCX (nested lists require deeper recursion, this handles top-level)
+    if (block.content) {
+      for (const item of block.content) {
+        if (item.type === "listItem" && item.content) {
+          paragraphs.push(
+            new Paragraph({
+              bidirectional: rtl,
+              alignment,
+              spacing: { after: 140, line: lineSpacing },
+              bullet: { level: 0 },
+              children: inlineRuns(item.content, {}),
+            })
+          );
+        }
+      }
+    }
+  } else if (block.type === "blockquote") {
+    paragraphs.push(
+      new Paragraph({
+        bidirectional: rtl,
+        alignment,
+        spacing: { after: 140, line: lineSpacing },
+        indent: { start: 720 }, // 0.5 inch indent
+        children: inlineRuns(block.content, { italics: true }),
+      })
+    );
+  } else if (block.type === "codeBlock") {
+    paragraphs.push(
+      new Paragraph({
+        bidirectional: false, // Code is always LTR
+        alignment: AlignmentType.LEFT,
+        spacing: { after: 140, line: lineSpacing },
+        style: "Code",
+        children: inlineRuns(block.content, { code: true }),
+      })
+    );
+  } else if (block.type === "horizontalRule") {
+    paragraphs.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [new TextRun({ text: "────────────────", color: "D9D4C8" })],
+      })
+    );
+  }
+
+  return paragraphs;
+}
+
 async function fetchImage(url: string): Promise<{ data: Buffer; type: "png" | "jpg" | "gif" | "bmp" } | null> {
   try {
     const controller = new AbortController();
@@ -112,8 +182,6 @@ export async function renderDocx(document: ExportDocument, options: RenderOption
   const lineSpacing = Math.round((options.lineHeight ?? 1.6) * 240);
   const alignment = rtl ? AlignmentType.RIGHT : AlignmentType.LEFT;
 
-  // `docx` allows TableOfContents alongside Paragraphs in the section children,
-  // so type the array as a union.
   const children: (Paragraph | TableOfContents)[] = [];
   let paragraphCount = 0;
 
@@ -186,12 +254,13 @@ export async function renderDocx(document: ExportDocument, options: RenderOption
     paragraphCount += 2;
   }
 
-  // ---- Chapters ----
+  // ---- Chapters (Using Rich Tiptap Parsing) ----
   for (const [chapterIndex, chapter] of document.chapters.entries()) {
     if (chapterIndex > 0 && options.chapterBreaks !== false) {
       children.push(new Paragraph({ children: [new PageBreak()] }));
     }
 
+    // Chapter Title
     children.push(
       new Paragraph({
         heading: HeadingLevel.HEADING_1,
@@ -204,19 +273,28 @@ export async function renderDocx(document: ExportDocument, options: RenderOption
     );
     paragraphCount += 1;
 
-    // The export model carries semantic HTML; walk the source text blocks so
-    // Word receives clean paragraphs rather than raw markup.
-    const blocks = chapter.text.split(/\n{2,}/).filter((block) => block.trim());
-    for (const block of blocks) {
-      children.push(
-        new Paragraph({
-          bidirectional: rtl,
-          alignment,
-          spacing: { after: 140, line: lineSpacing },
-          children: [new TextRun({ text: block.trim(), size: bodySize })],
-        }),
-      );
-      paragraphCount += 1;
+    // Rich Content Rendering using inlineRuns and HEADING_MAP
+    const tiptapDoc = chapter.content as { type: string; content?: TiptapNode[] };
+    if (tiptapDoc && tiptapDoc.type === "doc" && tiptapDoc.content) {
+      for (const block of tiptapDoc.content) {
+        const docxParagraphs = renderTiptapBlockToDocx(block, rtl, bodySize, lineSpacing);
+        children.push(...docxParagraphs);
+        paragraphCount += docxParagraphs.length;
+      }
+    } else {
+      // Fallback to plain text if Tiptap JSON is malformed
+      const blocks = chapter.text.split(/\n{2,}/).filter((block) => block.trim());
+      for (const block of blocks) {
+        children.push(
+          new Paragraph({
+            bidirectional: rtl,
+            alignment,
+            spacing: { after: 140, line: lineSpacing },
+            children: [new TextRun({ text: block.trim(), size: bodySize })],
+          }),
+        );
+        paragraphCount += 1;
+      }
     }
   }
 
@@ -224,15 +302,7 @@ export async function renderDocx(document: ExportDocument, options: RenderOption
     creator: document.author,
     title: document.title,
     description: document.description ?? undefined,
-
-    // Harbook publisher metadata
-    customProperties: [
-      {
-        name: "Publisher",
-        value: "Harbook",
-      },
-    ],
-
+    customProperties: [{ name: "Publisher", value: "Harbook" }],
     styles: {
       default: {
         document: { run: { size: bodySize, font: options.fontFamily === "sans" ? "Calibri" : "Cambria" } },
@@ -242,17 +312,13 @@ export async function renderDocx(document: ExportDocument, options: RenderOption
       {
         properties: {
           page: { size: { width: 8391, height: 11906 } }, // A5 in twips
-          // NOTE: `bidirectional` is not part of ISectionPropertiesOptions in
-          // the installed `docx` version. RTL is applied per-paragraph above.
         },
         footers: {
           default: new Footer({
             children: [
               new Paragraph({
                 alignment: AlignmentType.CENTER,
-                children: [
-                  new TextRun({ children: [PageNumber.CURRENT], size: 18, color: "8A8A94" }),
-                ],
+                children: [new TextRun({ children: [PageNumber.CURRENT], size: 18, color: "8A8A94" })],
               }),
             ],
           }),

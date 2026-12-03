@@ -22,6 +22,7 @@ export interface ExportChapter {
   title: string;
   html: string;
   text: string;
+  content: unknown;
   wordCount: number;
 }
 
@@ -248,7 +249,7 @@ export async function buildExportDocument(
       language: draft.author.locale ?? "en",
       description: draft.excerpt,
       coverImageUrl: draft.coverImageUrl,
-      chapters: [{ title: draft.title, html, text, wordCount: words }],
+      chapters: [{ title: draft.title, html, text, content: draft.content, wordCount: words }],
       totalWords: words,
       readingMinutes: readingTimeMinutes(words),
       generatedAt: new Date().toISOString(),
@@ -274,7 +275,7 @@ export async function buildExportDocument(
       language: article.author.locale ?? "en",
       description: article.excerpt,
       coverImageUrl: article.coverImageUrl,
-      chapters: [{ title: article.title, html, text, wordCount: words }],
+      chapters: [{ title: article.title, html, text, content: article.content, wordCount: words }],
       totalWords: words,
       readingMinutes: readingTimeMinutes(words),
       generatedAt: new Date().toISOString(),
@@ -297,6 +298,7 @@ export async function buildExportDocument(
     return {
       title: chapter.title,
       html: tiptapToHtml(chapter.content),
+      content: chapter.content,
       text,
       wordCount: countWords(text),
     };
