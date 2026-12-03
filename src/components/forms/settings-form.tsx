@@ -76,7 +76,11 @@ export function SettingsForm() {
     <SettingsSection
       title={t("preferences")}
       description={t("preferencesDesc")}
-      footer={isSaving ? <span className="text-xs text-muted-foreground">{tCommon("saving")}</span> : undefined}
+      footer={
+        isSaving ? (
+          <span className="text-xs text-muted-foreground">{tCommon("saving")}</span>
+        ) : undefined
+      }
     >
       <SettingsRow
         label={tCommon("theme")}
@@ -85,7 +89,10 @@ export function SettingsForm() {
             value={settings.preferences.theme}
             onValueChange={(value) => {
               setTheme(value);
-              void save({ preferences: { theme: value as "light" | "dark" | "system" } }, t("saved"));
+              void save(
+                { preferences: { theme: value as "light" | "dark" | "system" } },
+                t("saved"),
+              );
             }}
           >
             <SelectTrigger aria-label={tCommon("theme")}>

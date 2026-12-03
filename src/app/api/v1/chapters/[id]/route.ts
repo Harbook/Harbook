@@ -21,10 +21,17 @@ export const PATCH = withApi<Params>(
   async (req: NextRequest, { auth, params }) => {
     const { id } = parseParams(params, idParamSchema);
     const input = await parseBody(req, updateChapterSchema);
-    const chapter = await updateChapter(id, input, { userId: auth!.userId, permissions: auth!.permissions });
+    const chapter = await updateChapter(id, input, {
+      userId: auth!.userId,
+      permissions: auth!.permissions,
+    });
     return ok({ chapter });
   },
-  { auth: true, permissions: ["content:edit"], rateLimit: { limit: 120, windowSeconds: 60, name: "chapters:update" } },
+  {
+    auth: true,
+    permissions: ["content:edit"],
+    rateLimit: { limit: 120, windowSeconds: 60, name: "chapters:update" },
+  },
 );
 
 export const DELETE = withApi<Params>(

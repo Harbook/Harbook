@@ -35,7 +35,7 @@ export function DraftForm({ draft }: DraftFormProps) {
 
   // BULLETPROOF FIX: Use ?? [] to prevent .map() from crashing if draft.tags is undefined or null
   const initialTags = (draft?.tags ?? []).map((tag) => tag.name).join(", ");
-  
+
   const [excerpt, setExcerpt] = useState(draft?.excerpt ?? "");
   const [coverImageUrl, setCoverImageUrl] = useState(draft?.coverImageUrl ?? "");
   const [categoryId, setCategoryId] = useState(draft?.categoryId ?? "none");
@@ -53,7 +53,8 @@ export function DraftForm({ draft }: DraftFormProps) {
 
   const categories = useQuery({
     queryKey: ["categories", "active"],
-    queryFn: () => api.get<{ categories: CategoryOption[] }>("/categories").then((data) => data.categories),
+    queryFn: () =>
+      api.get<{ categories: CategoryOption[] }>("/categories").then((data) => data.categories),
     staleTime: 5 * 60_000,
   });
 
@@ -70,13 +71,20 @@ export function DraftForm({ draft }: DraftFormProps) {
         excerpt: excerpt.trim() || null,
         coverImageUrl: coverImageUrl.trim() || null,
         categoryId: categoryId === "none" ? null : categoryId,
-        tags: tags.split(",").map((tag) => tag.trim()).filter(Boolean).slice(0, 10),
+        tags: tags
+          .split(",")
+          .map((tag) => tag.trim())
+          .filter(Boolean)
+          .slice(0, 10),
       });
       await queryClient.invalidateQueries({ queryKey: ["editor", "draft", draft.id] });
       await queryClient.invalidateQueries({ queryKey: ["editor", "drafts"] });
       toast.success(tCommon("saved"));
     } catch (error) {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     } finally {
       setSaving(false);
     }
@@ -84,7 +92,12 @@ export function DraftForm({ draft }: DraftFormProps) {
 
   return (
     <SettingsSection title={t("publishOptions")} description={t("tagsHint")}>
-      <Textarea label={t("excerpt")} rows={3} value={excerpt} onChange={(event) => setExcerpt(event.target.value)} />
+      <Textarea
+        label={t("excerpt")}
+        rows={3}
+        value={excerpt}
+        onChange={(event) => setExcerpt(event.target.value)}
+      />
 
       <MediaPicker
         kind="COVER"
@@ -118,7 +131,12 @@ export function DraftForm({ draft }: DraftFormProps) {
         </SelectContent>
       </Select>
 
-      <Input label={t("tags")} hint={t("tagsHint")} value={tags} onChange={(event) => setTags(event.target.value)} />
+      <Input
+        label={t("tags")}
+        hint={t("tagsHint")}
+        value={tags}
+        onChange={(event) => setTags(event.target.value)}
+      />
 
       <Button type="button" onClick={() => void save()} loading={saving}>
         {tCommon("save")}

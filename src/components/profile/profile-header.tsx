@@ -24,11 +24,7 @@ export function ProfileHeader({ profile, isOwner = false, onEdit }: ProfileHeade
       {profile.coverUrl && (
         <div className="relative h-48 w-full overflow-hidden rounded-xl bg-muted">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={profile.coverUrl}
-            alt=""
-            className="h-full w-full object-cover"
-          />
+          <img src={profile.coverUrl} alt="" className="h-full w-full object-cover" />
         </div>
       )}
 

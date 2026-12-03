@@ -101,7 +101,9 @@ function mapSubscription(row: {
   };
 }
 
-export async function getCurrentSubscription(userId: string): Promise<CurrentSubscriptionView | null> {
+export async function getCurrentSubscription(
+  userId: string,
+): Promise<CurrentSubscriptionView | null> {
   const row = await prisma.subscription.findFirst({
     where: {
       userId,
@@ -169,13 +171,17 @@ export async function subscribe(
   userId: string,
   input: SubscribeInput,
 ): Promise<CheckoutForSubscription> {
-  const plan = await prisma.plan.findUnique({ where: { id: input.planId }, include: { prices: true } });
+  const plan = await prisma.plan.findUnique({
+    where: { id: input.planId },
+    include: { prices: true },
+  });
   if (!plan || !plan.isActive) throw notFound("Plan not found");
 
   const price = plan.prices.find(
     (p) => p.currencyCode === input.currencyCode && p.interval === input.interval && p.isActive,
   );
-  if (!price) throw badRequest("No price found for this plan/interval/currency", { field: "planId" });
+  if (!price)
+    throw badRequest("No price found for this plan/interval/currency", { field: "planId" });
 
   // Cancel any existing active subscription at period end.
   await prisma.subscription.updateMany({
@@ -200,12 +206,14 @@ export async function subscribe(
       interval: input.interval,
       currencyCode: input.currencyCode,
       currentPeriodStart,
-      currentPeriodEnd: plan.trialDays > 0
-        ? new Date(currentPeriodStart.getTime() + plan.trialDays * 86_400_000)
-        : currentPeriodEnd,
-      trialEndsAt: plan.trialDays > 0
-        ? new Date(currentPeriodStart.getTime() + plan.trialDays * 86_400_000)
-        : null,
+      currentPeriodEnd:
+        plan.trialDays > 0
+          ? new Date(currentPeriodStart.getTime() + plan.trialDays * 86_400_000)
+          : currentPeriodEnd,
+      trialEndsAt:
+        plan.trialDays > 0
+          ? new Date(currentPeriodStart.getTime() + plan.trialDays * 86_400_000)
+          : null,
     },
   });
 
@@ -214,9 +222,7 @@ export async function subscribe(
   const successUrl = absoluteUrl(
     `/${input.locale ?? "en"}/subscriptions/success?subscription=${subscription.id}`,
   );
-  const cancelUrl = absoluteUrl(
-    `/${input.locale ?? "en"}/subscriptions?cancel=${subscription.id}`,
-  );
+  const cancelUrl = absoluteUrl(`/${input.locale ?? "en"}/subscriptions?cancel=${subscription.id}`);
 
   const checkout = await adapter.createCheckout(credentials, {
     amountCents: price.amountCents,
@@ -253,7 +259,10 @@ export async function cancelSubscription(
   userId: string,
   immediately = false,
 ): Promise<SubscriptionView> {
-  const row = await prisma.subscription.findUnique({ where: { id: subscriptionId }, select: SUB_SELECT });
+  const row = await prisma.subscription.findUnique({
+    where: { id: subscriptionId },
+    select: SUB_SELECT,
+  });
   if (!row) throw notFound("Subscription not found");
   if (row.userId !== userId) throw forbidden();
 
