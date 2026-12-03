@@ -32,7 +32,10 @@ async function assertExists(targetType: BookmarkTarget, targetId: string): Promi
       ? await prisma.article.findUnique({ where: { id: targetId }, select: { id: true } })
       : targetType === "BOOK"
         ? await prisma.book.findUnique({ where: { id: targetId }, select: { id: true } })
-        : await prisma.post.findUnique({ where: { id: targetId }, select: { id: true, deletedAt: true } });
+        : await prisma.post.findUnique({
+            where: { id: targetId },
+            select: { id: true, deletedAt: true },
+          });
 
   if (!row || ("deletedAt" in row && row.deletedAt)) throw notFound("Target not found");
 }
@@ -65,7 +68,10 @@ export async function bookmark(
 
   await prisma.bookmark.create({ data: { userId, targetType, targetId } });
   if (targetType === "ARTICLE") {
-    await prisma.article.update({ where: { id: targetId }, data: { bookmarkCount: { increment: 1 } } });
+    await prisma.article.update({
+      where: { id: targetId },
+      data: { bookmarkCount: { increment: 1 } },
+    });
   }
   return { bookmarked: true, created: true };
 }
@@ -78,7 +84,10 @@ export async function unbookmark(
   const targetType = assertTarget(rawTargetType);
   const result = await prisma.bookmark.deleteMany({ where: { userId, targetType, targetId } });
   if (result.count > 0 && targetType === "ARTICLE") {
-    await prisma.article.update({ where: { id: targetId }, data: { bookmarkCount: { decrement: 1 } } });
+    await prisma.article.update({
+      where: { id: targetId },
+      data: { bookmarkCount: { decrement: 1 } },
+    });
     return { bookmarked: false, removed: true };
   }
   return { bookmarked: false, removed: result.count > 0 };
@@ -155,9 +164,7 @@ export async function listBookmarks(
       }
 
       const source =
-        row.targetType === "ARTICLE"
-          ? articleMap.get(row.targetId)
-          : bookMap.get(row.targetId);
+        row.targetType === "ARTICLE" ? articleMap.get(row.targetId) : bookMap.get(row.targetId);
 
       if (!source) return null;
 

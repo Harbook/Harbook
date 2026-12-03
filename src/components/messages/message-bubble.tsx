@@ -29,35 +29,23 @@ export function MessageBubble({ message, currentUserId }: MessageBubbleProps) {
   const mine = message.mine || message.sender.id === currentUserId;
 
   return (
-    <div
-      className={cn(
-        "flex items-end gap-2",
-        mine ? "flex-row-reverse" : "flex-row",
-      )}
-    >
+    <div className={cn("flex items-end gap-2", mine ? "flex-row-reverse" : "flex-row")}>
       <Avatar
         src={message.sender.avatarUrl}
         name={message.sender.name ?? message.sender.username}
         size="sm"
         className="h-8 w-8 shrink-0"
       />
-      <div
-        className={cn(
-          "max-w-[70%] space-y-1",
-          mine ? "items-end text-end" : "items-start",
-        )}
-      >
+      <div className={cn("max-w-[70%] space-y-1", mine ? "items-end text-end" : "items-start")}>
         <div
           className={cn(
             "rounded-2xl px-4 py-2.5 text-sm",
-            mine
-              ? "bg-primary text-primary-foreground"
-              : "bg-muted text-foreground",
+            mine ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
           )}
         >
           <p className="whitespace-pre-wrap break-words">{message.body}</p>
         </div>
-        <p className="px-1 text-[10px] text-muted-foreground tabular-nums">
+        <p className="px-1 text-[10px] tabular-nums text-muted-foreground">
           {formatRelativeTime(message.createdAt, locale)}
         </p>
       </div>

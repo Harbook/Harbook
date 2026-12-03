@@ -143,7 +143,7 @@ export function MediaPicker({
           </>
         ) : (
           <div className="aurora flex h-full w-full flex-col items-center justify-center gap-2 text-center">
-            <ImagePlus className="h-7 w-7 ink-text" aria-hidden="true" />
+            <ImagePlus className="ink-text h-7 w-7" aria-hidden="true" />
             <p className="px-4 text-xs text-muted-foreground">{hint ?? t("dropHint")}</p>
           </div>
         )}
@@ -224,7 +224,9 @@ export function MediaPicker({
                       }}
                       className={cn(
                         "block w-full overflow-hidden rounded-lg border transition-all",
-                        selected ? "border-[hsl(var(--teal))] ring-2 ring-[hsl(var(--teal)/0.4)]" : "hover:border-primary",
+                        selected
+                          ? "border-[hsl(var(--teal))] ring-2 ring-[hsl(var(--teal)/0.4)]"
+                          : "hover:border-primary",
                       )}
                       style={{ aspectRatio: aspect }}
                     >
@@ -244,7 +246,7 @@ export function MediaPicker({
                     >
                       <Trash2 className="h-3 w-3" aria-hidden="true" />
                     </button>
-                    <span className="mt-0.5 block truncate text-[10px] text-muted-foreground tabular-nums">
+                    <span className="mt-0.5 block truncate text-[10px] tabular-nums text-muted-foreground">
                       {formatBytes(asset.sizeBytes)}
                     </span>
                   </div>
@@ -267,7 +269,11 @@ export function MediaPicker({
         }}
       />
 
-      {value && <Badge variant="secondary" className="text-[10px]">{t("selected")}</Badge>}
+      {value && (
+        <Badge variant="secondary" className="text-[10px]">
+          {t("selected")}
+        </Badge>
+      )}
     </div>
   );
 }

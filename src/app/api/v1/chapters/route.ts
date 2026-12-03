@@ -31,7 +31,10 @@ export const POST = withApi(
       ...input,
       isFreePreview: input.isFreePreview ?? false,
     };
-    const chapter = await createChapter(safeInput, { userId: auth!.userId, permissions: auth!.permissions });
+    const chapter = await createChapter(safeInput, {
+      userId: auth!.userId,
+      permissions: auth!.permissions,
+    });
     return created({ chapter });
   },
   {

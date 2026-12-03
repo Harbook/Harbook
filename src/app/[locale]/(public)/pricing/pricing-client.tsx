@@ -86,7 +86,9 @@ export function PricingClient({
                 type="button"
                 onClick={() => setCurrencyCode(c)}
                 className={`rounded-full px-3 py-1 text-xs font-semibold uppercase transition-colors ${
-                  currencyCode === c ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+                  currencyCode === c
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground"
                 }`}
               >
                 {c}
@@ -139,7 +141,10 @@ export function PricingClient({
               className="group inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-lg shadow-[hsl(var(--ink)/0.25)] transition-transform hover:-translate-y-0.5"
             >
               {tRoot("nav.register")}
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:rotate-180" aria-hidden="true" />
+              <ArrowRight
+                className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:rotate-180"
+                aria-hidden="true"
+              />
             </Link>
           </div>
         )}
