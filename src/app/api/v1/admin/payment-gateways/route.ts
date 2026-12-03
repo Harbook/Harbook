@@ -6,9 +6,9 @@ import {
   createGateway,
   listGateways,
   listGatewaysPaginated,
-  listAdapters,
 } from "@/server/payments/gateway.service";
-import { listAdapters as listAdaptersFn } from "@/server/payments/gateway-registry";
+
+import { listAdapters } from "@/server/payments/gateway-registry";
 
 const listQuery = paginationQuerySchema.extend({ paginated: z.coerce.boolean().optional() });
 
@@ -43,7 +43,7 @@ export const GET = withApi(
 
     if (query.paginated && isAdmin) {
       const result = await listGatewaysPaginated(query);
-      return ok({ gateways: result.items, meta: result.meta, adapters: listAdaptersFn() });
+      return ok({ gateways: result.items, meta: result.meta, adapters: listAdapters() });
     }
 
     const gateways = await listGateways({ permissions: auth?.permissions ?? [] });
