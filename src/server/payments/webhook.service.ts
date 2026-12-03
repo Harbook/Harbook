@@ -49,20 +49,31 @@ export async function handleGatewayWebhook(
 
   const recorded = await recordEvent(gatewayKey, result.eventId, result.type, ctx.rawBody);
   if (!recorded.isNew) {
-    logger.debug({ eventId: result.eventId, type: result.type }, "Duplicate webhook delivery ignored");
+    logger.debug(
+      { eventId: result.eventId, type: result.type },
+      "Duplicate webhook delivery ignored",
+    );
     return { processed: false, eventId: result.eventId };
   }
 
   try {
     if (result.action?.kind === "payment_succeeded" && result.action.orderId) {
-      await completeCheckoutFromWebhook(result.action.orderId, result.action.amountCents, result.action.currencyCode);
+      await completeCheckoutFromWebhook(
+        result.action.orderId,
+        result.action.amountCents,
+        result.action.currencyCode,
+      );
     } else if (result.action?.kind === "payment_failed" && result.action.orderId) {
       await prisma.order.updateMany({
         where: { id: result.action.orderId, status: "PENDING" },
         data: { status: "FAILED" },
       });
     } else if (result.action?.kind === "refunded" && result.action.orderId) {
-      await applyRefundFromWebhook(result.action.orderId, result.action.refundAmountCents ?? 0, result.action.currencyCode);
+      await applyRefundFromWebhook(
+        result.action.orderId,
+        result.action.refundAmountCents ?? 0,
+        result.action.currencyCode,
+      );
     }
 
     await prisma.webhookEvent.update({
@@ -71,7 +82,10 @@ export async function handleGatewayWebhook(
     });
     return { processed: true, eventId: result.eventId };
   } catch (error) {
-    logger.error({ err: error, eventId: result.eventId, type: result.type }, "Webhook processing failed");
+    logger.error(
+      { err: error, eventId: result.eventId, type: result.type },
+      "Webhook processing failed",
+    );
     await prisma.webhookEvent.update({
       where: { provider_eventId: { provider: gatewayKey, eventId: result.eventId } },
       data: {
@@ -89,7 +103,10 @@ async function completeCheckoutFromWebhook(
   amountCents?: number,
   currencyCode?: string,
 ): Promise<void> {
-  const order = await prisma.order.findUnique({ where: { id: orderId }, include: { product: true } });
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: { product: true },
+  });
   if (!order || order.status !== "PENDING") return;
 
   const targetType = order.product.articleId ? "ARTICLE" : "BOOK";
@@ -109,18 +126,39 @@ async function completeCheckoutFromWebhook(
       ? [
           prisma.entitlement.upsert({
             where: { userId_targetType_targetId: { userId: order.buyerId, targetType, targetId } },
-            update: { source: "PURCHASE", orderId: order.id, grantedAt: new Date(), revokedAt: null },
-            create: { userId: order.buyerId, targetType, targetId, source: "PURCHASE", orderId: order.id },
+            update: {
+              source: "PURCHASE",
+              orderId: order.id,
+              grantedAt: new Date(),
+              revokedAt: null,
+            },
+            create: {
+              userId: order.buyerId,
+              targetType,
+              targetId,
+              source: "PURCHASE",
+              orderId: order.id,
+            },
           }),
         ]
       : []),
-    prisma.product.update({ where: { id: order.productId }, data: { salesCount: { increment: 1 } } }),
+    prisma.product.update({
+      where: { id: order.productId },
+      data: { salesCount: { increment: 1 } },
+    }),
   ]);
 }
 
-async function applyRefundFromWebhook(orderId: string, refundAmountCents: number, currencyCode?: string): Promise<void> {
+async function applyRefundFromWebhook(
+  orderId: string,
+  refundAmountCents: number,
+  currencyCode?: string,
+): Promise<void> {
   if (refundAmountCents <= 0) return;
-  const order = await prisma.order.findUnique({ where: { id: orderId }, include: { product: true } });
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: { product: true },
+  });
   if (!order) return;
 
   const fullyRefunded = refundAmountCents >= order.amountCents;

@@ -72,7 +72,8 @@ export interface ProductSearchResult {
   salesCount: number;
 }
 
-export type SearchItem = ArticleSearchResult | BookSearchResult | AuthorSearchResult | ProductSearchResult;
+export type SearchItem =
+  ArticleSearchResult | BookSearchResult | AuthorSearchResult | ProductSearchResult;
 
 export interface SearchResponse {
   query: string;
@@ -86,12 +87,20 @@ export interface SearchResponse {
 }
 
 // Helper to build SearchResult shape (total/page/totalPages) directly.
-function toSearchResult<T>(items: T[], total: number, page: number, pageSize: number): SearchResult<T> {
+function toSearchResult<T>(
+  items: T[],
+  total: number,
+  page: number,
+  pageSize: number,
+): SearchResult<T> {
   const totalPages = pageSize > 0 ? Math.ceil(total / pageSize) : 0;
   return { items, total, page, totalPages };
 }
 
-async function searchArticles(q: string, query: PaginationQuery): Promise<SearchResult<ArticleSearchResult>> {
+async function searchArticles(
+  q: string,
+  query: PaginationQuery,
+): Promise<SearchResult<ArticleSearchResult>> {
   const { page, pageSize, skip, take } = getPagination(query);
 
   const where = {
@@ -135,7 +144,10 @@ async function searchArticles(q: string, query: PaginationQuery): Promise<Search
   return toSearchResult(items, total, page, pageSize);
 }
 
-async function searchBooks(q: string, query: PaginationQuery): Promise<SearchResult<BookSearchResult>> {
+async function searchBooks(
+  q: string,
+  query: PaginationQuery,
+): Promise<SearchResult<BookSearchResult>> {
   const { page, pageSize, skip, take } = getPagination(query);
 
   const where = {
@@ -180,7 +192,10 @@ async function searchBooks(q: string, query: PaginationQuery): Promise<SearchRes
   return toSearchResult(items, total, page, pageSize);
 }
 
-async function searchAuthors(q: string, query: PaginationQuery): Promise<SearchResult<AuthorSearchResult>> {
+async function searchAuthors(
+  q: string,
+  query: PaginationQuery,
+): Promise<SearchResult<AuthorSearchResult>> {
   const { page, pageSize, skip, take } = getPagination(query);
 
   const where = {
@@ -226,7 +241,10 @@ async function searchAuthors(q: string, query: PaginationQuery): Promise<SearchR
   return toSearchResult(items, total, page, pageSize);
 }
 
-async function searchProducts(q: string, query: PaginationQuery): Promise<SearchResult<ProductSearchResult>> {
+async function searchProducts(
+  q: string,
+  query: PaginationQuery,
+): Promise<SearchResult<ProductSearchResult>> {
   const { page, pageSize, skip, take } = getPagination(query);
 
   const where = {
@@ -268,18 +286,21 @@ async function searchProducts(q: string, query: PaginationQuery): Promise<Search
   return toSearchResult(items, total, page, pageSize);
 }
 
-export async function search(
-  input: SearchQuery,
-  viewerId: string | null,
-): Promise<SearchResponse> {
+export async function search(input: SearchQuery, viewerId: string | null): Promise<SearchResponse> {
   const scope = input.scope ?? "all";
   const baseQuery = { page: input.page ?? 1, pageSize: input.pageSize ?? 12 };
 
   const [articles, books, authors, products] = await Promise.all([
-    scope === "all" || scope === "articles" ? searchArticles(input.q, baseQuery) : Promise.resolve(null),
+    scope === "all" || scope === "articles"
+      ? searchArticles(input.q, baseQuery)
+      : Promise.resolve(null),
     scope === "all" || scope === "books" ? searchBooks(input.q, baseQuery) : Promise.resolve(null),
-    scope === "all" || scope === "authors" ? searchAuthors(input.q, baseQuery) : Promise.resolve(null),
-    scope === "all" || scope === "products" ? searchProducts(input.q, baseQuery) : Promise.resolve(null),
+    scope === "all" || scope === "authors"
+      ? searchAuthors(input.q, baseQuery)
+      : Promise.resolve(null),
+    scope === "all" || scope === "products"
+      ? searchProducts(input.q, baseQuery)
+      : Promise.resolve(null),
   ]);
 
   const combined: SearchItem[] = [

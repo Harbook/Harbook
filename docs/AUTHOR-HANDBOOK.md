@@ -5,12 +5,14 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 ## Your Author Journey
 
 ### Phase 1: Setup (Day 1)
+
 - [ ] Create and verify account
 - [ ] Complete profile (name, bio, avatar)
 - [ ] Explore platform to understand reader experience
 - [ ] Read content policies
 
 ### Phase 2: First Publication (Week 1)
+
 - [ ] Write first article or start first book
 - [ ] Use AI assistant for brainstorming/editing
 - [ ] Generate or upload cover image
@@ -18,6 +20,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 - [ ] Publish and share with your network
 
 ### Phase 3: Growth (Month 1+)
+
 - [ ] Post regular updates to feed
 - [ ] Engage with comments on your content
 - [ ] Follow and interact with other authors
@@ -25,6 +28,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 - [ ] Experiment with different content types/pricing
 
 ### Phase 4: Monetization (Ongoing)
+
 - [ ] Connect payout account
 - [ ] Monitor earnings dashboard
 - [ ] Request payouts when threshold met
@@ -36,6 +40,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 ## Writing Best Practices
 
 ### Article Structure
+
 1. **Compelling Title**: Clear, specific, benefit-oriented
 2. **Strong Hook**: First paragraph grabs attention
 3. **Clear Structure**: Headings break up long text
@@ -43,6 +48,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 5. **Call to Action**: Tell readers what to do next
 
 ### Book Structure
+
 1. **Outline First**: Plan chapters before writing
 2. **Consistent Voice**: Maintain tone throughout
 3. **Chapter Hooks**: End chapters with cliffhangers or questions
@@ -50,6 +56,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 5. **Series Potential**: Leave room for sequels if appropriate
 
 ### Editing Checklist
+
 - [ ] Spelling and grammar checked
 - [ ] Consistent formatting and heading levels
 - [ ] All images have alt text
@@ -63,24 +70,28 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 ## Pricing Strategy
 
 ### Free Content
+
 - Build audience and trust
 - Showcase writing quality
 - Drive traffic to paid content
 - Good for: introductions, samples, promotional pieces
 
 ### Paid Individual Sales
+
 - One-time purchase for lifetime access
 - Price based on length, value, and market
 - Typical range: $2.99–$14.99 for articles, $4.99–$29.99 for books
 - Higher prices justified by expertise, exclusivity, or length
 
 ### Subscriber-Only Content
+
 - Recurring revenue model
 - Exclusive content for subscribers
 - Builds loyal community
 - Good for: serial content, premium insights, early access
 
 ### Pricing Tips
+
 - Start lower to build reviews/ratings, increase gradually
 - Offer limited-time discounts to drive initial sales
 - Bundle related content at discount
@@ -92,6 +103,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 ## Marketing Your Work
 
 ### On-Platform
+
 - **Optimize Metadata**: Titles, excerpts, tags, categories
 - **Engage Authentically**: Comment thoughtfully on others' work
 - **Post Regularly**: Share updates, insights, behind-the-scenes
@@ -99,6 +111,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 - **Respond to Comments**: Build community around your work
 
 ### Off-Platform
+
 - Share links on social media
 - Include links in email newsletter
 - Mention in podcast/video appearances
@@ -106,6 +119,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 - Submit to relevant directories/aggregators
 
 ### Building Audience
+
 - Consistency > virality
 - Quality > quantity
 - Engagement > broadcasting
@@ -117,6 +131,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 ## Analytics & Optimization
 
 ### Key Metrics to Track
+
 - **Views**: How many people see your content
 - **Read Time**: Are people reading to completion?
 - **Likes/Comments**: Engagement signals
@@ -125,6 +140,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 - **Export Downloads**: Offline readership
 
 ### Using Data to Improve
+
 - High views + low reads → Improve hook/structure
 - High reads + low engagement → Add calls to action
 - High engagement + low sales → Adjust pricing/marketing
@@ -132,6 +148,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 - Spike in sales → Analyze what drove it and replicate
 
 ### A/B Testing Ideas
+
 - Different titles for similar content
 - Various price points
 - Multiple cover designs
@@ -143,6 +160,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 ## Legal & Ethical Considerations
 
 ### Copyright
+
 - You retain all rights to your original work
 - Only publish content you own or have permission to use
 - Properly attribute quotations and references
@@ -150,6 +168,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 - Register copyright for important works (optional but recommended)
 
 ### Plagiarism
+
 - Never copy others' work without attribution
 - Paraphrase properly when referencing ideas
 - Use quotation marks for direct quotes
@@ -157,6 +176,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 - When in doubt, ask permission
 
 ### Defamation & Privacy
+
 - Don't make false statements about identifiable people
 - Respect privacy of individuals mentioned
 - Obtain consent for interviews/profiles
@@ -164,6 +184,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 - Correct errors promptly and transparently
 
 ### Platform Policies
+
 - Read and follow content policies
 - Report violations you encounter
 - Appeal moderation decisions if believed erroneous
@@ -175,6 +196,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 ## Resources & Support
 
 ### Learning
+
 - Study successful authors in your niche
 - Read widely outside your genre
 - Take writing courses/workshops
@@ -182,6 +204,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 - Read craft books on writing/publishing
 
 ### Tools
+
 - Grammar/spell checkers
 - Thesaurus/dictionary
 - Image editing software
@@ -189,6 +212,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 - Writing distraction blockers
 
 ### Community
+
 - Follow other authors on platform
 - Join author forums/groups
 - Attend virtual/in-person events
@@ -196,6 +220,7 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 - Mentor newer writers when ready
 
 ### Support Channels
+
 - Help Center: Self-service guides
 - Contact Form: Direct support requests
 - Community Forum: Peer assistance
@@ -204,4 +229,4 @@ Welcome to Harbook ! This handbook helps you get the most out of the platform as
 
 ---
 
-*Remember: Every successful author started exactly where you are now. Keep writing, keep learning, keep publishing.*
+_Remember: Every successful author started exactly where you are now. Keep writing, keep learning, keep publishing._

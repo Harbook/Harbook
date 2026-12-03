@@ -13,7 +13,11 @@ import {
   BorderStyle,
 } from "docx";
 import { createLogger } from "@/server/core/logger";
-import type { ExportDocument, RenderOptions, TiptapNode } from "@/server/formatting/renderer.service";
+import type {
+  ExportDocument,
+  RenderOptions,
+  TiptapNode,
+} from "@/server/formatting/renderer.service";
 
 const logger = createLogger("formatting:docx");
 
@@ -87,7 +91,9 @@ function inlineRuns(nodes: TiptapNode[] | undefined, base: RunStyle = {}): TextR
   return out.length ? out : [new TextRun({ text: "" })];
 }
 
-async function fetchImage(url: string): Promise<{ data: Buffer; type: "png" | "jpg" | "gif" | "bmp" } | null> {
+async function fetchImage(
+  url: string,
+): Promise<{ data: Buffer; type: "png" | "jpg" | "gif" | "bmp" } | null> {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15_000);
@@ -96,7 +102,14 @@ async function fetchImage(url: string): Promise<{ data: Buffer; type: "png" | "j
     if (!response.ok) return null;
 
     const mime = (response.headers.get("content-type") ?? "").split(";")[0]!.trim();
-    const type = mime === "image/png" ? "png" : mime === "image/gif" ? "gif" : mime === "image/bmp" ? "bmp" : "jpg";
+    const type =
+      mime === "image/png"
+        ? "png"
+        : mime === "image/gif"
+          ? "gif"
+          : mime === "image/bmp"
+            ? "bmp"
+            : "jpg";
     const data = Buffer.from(await response.arrayBuffer());
     if (data.byteLength > 6 * 1024 * 1024) return null;
     return { data, type };
@@ -106,7 +119,10 @@ async function fetchImage(url: string): Promise<{ data: Buffer; type: "png" | "j
   }
 }
 
-export async function renderDocx(document: ExportDocument, options: RenderOptions = {}): Promise<DocxResult> {
+export async function renderDocx(
+  document: ExportDocument,
+  options: RenderOptions = {},
+): Promise<DocxResult> {
   const rtl = /^(ar|he|fa|ur)/i.test(document.language);
   const bodySize = Math.round((options.fontSizePt ?? 11) * 2);
   const lineSpacing = Math.round((options.lineHeight ?? 1.6) * 240);
@@ -124,7 +140,13 @@ export async function renderDocx(document: ExportDocument, options: RenderOption
       children.push(
         new Paragraph({
           alignment: AlignmentType.CENTER,
-          children: [new ImageRun({ data: cover.data, transformation: { width: 320, height: 480 }, type: cover.type })],
+          children: [
+            new ImageRun({
+              data: cover.data,
+              transformation: { width: 320, height: 480 },
+              type: cover.type,
+            }),
+          ],
         }),
       );
       paragraphCount += 1;
@@ -145,7 +167,14 @@ export async function renderDocx(document: ExportDocument, options: RenderOption
       new Paragraph({
         alignment: AlignmentType.CENTER,
         spacing: { after: 160 },
-        children: [new TextRun({ text: document.subtitle, italics: true, size: bodySize * 1.15, color: "5B5B66" })],
+        children: [
+          new TextRun({
+            text: document.subtitle,
+            italics: true,
+            size: bodySize * 1.15,
+            color: "5B5B66",
+          }),
+        ],
       }),
     );
     paragraphCount += 1;
@@ -235,7 +264,9 @@ export async function renderDocx(document: ExportDocument, options: RenderOption
 
     styles: {
       default: {
-        document: { run: { size: bodySize, font: options.fontFamily === "sans" ? "Calibri" : "Cambria" } },
+        document: {
+          run: { size: bodySize, font: options.fontFamily === "sans" ? "Calibri" : "Cambria" },
+        },
       },
     },
     sections: [

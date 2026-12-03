@@ -62,9 +62,7 @@ export function PaymentMethods({
             onClick={() => onSelect(method.id)}
             className={cn(
               "flex w-full items-center gap-3 rounded-lg border p-3 text-start transition-colors",
-              selected
-                ? "border-primary bg-primary/5"
-                : "hover:bg-accent",
+              selected ? "border-primary bg-primary/5" : "hover:bg-accent",
             )}
           >
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary">

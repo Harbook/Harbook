@@ -74,7 +74,10 @@ export default function AdminPlansPage() {
       toast.success(tRoot("common.delete"));
     },
     onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -122,7 +125,9 @@ export default function AdminPlansPage() {
                   />
                 </div>
 
-                {plan.description && <p className="text-sm text-muted-foreground">{plan.description}</p>}
+                {plan.description && (
+                  <p className="text-sm text-muted-foreground">{plan.description}</p>
+                )}
 
                 <div className="flex flex-wrap gap-1">
                   {plan.features.slice(0, 5).map((f) => (
@@ -148,7 +153,9 @@ export default function AdminPlansPage() {
                   </div>
                   <div>
                     <p className="text-muted-foreground">{tRoot("planLimits.platformFeeBps")}</p>
-                    <p className="font-semibold tabular-nums">{(plan.platformFeeBps / 100).toFixed(2)}%</p>
+                    <p className="font-semibold tabular-nums">
+                      {(plan.platformFeeBps / 100).toFixed(2)}%
+                    </p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Trial</p>
@@ -166,7 +173,9 @@ export default function AdminPlansPage() {
                         <span>
                           {p.currencyCode} · {p.interval === "MONTH" ? t("monthly") : t("yearly")}
                         </span>
-                        <span className="tabular-nums">{formatCurrency(p.amountCents, p.currencyCode)}</span>
+                        <span className="tabular-nums">
+                          {formatCurrency(p.amountCents, p.currencyCode)}
+                        </span>
                       </div>
                     ))
                   )}
@@ -232,16 +241,17 @@ function PlanFormDialog({ plan, onClose }: { plan: Plan | null; onClose: () => v
 
   const submitMutation = useMutation({
     mutationFn: () =>
-      isEdit
-        ? api.patch(`/admin/plans/${plan!.id}`, form)
-        : api.post("/admin/plans", form),
+      isEdit ? api.patch(`/admin/plans/${plan!.id}`, form) : api.post("/admin/plans", form),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["admin", "plans"] });
       toast.success(tRoot("common.saved"));
       onClose();
     },
     onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -256,7 +266,7 @@ function PlanFormDialog({ plan, onClose }: { plan: Plan | null; onClose: () => v
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-2xl max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{isEdit ? tRoot("common.edit") : t("addPlan")}</DialogTitle>
         </DialogHeader>
