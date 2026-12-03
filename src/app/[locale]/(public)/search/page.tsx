@@ -1,15 +1,11 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+// import { cookies } from "next/headers";
 import { Search as SearchIcon } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ACCESS_TOKEN_COOKIE } from "@/config/constants";
-import { ROLE_PERMISSIONS } from "@/config/permissions";
-import { verifyAccessToken } from "@/server/auth/jwt.service";
 import { search, type SearchScope } from "@/server/search/search.service";
 import { SearchInput } from "@/components/search/search-input";
 import { ArticleCard, type ArticleCardData } from "@/components/articles/article-card";
 import { BookCard, type BookCardData } from "@/components/books/book-card";
-// import { Avatar, Badge, Card, CardContent } from "@/components/ui";
 import { EmptyState } from "@/components/shared/empty-state";
 import { formatCompact, formatCurrency } from "@/lib/format";
 import { Link } from "@/i18n/navigation";
@@ -43,17 +39,12 @@ export default async function SearchPage({
   const q = single(sp.q)?.trim() ?? "";
   const scope = (single(sp.scope) as SearchScope) ?? "all";
   const page = Math.max(1, Number(single(sp.page) ?? 1) || 1);
-
   const t = await getTranslations();
-  const store = await cookies();
-  const token = store.get(ACCESS_TOKEN_COOKIE)?.value;
-  const session = token ? await verifyAccessToken(token) : null;
-  const viewer = {
-    userId: session?.sub ?? null,
-    permissions: session ? [...ROLE_PERMISSIONS[session.role]] : [],
-  };
 
-  const results = q.length >= 2 ? await search({ q, scope, page, pageSize: 12 }, viewer.userId) : null;
+  const results =
+    q.length >= 2
+      ? await search({ q, scope, page, pageSize: 12 })
+      : null;
 
   const scopes: Array<{ key: SearchScope; label: string }> = [
     { key: "all", label: t("search.all") },
@@ -62,7 +53,7 @@ export default async function SearchPage({
     { key: "authors", label: t("nav.authors") },
     { key: "products", label: t("nav.marketplace") },
   ];
-
+  
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-14 sm:px-6">
       <header className="space-y-5">
