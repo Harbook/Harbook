@@ -349,7 +349,8 @@
     "goHome": "Go home",
     "unexpectedTitle": "Something went wrong",
     "unexpectedBody": "We hit an unexpected error. Please try again — if it persists, our team has been notified.",
-    "searchSite": "Search the site"
+    "searchSite": "Search the site",
+    "retry": "Try again"
 
   },
   "footer": {

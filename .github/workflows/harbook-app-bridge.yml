@@ -35,7 +35,7 @@ jobs:
     uses: Harbook/Bot/.github/workflows/code-quality.yml@main
     with:
       language: typescript
-      node-version: "20"
+      node-version: "26"
     secrets:
       HARBOOK_APP_ID: ${{ secrets.HARBOOK_APP_ID }}
       HARBOOK_APP_PRIVATE_KEY: ${{ secrets.HARBOOK_APP_PRIVATE_KEY }}
@@ -62,7 +62,7 @@ jobs:
       pull-requests: write
     with:
       language: typescript
-      node-version: "20"
+      node-version: "26"
       branch-prefix: "harbook-bot/app-fix"
       labels: "automated pr, code quality, harbook-bot"
     secrets:

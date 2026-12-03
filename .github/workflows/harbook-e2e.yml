@@ -12,7 +12,7 @@ permissions:
   checks: write
 
 env:
-  NODE_VERSION: "20"
+  NODE_VERSION: "26"
   DATABASE_URL: "postgresql://test:test@localhost:5432/harbook_test"
   NEXT_PUBLIC_APP_URL: "http://localhost:3000"
 

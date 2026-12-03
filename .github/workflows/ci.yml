@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  NODE_VERSION: "20"
+  NODE_VERSION: "26"
   DATABASE_URL: "postgresql://test:test@localhost:5432/test_db"
   DIRECT_URL: "postgresql://test:test@localhost:5432/test_db"
   SKIP_ENV_VALIDATION: "1"
