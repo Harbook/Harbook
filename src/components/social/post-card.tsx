@@ -54,9 +54,7 @@ export function PostCard({ post, onCommentsClick }: PostCardProps) {
 
   const likeMutation = useMutation({
     mutationFn: () =>
-      localLiked
-        ? api.del(`/posts/${post.id}/like`)
-        : api.post(`/posts/${post.id}/like`, {}),
+      localLiked ? api.del(`/posts/${post.id}/like`) : api.post(`/posts/${post.id}/like`, {}),
     onMutate: () => {
       setLocalLiked((v) => !v);
       setLocalLikeCount((c) => (localLiked ? c - 1 : c + 1));
@@ -64,7 +62,10 @@ export function PostCard({ post, onCommentsClick }: PostCardProps) {
     onError: (error) => {
       setLocalLiked(post.viewerLiked);
       setLocalLikeCount(post.likeCount);
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -76,7 +77,10 @@ export function PostCard({ post, onCommentsClick }: PostCardProps) {
       void queryClient.invalidateQueries({ queryKey: ["posts"] });
     },
     onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -95,7 +99,11 @@ export function PostCard({ post, onCommentsClick }: PostCardProps) {
       <article className="ink-card space-y-3 p-5">
         <header className="flex items-start justify-between gap-3">
           <Link href={authorHref} className="flex min-w-0 items-center gap-3">
-            <Avatar src={post.author.avatarUrl} name={post.author.name ?? post.author.username} size="md" />
+            <Avatar
+              src={post.author.avatarUrl}
+              name={post.author.name ?? post.author.username}
+              size="md"
+            />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">
                 {post.author.name ?? post.author.username}
@@ -115,7 +123,12 @@ export function PostCard({ post, onCommentsClick }: PostCardProps) {
             {canDelete && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={tCommon("actions")}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    aria-label={tCommon("actions")}
+                  >
                     <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 </DropdownMenuTrigger>

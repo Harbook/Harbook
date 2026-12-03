@@ -20,7 +20,12 @@ export type OrderRecord = Prisma.OrderGetPayload<{ include: typeof orderInclude 
 export const marketplaceRepository = {
   // ----------------------------- Products -----------------------------
 
-  findProducts(where: Prisma.ProductWhereInput, skip: number, take: number, orderBy: Prisma.ProductOrderByWithRelationInput) {
+  findProducts(
+    where: Prisma.ProductWhereInput,
+    skip: number,
+    take: number,
+    orderBy: Prisma.ProductOrderByWithRelationInput,
+  ) {
     return prisma.product.findMany({ where, skip, take, orderBy, include: productInclude });
   },
 
@@ -36,7 +41,10 @@ export const marketplaceRepository = {
     return prisma.product.findUnique({ where: { slug }, include: productInclude });
   },
 
-  findProductByTarget(targetType: "ARTICLE" | "BOOK", targetId: string): Promise<ProductRecord | null> {
+  findProductByTarget(
+    targetType: "ARTICLE" | "BOOK",
+    targetId: string,
+  ): Promise<ProductRecord | null> {
     return prisma.product.findFirst({
       where: targetType === "ARTICLE" ? { articleId: targetId } : { bookId: targetId },
       include: productInclude,
@@ -53,7 +61,12 @@ export const marketplaceRepository = {
 
   // ----------------------------- Orders -----------------------------
 
-  findOrders(where: Prisma.OrderWhereInput, skip: number, take: number, orderBy: Prisma.OrderOrderByWithRelationInput) {
+  findOrders(
+    where: Prisma.OrderWhereInput,
+    skip: number,
+    take: number,
+    orderBy: Prisma.OrderOrderByWithRelationInput,
+  ) {
     return prisma.order.findMany({ where, skip, take, orderBy, include: orderInclude });
   },
 

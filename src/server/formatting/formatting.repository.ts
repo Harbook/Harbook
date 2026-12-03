@@ -19,7 +19,9 @@ export interface FormattingJobView {
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
 }
 
 function map(row: {
@@ -79,7 +81,13 @@ export const formattingRepository = {
   },
 
   /** Reuses a finished job when the same source/format/options were requested. */
-  findReusable(userId: string, sourceType: TargetType, sourceId: string, format: FormattingFormat, optionsHash: string) {
+  findReusable(
+    userId: string,
+    sourceType: TargetType,
+    sourceId: string,
+    format: FormattingFormat,
+    optionsHash: string,
+  ) {
     return prisma.formattingJob.findFirst({
       where: {
         userId,
@@ -93,7 +101,10 @@ export const formattingRepository = {
     });
   },
 
-  list(userId: string, query: PaginationQuery & { status?: FormattingStatus }): Promise<Paginated<FormattingJobView>> {
+  list(
+    userId: string,
+    query: PaginationQuery & { status?: FormattingStatus },
+  ): Promise<Paginated<FormattingJobView>> {
     return (async () => {
       const { page, pageSize, skip, take } = getPagination(query);
       const where = { userId, ...(query.status ? { status: query.status } : {}) };

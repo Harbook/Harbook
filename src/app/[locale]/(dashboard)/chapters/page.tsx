@@ -29,11 +29,23 @@ import { useToast } from "@/hooks/use-toast";
 import { formatRelativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 
 interface BookRow {
@@ -101,7 +113,11 @@ export default function ChaptersPage() {
 
   const create = useMutation({
     mutationFn: () =>
-      api.post("/chapters", { bookId: activeBookId!, title: newTitle.trim(), isFreePreview: freePreview }),
+      api.post("/chapters", {
+        bookId: activeBookId!,
+        title: newTitle.trim(),
+        isFreePreview: freePreview,
+      }),
     onSuccess: () => {
       toast.success(t("created"));
       setCreateOpen(false);
@@ -126,7 +142,8 @@ export default function ChaptersPage() {
   });
 
   const publish = useMutation({
-    mutationFn: (id: string) => api.post("/publishing/publish", { targetType: "CHAPTER", targetId: id }),
+    mutationFn: (id: string) =>
+      api.post("/publishing/publish", { targetType: "CHAPTER", targetId: id }),
     onSuccess: () => {
       toast.success(t("published"));
       invalidate();
@@ -206,14 +223,19 @@ export default function ChaptersPage() {
         {activeBook && (
           <Card>
             <CardContent className="flex flex-wrap items-center gap-3 p-4 text-xs">
-              <Badge variant={activeBook.status === "PUBLISHED" ? "success" : "secondary"}>{activeBook.status}</Badge>
+              <Badge variant={activeBook.status === "PUBLISHED" ? "success" : "secondary"}>
+                {activeBook.status}
+              </Badge>
               <span className="tabular-nums text-muted-foreground">
                 {ordered.length} {t("chaptersCount")}
               </span>
               <span className="tabular-nums text-muted-foreground">
                 {activeBook.wordCount.toLocaleString(locale)} {t("wordsTotal")}
               </span>
-              <Link href={`/books/${activeBook.slug}`} className="ms-auto font-medium text-primary hover:underline">
+              <Link
+                href={`/books/${activeBook.slug}`}
+                className="ms-auto font-medium text-primary hover:underline"
+              >
                 {tCommon("preview")}
               </Link>
             </CardContent>
@@ -240,17 +262,22 @@ export default function ChaptersPage() {
                 <CardContent className="flex flex-wrap items-center gap-3 p-4">
                   <span className="flex items-center gap-2 text-muted-foreground">
                     <GripVertical className="h-4 w-4" aria-hidden="true" />
-                    <span className="w-6 text-center text-sm font-bold tabular-nums">{index + 1}</span>
+                    <span className="w-6 text-center text-sm font-bold tabular-nums">
+                      {index + 1}
+                    </span>
                   </span>
 
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{chapter.title}</p>
-                    <p className="text-[11px] text-muted-foreground tabular-nums">
-                      {chapter.wordCount.toLocaleString(locale)} · {formatRelativeTime(chapter.updatedAt, locale)}
+                    <p className="text-[11px] tabular-nums text-muted-foreground">
+                      {chapter.wordCount.toLocaleString(locale)} ·{" "}
+                      {formatRelativeTime(chapter.updatedAt, locale)}
                     </p>
                   </div>
 
-                  <Badge variant={chapter.status === "PUBLISHED" ? "success" : "secondary"}>{chapter.status}</Badge>
+                  <Badge variant={chapter.status === "PUBLISHED" ? "success" : "secondary"}>
+                    {chapter.status}
+                  </Badge>
 
                   <Switch
                     label={t("freePreview")}
@@ -260,18 +287,43 @@ export default function ChaptersPage() {
                   />
 
                   <div className="flex items-center gap-1">
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => move(index, -1)} disabled={index === 0 || reorder.isPending} aria-label={t("moveUp")}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      onClick={() => move(index, -1)}
+                      disabled={index === 0 || reorder.isPending}
+                      aria-label={t("moveUp")}
+                    >
                       <ArrowUp className="h-4 w-4" aria-hidden="true" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => move(index, 1)} disabled={index === ordered.length - 1 || reorder.isPending} aria-label={t("moveDown")}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      onClick={() => move(index, 1)}
+                      disabled={index === ordered.length - 1 || reorder.isPending}
+                      aria-label={t("moveDown")}
+                    >
                       <ArrowDown className="h-4 w-4" aria-hidden="true" />
                     </Button>
                     {chapter.status !== "PUBLISHED" && (
-                      <Button size="sm" variant="outline" onClick={() => publish.mutate(chapter.id)} loading={publish.isPending && publish.variables === chapter.id}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => publish.mutate(chapter.id)}
+                        loading={publish.isPending && publish.variables === chapter.id}
+                      >
                         {tCommon("publish")}
                       </Button>
                     )}
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteTarget(chapter)} aria-label={tCommon("delete")}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-destructive"
+                      onClick={() => setDeleteTarget(chapter)}
+                      aria-label={tCommon("delete")}
+                    >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </Button>
                   </div>
@@ -287,13 +339,31 @@ export default function ChaptersPage() {
           <DialogHeader>
             <DialogTitle>{t("addChapter")}</DialogTitle>
           </DialogHeader>
-          <Input label={t("chapterTitle")} value={newTitle} onChange={(event) => setNewTitle(event.target.value)} autoFocus />
-          <Switch label={t("freePreview")} description={t("freePreviewDesc")} checked={freePreview} onCheckedChange={setFreePreview} />
+          <Input
+            label={t("chapterTitle")}
+            value={newTitle}
+            onChange={(event) => setNewTitle(event.target.value)}
+            autoFocus
+          />
+          <Switch
+            label={t("freePreview")}
+            description={t("freePreviewDesc")}
+            checked={freePreview}
+            onCheckedChange={setFreePreview}
+          />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCreateOpen(false)} disabled={create.isPending}>
+            <Button
+              variant="outline"
+              onClick={() => setCreateOpen(false)}
+              disabled={create.isPending}
+            >
               {tCommon("cancel")}
             </Button>
-            <Button onClick={() => create.mutate()} loading={create.isPending} disabled={newTitle.trim().length === 0}>
+            <Button
+              onClick={() => create.mutate()}
+              loading={create.isPending}
+              disabled={newTitle.trim().length === 0}
+            >
               {tCommon("create")}
             </Button>
           </DialogFooter>

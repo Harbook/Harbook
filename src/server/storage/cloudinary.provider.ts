@@ -23,7 +23,9 @@ let configured = false;
 
 function client() {
   if (!env.CLOUDINARY_CLOUD_NAME || !env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET) {
-    throw serviceUnavailable("Cloudinary is not configured. Add the cloud name, API key and API secret.");
+    throw serviceUnavailable(
+      "Cloudinary is not configured. Add the cloud name, API key and API secret.",
+    );
   }
   if (!configured) {
     cloudinary.config({
@@ -41,7 +43,9 @@ export const cloudinaryProvider = {
   key: "cloudinary" as const,
 
   isConfigured(): boolean {
-    return Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET);
+    return Boolean(
+      env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET,
+    );
   },
 
   async upload(
@@ -49,7 +53,8 @@ export const cloudinaryProvider = {
     options: { folder: string; filename: string; mimeType: string; resourceType?: "image" | "raw" },
   ): Promise<ProviderUploadResult> {
     const api = client();
-    const resourceType = options.resourceType ?? (options.mimeType.startsWith("image/") ? "image" : "raw");
+    const resourceType =
+      options.resourceType ?? (options.mimeType.startsWith("image/") ? "image" : "raw");
 
     return new Promise<ProviderUploadResult>((resolve, reject) => {
       const stream = api.uploader.upload_stream(
@@ -91,7 +96,10 @@ export const cloudinaryProvider = {
   },
 
   /** CDN transform URL — used for cards and avatars without re-uploading. */
-  transform(key: string, options: { width?: number; height?: number; crop?: "fill" | "fit" | "limit" }): string {
+  transform(
+    key: string,
+    options: { width?: number; height?: number; crop?: "fill" | "fit" | "limit" },
+  ): string {
     const api = client();
     return api.url(key, {
       secure: true,

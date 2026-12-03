@@ -23,7 +23,13 @@ const SIDE_CLASSES = {
  * For more complex tooltips with portal rendering and collision detection,
  * consider using @radix-ui/react-tooltip.
  */
-export function Tooltip({ content, children, side = "top", delayMs = 200, className }: TooltipProps) {
+export function Tooltip({
+  content,
+  children,
+  side = "top",
+  delayMs = 200,
+  className,
+}: TooltipProps) {
   const [visible, setVisible] = useState(false);
   const [timeoutId, setTimeoutId] = useState<ReturnType<typeof setTimeout> | null>(null);
 
@@ -38,7 +44,13 @@ export function Tooltip({ content, children, side = "top", delayMs = 200, classN
   };
 
   return (
-    <div className="relative inline-block" onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide}>
+    <div
+      className="relative inline-block"
+      onMouseEnter={show}
+      onMouseLeave={hide}
+      onFocus={show}
+      onBlur={hide}
+    >
       {children}
       {visible && (
         <div

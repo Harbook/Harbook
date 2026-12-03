@@ -11,7 +11,12 @@ type Params = { id: string };
 export const GET = withApi<Params>(
   async (_req: NextRequest, { params }) => {
     const { id } = parseParams(params, idParamSchema);
-    const result = await listAdminAuthors({ page: 1, pageSize: 1, q: undefined, hasPublished: undefined });
+    const result = await listAdminAuthors({
+      page: 1,
+      pageSize: 1,
+      q: undefined,
+      hasPublished: undefined,
+    });
     const author = await prisma.user.findUnique({
       where: { id },
       select: {
