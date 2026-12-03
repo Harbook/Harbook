@@ -32,7 +32,10 @@ export const TWO_FACTOR_STORAGE_KEY = "up_2fa_challenge";
 const localePrefix = new RegExp(`^/(${routing.locales.join("|")})(?=/|$)`);
 
 /** Validate + normalize a post-login redirect target (locale-stripped, local only). */
-export function normalizeNextPath(value: string | null | undefined, fallback = "/dashboard"): string {
+export function normalizeNextPath(
+  value: string | null | undefined,
+  fallback = "/dashboard",
+): string {
   if (!value) return fallback;
   const stripped = value.replace(localePrefix, "") || "/";
   if (!/^\/(?!\/)/.test(stripped) || stripped.startsWith("/api")) return fallback;

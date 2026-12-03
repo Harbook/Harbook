@@ -27,11 +27,15 @@ export function BookMeta({ book }: BookMetaProps) {
       </div>
       <div className="flex items-center gap-1.5">
         <FileText className="h-4 w-4" />
-        <span>{book.pageCount} {t("pages")}</span>
+        <span>
+          {book.pageCount} {t("pages")}
+        </span>
       </div>
       <div className="flex items-center gap-1.5">
         <Clock className="h-4 w-4" />
-        <span>{book.readingTime} {t("minRead")}</span>
+        <span>
+          {book.readingTime} {t("minRead")}
+        </span>
       </div>
       {book.rating > 0 && (
         <div className="flex items-center gap-1.5">

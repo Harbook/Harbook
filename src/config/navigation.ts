@@ -85,7 +85,12 @@ export const dashboardNav: NavGroup[] = [
   {
     titleKey: "navGroups.monetization",
     items: [
-      { labelKey: "nav.marketplace", href: "/dashboard/marketplace", icon: Store, permission: "marketplace:sell" },
+      {
+        labelKey: "nav.marketplace",
+        href: "/dashboard/marketplace",
+        icon: Store,
+        permission: "marketplace:sell",
+      },
       { labelKey: "nav.earnings", href: "/earnings", icon: TrendingUp },
       { labelKey: "nav.wallet", href: "/wallet", icon: Wallet, permission: "wallet:view" },
       { labelKey: "nav.subscriptions", href: "/subscriptions", icon: CreditCard },
@@ -100,43 +105,120 @@ export const dashboardNav: NavGroup[] = [
 export const adminNav: NavGroup[] = [
   {
     titleKey: "adminNav.overview",
-    items: [{ labelKey: "nav.dashboard", href: "/admin/dashboard", icon: LayoutDashboard, exact: true }],
+    items: [
+      { labelKey: "nav.dashboard", href: "/admin/dashboard", icon: LayoutDashboard, exact: true },
+    ],
   },
   {
     titleKey: "adminNav.manage",
     items: [
       { labelKey: "adminNav.users", href: "/admin/users", icon: Users, permission: "admin:users" },
-      { labelKey: "adminNav.authors", href: "/admin/authors", icon: UserCheck, permission: "admin:users" },
-      { labelKey: "adminNav.publications", href: "/admin/publications", icon: Newspaper, permission: "admin:content" },
-      { labelKey: "adminNav.marketplace", href: "/admin/marketplace", icon: Store, permission: "admin:marketplace" },
+      {
+        labelKey: "adminNav.authors",
+        href: "/admin/authors",
+        icon: UserCheck,
+        permission: "admin:users",
+      },
+      {
+        labelKey: "adminNav.publications",
+        href: "/admin/publications",
+        icon: Newspaper,
+        permission: "admin:content",
+      },
+      {
+        labelKey: "adminNav.marketplace",
+        href: "/admin/marketplace",
+        icon: Store,
+        permission: "admin:marketplace",
+      },
     ],
   },
   {
     titleKey: "adminNav.moderation",
     items: [
-      { labelKey: "adminNav.moderation", href: "/admin/moderation", icon: ShieldAlert, permission: "admin:moderation" },
-      { labelKey: "adminNav.reports", href: "/admin/reports", icon: Flag, permission: "admin:reports" },
+      {
+        labelKey: "adminNav.moderation",
+        href: "/admin/moderation",
+        icon: ShieldAlert,
+        permission: "admin:moderation",
+      },
+      {
+        labelKey: "adminNav.reports",
+        href: "/admin/reports",
+        icon: Flag,
+        permission: "admin:reports",
+      },
       { labelKey: "adminNav.dmca", href: "/admin/dmca", icon: Scale, permission: "admin:dmca" },
     ],
   },
   {
     titleKey: "adminNav.finance",
     items: [
-      { labelKey: "adminNav.transactions", href: "/admin/transactions", icon: Receipt, permission: "admin:finance" },
-      { labelKey: "adminNav.payouts", href: "/admin/payouts", icon: Banknote, permission: "admin:finance" },
-      { labelKey: "adminNav.subscriptions", href: "/admin/subscriptions", icon: CreditCard, permission: "admin:finance" },
-      { labelKey: "adminNav.plans", href: "/admin/plans", icon: Layers, permission: "admin:finance" },
-      { labelKey: "adminNav.currencies", href: "/admin/currencies", icon: CircleDollarSign, permission: "admin:finance" },
-      { labelKey: "adminNav.gateways", href: "/admin/gateways", icon: CreditCard, permission: "admin:finance" },
-      { labelKey: "adminNav.webhooks", href: "/admin/webhooks", icon: Webhook, permission: "admin:finance" },
+      {
+        labelKey: "adminNav.transactions",
+        href: "/admin/transactions",
+        icon: Receipt,
+        permission: "admin:finance",
+      },
+      {
+        labelKey: "adminNav.payouts",
+        href: "/admin/payouts",
+        icon: Banknote,
+        permission: "admin:finance",
+      },
+      {
+        labelKey: "adminNav.subscriptions",
+        href: "/admin/subscriptions",
+        icon: CreditCard,
+        permission: "admin:finance",
+      },
+      {
+        labelKey: "adminNav.plans",
+        href: "/admin/plans",
+        icon: Layers,
+        permission: "admin:finance",
+      },
+      {
+        labelKey: "adminNav.currencies",
+        href: "/admin/currencies",
+        icon: CircleDollarSign,
+        permission: "admin:finance",
+      },
+      {
+        labelKey: "adminNav.gateways",
+        href: "/admin/gateways",
+        icon: CreditCard,
+        permission: "admin:finance",
+      },
+      {
+        labelKey: "adminNav.webhooks",
+        href: "/admin/webhooks",
+        icon: Webhook,
+        permission: "admin:finance",
+      },
     ],
   },
   {
     titleKey: "adminNav.system",
     items: [
-      { labelKey: "adminNav.notifications", href: "/admin/notifications", icon: Megaphone, permission: "admin:settings" },
-      { labelKey: "adminNav.settings", href: "/admin/settings", icon: Settings, permission: "admin:settings" },
-      { labelKey: "adminNav.bot", href: "/admin/settings/bot", icon: Bot, permission: "admin:settings" },
+      {
+        labelKey: "adminNav.notifications",
+        href: "/admin/notifications",
+        icon: Megaphone,
+        permission: "admin:settings",
+      },
+      {
+        labelKey: "adminNav.settings",
+        href: "/admin/settings",
+        icon: Settings,
+        permission: "admin:settings",
+      },
+      {
+        labelKey: "adminNav.bot",
+        href: "/admin/settings/bot",
+        icon: Bot,
+        permission: "admin:settings",
+      },
     ],
   },
 ];

@@ -73,7 +73,8 @@ export default function AdminAuthorDetailPage() {
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin", "authors", id],
-    queryFn: () => api.get<{ author: AuthorDetail }>(`/admin/authors/${id}`).then((payload) => payload.author),
+    queryFn: () =>
+      api.get<{ author: AuthorDetail }>(`/admin/authors/${id}`).then((payload) => payload.author),
   });
 
   const invalidate = () => {
@@ -126,14 +127,40 @@ export default function AdminAuthorDetailPage() {
   const stats = [
     { label: t("articleCount"), value: data.articleCount, icon: FileText, tone: "ink-text" },
     { label: t("bookCount"), value: data.bookCount, icon: BookOpen, tone: "teal-text" },
-    { label: t("followerCount"), value: formatCompact(data.followerCount, locale), icon: Users, tone: "amber-text" },
-    { label: tCommon("totalViews"), value: formatCompact(data.totalViews, locale), icon: Eye, tone: "ink-text" },
-    { label: tCommon("totalLikes"), value: formatCompact(data.totalLikes, locale), icon: Heart, tone: "vermillion-text" },
-    { label: tCommon("comments"), value: formatCompact(data.totalComments, locale), icon: MessageSquare, tone: "violet-text" },
+    {
+      label: t("followerCount"),
+      value: formatCompact(data.followerCount, locale),
+      icon: Users,
+      tone: "amber-text",
+    },
+    {
+      label: tCommon("totalViews"),
+      value: formatCompact(data.totalViews, locale),
+      icon: Eye,
+      tone: "ink-text",
+    },
+    {
+      label: tCommon("totalLikes"),
+      value: formatCompact(data.totalLikes, locale),
+      icon: Heart,
+      tone: "vermillion-text",
+    },
+    {
+      label: tCommon("comments"),
+      value: formatCompact(data.totalComments, locale),
+      icon: MessageSquare,
+      tone: "violet-text",
+    },
   ];
 
   const statusVariant =
-    data.status === "ACTIVE" ? "success" : data.status === "BANNED" ? "destructive" : data.status === "SUSPENDED" ? "warning" : "secondary";
+    data.status === "ACTIVE"
+      ? "success"
+      : data.status === "BANNED"
+        ? "destructive"
+        : data.status === "SUSPENDED"
+          ? "warning"
+          : "secondary";
 
   return (
     <div className="space-y-6">
@@ -147,7 +174,9 @@ export default function AdminAuthorDetailPage() {
 
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0 space-y-1">
-          <h1 className="truncate text-2xl font-semibold tracking-tight">{data.name ?? data.username}</h1>
+          <h1 className="truncate text-2xl font-semibold tracking-tight">
+            {data.name ?? data.username}
+          </h1>
           <p className="text-sm text-muted-foreground">@{data.username}</p>
         </div>
         <div className="flex shrink-0 gap-2">
@@ -168,7 +197,12 @@ export default function AdminAuthorDetailPage() {
       <Card className="ink-card grain overflow-hidden">
         <div className="h-1.5 bg-gradient-to-r from-[hsl(var(--ink))] via-[hsl(var(--amber))] to-[hsl(var(--teal))]" />
         <CardContent className="flex flex-wrap items-start gap-5 p-6">
-          <Avatar src={data.avatarUrl} name={data.name ?? data.username} size="xl" className="ring-4 ring-card" />
+          <Avatar
+            src={data.avatarUrl}
+            name={data.name ?? data.username}
+            size="xl"
+            className="ring-4 ring-card"
+          />
           <div className="min-w-0 flex-1 space-y-3">
             <div className="flex flex-wrap gap-2">
               <Badge variant={statusVariant}>{data.status}</Badge>
@@ -178,7 +212,9 @@ export default function AdminAuthorDetailPage() {
               </Badge>
             </div>
             {data.bio ? (
-              <p className="max-w-2xl text-pretty text-sm leading-7 text-muted-foreground">{data.bio}</p>
+              <p className="max-w-2xl text-pretty text-sm leading-7 text-muted-foreground">
+                {data.bio}
+              </p>
             ) : (
               <p className="text-sm italic text-muted-foreground">{t("noBio")}</p>
             )}
@@ -199,7 +235,9 @@ export default function AdminAuthorDetailPage() {
             <Card key={stat.label}>
               <CardContent className="flex items-start justify-between gap-3 p-5">
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-medium uppercase tracking-wider text-muted-foreground">{stat.label}</p>
+                  <p className="truncate text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    {stat.label}
+                  </p>
                   <p className="mt-1.5 text-2xl font-bold tabular-nums">{stat.value}</p>
                 </div>
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary">
@@ -216,11 +254,11 @@ export default function AdminAuthorDetailPage() {
           <CardContent className="flex items-center justify-between gap-3 p-6">
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[hsl(var(--teal)/0.14)]">
-                <DollarSign className="h-5 w-5 teal-text" aria-hidden="true" />
+                <DollarSign className="teal-text h-5 w-5" aria-hidden="true" />
               </span>
               <span className="text-sm font-medium">{tCommon("totalRevenue")}</span>
             </div>
-            <span className="text-xl font-bold tabular-nums teal-text">
+            <span className="teal-text text-xl font-bold tabular-nums">
               {formatCurrency(data.totalRevenueCents, "USD", locale)}
             </span>
           </CardContent>
@@ -230,7 +268,7 @@ export default function AdminAuthorDetailPage() {
           <CardContent className="flex items-center justify-between gap-3 p-6">
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[hsl(var(--amber)/0.16)]">
-                <DollarSign className="h-5 w-5 amber-text" aria-hidden="true" />
+                <DollarSign className="amber-text h-5 w-5" aria-hidden="true" />
               </span>
               <span className="text-sm font-medium">{t("platformFees")}</span>
             </div>
@@ -267,7 +305,11 @@ export default function AdminAuthorDetailPage() {
           />
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setSuspendOpen(false)} disabled={suspend.isPending}>
+            <Button
+              variant="outline"
+              onClick={() => setSuspendOpen(false)}
+              disabled={suspend.isPending}
+            >
               {tCommon("cancel")}
             </Button>
             <Button
