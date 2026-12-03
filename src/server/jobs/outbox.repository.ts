@@ -86,11 +86,7 @@ export const outboxRepository = {
     metrics.inc(METRIC_NAMES.OUTBOX_DELIVERED, 1, "Outbox events delivered");
   },
 
-  async markFailed(
-    id: string,
-    error: string,
-    retryInMs: number | null,
-  ): Promise<void> {
+  async markFailed(id: string, error: string, retryInMs: number | null): Promise<void> {
     const row = await prisma.outboxEvent.findUnique({ where: { id } });
     if (!row) return;
 

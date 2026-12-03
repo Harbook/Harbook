@@ -35,7 +35,7 @@ export function CategoryCard({ category }: CategoryCardProps) {
           />
         ) : (
           <div className="aurora flex h-32 w-full items-center justify-center">
-            <BookOpen className="h-10 w-10 ink-text" aria-hidden="true" />
+            <BookOpen className="ink-text h-10 w-10" aria-hidden="true" />
           </div>
         )}
         <CardContent className="space-y-3 p-5">

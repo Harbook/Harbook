@@ -54,7 +54,7 @@ export function calculateTotalWithTax(
   tax: TaxCalculationResult,
 ): { totalCents: number; taxCents: number } {
   if (tax.inclusive) {
-    const taxCents = Math.round(baseAmountCents * tax.taxRateBps / (10_000 + tax.taxRateBps));
+    const taxCents = Math.round((baseAmountCents * tax.taxRateBps) / (10_000 + tax.taxRateBps));
     return { totalCents: baseAmountCents, taxCents };
   }
   return {

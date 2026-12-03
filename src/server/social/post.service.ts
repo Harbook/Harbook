@@ -158,12 +158,13 @@ export async function listPostsByAuthor(
   ]);
 
   const postIds = rows.map((r) => r.id);
-  const likes = viewerId && postIds.length
-    ? await prisma.like.findMany({
-        where: { userId: viewerId, targetType: "POST", targetId: { in: postIds } },
-        select: { targetId: true },
-      })
-    : [];
+  const likes =
+    viewerId && postIds.length
+      ? await prisma.like.findMany({
+          where: { userId: viewerId, targetType: "POST", targetId: { in: postIds } },
+          select: { targetId: true },
+        })
+      : [];
   const likedIds = new Set(likes.map((l) => l.targetId));
 
   const posts = rows.map((row) => mapPost(row, likedIds.has(row.id)));
@@ -171,8 +172,14 @@ export async function listPostsByAuthor(
   return paginatedResult(posts, total, page, pageSize);
 }
 
-export async function deletePost(postId: string, viewer: { userId: string; permissions: string[] }): Promise<void> {
-  const post = await prisma.post.findUnique({ where: { id: postId }, select: { id: true, authorId: true } });
+export async function deletePost(
+  postId: string,
+  viewer: { userId: string; permissions: string[] },
+): Promise<void> {
+  const post = await prisma.post.findUnique({
+    where: { id: postId },
+    select: { id: true, authorId: true },
+  });
   if (!post) throw notFound("Post not found");
   if (post.authorId !== viewer.userId && !hasPermission(viewer.permissions, "admin:content")) {
     throw forbidden();

@@ -10,7 +10,7 @@ type Params = { id: string };
 export const GET = withApi<Params>(
   async (_req: NextRequest, { auth, params }) => {
     const { id } = parseParams(params, idParamSchema);
-    
+
     const sub = await prisma.subscription.findUnique({
       where: { id },
       include: {
@@ -20,7 +20,7 @@ export const GET = withApi<Params>(
     });
 
     if (!sub) throw notFound("Subscription not found");
-    
+
     // Allow the owner or an admin to view it
     if (sub.userId !== auth!.userId && !auth!.permissions.includes("admin:finance")) {
       throw forbidden("You do not have permission to view this subscription");
@@ -28,19 +28,19 @@ export const GET = withApi<Params>(
 
     return ok({ subscription: sub });
   },
-  { auth: true }
+  { auth: true },
 );
 
 export const DELETE = withApi<Params>(
   async (_req: NextRequest, { auth, params }) => {
     const { id } = parseParams(params, idParamSchema);
-    
+
     const sub = await prisma.subscription.findUnique({
       where: { id },
     });
 
     if (!sub) throw notFound("Subscription not found");
-    
+
     // Only the owner can cancel their own subscription via this endpoint
     if (sub.userId !== auth!.userId) {
       throw forbidden("You can only cancel your own subscriptions");
@@ -54,13 +54,13 @@ export const DELETE = withApi<Params>(
       },
     });
 
-    return ok({ 
-      canceled: true, 
-      message: "Subscription will cancel at the end of the current billing period." 
+    return ok({
+      canceled: true,
+      message: "Subscription will cancel at the end of the current billing period.",
     });
   },
-  { 
-    auth: true, 
-    rateLimit: { limit: 10, windowSeconds: 60, name: "subscriptions:cancel" } 
-  }
+  {
+    auth: true,
+    rateLimit: { limit: 10, windowSeconds: 60, name: "subscriptions:cancel" },
+  },
 );

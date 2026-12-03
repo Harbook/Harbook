@@ -47,12 +47,21 @@ export async function reconcileAllWallets(): Promise<ReconciliationResult> {
         difference,
       });
       logger.warn(
-        { walletId: wallet.id, userId: wallet.userId, expectedAvailable, actualAvailable: wallet.availableCents, difference },
+        {
+          walletId: wallet.id,
+          userId: wallet.userId,
+          expectedAvailable,
+          actualAvailable: wallet.availableCents,
+          difference,
+        },
         "Wallet reconciliation discrepancy found",
       );
     }
   }
 
-  logger.info({ checked, discrepancyCount: discrepancies.length }, "Wallet reconciliation complete");
+  logger.info(
+    { checked, discrepancyCount: discrepancies.length },
+    "Wallet reconciliation complete",
+  );
   return { checked, discrepancies };
 }
