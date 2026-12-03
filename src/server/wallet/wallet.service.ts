@@ -15,7 +15,10 @@ export interface WalletSummary {
   updatedAt: string;
 }
 
-export async function getOrCreateWallet(userId: string, currencyCode: string): Promise<WalletSummary> {
+export async function getOrCreateWallet(
+  userId: string,
+  currencyCode: string,
+): Promise<WalletSummary> {
   let wallet = await prisma.walletAccount.findUnique({
     where: { userId_currencyCode: { userId, currencyCode } },
   });
@@ -57,7 +60,10 @@ export async function creditPendingFromOrder(orderId: string): Promise<void> {
   });
   if (!order) throw notFound("Order not found");
   if (order.status !== "PAID") {
-    logger.warn({ orderId, status: order.status }, "Attempted to credit pending for non-paid order");
+    logger.warn(
+      { orderId, status: order.status },
+      "Attempted to credit pending for non-paid order",
+    );
     return;
   }
 
@@ -89,7 +95,10 @@ export async function creditPendingFromOrder(orderId: string): Promise<void> {
  * Move funds from pending → available. Called by the cron job after the
  * refund window (settings.refundWindowDays) has passed.
  */
-export async function releasePendingToAvailable(walletId: string, amountCents: number): Promise<void> {
+export async function releasePendingToAvailable(
+  walletId: string,
+  amountCents: number,
+): Promise<void> {
   if (amountCents <= 0) return;
 
   const wallet = await prisma.walletAccount.findUnique({ where: { id: walletId } });

@@ -75,10 +75,15 @@ export function QuickActions() {
               />
               <span className="relative flex items-start gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-background/70 backdrop-blur">
-                  <Icon className={cn("h-5 w-5", action.pending && "animate-pulse")} aria-hidden="true" />
+                  <Icon
+                    className={cn("h-5 w-5", action.pending && "animate-pulse")}
+                    aria-hidden="true"
+                  />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-base font-semibold tracking-tight">{action.label}</span>
+                  <span className="block text-base font-semibold tracking-tight">
+                    {action.label}
+                  </span>
                   <span className="mt-0.5 block text-xs leading-6 text-muted-foreground">
                     {action.description}
                   </span>

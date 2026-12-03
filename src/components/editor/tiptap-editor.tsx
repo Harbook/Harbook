@@ -55,7 +55,10 @@ export function TiptapEditor({
       Placeholder.configure({ placeholder: t("placeholder") }),
       CharacterCount,
     ],
-    content: (content ?? { type: "doc", content: [{ type: "paragraph" }] }) as Record<string, unknown>,
+    content: (content ?? { type: "doc", content: [{ type: "paragraph" }] }) as Record<
+      string,
+      unknown
+    >,
     editorProps: {
       attributes: {
         class: "tiptap content-prose min-h-[320px] px-1 py-3 focus:outline-none",
