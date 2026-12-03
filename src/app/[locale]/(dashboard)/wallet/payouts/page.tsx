@@ -10,7 +10,14 @@ import { LoadingState } from "@/components/shared/loading-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Pagination } from "@/components/ui/pagination";
 interface PayoutRow {
   id: string;
@@ -35,7 +42,10 @@ export default function WalletPayoutsPage() {
       api.getPage<PayoutRow>("/wallet/payouts", { query: { page, pageSize: 20, mine: true } }),
   });
 
-  const statusVariant: Record<string, "default" | "secondary" | "warning" | "success" | "destructive"> = {
+  const statusVariant: Record<
+    string,
+    "default" | "secondary" | "warning" | "success" | "destructive"
+  > = {
     REQUESTED: "warning",
     APPROVED: "default",
     PROCESSING: "secondary",
@@ -46,7 +56,10 @@ export default function WalletPayoutsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("payouts") ?? "Payouts"} description={t("payoutsDesc") ?? "Your payout history."} />
+      <PageHeader
+        title={t("payouts") ?? "Payouts"}
+        description={t("payoutsDesc") ?? "Your payout history."}
+      />
 
       {isLoading ? (
         <LoadingState />
@@ -100,7 +113,11 @@ export default function WalletPayoutsPage() {
             </TableBody>
           </Table>
           {data?.meta && (
-            <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPageChange={setPage} />
+            <Pagination
+              page={data.meta.page}
+              totalPages={data.meta.totalPages}
+              onPageChange={setPage}
+            />
           )}
         </>
       )}

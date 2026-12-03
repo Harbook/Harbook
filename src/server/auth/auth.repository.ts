@@ -22,7 +22,10 @@ export const authRepository = {
     return prisma.user.findUnique({ where: { id }, include: roleInclude });
   },
 
-  async existsByEmailOrUsername(email: string, username: string): Promise<{ email: boolean; username: boolean }> {
+  async existsByEmailOrUsername(
+    email: string,
+    username: string,
+  ): Promise<{ email: boolean; username: boolean }> {
     const rows = await prisma.user.findMany({
       where: { OR: [{ email }, { username }] },
       select: { email: true, username: true },
@@ -79,7 +82,11 @@ export const authRepository = {
     await prisma.user.update({ where: { id: userId }, data: { twoFactorSecret: secret } });
   },
 
-  async setTwoFactorEnabled(userId: string, enabled: boolean, backupCodeHashes: string[] | null): Promise<void> {
+  async setTwoFactorEnabled(
+    userId: string,
+    enabled: boolean,
+    backupCodeHashes: string[] | null,
+  ): Promise<void> {
     await prisma.user.update({
       where: { id: userId },
       data: {
@@ -133,7 +140,11 @@ export const authRepository = {
   },
 
   /** Reset password + consume token atomically. */
-  async resetPasswordWithToken(userId: string, tokenId: string, passwordHash: string): Promise<void> {
+  async resetPasswordWithToken(
+    userId: string,
+    tokenId: string,
+    passwordHash: string,
+  ): Promise<void> {
     await prisma.$transaction([
       prisma.user.update({ where: { id: userId }, data: { passwordHash } }),
       prisma.authToken.update({ where: { id: tokenId }, data: { consumedAt: new Date() } }),

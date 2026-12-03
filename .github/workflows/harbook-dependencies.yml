@@ -152,7 +152,7 @@ jobs:
         id: check
         uses: technote-space/package-version-check-action@v1
         with:
-          PACKAGE_DIRECTORY: '.github/workflows'
+          PACKAGE_DIRECTORY: ".github/workflows"
         continue-on-error: true
 
       - name: Create Pull Request

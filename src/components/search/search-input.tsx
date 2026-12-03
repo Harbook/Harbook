@@ -44,7 +44,7 @@ export function SearchInput({ defaultValue = "", className, autoFocus }: SearchI
           value={value}
           onChange={(event) => setValue(event.target.value)}
           placeholder={t("common.searchPlaceholder")}
-          className="ps-9 pe-9"
+          className="pe-9 ps-9"
           autoFocus={autoFocus}
           aria-label={t("common.search")}
         />

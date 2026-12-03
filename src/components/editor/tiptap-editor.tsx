@@ -92,10 +92,11 @@ export function TiptapEditor({
     if (!editor || !content) return;
     const incoming = JSON.stringify(content);
     if (incoming !== JSON.stringify(editor.getJSON())) {
-      const safeSetContent = (typeof content === "object" && content !== null && "type" in content) 
-        ? (content as Record<string, unknown>) 
-        : { type: "doc", content: [{ type: "paragraph" }] };
-      
+      const safeSetContent =
+        typeof content === "object" && content !== null && "type" in content
+          ? (content as Record<string, unknown>)
+          : { type: "doc", content: [{ type: "paragraph" }] };
+
       editor.commands.setContent(safeSetContent, false);
     }
   }, [editor, content]);
