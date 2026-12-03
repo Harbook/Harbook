@@ -30,7 +30,8 @@ export interface RankInput {
 }
 
 export function rankScore(input: RankInput): number {
-  const published = typeof input.publishedAt === "string" ? new Date(input.publishedAt) : input.publishedAt;
+  const published =
+    typeof input.publishedAt === "string" ? new Date(input.publishedAt) : input.publishedAt;
   const ageHours = Math.max(0, (Date.now() - published.getTime()) / 3_600_000);
 
   const recency = Math.pow(0.5, ageHours / RECENCY_HALF_LIFE_HOURS);
@@ -57,10 +58,15 @@ export function rankScore(input: RankInput): number {
  * map (authorId → weight) and the novelty set (authorId) passed in by the
  * caller.
  */
-export function rankPosts<T extends { publishedAt: Date | string; likeCount: number; commentCount: number; shareCount: number; authorId: string }>(
-  posts: T[],
-  context: { affinityByAuthor: Map<string, number>; novelAuthors?: Set<string> },
-): T[] {
+export function rankPosts<
+  T extends {
+    publishedAt: Date | string;
+    likeCount: number;
+    commentCount: number;
+    shareCount: number;
+    authorId: string;
+  },
+>(posts: T[], context: { affinityByAuthor: Map<string, number>; novelAuthors?: Set<string> }): T[] {
   const ranked = posts.map((post) => ({
     post,
     score: rankScore({

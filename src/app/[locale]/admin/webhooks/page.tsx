@@ -25,7 +25,14 @@ import { ErrorState } from "@/components/shared/error-state";
 import { useToast } from "@/hooks/use-toast";
 import { formatDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Pagination } from "@/components/ui/pagination";
 import { Card, CardContent } from "@/components/ui/card";
@@ -79,10 +86,7 @@ export default function AdminWebhooksPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={tCommon("webhooks")}
-        description={tCommon("webhooksDesc")}
-      />
+      <PageHeader title={tCommon("webhooks")} description={tCommon("webhooksDesc")} />
 
       <div className="flex flex-wrap items-center gap-2">
         {[undefined, "PENDING", "PROCESSED", "FAILED", "IGNORED"].map((s) => (
@@ -128,7 +132,9 @@ export default function AdminWebhooksPage() {
                       </TableCell>
                       <TableCell>
                         <p className="font-medium">{event.type}</p>
-                        <p className="text-xs text-muted-foreground font-mono">{event.eventId.slice(0, 12)}…</p>
+                        <p className="font-mono text-xs text-muted-foreground">
+                          {event.eventId.slice(0, 12)}…
+                        </p>
                         {event.error && (
                           <p className="mt-1 text-xs text-destructive">{event.error}</p>
                         )}
@@ -162,7 +168,11 @@ export default function AdminWebhooksPage() {
           </Card>
           {/* `data?.meta` narrows `data` for the subsequent property accesses */}
           {data?.meta && data.meta.totalPages > 1 && (
-            <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPageChange={setPage} />
+            <Pagination
+              page={data.meta.page}
+              totalPages={data.meta.totalPages}
+              onPageChange={setPage}
+            />
           )}
         </>
       )}

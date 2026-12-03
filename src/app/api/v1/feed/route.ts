@@ -47,8 +47,8 @@ export const POST = withApi(
     const post = await createPost(auth!.userId, input);
     return created({ post });
   },
-  { 
+  {
     auth: true,
-    rateLimit: { limit: 30, windowSeconds: 60, name: "feed:create" } 
+    rateLimit: { limit: 30, windowSeconds: 60, name: "feed:create" },
   },
 );

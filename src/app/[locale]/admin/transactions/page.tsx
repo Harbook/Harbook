@@ -34,10 +34,23 @@ interface TransactionRow {
   description: string | null;
   createdAt: string;
   user: { id: string; username: string; name: string | null; email: string } | null;
-  order: { id: string; number: string; amountCents: number; product: { title: string } | null } | null;
+  order: {
+    id: string;
+    number: string;
+    amountCents: number;
+    product: { title: string } | null;
+  } | null;
 }
 
-const TYPES = [undefined, "PURCHASE", "SUBSCRIPTION", "REFUND", "PAYOUT", "FEE", "ADJUSTMENT"] as const;
+const TYPES = [
+  undefined,
+  "PURCHASE",
+  "SUBSCRIPTION",
+  "REFUND",
+  "PAYOUT",
+  "FEE",
+  "ADJUSTMENT",
+] as const;
 const STATUSES = [undefined, "SUCCEEDED", "PENDING", "FAILED"] as const;
 
 export default function AdminTransactionsPage() {
@@ -80,7 +93,10 @@ export default function AdminTransactionsPage() {
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-[220px] flex-1">
-          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Search
+            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
           <Input
             value={search}
             onChange={(event) => {
@@ -107,7 +123,7 @@ export default function AdminTransactionsPage() {
             {t2 ?? t("all")}
           </Button>
         ))}
-        <span className="mx-1 h-6 w-px bg-border self-center" aria-hidden="true" />
+        <span className="mx-1 h-6 w-px self-center bg-border" aria-hidden="true" />
         {STATUSES.map((s) => (
           <Button
             key={s ?? "all-status"}
@@ -175,7 +191,7 @@ export default function AdminTransactionsPage() {
                       <span className="text-xs text-muted-foreground">—</span>
                     )}
                   </TableCell>
-                  <TableCell className="text-end tabular-nums font-semibold">
+                  <TableCell className="text-end font-semibold tabular-nums">
                     {formatCurrency(tx.amountCents, tx.currencyCode, locale)}
                   </TableCell>
                   <TableCell>
@@ -186,7 +202,11 @@ export default function AdminTransactionsPage() {
             </TableBody>
           </Table>
           {data!.meta.totalPages > 1 && (
-            <Pagination page={data!.meta.page} totalPages={data!.meta.totalPages} onPageChange={setPage} />
+            <Pagination
+              page={data!.meta.page}
+              totalPages={data!.meta.totalPages}
+              onPageChange={setPage}
+            />
           )}
         </>
       )}

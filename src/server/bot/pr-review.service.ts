@@ -51,12 +51,16 @@ export async function reviewPullRequest(prNumber: number): Promise<ReviewResult>
   const relevant = check_runs.filter((run) => !SELF_CHECK_PATTERN.test(run.name));
 
   const failedChecks = relevant
-    .filter((r) => r.status === "completed" && r.conclusion !== "success" && r.conclusion !== "skipped" && r.conclusion !== "neutral")
+    .filter(
+      (r) =>
+        r.status === "completed" &&
+        r.conclusion !== "success" &&
+        r.conclusion !== "skipped" &&
+        r.conclusion !== "neutral",
+    )
     .map((r) => r.name);
 
-  const pendingChecks = relevant
-    .filter((r) => r.status !== "completed")
-    .map((r) => r.name);
+  const pendingChecks = relevant.filter((r) => r.status !== "completed").map((r) => r.name);
 
   const countFailed = (kind: ReturnType<typeof classify>) =>
     failedChecks.filter((name) => classify(name) === kind).length;
@@ -70,7 +74,8 @@ export async function reviewPullRequest(prNumber: number): Promise<ReviewResult>
     lintErrors: countFailed("lint"),
     typeErrors: countFailed("type"),
     testResults: {
-      passed: relevant.filter((r) => classify(r.name) === "test" && r.conclusion === "success").length,
+      passed: relevant.filter((r) => classify(r.name) === "test" && r.conclusion === "success")
+        .length,
       failed: countFailed("test"),
     },
     coverage: extractCoverage(relevant),
@@ -110,7 +115,9 @@ export async function reviewPullRequest(prNumber: number): Promise<ReviewResult>
 }
 
 /** Reads a coverage percentage from a check run summary when one is published. */
-function extractCoverage(runs: Array<{ name: string; output?: { summary?: string | null } }>): number {
+function extractCoverage(
+  runs: Array<{ name: string; output?: { summary?: string | null } }>,
+): number {
   for (const run of runs) {
     const summary = run.output?.summary;
     if (!summary) continue;
