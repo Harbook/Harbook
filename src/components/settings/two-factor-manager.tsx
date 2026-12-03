@@ -46,7 +46,10 @@ export function TwoFactorManager() {
   const enabled = user?.twoFactorEnabled ?? false;
 
   const fail = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   const startSetup = async () => {
     setBusy(true);
@@ -158,7 +161,9 @@ export function TwoFactorManager() {
               height={180}
               className="rounded-lg border bg-background p-2"
             />
-            <code className="break-all rounded bg-muted px-3 py-2 font-mono text-xs">{setup.secret}</code>
+            <code className="break-all rounded bg-muted px-3 py-2 font-mono text-xs">
+              {setup.secret}
+            </code>
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">

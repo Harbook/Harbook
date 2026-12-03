@@ -3,7 +3,16 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { Download, Eye, FileText, MoreHorizontal, PencilLine, Search, Send, Trash2 } from "lucide-react";
+import {
+  Download,
+  Eye,
+  FileText,
+  MoreHorizontal,
+  PencilLine,
+  Search,
+  Send,
+  Trash2,
+} from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
 import { PageHeader } from "@/components/shared/page-header";
@@ -17,9 +26,21 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { formatCompact, formatCurrency, formatRelativeTime } from "@/lib/format";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown";
 import { Pagination } from "@/components/ui/pagination";
 
 interface ArticleRow {
@@ -69,7 +90,8 @@ export default function MyArticlesPage() {
     toast.error(tErrors("generic"), error instanceof ApiClientError ? error.message : undefined);
 
   const publish = useMutation({
-    mutationFn: (id: string) => api.post("/publishing/publish", { targetType: "ARTICLE", targetId: id }),
+    mutationFn: (id: string) =>
+      api.post("/publishing/publish", { targetType: "ARTICLE", targetId: id }),
     onSuccess: () => {
       toast.success(t("published"));
       void invalidate();
@@ -78,7 +100,8 @@ export default function MyArticlesPage() {
   });
 
   const unpublish = useMutation({
-    mutationFn: (id: string) => api.post("/publishing/unpublish", { targetType: "ARTICLE", targetId: id }),
+    mutationFn: (id: string) =>
+      api.post("/publishing/unpublish", { targetType: "ARTICLE", targetId: id }),
     onSuccess: () => {
       toast.success(t("unpublished"));
       void invalidate();
@@ -102,7 +125,10 @@ export default function MyArticlesPage() {
         title={t("articles")}
         description={t("articlesDesc")}
         actions={
-          <Link href="/editor" className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground">
+          <Link
+            href="/editor"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
+          >
             <PencilLine className="h-4 w-4" aria-hidden="true" />
             {t("newArticle")}
           </Link>
@@ -124,7 +150,10 @@ export default function MyArticlesPage() {
           </Button>
         ))}
         <div className="relative ms-auto min-w-[220px] flex-1 sm:max-w-xs">
-          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Search
+            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
           <Input
             value={search}
             onChange={(event) => {
@@ -169,15 +198,27 @@ export default function MyArticlesPage() {
               {data?.items?.map((article) => (
                 <TableRow key={article.id}>
                   <TableCell>
-                    <Link href={`/articles/${article.slug}`} className="block truncate font-medium hover:text-primary">
+                    <Link
+                      href={`/articles/${article.slug}`}
+                      className="block truncate font-medium hover:text-primary"
+                    >
                       {article.title}
                     </Link>
-                    <p className="text-[11px] text-muted-foreground tabular-nums">
-                      {article.wordCount.toLocaleString(locale)} · {formatRelativeTime(article.updatedAt, locale)}
+                    <p className="text-[11px] tabular-nums text-muted-foreground">
+                      {article.wordCount.toLocaleString(locale)} ·{" "}
+                      {formatRelativeTime(article.updatedAt, locale)}
                     </p>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={article.status === "PUBLISHED" ? "success" : article.status === "ARCHIVED" ? "destructive" : "secondary"}>
+                    <Badge
+                      variant={
+                        article.status === "PUBLISHED"
+                          ? "success"
+                          : article.status === "ARCHIVED"
+                            ? "destructive"
+                            : "secondary"
+                      }
+                    >
                       {article.status}
                     </Badge>
                   </TableCell>
@@ -192,14 +233,22 @@ export default function MyArticlesPage() {
                       </span>
                     )}
                   </TableCell>
-                  <TableCell className="text-end tabular-nums">{formatCompact(article.viewCount, locale)}</TableCell>
+                  <TableCell className="text-end tabular-nums">
+                    {formatCompact(article.viewCount, locale)}
+                  </TableCell>
                   <TableCell className="text-end text-xs tabular-nums text-muted-foreground">
-                    {formatCompact(article.likeCount, locale)} ♥ · {formatCompact(article.commentCount, locale)} 💬
+                    {formatCompact(article.likeCount, locale)} ♥ ·{" "}
+                    {formatCompact(article.commentCount, locale)} 💬
                   </TableCell>
                   <TableCell className="text-end">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={tCommon("actions")}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          aria-label={tCommon("actions")}
+                        >
                           <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -225,7 +274,10 @@ export default function MyArticlesPage() {
                           <Download className="me-2 h-4 w-4" aria-hidden="true" />
                           {t("export")}
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive" onClick={() => setArchiveTarget(article)}>
+                        <DropdownMenuItem
+                          className="text-destructive"
+                          onClick={() => setArchiveTarget(article)}
+                        >
                           <Trash2 className="me-2 h-4 w-4" aria-hidden="true" />
                           {t("archive")}
                         </DropdownMenuItem>
@@ -237,7 +289,11 @@ export default function MyArticlesPage() {
             </TableBody>
           </Table>
           {data?.meta?.totalPages && data.meta.totalPages > 1 && (
-            <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPageChange={setPage} />
+            <Pagination
+              page={data.meta.page}
+              totalPages={data.meta.totalPages}
+              onPageChange={setPage}
+            />
           )}
         </>
       )}

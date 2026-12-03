@@ -81,11 +81,7 @@ export default async function AuthorProfilePage({
                 {t("profile.memberSince", { date: formatDate(profile.memberSince, locale) })}
               </p>
             </div>
-            <FollowButton
-              userId={profile.id}
-              initialFollowing={profile.isFollowing}
-              size="md"
-            />
+            <FollowButton userId={profile.id} initialFollowing={profile.isFollowing} size="md" />
           </div>
 
           {profile.bio && <p className="text-pretty text-sm leading-7">{profile.bio}</p>}

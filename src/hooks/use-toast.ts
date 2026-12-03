@@ -14,10 +14,14 @@ export function useToast() {
   return useMemo(
     () => ({
       ...ctx,
-      success: (title: string, description?: string) => ctx.toast({ title, description, variant: "success" }),
-      error: (title: string, description?: string) => ctx.toast({ title, description, variant: "error" }),
-      warning: (title: string, description?: string) => ctx.toast({ title, description, variant: "warning" }),
-      info: (title: string, description?: string) => ctx.toast({ title, description, variant: "default" }),
+      success: (title: string, description?: string) =>
+        ctx.toast({ title, description, variant: "success" }),
+      error: (title: string, description?: string) =>
+        ctx.toast({ title, description, variant: "error" }),
+      warning: (title: string, description?: string) =>
+        ctx.toast({ title, description, variant: "warning" }),
+      info: (title: string, description?: string) =>
+        ctx.toast({ title, description, variant: "default" }),
     }),
     [ctx],
   );

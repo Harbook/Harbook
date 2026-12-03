@@ -108,7 +108,10 @@ export interface BrandingInput {
   supportEmail?: string;
 }
 
-export async function updateBranding(input: BrandingInput, actorId: string | null): Promise<Branding> {
+export async function updateBranding(
+  input: BrandingInput,
+  actorId: string | null,
+): Promise<Branding> {
   const current = await getBranding(true);
   const next = normalizeBranding({
     ...current,
@@ -122,7 +125,12 @@ export async function updateBranding(input: BrandingInput, actorId: string | nul
   await prisma.setting.upsert({
     where: { key: "branding" },
     update: { value: next as never, description: "Platform branding", updatedById: actorId },
-    create: { key: "branding", value: next as never, description: "Platform branding", updatedById: actorId },
+    create: {
+      key: "branding",
+      value: next as never,
+      description: "Platform branding",
+      updatedById: actorId,
+    },
   });
 
   if (actorId) {

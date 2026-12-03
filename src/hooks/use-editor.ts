@@ -92,7 +92,8 @@ export function useEditorDraft(draftId: string | null) {
 
   const detail = useQuery({
     queryKey: ["editor", "draft", draftId],
-    queryFn: () => api.get<{ draft: DraftDetail }>(`/editor/drafts/${draftId}`).then((data) => data.draft),
+    queryFn: () =>
+      api.get<{ draft: DraftDetail }>(`/editor/drafts/${draftId}`).then((data) => data.draft),
     enabled: Boolean(draftId),
     refetchOnMount: "always",
   });
@@ -153,7 +154,9 @@ export function useEditorDraft(draftId: string | null) {
 
   const restore = useMutation({
     mutationFn: (version: number) =>
-      api.post<{ draft: DraftDetail }>(`/editor/drafts/${draftId}/versions`, { version }).then((data) => data.draft),
+      api
+        .post<{ draft: DraftDetail }>(`/editor/drafts/${draftId}/versions`, { version })
+        .then((data) => data.draft),
     onSuccess: (draft) => {
       setTitle(draft.title);
       setContent(draft.content);
@@ -203,7 +206,12 @@ export function useDraftVersions(draftId: string | null, page = 1, pageSize = 20
         wordCount: number;
         note: string | null;
         createdAt: string;
-        createdBy: { id: string; username: string; name: string | null; avatarUrl: string | null } | null;
+        createdBy: {
+          id: string;
+          username: string;
+          name: string | null;
+          avatarUrl: string | null;
+        } | null;
       }>(`/editor/drafts/${draftId}/versions`, { query: { page, pageSize } }),
     enabled: Boolean(draftId),
   });
