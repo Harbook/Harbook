@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import { ChevronLeft, Edit, ExternalLink, FileText } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api-client";
-// import { Badge, Button, Card, CardContent, Skeleton } from "@/components/ui";
 import { ErrorState } from "@/components/shared/error-state";
 import { PublicationStats } from "@/components/dashboard/publication-stats";
 import { formatCompact, formatDate } from "@/lib/format";
@@ -135,7 +134,8 @@ export default function ArticleDetailPage() {
                 </div>
               </div>
 
-              {data.tags.length > 0 && (
+              {/* SAFE MAPPING FIX: Added optional chaining to prevent crash */}
+              {data?.tags && data.tags.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 border-t pt-3">
                   {data.tags.map((tag) => (
                     <Badge key={tag.id} variant="outline" className="text-[10px]">

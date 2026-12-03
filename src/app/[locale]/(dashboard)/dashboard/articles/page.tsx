@@ -6,22 +6,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { Download, Eye, FileText, MoreHorizontal, PencilLine, Search, Send, Trash2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
-// import {
-//   Badge,
-//   Button,
-//   DropdownMenu,
-//   DropdownMenuContent,
-//   DropdownMenuItem,
-//   DropdownMenuTrigger,
-//   Input,
-//   Pagination,
-//   Table,
-//   TableBody,
-//   TableCell,
-//   TableHead,
-//   TableHeader,
-//   TableRow,
-// } from "@/components/ui";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -157,7 +141,7 @@ export default function MyArticlesPage() {
         <LoadingState />
       ) : isError ? (
         <ErrorState onRetry={() => void refetch()} />
-      ) : (data?.items.length ?? 0) === 0 ? (
+      ) : (data?.items?.length ?? 0) === 0 ? (
         <EmptyState
           icon={FileText}
           title={t("emptyArticles")}
@@ -182,7 +166,7 @@ export default function MyArticlesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data!.items.map((article) => (
+              {data?.items?.map((article) => (
                 <TableRow key={article.id}>
                   <TableCell>
                     <Link href={`/articles/${article.slug}`} className="block truncate font-medium hover:text-primary">
@@ -252,7 +236,9 @@ export default function MyArticlesPage() {
               ))}
             </TableBody>
           </Table>
-          {data!.meta.totalPages > 1 && <Pagination page={data!.meta.page} totalPages={data!.meta.totalPages} onPageChange={setPage} />}
+          {data?.meta?.totalPages && data.meta.totalPages > 1 && (
+            <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPageChange={setPage} />
+          )}
         </>
       )}
 

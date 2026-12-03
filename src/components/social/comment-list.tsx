@@ -98,6 +98,7 @@ export function CommentList({ targetType, targetId, targetLabel }: CommentListPr
     onError,
   });
 
+  // SAFE MAPPING: Ensures 'comments' is always an array, preventing the .map crash
   const comments = data?.items ?? [];
 
   return (
@@ -106,7 +107,7 @@ export function CommentList({ targetType, targetId, targetLabel }: CommentListPr
         <h3 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
           <MessageSquare className="h-4 w-4 ink-text" aria-hidden="true" />
           {t("comments")}
-          {data?.meta.total ? (
+          {data?.meta?.total ? (
             <Badge variant="secondary" className="tabular-nums">
               {data.meta.total}
             </Badge>
@@ -255,6 +256,7 @@ function CommentThread(props: ThreadProps) {
           {replies.isLoading ? (
             <li className="text-xs text-muted-foreground">…</li>
           ) : (
+            // SAFE MAPPING: Ensures replies.data?.items is always an array
             (replies.data?.items ?? []).map((reply) => (
               <li key={reply.id} className="flex gap-2">
                 <Avatar src={reply.author.avatarUrl} name={reply.author.name ?? reply.author.username} size="sm" className="h-7 w-7" />
@@ -286,7 +288,6 @@ function CommentThread(props: ThreadProps) {
           )}
         </ul>
       )}
-      {isOwner ? null : null}
     </li>
   );
 }

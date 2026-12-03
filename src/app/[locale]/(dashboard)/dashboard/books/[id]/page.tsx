@@ -6,7 +6,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { BookOpen, ChevronLeft, Edit, ExternalLink, Layers } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api-client";
-// import { Badge, Button, Card, CardContent, Skeleton } from "@/components/ui";
 import { ErrorState } from "@/components/shared/error-state";
 import { PublicationStats, RatingBadge } from "@/components/dashboard/publication-stats";
 import { formatCompact, formatDate } from "@/lib/format";
