@@ -24,7 +24,13 @@ export const GET = withApi(
     ] = await Promise.all([
       prisma.user.count({ where: { status: { not: "DELETED" } } }),
       prisma.user.count({
-        where: { status: "ACTIVE", OR: [{ articles: { some: { status: "PUBLISHED" } } }, { books: { some: { status: "PUBLISHED" } } }] },
+        where: {
+          status: "ACTIVE",
+          OR: [
+            { articles: { some: { status: "PUBLISHED" } } },
+            { books: { some: { status: "PUBLISHED" } } },
+          ],
+        },
       }),
       prisma.article.count(),
       prisma.book.count(),

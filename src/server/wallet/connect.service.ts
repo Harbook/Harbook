@@ -19,12 +19,17 @@ export interface ConnectStatus {
   disabledReason: string | null;
 }
 
-async function findStripePayoutGateway(): Promise<{ key: string; credentials: StripeCredentials } | null> {
+async function findStripePayoutGateway(): Promise<{
+  key: string;
+  credentials: StripeCredentials;
+} | null> {
   const settings = await getPlatformSettings();
 
   let gateway = null;
   if (settings.defaultGatewayKey) {
-    const candidate = await prisma.paymentGateway.findUnique({ where: { key: settings.defaultGatewayKey } });
+    const candidate = await prisma.paymentGateway.findUnique({
+      where: { key: settings.defaultGatewayKey },
+    });
     if (candidate?.adapter === "stripe" && candidate.isEnabled && candidate.credentialsEncrypted) {
       gateway = candidate;
     }
@@ -43,7 +48,10 @@ async function findStripePayoutGateway(): Promise<{ key: string; credentials: St
   }
 
   if (!gateway?.credentialsEncrypted) return null;
-  return { key: gateway.key, credentials: decryptCredentials<StripeCredentials>(gateway.credentialsEncrypted) };
+  return {
+    key: gateway.key,
+    credentials: decryptCredentials<StripeCredentials>(gateway.credentialsEncrypted),
+  };
 }
 
 export async function getConnectStatus(userId: string): Promise<ConnectStatus> {
@@ -124,7 +132,9 @@ export async function startConnectOnboarding(
 
   const gateway = await findStripePayoutGateway();
   if (!gateway) {
-    throw serviceUnavailable("No Stripe payout gateway is configured. Add one in Admin → Payment gateways.");
+    throw serviceUnavailable(
+      "No Stripe payout gateway is configured. Add one in Admin → Payment gateways.",
+    );
   }
 
   const stripe = new Stripe(gateway.credentials.secretKey);

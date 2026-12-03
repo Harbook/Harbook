@@ -12,11 +12,18 @@ export interface ArticleGridProps {
   className?: string;
 }
 
-export function ArticleGrid({ articles, locale, featureFirst = false, className }: ArticleGridProps) {
+export function ArticleGrid({
+  articles,
+  locale,
+  featureFirst = false,
+  className,
+}: ArticleGridProps) {
   const t = useTranslations("editor");
 
   if (articles.length === 0) {
-    return <EmptyState icon={FileText} title={t("emptyDrafts")} description={t("emptyDraftsDesc")} />;
+    return (
+      <EmptyState icon={FileText} title={t("emptyDrafts")} description={t("emptyDraftsDesc")} />
+    );
   }
 
   const [first, ...rest] = articles;
@@ -24,12 +31,22 @@ export function ArticleGrid({ articles, locale, featureFirst = false, className 
   return (
     <div className={cn("space-y-6", className)}>
       {featureFirst && first && (
-        <ArticleCard article={first} locale={locale} variant="feature" className="reveal-on-scroll" />
+        <ArticleCard
+          article={first}
+          locale={locale}
+          variant="feature"
+          className="reveal-on-scroll"
+        />
       )}
 
       <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
         {(featureFirst ? rest : articles).map((article) => (
-          <ArticleCard key={article.id} article={article} locale={locale} className="reveal-on-scroll" />
+          <ArticleCard
+            key={article.id}
+            article={article}
+            locale={locale}
+            className="reveal-on-scroll"
+          />
         ))}
       </div>
     </div>

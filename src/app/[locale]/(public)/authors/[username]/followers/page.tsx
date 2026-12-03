@@ -61,7 +61,7 @@ export default async function AuthorFollowersPage({
 
       <header className="flex items-center gap-3">
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[hsl(var(--teal)/0.14)]">
-          <Users className="h-5 w-5 teal-text" aria-hidden="true" />
+          <Users className="teal-text h-5 w-5" aria-hidden="true" />
         </span>
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{t("social.followersList")}</h1>
@@ -97,11 +97,7 @@ export default async function AuthorFollowersPage({
                     </Link>
                     <p className="truncate text-xs text-muted-foreground">@{follower.username}</p>
                   </div>
-                  <FollowButton
-                    userId={follower.userId}
-                    size="sm"
-                    variant="outline"
-                  />
+                  <FollowButton userId={follower.userId} size="sm" variant="outline" />
                 </CardContent>
               </Card>
             </li>

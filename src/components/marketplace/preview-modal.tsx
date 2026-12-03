@@ -32,7 +32,8 @@ export function PreviewModal({ item, open, onOpenChange }: PreviewModalProps) {
 
   if (!item) return null;
 
-  const contentHref = item.type === "BOOK" ? `/books/${item.targetSlug}` : `/articles/${item.targetSlug}`;
+  const contentHref =
+    item.type === "BOOK" ? `/books/${item.targetSlug}` : `/articles/${item.targetSlug}`;
   const Icon = item.type === "BOOK" ? BookOpen : FileText;
 
   return (
@@ -44,13 +45,15 @@ export function PreviewModal({ item, open, onOpenChange }: PreviewModalProps) {
               <Icon className="h-3 w-3" aria-hidden="true" />
               {item.type}
             </Badge>
-            <span className="text-[11px] text-muted-foreground tabular-nums">
+            <span className="text-[11px] tabular-nums text-muted-foreground">
               {formatCompact(item.salesCount, locale)} {t("sales")}
             </span>
           </div>
           <DialogTitle className="text-start text-xl">{item.title}</DialogTitle>
           {item.description && (
-            <DialogDescription className="text-start leading-7">{item.description}</DialogDescription>
+            <DialogDescription className="text-start leading-7">
+              {item.description}
+            </DialogDescription>
           )}
         </DialogHeader>
 
@@ -64,10 +67,19 @@ export function PreviewModal({ item, open, onOpenChange }: PreviewModalProps) {
         )}
 
         <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted/40 p-4">
-          <Link href={`/authors/${item.seller.username}`} className="flex min-w-0 items-center gap-2">
-            <Avatar src={item.seller.avatarUrl} name={item.seller.name ?? item.seller.username} size="sm" />
+          <Link
+            href={`/authors/${item.seller.username}`}
+            className="flex min-w-0 items-center gap-2"
+          >
+            <Avatar
+              src={item.seller.avatarUrl}
+              name={item.seller.name ?? item.seller.username}
+              size="sm"
+            />
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{item.seller.name ?? item.seller.username}</p>
+              <p className="truncate text-sm font-medium">
+                {item.seller.name ?? item.seller.username}
+              </p>
               <p className="truncate text-xs text-muted-foreground">@{item.seller.username}</p>
             </div>
           </Link>

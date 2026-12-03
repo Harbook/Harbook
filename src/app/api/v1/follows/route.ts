@@ -14,7 +14,14 @@ export const GET = withApi(
     const query = parseQuery(req, querySchema);
     const targetUserId = query.userId ?? auth?.userId;
     if (!targetUserId) {
-      return paginated([], { page: 1, pageSize: 20, total: 0, totalPages: 0, hasNext: false, hasPrev: false });
+      return paginated([], {
+        page: 1,
+        pageSize: 20,
+        total: 0,
+        totalPages: 0,
+        hasNext: false,
+        hasPrev: false,
+      });
     }
 
     if (query.type === "followers") {

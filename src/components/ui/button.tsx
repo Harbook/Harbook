@@ -1,4 +1,3 @@
-
 "use client";
 
 import { forwardRef, type ButtonHTMLAttributes } from "react";
@@ -31,8 +30,7 @@ const buttonVariants = cva(
 );
 
 export interface ButtonProps
-  extends ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
+  extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   loading?: boolean;
   asChild?: boolean;
 }

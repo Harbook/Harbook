@@ -1,9 +1,9 @@
 ---
 name: Bug Report
 about: Create a report to help us improve
-title: '[BUG] '
-labels: 'bug'
-assignees: ''
+title: "[BUG] "
+labels: "bug"
+assignees: ""
 ---
 
 ## Bug Description
@@ -47,4 +47,7 @@ assignees: ''
 ## Related Issues
 
 <!-- Link any related issues: #123 -->
+
+```
+
 ```

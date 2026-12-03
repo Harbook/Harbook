@@ -33,10 +33,9 @@ export function CheckoutForm({
 
   const checkout = useMutation({
     mutationFn: () =>
-      api.post<{ session: { redirectUrl: string; orderId: string } }>(
-        "/marketplace/checkout",
-        { productId },
-      ),
+      api.post<{ session: { redirectUrl: string; orderId: string } }>("/marketplace/checkout", {
+        productId,
+      }),
     onSuccess: (result) => {
       if (onSuccess) {
         onSuccess(result.session.redirectUrl);
@@ -45,10 +44,7 @@ export function CheckoutForm({
       }
     },
     onError: (error) => {
-      toast.error(
-        t("checkoutFailed"),
-        error instanceof ApiClientError ? error.message : undefined,
-      );
+      toast.error(t("checkoutFailed"), error instanceof ApiClientError ? error.message : undefined);
     },
   });
 
@@ -66,7 +62,7 @@ export function CheckoutForm({
         {/* Price */}
         <div className="flex items-baseline justify-between border-y py-4">
           <span className="text-sm text-muted-foreground">{t("total")}</span>
-          <span className="text-2xl font-bold tabular-nums teal-text">
+          <span className="teal-text text-2xl font-bold tabular-nums">
             {formatCurrency(amountCents, currencyCode)}
           </span>
         </div>
@@ -84,7 +80,7 @@ export function CheckoutForm({
 
         {/* Secure badge */}
         <div className="flex items-center gap-2 rounded-md bg-muted/40 p-2 text-xs text-muted-foreground">
-          <Lock className="h-3.5 w-3.5 teal-text" aria-hidden="true" />
+          <Lock className="teal-text h-3.5 w-3.5" aria-hidden="true" />
           <span>{t("secureCheckout")}</span>
         </div>
 
@@ -102,9 +98,7 @@ export function CheckoutForm({
 
         {checkout.isError && (
           <p role="alert" className="text-center text-xs text-destructive">
-            {checkout.error instanceof ApiClientError
-              ? checkout.error.message
-              : tErrors("generic")}
+            {checkout.error instanceof ApiClientError ? checkout.error.message : tErrors("generic")}
           </p>
         )}
       </CardContent>
