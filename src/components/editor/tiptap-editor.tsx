@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
@@ -32,6 +32,18 @@ export function TiptapEditor({
 }: TiptapEditorProps) {
   const t = useTranslations("editor");
 
+  // BULLETPROOF CONTENT PARSING: Ensure Tiptap never receives undefined or malformed content
+  const safeContent = useMemo(() => {
+    if (!content) return { type: "doc", content: [{ type: "paragraph" }] };
+    if (typeof content === "object" && content !== null) {
+      const obj = content as Record<string, unknown>;
+      if (!Array.isArray(obj.content)) {
+        return { ...obj, content: [{ type: "paragraph" }] };
+      }
+    }
+    return content;
+  }, [content]);
+
   const editor = useEditor({
     immediatelyRender: false,
     editable,
@@ -55,7 +67,7 @@ export function TiptapEditor({
       Placeholder.configure({ placeholder: t("placeholder") }),
       CharacterCount,
     ],
-    content: (content ?? { type: "doc", content: [{ type: "paragraph" }] }) as Record<string, unknown>,
+    content: safeContent,
     editorProps: {
       attributes: {
         class: "tiptap content-prose min-h-[320px] px-1 py-3 focus:outline-none",
@@ -75,12 +87,16 @@ export function TiptapEditor({
     if (editor) editor.setEditable(editable);
   }, [editor, editable]);
 
-  // External replacements (version restore, reload) sync into the canvas.
+  // External replacements (version restore, reload) sync into the canvas safely.
   useEffect(() => {
     if (!editor || !content) return;
     const incoming = JSON.stringify(content);
     if (incoming !== JSON.stringify(editor.getJSON())) {
-      editor.commands.setContent(content as Record<string, unknown>, false);
+      const safeSetContent = (typeof content === "object" && content !== null && "type" in content) 
+        ? (content as Record<string, unknown>) 
+        : { type: "doc", content: [{ type: "paragraph" }] };
+      
+      editor.commands.setContent(safeSetContent, false);
     }
   }, [editor, content]);
 

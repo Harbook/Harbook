@@ -4,22 +4,7 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Wand2 } from "lucide-react";
-// import {
-//   Button,
-//   Dialog,
-//   DialogContent,
-//   DialogHeader,
-//   DialogTitle,
-//   Input,
-//   Select,
-//   SelectContent,
-//   SelectItem,
-//   SelectTrigger,
-//   SelectValue,
-//   Textarea,
-// } from "@/components/ui";
 import { MediaPicker } from "../shared/media-picker";
-// import { CoverStudio } from "../ai";
 import { SettingsSection } from "../settings/settings-section";
 import { useToast } from "@/hooks/use-toast";
 import { ApiClientError, api } from "@/lib/api-client";
@@ -48,10 +33,13 @@ export function DraftForm({ draft }: DraftFormProps) {
   const toast = useToast();
   const queryClient = useQueryClient();
 
+  // BULLETPROOF FIX: Use ?? [] to prevent .map() from crashing if draft.tags is undefined or null
+  const initialTags = (draft.tags ?? []).map((tag) => tag.name).join(", ");
+  
   const [excerpt, setExcerpt] = useState(draft.excerpt ?? "");
   const [coverImageUrl, setCoverImageUrl] = useState(draft.coverImageUrl ?? "");
   const [categoryId, setCategoryId] = useState(draft.categoryId ?? "none");
-  const [tags, setTags] = useState(draft.tags.map((tag) => tag.name).join(", "));
+  const [tags, setTags] = useState(initialTags);
   const [saving, setSaving] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
 
@@ -59,7 +47,8 @@ export function DraftForm({ draft }: DraftFormProps) {
     setExcerpt(draft.excerpt ?? "");
     setCoverImageUrl(draft.coverImageUrl ?? "");
     setCategoryId(draft.categoryId ?? "none");
-    setTags(draft.tags.map((tag) => tag.name).join(", "));
+    // BULLETPROOF FIX: Ensure tags is always an array before mapping
+    setTags((draft.tags ?? []).map((tag) => tag.name).join(", "));
   }, [draft]);
 
   const categories = useQuery({
@@ -114,7 +103,7 @@ export function DraftForm({ draft }: DraftFormProps) {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="none">{tCommon("free")}</SelectItem>
+          <SelectItem value="none">{tCommon("none")}</SelectItem>
           {(categories.data ?? []).map((category) => (
             <SelectItem key={category.id} value={category.id}>
               {category.name}

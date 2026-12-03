@@ -5,9 +5,7 @@ import { useTranslations } from "next-intl";
 import { BookOpen, FileText, Library, Store, Wallet } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
-// import { Card, CardContent } from "@/components/ui";
 import { Card, CardContent } from "@/components/ui/card";
-// import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 

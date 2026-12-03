@@ -4,22 +4,6 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { BookOpen, FileText, MoreHorizontal, PencilLine, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
-// import {
-//   Badge,
-//   Button,
-//   DropdownMenu,
-//   DropdownMenuContent,
-//   DropdownMenuItem,
-//   DropdownMenuTrigger,
-//   Input,
-//   Pagination,
-//   Table,
-//   TableBody,
-//   TableCell,
-//   TableHead,
-//   TableHeader,
-//   TableRow,
-// } from "@/components/ui";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -115,7 +99,7 @@ export default function EditorDraftsPage() {
         <LoadingState />
       ) : isError ? (
         <ErrorState onRetry={() => void refetch()} />
-      ) : drafts.length === 0 ? (
+      ) : (drafts?.length ?? 0) === 0 ? (
         <EmptyState
           icon={PencilLine}
           title={t("emptyDrafts")}
@@ -139,7 +123,7 @@ export default function EditorDraftsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {drafts.map((draft) => (
+              {(drafts ?? []).map((draft) => (
                 <TableRow key={draft.id}>
                   <TableCell>
                     <button
