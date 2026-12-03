@@ -6,5 +6,4 @@ import { routing } from "./routing";
  * ALWAYS use these instead of next/link and next/navigation in pages/components:
  *   import { Link, useRouter, usePathname, redirect } from "@/i18n/navigation";
  */
-export const { Link, redirect, usePathname, useRouter, getPathname } =
-  createNavigation(routing);
+export const { Link, redirect, usePathname, useRouter, getPathname } = createNavigation(routing);

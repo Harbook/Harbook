@@ -59,13 +59,15 @@ export function PublishForm({ draft, onPublished }: PublishFormProps) {
 
   const categories = useQuery({
     queryKey: ["categories", "active"],
-    queryFn: () => api.get<{ categories: CategoryOption[] }>("/categories").then((data) => data.categories),
+    queryFn: () =>
+      api.get<{ categories: CategoryOption[] }>("/categories").then((data) => data.categories),
     staleTime: 5 * 60_000,
   });
 
   const currencies = useQuery({
     queryKey: ["currencies", "active"],
-    queryFn: () => api.get<{ currencies: CurrencyOption[] }>("/currencies").then((data) => data.currencies),
+    queryFn: () =>
+      api.get<{ currencies: CurrencyOption[] }>("/currencies").then((data) => data.currencies),
     staleTime: 5 * 60_000,
   });
 
@@ -97,7 +99,11 @@ export function PublishForm({ draft, onPublished }: PublishFormProps) {
         categoryId: categoryId === "none" ? null : categoryId,
         excerpt: excerpt.trim() || null,
         coverImageUrl: coverImageUrl.trim() || null,
-        tags: tags.split(",").map((tag) => tag.trim()).filter(Boolean).slice(0, 10),
+        tags: tags
+          .split(",")
+          .map((tag) => tag.trim())
+          .filter(Boolean)
+          .slice(0, 10),
       });
 
       toast.success(t("published"));
@@ -114,7 +120,10 @@ export function PublishForm({ draft, onPublished }: PublishFormProps) {
   return (
     <div className="space-y-4">
       {error && (
-        <div role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <div
+          role="alert"
+          className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        >
           {error}
         </div>
       )}
@@ -155,8 +164,18 @@ export function PublishForm({ draft, onPublished }: PublishFormProps) {
         </div>
       )}
 
-      <Textarea label={t("excerpt")} rows={3} value={excerpt} onChange={(event) => setExcerpt(event.target.value)} />
-      <Input label={t("coverImage")} value={coverImageUrl} onChange={(event) => setCoverImageUrl(event.target.value)} placeholder="https://" />
+      <Textarea
+        label={t("excerpt")}
+        rows={3}
+        value={excerpt}
+        onChange={(event) => setExcerpt(event.target.value)}
+      />
+      <Input
+        label={t("coverImage")}
+        value={coverImageUrl}
+        onChange={(event) => setCoverImageUrl(event.target.value)}
+        placeholder="https://"
+      />
 
       <Select value={categoryId} onValueChange={setCategoryId}>
         <SelectTrigger label={t("category")}>
@@ -172,7 +191,12 @@ export function PublishForm({ draft, onPublished }: PublishFormProps) {
         </SelectContent>
       </Select>
 
-      <Input label={t("tags")} hint={t("tagsHint")} value={tags} onChange={(event) => setTags(event.target.value)} />
+      <Input
+        label={t("tags")}
+        hint={t("tagsHint")}
+        value={tags}
+        onChange={(event) => setTags(event.target.value)}
+      />
 
       <Button className="w-full" onClick={() => void publish()} loading={publishing}>
         {publishing ? t("publishing") : tCommon("publish")}

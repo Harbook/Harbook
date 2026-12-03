@@ -24,7 +24,10 @@ const TYPE_ICON: Record<string, typeof UserPlus> = {
   payout_rejected: Mail,
 };
 
-const TYPE_VARIANT: Record<string, "success" | "destructive" | "warning" | "default" | "secondary"> = {
+const TYPE_VARIANT: Record<
+  string,
+  "success" | "destructive" | "warning" | "default" | "secondary"
+> = {
   sale: "success",
   payout_approved: "success",
   payout_rejected: "destructive",
@@ -32,7 +35,11 @@ const TYPE_VARIANT: Record<string, "success" | "destructive" | "warning" | "defa
   comment: "secondary",
 };
 
-export function NotificationList({ notifications, onMarkRead, emptyMessage }: NotificationListProps) {
+export function NotificationList({
+  notifications,
+  onMarkRead,
+  emptyMessage,
+}: NotificationListProps) {
   const t = useTranslations();
   const tCommon = useTranslations("common");
 
@@ -65,7 +72,10 @@ export function NotificationList({ notifications, onMarkRead, emptyMessage }: No
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <p className="text-sm font-medium leading-tight">{notification.title}</p>
-                <Badge variant={TYPE_VARIANT[notification.type] ?? "secondary"} className="text-[10px]">
+                <Badge
+                  variant={TYPE_VARIANT[notification.type] ?? "secondary"}
+                  className="text-[10px]"
+                >
                   {notification.type.replace(/_/g, " ")}
                 </Badge>
               </div>

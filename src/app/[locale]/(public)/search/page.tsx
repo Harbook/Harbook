@@ -23,7 +23,11 @@ function single(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "search" });
   return { title: t("title"), robots: { index: false, follow: false } };
@@ -53,7 +57,8 @@ export default async function SearchPage({
     permissions: session ? [...ROLE_PERMISSIONS[session.role]] : [],
   };
 
-  const results = q.length >= 2 ? await search({ q, scope, page, pageSize: 12 }, viewer.userId) : null;
+  const results =
+    q.length >= 2 ? await search({ q, scope, page, pageSize: 12 }, viewer.userId) : null;
 
   const scopes: Array<{ key: SearchScope; label: string }> = [
     { key: "all", label: t("search.all") },
@@ -68,7 +73,7 @@ export default async function SearchPage({
       <header className="space-y-5">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[hsl(var(--ink)/0.12)]">
-            <SearchIcon className="h-5 w-5 ink-text" aria-hidden="true" />
+            <SearchIcon className="ink-text h-5 w-5" aria-hidden="true" />
           </span>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("search.title")}</h1>
         </div>
@@ -118,7 +123,11 @@ export default async function SearchPage({
               </div>
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {results.articles.items.map((article) => (
-                  <ArticleCard key={article.id} article={article as unknown as ArticleCardData} locale={locale} />
+                  <ArticleCard
+                    key={article.id}
+                    article={article as unknown as ArticleCardData}
+                    locale={locale}
+                  />
                 ))}
               </div>
             </section>
@@ -153,13 +162,23 @@ export default async function SearchPage({
                   <Link key={author.id} href={`/authors/${author.username}`}>
                     <Card className="ink-card-hover h-full">
                       <CardContent className="flex items-center gap-3 p-4">
-                        <Avatar src={author.avatarUrl} name={author.name ?? author.username} size="md" />
+                        <Avatar
+                          src={author.avatarUrl}
+                          name={author.name ?? author.username}
+                          size="md"
+                        />
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-medium">{author.name ?? author.username}</p>
-                          <p className="truncate text-xs text-muted-foreground">@{author.username}</p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            @{author.username}
+                          </p>
                           <div className="mt-1 flex gap-2 text-[11px] text-muted-foreground">
-                            <span className="tabular-nums">{author.articleCount} {t("common.articles")}</span>
-                            <span className="tabular-nums">{author.bookCount} {t("common.books")}</span>
+                            <span className="tabular-nums">
+                              {author.articleCount} {t("common.articles")}
+                            </span>
+                            <span className="tabular-nums">
+                              {author.bookCount} {t("common.books")}
+                            </span>
                           </div>
                         </div>
                       </CardContent>
@@ -182,7 +201,11 @@ export default async function SearchPage({
                 {results.products.items.map((product) => (
                   <Link
                     key={product.id}
-                    href={product.targetType === "BOOK" ? `/books/${product.targetSlug}` : `/articles/${product.targetSlug}`}
+                    href={
+                      product.targetType === "BOOK"
+                        ? `/books/${product.targetSlug}`
+                        : `/articles/${product.targetSlug}`
+                    }
                   >
                     <Card className="ink-card-hover h-full">
                       <CardContent className="space-y-2 p-4">
@@ -190,7 +213,7 @@ export default async function SearchPage({
                           {product.targetType}
                         </Badge>
                         <p className="line-clamp-2 font-medium">{product.title}</p>
-                        <p className="text-sm font-semibold tabular-nums teal-text">
+                        <p className="teal-text text-sm font-semibold tabular-nums">
                           {formatCurrency(product.priceCents, product.currencyCode, locale)}
                         </p>
                       </CardContent>
