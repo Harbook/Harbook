@@ -196,15 +196,22 @@ export function useEditorDraft(draftId: string | null) {
 export function useDraftVersions(draftId: string | null, page = 1, pageSize = 20) {
   return useQuery({
     queryKey: ["editor", "versions", draftId, page, pageSize],
-    queryFn: () =>
-      api.getPage<{
+    queryFn: async () => {
+      const response = await api.getPage<{
         id: string;
         version: number;
         wordCount: number;
         note: string | null;
         createdAt: string;
         createdBy: { id: string; username: string; name: string | null; avatarUrl: string | null } | null;
-      }>(`/editor/drafts/${draftId}/versions`, { query: { page, pageSize } }),
+      }>(`/editor/drafts/${draftId}/versions`, { query: { page, pageSize } });
+      
+      // BULLETPROOF FIX: Ensure items is always an array
+      return {
+        ...response,
+        items: response.items ?? [],
+      };
+    },
     enabled: Boolean(draftId),
   });
 }

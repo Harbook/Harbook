@@ -60,7 +60,8 @@ export function mapDraftSummary(record: DraftRecord): DraftSummary {
     publishedAt: record.publishedAt?.toISOString() ?? null,
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
-    tags: record.tags.map(({ tag }) => tag),
+    // BULLETPROOF FIX: Ensure tags is ALWAYS an array to prevent .map crashes
+    tags: Array.isArray(record.tags) ? record.tags.map(({ tag }) => tag) : [],
     article: record.article,
     book: record.book,
   };

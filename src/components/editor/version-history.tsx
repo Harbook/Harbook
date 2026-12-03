@@ -39,6 +39,9 @@ export function VersionHistory({ draftId, open, onOpenChange, onRestore }: Versi
     }
   };
 
+  // SAFE MAPPING: Ensure items is always an array
+  const items = versions.data?.items ?? [];
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
@@ -53,11 +56,11 @@ export function VersionHistory({ draftId, open, onOpenChange, onRestore }: Versi
           </div>
         ) : versions.isError ? (
           <p className="py-6 text-center text-sm text-destructive">{tCommon("retry")}</p>
-        ) : (versions.data?.items.length ?? 0) === 0 ? (
+        ) : items.length === 0 ? (
           <EmptyState icon={History} title={t("noVersions")} />
         ) : (
           <ul className="max-h-[60dvh] space-y-2 overflow-y-auto pe-1">
-            {versions.data!.items.map((version) => (
+            {items.map((version) => (
               <li key={version.id} className="flex items-center justify-between gap-3 rounded-lg border p-3">
                 <div className="min-w-0 space-y-0.5">
                   <p className="text-sm font-medium">
