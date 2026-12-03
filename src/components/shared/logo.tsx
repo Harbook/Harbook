@@ -19,19 +19,12 @@ export function Logo({ className, showText = false }: LogoProps) {
   // لو مفيش أي صورة، اعرض النص فقط لتجنب src فارغ
   if (!lightSrc && !darkSrc) {
     return showText ? (
-      <span className={cn("text-lg font-bold tracking-tight", className)}>
-        {branding.appName}
-      </span>
+      <span className={cn("text-lg font-bold tracking-tight", className)}>{branding.appName}</span>
     ) : null;
   }
 
   return (
-    <span
-      className={cn(
-        "inline-flex w-fit shrink-0 items-center gap-2",
-        className,
-      )}
-    >
+    <span className={cn("inline-flex w-fit shrink-0 items-center gap-2", className)}>
       {lightSrc && (
         <Image
           src={lightSrc}

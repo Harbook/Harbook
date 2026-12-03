@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button, Input, Switch, Textarea } from "@/components/ui";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export interface GatewayFormValues {
   key: string;
@@ -54,13 +60,17 @@ export function GatewayForm({ adapters, onSubmit, onCancel, loading }: GatewayFo
   return (
     <div className="space-y-4">
       {error && (
-        <div className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</div>
+        <div className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {error}
+        </div>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         <Input
           label={t("gatewayKey")}
           value={values.key}
-          onChange={(e) => setValues({ ...values, key: e.target.value, slug: values.slug || e.target.value })}
+          onChange={(e) =>
+            setValues({ ...values, key: e.target.value, slug: values.slug || e.target.value })
+          }
           placeholder="stripe-eu, paytabs-sa"
         />
         <Input
@@ -99,7 +109,10 @@ export function GatewayForm({ adapters, onSubmit, onCancel, loading }: GatewayFo
       />
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <Select value={values.mode} onValueChange={(v) => setValues({ ...values, mode: v as "SANDBOX" | "LIVE" })}>
+        <Select
+          value={values.mode}
+          onValueChange={(v) => setValues({ ...values, mode: v as "SANDBOX" | "LIVE" })}
+        >
           <SelectTrigger label={t("mode")}>
             <SelectValue />
           </SelectTrigger>
@@ -116,8 +129,12 @@ export function GatewayForm({ adapters, onSubmit, onCancel, loading }: GatewayFo
       </div>
 
       <div className="flex justify-end gap-2 pt-2">
-        <Button variant="outline" onClick={onCancel} disabled={loading}>{t("cancel") ?? "Cancel"}</Button>
-        <Button onClick={submit} loading={loading}>{t("create")}</Button>
+        <Button variant="outline" onClick={onCancel} disabled={loading}>
+          {t("cancel") ?? "Cancel"}
+        </Button>
+        <Button onClick={submit} loading={loading}>
+          {t("create")}
+        </Button>
       </div>
     </div>
   );

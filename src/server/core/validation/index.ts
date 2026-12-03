@@ -109,12 +109,7 @@ export const usernameParamSchema = z.object({
   username: z.string().min(USERNAME_MIN_LENGTH).max(USERNAME_MAX_LENGTH).regex(USERNAME_REGEX),
 });
 
-export const emailSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .email("Invalid email address")
-  .max(254);
+export const emailSchema = z.string().trim().toLowerCase().email("Invalid email address").max(254);
 
 export const passwordSchema = z
   .string()

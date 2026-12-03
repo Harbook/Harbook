@@ -51,13 +51,15 @@ export function PricingCard({
   const tLimits = useTranslations("planLimits");
   const locale = useLocale();
 
-  const price = plan.prices.find(
-    (p) => p.currencyCode === currencyCode && p.interval === interval,
-  );
+  const price = plan.prices.find((p) => p.currencyCode === currencyCode && p.interval === interval);
 
   const yearlySaving = (() => {
-    const monthly = plan.prices.find((p) => p.currencyCode === currencyCode && p.interval === "MONTH");
-    const yearly = plan.prices.find((p) => p.currencyCode === currencyCode && p.interval === "YEAR");
+    const monthly = plan.prices.find(
+      (p) => p.currencyCode === currencyCode && p.interval === "MONTH",
+    );
+    const yearly = plan.prices.find(
+      (p) => p.currencyCode === currencyCode && p.interval === "YEAR",
+    );
     if (!monthly || !yearly || monthly.amountCents === 0) return null;
     const monthlyPerYear = monthly.amountCents * 12;
     const saving = monthlyPerYear - yearly.amountCents;
@@ -108,41 +110,40 @@ export function PricingCard({
             <div className="text-2xl font-semibold text-muted-foreground">—</div>
           )}
           {interval === "YEAR" && yearlySaving && (
-            <p className="mt-1 text-xs font-medium teal-text">
-              Save {yearlySaving}% vs monthly
-            </p>
+            <p className="teal-text mt-1 text-xs font-medium">Save {yearlySaving}% vs monthly</p>
           )}
           {plan.trialDays > 0 && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              {plan.trialDays}-day free trial
-            </p>
+            <p className="mt-1 text-xs text-muted-foreground">{plan.trialDays}-day free trial</p>
           )}
         </div>
 
         <ul className="space-y-2 text-sm">
           <li className="flex items-start gap-2">
-            <Check className="mt-0.5 h-4 w-4 shrink-0 teal-text" aria-hidden="true" />
+            <Check className="teal-text mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               {tLimits("aiMonthlyRequests")}:{" "}
               <span className="font-semibold tabular-nums">{plan.aiMonthlyRequests}</span>
             </span>
           </li>
           <li className="flex items-start gap-2">
-            <Check className="mt-0.5 h-4 w-4 shrink-0 teal-text" aria-hidden="true" />
+            <Check className="teal-text mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              {tLimits("maxBooks")}: <span className="font-semibold tabular-nums">{plan.maxBooks}</span>
+              {tLimits("maxBooks")}:{" "}
+              <span className="font-semibold tabular-nums">{plan.maxBooks}</span>
             </span>
           </li>
           <li className="flex items-start gap-2">
-            <Check className="mt-0.5 h-4 w-4 shrink-0 teal-text" aria-hidden="true" />
+            <Check className="teal-text mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               {tLimits("platformFeeBps")}:{" "}
-              <span className="font-semibold tabular-nums">{(plan.platformFeeBps / 100).toFixed(2)}%</span>
+              <span className="font-semibold tabular-nums">
+                {(plan.platformFeeBps / 100).toFixed(2)}%
+              </span>
             </span>
           </li>
           {plan.features.map((f) => (
             <li key={f} className="flex items-start gap-2">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 ink-text" aria-hidden="true" />
+              <Check className="ink-text mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{tFeatures(f as never)}</span>
             </li>
           ))}
