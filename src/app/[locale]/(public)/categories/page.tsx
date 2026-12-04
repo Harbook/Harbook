@@ -19,11 +19,7 @@ export async function generateMetadata({
   return { title: t("categories") };
 }
 
-export default async function CategoriesPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function CategoriesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
@@ -45,7 +41,7 @@ export default async function CategoriesPage({
             <p className="text-sm text-muted-foreground">{t("categories.desc")}</p>
           </div>
         </div>
-        <div className="h-px w-full rule-line" aria-hidden="true" />
+        <div className="rule-line h-px w-full" aria-hidden="true" />
       </header>
 
       {roots.length === 0 ? (
@@ -57,11 +53,17 @@ export default async function CategoriesPage({
             const total = category.stats.articles + category.stats.books;
 
             return (
-              <Card key={category.id} className="ink-card ink-card-hover grain flex h-full flex-col">
+              <Card
+                key={category.id}
+                className="ink-card ink-card-hover grain flex h-full flex-col"
+              >
                 <CardContent className="flex flex-1 flex-col gap-4 p-6">
                   <div className="flex items-start justify-between gap-3">
                     <h2 className="text-lg font-semibold tracking-tight">
-                      <Link href={`/categories/${category.slug}`} className="transition-colors hover:text-primary">
+                      <Link
+                        href={`/categories/${category.slug}`}
+                        className="transition-colors hover:text-primary"
+                      >
                         {category.name}
                       </Link>
                     </h2>
@@ -91,7 +93,10 @@ export default async function CategoriesPage({
                     <div className="mt-auto flex flex-wrap gap-1.5 border-t pt-3">
                       {children.map((child) => (
                         <Link key={child.id} href={`/categories/${child.slug}`}>
-                          <Badge variant="outline" className="text-[10px] transition-colors hover:bg-accent">
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] transition-colors hover:bg-accent"
+                          >
                             {child.name}
                           </Badge>
                         </Link>

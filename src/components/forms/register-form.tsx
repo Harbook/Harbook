@@ -13,7 +13,13 @@ import { USERNAME_REGEX } from "@/config/constants";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
-import { GoogleIcon, GitHubIcon, GitLabIcon, BitbucketIcon, SalesforceIcon } from "@/components/icons/oauth-icons";
+import {
+  GoogleIcon,
+  GitHubIcon,
+  GitLabIcon,
+  BitbucketIcon,
+  SalesforceIcon,
+} from "@/components/icons/oauth-icons";
 
 interface FormValues {
   name: string;
@@ -117,7 +123,10 @@ export function RegisterForm() {
       </CardHeader>
       <CardContent className="space-y-4">
         {rootError && (
-          <div role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <div
+            role="alert"
+            className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
             {rootError}
           </div>
         )}
@@ -216,10 +225,14 @@ export function RegisterForm() {
           <p className="text-xs text-muted-foreground">
             {t.rich("agreeToTerms", {
               terms: (chunks) => (
-                <Link href="/terms" className="underline hover:text-foreground">{chunks}</Link>
+                <Link href="/terms" className="underline hover:text-foreground">
+                  {chunks}
+                </Link>
               ),
               privacy: (chunks) => (
-                <Link href="/privacy" className="underline hover:text-foreground">{chunks}</Link>
+                <Link href="/privacy" className="underline hover:text-foreground">
+                  {chunks}
+                </Link>
               ),
             })}
           </p>

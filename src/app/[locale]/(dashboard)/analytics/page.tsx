@@ -42,8 +42,7 @@ export default function AnalyticsPage() {
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["analytics", days, sort],
-    queryFn: () =>
-      api.get<AnalyticsResponse>("/analytics/author", { query: { days, sort } }),
+    queryFn: () => api.get<AnalyticsResponse>("/analytics/author", { query: { days, sort } }),
   });
 
   const stats = data?.stats;
@@ -58,26 +57,26 @@ export default function AnalyticsPage() {
         <StatCard
           label={tCommon("totalViews")}
           value={stats ? formatCompact(stats.totalViews, locale) : undefined}
-          icon={<Eye className="h-5 w-5 ink-text" />}
+          icon={<Eye className="ink-text h-5 w-5" />}
           isLoading={isLoading}
         />
         <StatCard
           label={tCommon("totalLikes")}
           value={stats ? formatCompact(stats.totalLikes, locale) : undefined}
-          icon={<Heart className="h-5 w-5 vermillion-text" />}
+          icon={<Heart className="vermillion-text h-5 w-5" />}
           isLoading={isLoading}
         />
         <StatCard
           label={t("followers")}
           value={stats ? formatCompact(stats.followerCount, locale) : undefined}
-          icon={<Users className="h-5 w-5 teal-text" />}
+          icon={<Users className="teal-text h-5 w-5" />}
           isLoading={isLoading}
         />
         <StatCard
           label={tCommon("published")}
           value={stats ? stats.articleCount + stats.bookCount : undefined}
           hint={stats ? `${stats.articleCount} · ${stats.bookCount}` : undefined}
-          icon={<FileText className="h-5 w-5 amber-text" />}
+          icon={<FileText className="amber-text h-5 w-5" />}
           isLoading={isLoading}
         />
       </div>
@@ -93,7 +92,9 @@ export default function AnalyticsPage() {
                   type="button"
                   onClick={() => setDays(d)}
                   className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                    days === d ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"
+                    days === d
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-secondary text-secondary-foreground"
                   }`}
                 >
                   {d}d
@@ -120,7 +121,9 @@ export default function AnalyticsPage() {
                   type="button"
                   onClick={() => setDays(d)}
                   className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                    days === d ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"
+                    days === d
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-secondary text-secondary-foreground"
                   }`}
                 >
                   {d}d
@@ -147,7 +150,9 @@ export default function AnalyticsPage() {
                   type="button"
                   onClick={() => setSort(s)}
                   className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                    sort === s ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"
+                    sort === s
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-secondary text-secondary-foreground"
                   }`}
                 >
                   {s}
@@ -190,9 +195,7 @@ function StatCard({
             <p className="mt-2 text-2xl font-bold tabular-nums">
               {isLoading ? <Skeleton className="h-7 w-20" /> : (value ?? "—")}
             </p>
-            {hint && (
-              <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p>
-            )}
+            {hint && <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p>}
           </div>
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary">
             {icon}

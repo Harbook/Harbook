@@ -44,10 +44,7 @@ export async function retry<T>(
 
       const exponential = Math.min(opts.baseDelayMs * Math.pow(2, attempt - 1), opts.maxDelayMs);
       const jitter = Math.floor(Math.random() * exponential);
-      logger.debug(
-        { label, attempt, max: opts.attempts, delayMs: jitter },
-        "Retry scheduled",
-      );
+      logger.debug({ label, attempt, max: opts.attempts, delayMs: jitter }, "Retry scheduled");
       await sleep(jitter, opts.signal);
     }
   }

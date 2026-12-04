@@ -5,16 +5,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Megaphone, Send, Users } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api-client";
+import { Badge, Button, Card, CardContent, Input, Pagination, Textarea } from "@/components/ui";
 import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  Input,
-  Pagination,
-  Textarea,
-} from "@/components/ui";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { PageHeader } from "@/components/shared/page-header";
 import { useToast } from "@/hooks/use-toast";
 
@@ -121,7 +119,7 @@ export default function AdminBroadcastPage() {
                   </p>
                   <div className="ink-card flex items-start gap-3 p-3">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[hsl(var(--amber)/0.18)]">
-                      <Megaphone className="h-4 w-4 amber-text" aria-hidden="true" />
+                      <Megaphone className="amber-text h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
                       <p className="text-sm font-medium">{title}</p>
@@ -146,7 +144,7 @@ export default function AdminBroadcastPage() {
             {lastResult && (
               <Card className="border-[hsl(var(--teal)/0.4)] bg-[hsl(var(--teal)/0.06)]">
                 <CardContent className="p-4 text-sm">
-                  <p className="font-medium teal-text">
+                  <p className="teal-text font-medium">
                     {t("broadcastSent", { count: lastResult.sent })}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">

@@ -16,7 +16,12 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     background_color: "#faf7f0",
     theme_color: "#1B263B",
     icons: [
-      { src: branding.faviconUrl || branding.logoUrl, sizes: "any", type: "image/svg+xml", purpose: "any" },
+      {
+        src: branding.faviconUrl || branding.logoUrl,
+        sizes: "any",
+        type: "image/svg+xml",
+        purpose: "any",
+      },
       { src: branding.logoUrl, sizes: "any", type: "image/svg+xml", purpose: "maskable" },
     ],
     shortcuts: [
