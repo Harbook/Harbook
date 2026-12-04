@@ -15,7 +15,9 @@ export const POST = withApi<Params>(
     if (!post) throw notFound("Post not found");
 
     await prisma.like.upsert({
-      where: { userId_targetType_targetId: { userId: auth!.userId, targetType: "POST", targetId: id } },
+      where: {
+        userId_targetType_targetId: { userId: auth!.userId, targetType: "POST", targetId: id },
+      },
       update: {},
       create: { userId: auth!.userId, targetType: "POST", targetId: id },
     });

@@ -38,7 +38,7 @@ export async function Footer() {
   return (
     <footer className="relative mt-24 overflow-hidden border-t bg-secondary/40">
       <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="absolute inset-x-0 top-0 h-px rule-line" aria-hidden="true" />
+      <div className="rule-line absolute inset-x-0 top-0 h-px" aria-hidden="true" />
 
       <div className="relative mx-auto max-w-[1400px] px-4 py-14 sm:px-6">
         <div className="grid gap-10 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
@@ -49,15 +49,15 @@ export async function Footer() {
             </p>
             <div className="flex flex-wrap gap-2 text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-1">
-                <Feather className="h-3 w-3 ink-text" aria-hidden="true" />
+                <Feather className="ink-text h-3 w-3" aria-hidden="true" />
                 {t("nav.editor")}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-1">
-                <BookOpen className="h-3 w-3 teal-text" aria-hidden="true" />
+                <BookOpen className="teal-text h-3 w-3" aria-hidden="true" />
                 {t("nav.books")}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-1">
-                <Globe className="h-3 w-3 amber-text" aria-hidden="true" />
+                <Globe className="amber-text h-3 w-3" aria-hidden="true" />
                 {routing.locales.length}
               </span>
             </div>

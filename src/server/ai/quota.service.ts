@@ -44,7 +44,8 @@ export async function getQuota(userId: string): Promise<QuotaSnapshot> {
   const tokensLimit = subscription?.limits.aiMonthlyTokens ?? FREE_TOKEN_CAP;
 
   const featureAllowed = subscription ? hasFeature(subscription.features, "ai.suggest") : true;
-  const enabled = env.FEATURE_AI && featureAllowed && Boolean(env.HF_TOKEN || env.ANTHROPIC_API_KEY);
+  const enabled =
+    env.FEATURE_AI && featureAllowed && Boolean(env.HF_TOKEN || env.ANTHROPIC_API_KEY);
 
   const requestsUsed = period?.requestsUsed ?? 0;
   const tokensUsed = period?.tokensUsed ?? 0;

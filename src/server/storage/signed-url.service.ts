@@ -23,7 +23,9 @@ export async function signedDownloadUrl(
     Bucket: s3Provider.bucket(),
     Key: key,
     ...(options.filename
-      ? { ResponseContentDisposition: `attachment; filename="${options.filename.replace(/"/g, "")}"` }
+      ? {
+          ResponseContentDisposition: `attachment; filename="${options.filename.replace(/"/g, "")}"`,
+        }
       : {}),
   });
 
@@ -37,7 +39,8 @@ export async function signedUploadUrl(input: {
   expiresInSeconds?: number;
 }): Promise<{ url: string; key: string; expiresAt: string }> {
   if (!s3Provider.isConfigured()) throw serviceUnavailable("Object storage is not configured.");
-  if (!input.key || input.key.includes("..")) throw badRequest("Invalid object key.", { field: "key" });
+  if (!input.key || input.key.includes(".."))
+    throw badRequest("Invalid object key.", { field: "key" });
 
   const ttl = Math.min(Math.max(input.expiresInSeconds ?? 600, 60), MAX_PUT_TTL);
   const command = new PutObjectCommand({

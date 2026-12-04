@@ -1,4 +1,3 @@
-
 import { cookies } from "next/headers";
 import { setRequestLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";

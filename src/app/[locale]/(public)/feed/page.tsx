@@ -13,7 +13,11 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "social" });
   return { title: t("feed"), description: t("publicFeedDesc") };
@@ -86,12 +90,19 @@ export default async function PublicFeedPage({ params }: { params: Promise<{ loc
         <div className="aurora absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
         <div className="grain absolute inset-0 -z-10" aria-hidden="true" />
         <div className="space-y-4 p-6 sm:p-10">
-          <Badge variant="outline" className="gap-1.5 border-[hsl(var(--ink)/0.35)] bg-card/70 backdrop-blur">
-            <Sparkles className="h-3 w-3 amber-text" aria-hidden="true" />
+          <Badge
+            variant="outline"
+            className="gap-1.5 border-[hsl(var(--ink)/0.35)] bg-card/70 backdrop-blur"
+          >
+            <Sparkles className="amber-text h-3 w-3" aria-hidden="true" />
             {t("social.publicTimeline")}
           </Badge>
-          <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl">{t("social.feed")}</h1>
-          <p className="max-w-2xl text-pretty leading-8 text-muted-foreground">{t("social.publicFeedDesc")}</p>
+          <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl">
+            {t("social.feed")}
+          </h1>
+          <p className="max-w-2xl text-pretty leading-8 text-muted-foreground">
+            {t("social.publicFeedDesc")}
+          </p>
           <div className="flex flex-wrap gap-2 pt-1">
             {session ? (
               <Link
@@ -140,23 +151,31 @@ export default async function PublicFeedPage({ params }: { params: Promise<{ loc
 
         <aside className="space-y-3 lg:sticky lg:top-24 lg:self-start">
           <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            <TrendingUp className="h-3.5 w-3.5 teal-text" aria-hidden="true" />
+            <TrendingUp className="teal-text h-3.5 w-3.5" aria-hidden="true" />
             {t("social.activeAuthors")}
           </h2>
 
           {activeAuthors.length === 0 ? (
             <Card>
-              <CardContent className="p-5 text-xs text-muted-foreground">{t("social.emptyPublicFeedDesc")}</CardContent>
+              <CardContent className="p-5 text-xs text-muted-foreground">
+                {t("social.emptyPublicFeedDesc")}
+              </CardContent>
             </Card>
           ) : (
             activeAuthors.map((author) => (
               <Link key={author.id} href={`/authors/${author.username}`}>
                 <Card className="ink-card-hover">
                   <CardContent className="flex items-center gap-3 p-3">
-                    <Avatar src={author.avatarUrl} name={author.name ?? author.username} size="sm" />
+                    <Avatar
+                      src={author.avatarUrl}
+                      name={author.name ?? author.username}
+                      size="sm"
+                    />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{author.name ?? author.username}</p>
-                      <p className="text-[11px] text-muted-foreground tabular-nums">
+                      <p className="truncate text-sm font-medium">
+                        {author.name ?? author.username}
+                      </p>
+                      <p className="text-[11px] tabular-nums text-muted-foreground">
                         {formatCompact(author._count.followers, locale)} {t("common.followers")} ·{" "}
                         {author._count.posts} {t("social.postsCount")}
                       </p>

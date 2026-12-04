@@ -61,8 +61,8 @@ export default function CheckoutSuccessPage() {
     );
   }
 
-  // const productUrl = order?.productType === "BOOK" 
-  //   ? `/books/${order.productSlug}` 
+  // const productUrl = order?.productType === "BOOK"
+  //   ? `/books/${order.productSlug}`
   //   : `/articles/${order.productSlug}`;
 
   return (
@@ -71,11 +71,7 @@ export default function CheckoutSuccessPage() {
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/10">
           <CheckCircle className="h-10 w-10 text-success" />
         </div>
-        <PageHeader 
-          title={t("successTitle")} 
-          description={t("successDesc")}
-          className="mt-4"
-        />
+        <PageHeader title={t("successTitle")} description={t("successDesc")} className="mt-4" />
       </div>
 
       {order ? (

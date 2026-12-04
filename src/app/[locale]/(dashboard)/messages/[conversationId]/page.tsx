@@ -18,7 +18,6 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar } from "@/components/ui/avatar";
 
-
 interface ConversationMeta {
   id: string;
   other: {
@@ -38,20 +37,29 @@ export default function ConversationDetailPage() {
 
   const [body, setBody] = useState("");
 
-  const { data: meta, isLoading, isError, refetch } = useQuery({
+  const {
+    data: meta,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["messages", "conversation-meta", conversationId],
     queryFn: () =>
       api
-        .getPage<{ id: string; other: ConversationMeta["other"]; lastMessage: unknown; unreadCount: number }>(
-          "/messages/conversations",
-          { query: { page: 1, pageSize: 100 } },
-        )
-        .then((result) => result.items.find((item) => item.id === conversationId) as ConversationMeta | undefined),
+        .getPage<{
+          id: string;
+          other: ConversationMeta["other"];
+          lastMessage: unknown;
+          unreadCount: number;
+        }>("/messages/conversations", { query: { page: 1, pageSize: 100 } })
+        .then(
+          (result) =>
+            result.items.find((item) => item.id === conversationId) as ConversationMeta | undefined,
+        ),
   });
 
   const send = useMutation({
-    mutationFn: () =>
-      api.post(`/messages/${conversationId}`, { body: body.trim() }),
+    mutationFn: () => api.post(`/messages/${conversationId}`, { body: body.trim() }),
     onSuccess: () => {
       setBody("");
     },
@@ -93,12 +101,8 @@ export default function ConversationDetailPage() {
               <Skeleton className="h-5 w-40" />
             ) : meta?.other ? (
               <>
-                <p className="truncate font-semibold">
-                  {meta.other.name ?? meta.other.username}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">
-                  @{meta.other.username}
-                </p>
+                <p className="truncate font-semibold">{meta.other.name ?? meta.other.username}</p>
+                <p className="truncate text-xs text-muted-foreground">@{meta.other.username}</p>
               </>
             ) : (
               <p className="text-sm text-muted-foreground">{t("unknownUser")}</p>

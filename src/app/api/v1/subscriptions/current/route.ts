@@ -23,7 +23,10 @@ const cancelSchema = z.object({
 });
 
 export const GET = withApi(async (req: NextRequest, { auth }) => {
-  const query = parseQuery(req, paginationQuerySchema.extend({ all: z.coerce.boolean().optional() }));
+  const query = parseQuery(
+    req,
+    paginationQuerySchema.extend({ all: z.coerce.boolean().optional() }),
+  );
   if (query.all) {
     const result = await listMySubscriptions(auth!.userId, query);
     return ok({ subscriptions: result.items, meta: result.meta });
@@ -48,7 +51,11 @@ export const POST = withApi(
 export const DELETE = withApi(
   async (req: NextRequest, { auth }) => {
     const { subscriptionId, immediately } = await parseBody(req, cancelSchema);
-    const subscription = await cancelSubscription(subscriptionId, auth!.userId, immediately ?? false);
+    const subscription = await cancelSubscription(
+      subscriptionId,
+      auth!.userId,
+      immediately ?? false,
+    );
     return ok({ subscription });
   },
   { auth: true, rateLimit: { limit: 5, windowSeconds: 60, name: "subscriptions:cancel" } },

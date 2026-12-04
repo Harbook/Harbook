@@ -38,13 +38,40 @@ export const stripeAdapter: PaymentGatewayAdapter<StripeCredentials> = {
     payouts: true,
     subscriptions: true,
     credentialFields: [
-      { key: "secretKey", label: "Secret key (sk_live_... / sk_test_...)", secret: true, required: true },
-      { key: "webhookSecret", label: "Webhook signing secret (whsec_...)", secret: true, required: false, hint: "Required for checkout/purchase webhooks" },
-      { key: "connectWebhookSecret", label: "Connect webhook secret", secret: true, required: false, hint: "Required for seller onboarding webhooks" },
-      { key: "apiVersion", label: "API version override", secret: false, required: false, hint: "Leave empty for the default" },
+      {
+        key: "secretKey",
+        label: "Secret key (sk_live_... / sk_test_...)",
+        secret: true,
+        required: true,
+      },
+      {
+        key: "webhookSecret",
+        label: "Webhook signing secret (whsec_...)",
+        secret: true,
+        required: false,
+        hint: "Required for checkout/purchase webhooks",
+      },
+      {
+        key: "connectWebhookSecret",
+        label: "Connect webhook secret",
+        secret: true,
+        required: false,
+        hint: "Required for seller onboarding webhooks",
+      },
+      {
+        key: "apiVersion",
+        label: "API version override",
+        secret: false,
+        required: false,
+        hint: "Leave empty for the default",
+      },
     ],
     publicConfigFields: [
-      { key: "publishableKey", label: "Publishable key (pk_live_... / pk_test_...)", hint: "Exposed to the browser" },
+      {
+        key: "publishableKey",
+        label: "Publishable key (pk_live_... / pk_test_...)",
+        hint: "Exposed to the browser",
+      },
     ],
   },
 
@@ -79,7 +106,8 @@ export const stripeAdapter: PaymentGatewayAdapter<StripeCredentials> = {
     return {
       sessionId: session.id,
       redirectUrl: session.url,
-      providerReference: typeof session.payment_intent === "string" ? session.payment_intent : session.id,
+      providerReference:
+        typeof session.payment_intent === "string" ? session.payment_intent : session.id,
     };
   },
 
@@ -140,14 +168,23 @@ export const stripeAdapter: PaymentGatewayAdapter<StripeCredentials> = {
         return {
           eventId: event.id,
           type: event.type,
-          action: { kind: "payment_succeeded", orderId: oid, amountCents: pi.amount, currencyCode: pi.currency?.toUpperCase() },
+          action: {
+            kind: "payment_succeeded",
+            orderId: oid,
+            amountCents: pi.amount,
+            currencyCode: pi.currency?.toUpperCase(),
+          },
         };
       }
       case "payment_intent.payment_failed": {
         const pi = event.data.object as Stripe.PaymentIntent;
         const oid = pi.metadata?.orderId ?? orderId;
         if (!oid) return { eventId: event.id, type: event.type };
-        return { eventId: event.id, type: event.type, action: { kind: "payment_failed", orderId: oid } };
+        return {
+          eventId: event.id,
+          type: event.type,
+          action: { kind: "payment_failed", orderId: oid },
+        };
       }
       case "charge.refunded": {
         const charge = event.data.object as Stripe.Charge;
@@ -159,7 +196,12 @@ export const stripeAdapter: PaymentGatewayAdapter<StripeCredentials> = {
         return {
           eventId: event.id,
           type: event.type,
-          action: { kind: "refunded", orderId: oid, refundAmountCents: refunded, currencyCode: charge.currency?.toUpperCase() },
+          action: {
+            kind: "refunded",
+            orderId: oid,
+            refundAmountCents: refunded,
+            currencyCode: charge.currency?.toUpperCase(),
+          },
         };
       }
       default:
@@ -169,7 +211,9 @@ export const stripeAdapter: PaymentGatewayAdapter<StripeCredentials> = {
 
   async validateCredentials(credentials: StripeCredentials): Promise<void> {
     if (!credentials.secretKey || !/^sk_(live|test)_/.test(credentials.secretKey)) {
-      throw badRequest("Stripe secret key must start with sk_live_ or sk_test_", { field: "secretKey" });
+      throw badRequest("Stripe secret key must start with sk_live_ or sk_test_", {
+        field: "secretKey",
+      });
     }
   },
 };

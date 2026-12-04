@@ -12,7 +12,14 @@ import { useTranslations } from "next-intl";
 //   DialogTitle,
 // } from "@/components/ui";
 import { Button } from "../ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog";
 
 export interface ConfirmDialogProps {
   open: boolean;
