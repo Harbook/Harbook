@@ -352,7 +352,12 @@
     "unexpectedTitle": "Something went wrong",
     "unexpectedBody": "We hit an unexpected error. Please try again — if it persists, our team has been notified.",
     "searchSite": "Search the site",
-    "retry": "Try again"
+    "retry": "Try again",
+    "editorTitle": "Editor error",
+    "editorDescription": "Something went wrong while rendering the editor. Your saved content is safe.",
+    "tryAgain": "Try again",
+    "backToDrafts": "Back to drafts",
+    "errorDetails": "Technical details"
 
   },
   "footer": {

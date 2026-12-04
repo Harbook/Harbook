@@ -35,7 +35,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     );
   }
 
-  const permissions = ROLE_PERMISSIONS[user.roleKey];
+  // Unknown or newly added roles must not break the shell.
+  const permissions = ROLE_PERMISSIONS[user.roleKey] ?? [];
 
   return (
     <div className="flex min-h-dvh bg-muted/20">

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { forwardRef, type ButtonHTMLAttributes } from "react";
@@ -54,7 +53,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const Comp = asChild ? Slot : "button";
 
-    if (loading && asChild) {
+    if (process.env.NODE_ENV !== "production" && loading && asChild) {
       console.warn("Button: loading is not supported with asChild.");
     }
 
@@ -67,8 +66,22 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         aria-busy={loading || undefined}
         {...props}
       >
-        {loading && !asChild && <Spinner size="sm" className="me-2" />}
-        {children}
+        {/*
+          Radix Slot accepts exactly one React element child. Rendering the
+          spinner expression beside {children} produces a two-item children
+          array even when that expression evaluates to false, which makes Slot
+          throw "Expected a single React element child or `Slottable`".
+          With asChild, forward children untouched; callers must pass a single
+          element (wrap multiple nodes in one span if needed).
+        */}
+        {asChild ? (
+          children
+        ) : (
+          <>
+            {loading && <Spinner size="sm" className="me-2" />}
+            {children}
+          </>
+        )}
       </Comp>
     );
   },

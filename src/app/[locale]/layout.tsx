@@ -34,6 +34,9 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: branding.appName, template: `%s | ${branding.appName}` },
     description: branding.tagline,
     keywords: [
+      "Harbook",
+      "harbook",
+      "harbook ai",
       "publishing",
       "articles",
       "books",
@@ -50,17 +53,20 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: branding.appName,
       title: branding.appName,
       description: branding.tagline,
-      images: [branding.logoUrl],
+      images: branding.logoUrl ? [branding.logoUrl] : [],
     },
     twitter: {
       card: "summary_large_image",
       title: branding.appName,
       description: branding.tagline,
-      images: [branding.logoUrl],
+      images: branding.logoUrl ? [branding.logoUrl] : [],
     },
     robots: { index: true, follow: true },
     manifest: "/manifest.webmanifest",
-    icons: { icon: branding.faviconUrl, apple: branding.faviconUrl },
+    // Fall back to the static app icon when branding has no favicon configured.
+    icons: branding.faviconUrl
+      ? { icon: branding.faviconUrl, apple: branding.faviconUrl }
+      : { icon: "/favicon.ico", apple: "/favicon.ico" },
   };
 }
 

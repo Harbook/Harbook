@@ -16,7 +16,8 @@ export function Logo({ className, showText = false }: LogoProps) {
   const darkSrc = branding.logoDarkUrl || branding.logoUrl;
   const alt = branding.appName || "Logo";
 
-  // لو مفيش أي صورة، اعرض النص فقط لتجنب src فارغ
+   // Fall back to the text wordmark when no logo image is configured, so the
+  // Image component never receives an empty src.
   if (!lightSrc && !darkSrc) {
     return showText ? (
       <span className={cn("text-lg font-bold tracking-tight", className)}>
