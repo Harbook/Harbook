@@ -11,7 +11,8 @@ import { useEffect, useState } from "react";
  * loaded. Everything here must stay dependency-free:
  * - inline styles instead of Tailwind classes,
  * - local bilingual copy instead of next-intl,
- * - a static mark instead of the branding-driven Logo component.
+ * - a static mark instead of the branding-driven Logo component,
+ * - plain buttons with window.location instead of next/link.
  */
 
 const COPY = {
@@ -42,7 +43,8 @@ const STYLES = `
 .up-ge-body{font-size:14px;line-height:1.7;color:#57534e;margin:0 0 20px}
 .up-ge-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .up-ge-btn{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:8px;
-  font-size:14px;font-weight:500;cursor:pointer;text-decoration:none;border:1px solid transparent}
+  font-size:14px;font-weight:500;cursor:pointer;text-decoration:none;border:1px solid transparent;
+  font-family:inherit}
 .up-ge-btn-primary{background:#1c1917;color:#fff}
 .up-ge-btn-ghost{background:transparent;color:#1c1917;border-color:#d6d3d1}
 .up-ge-details{margin-top:20px;font-size:12px;color:#78716c;text-align:start}
@@ -97,6 +99,9 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
             <h1 className="up-ge-title">{copy.title}</h1>
             <p className="up-ge-body">{copy.body}</p>
 
+            {/* Plain buttons only: no <a> (fails @next/next/no-html-link-for-pages)
+                and no next/link (the App Router context is unavailable when this
+                boundary replaces the root layout). */}
             <div className="up-ge-actions">
               <button
                 type="button"
@@ -105,9 +110,13 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
               >
                 {copy.reload}
               </button>
-              <a className="up-ge-btn up-ge-btn-ghost" href="/">
+              <button
+                type="button"
+                className="up-ge-btn up-ge-btn-ghost"
+                onClick={() => window.location.assign("/")}
+              >
                 {copy.home}
-              </a>
+              </button>
             </div>
 
             {error.message && (
