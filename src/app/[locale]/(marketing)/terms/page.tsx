@@ -5,8 +5,11 @@ import { Link } from "@/i18n/navigation";
 // import { Card, CardContent } from "@/components/ui";
 import { Card, CardContent } from "@/components/ui/card";
 
-
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "legal" });
   return { title: t("termsTitle") };
@@ -36,19 +39,22 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
     <div className="mx-auto max-w-3xl space-y-8 px-4 pb-24 pt-28 sm:px-6">
       <header className="space-y-4">
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[hsl(var(--ink)/0.12)]">
-          <Scale className="h-5 w-5 ink-text" aria-hidden="true" />
+          <Scale className="ink-text h-5 w-5" aria-hidden="true" />
         </span>
         <h1 className="text-balance text-4xl font-bold tracking-tight">{t("legal.termsTitle")}</h1>
         <p className="text-sm text-muted-foreground">{t("legal.updated", { date: updated })}</p>
         <p className="text-pretty leading-8 text-muted-foreground">{t("legal.termsIntro")}</p>
-        <div className="h-px w-full rule-line" />
+        <div className="rule-line h-px w-full" />
       </header>
 
       <nav className="rounded-xl border bg-muted/30 p-4">
         <ol className="grid gap-1.5 text-sm sm:grid-cols-2">
           {SECTIONS.map((key, index) => (
             <li key={key}>
-              <a href={`#${key}`} className="text-muted-foreground transition-colors hover:text-primary">
+              <a
+                href={`#${key}`}
+                className="text-muted-foreground transition-colors hover:text-primary"
+              >
                 {index + 1}. {t(`legal.terms.${key}.title`)}
               </a>
             </li>
@@ -62,7 +68,9 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
             <h2 className="text-xl font-semibold tracking-tight">
               {index + 1}. {t(`legal.terms.${key}.title`)}
             </h2>
-            <p className="text-pretty leading-8 text-muted-foreground">{t(`legal.terms.${key}.body`)}</p>
+            <p className="text-pretty leading-8 text-muted-foreground">
+              {t(`legal.terms.${key}.body`)}
+            </p>
           </section>
         ))}
       </div>

@@ -103,9 +103,7 @@ export default function SubscriptionsPage() {
               <div className="rounded-lg border bg-muted/30 p-4">
                 <p className="text-xs text-muted-foreground">{t("renewsOn")}</p>
                 <p className="mt-1 text-sm font-semibold tabular-nums">
-                  {current.currentPeriodEnd
-                    ? formatDate(current.currentPeriodEnd, locale)
-                    : "—"}
+                  {current.currentPeriodEnd ? formatDate(current.currentPeriodEnd, locale) : "—"}
                 </p>
               </div>
               <div className="rounded-lg border bg-muted/30 p-4">
@@ -129,13 +127,13 @@ export default function SubscriptionsPage() {
               </div>
             ) : (
               <div className="flex flex-wrap gap-2 border-t pt-4">
-                <Button
-                  variant="outline"
-                  onClick={() => setCancelOpen(current.id)}
-                >
+                <Button variant="outline" onClick={() => setCancelOpen(current.id)}>
                   {t("cancel")}
                 </Button>
-                <Link href="/pricing" className="inline-flex h-10 items-center rounded-lg border px-4 text-sm font-medium hover:bg-accent">
+                <Link
+                  href="/pricing"
+                  className="inline-flex h-10 items-center rounded-lg border px-4 text-sm font-medium hover:bg-accent"
+                >
                   {t("changePlan")}
                 </Link>
               </div>
@@ -171,7 +169,10 @@ export default function SubscriptionsPage() {
             </div>
             <ul className="divide-y">
               {history.map((sub) => (
-                <li key={sub.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+                <li
+                  key={sub.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-6 py-4"
+                >
                   <div>
                     <p className="font-medium">{sub.planName}</p>
                     <p className="text-xs text-muted-foreground">
