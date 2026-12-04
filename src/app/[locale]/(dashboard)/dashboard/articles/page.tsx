@@ -173,7 +173,7 @@ export default function MyArticlesPage() {
                       {article.title}
                     </Link>
                     <p className="text-[11px] text-muted-foreground tabular-nums">
-                      {article.wordCount.toLocaleString(locale)} · {formatRelativeTime(article.updatedAt, locale)}
+                      {(article.wordCount ?? 0).toLocaleString(locale)} · {formatRelativeTime(article.updatedAt, locale)}
                     </p>
                   </TableCell>
                   <TableCell>
@@ -236,8 +236,12 @@ export default function MyArticlesPage() {
               ))}
             </TableBody>
           </Table>
-          {data?.meta?.totalPages && data.meta.totalPages > 1 && (
-            <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPageChange={setPage} />
+          {(data?.meta?.totalPages ?? 0) > 1 && (
+            <Pagination
+              page={data!.meta.page}
+              totalPages={data!.meta.totalPages}
+              onPageChange={setPage}
+            />
           )}
         </>
       )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
@@ -22,6 +22,11 @@ export interface TiptapEditorProps {
   className?: string;
 }
 
+/** Always return a fresh object so the editor never shares a mutable document. */
+function emptyDocument(): Record<string, unknown> {
+  return { type: "doc", content: [{ type: "paragraph" }] };
+}
+
 export function TiptapEditor({
   content,
   onChange,
@@ -32,16 +37,20 @@ export function TiptapEditor({
 }: TiptapEditorProps) {
   const t = useTranslations("editor");
 
-  // BULLETPROOF CONTENT PARSING: Ensure Tiptap never receives undefined or malformed content
-  const safeContent = useMemo(() => {
-    if (!content) return { type: "doc", content: [{ type: "paragraph" }] };
-    if (typeof content === "object" && content !== null) {
-      const obj = content as Record<string, unknown>;
-      if (!Array.isArray(obj.content)) {
-        return { ...obj, content: [{ type: "paragraph" }] };
-      }
-    }
-    return content;
+  // Suppresses the update event produced by a programmatic setContent call.
+  // Tiptap v2 takes `emitUpdate` as a positional boolean, while v3 takes an
+  // options object and defaults to emitting updates. Guarding the callback
+  // works identically on both versions.
+  const suppressEcho = useRef(false);
+  // Fingerprint of the last document emitted by this editor instance.
+  const lastEmitted = useRef<string | null>(null);
+
+  const safeContent = useMemo<Record<string, unknown>>(() => {
+    if (!content || typeof content !== "object") return emptyDocument();
+    const candidate = content as Record<string, unknown>;
+    if (candidate.type !== "doc") return emptyDocument();
+    if (!Array.isArray(candidate.content)) return { ...candidate, content: [{ type: "paragraph" }] };
+    return candidate;
   }, [content]);
 
   const editor = useEditor({
@@ -49,6 +58,10 @@ export function TiptapEditor({
     editable,
     autofocus: autoFocus ? "end" : false,
     extensions: [
+      // NOTE: Tiptap v3 bundles Link, Underline and ListKeymap inside StarterKit.
+      // When upgrading to v3, remove the standalone Underline and Link entries
+      // below and configure `link` inside StarterKit.configure() instead,
+      // otherwise Tiptap reports duplicate extension names.
       StarterKit.configure({
         heading: { levels: [1, 2, 3] },
         codeBlock: { HTMLAttributes: { class: "rounded-md bg-muted p-3 font-mono text-sm" } },
@@ -75,7 +88,10 @@ export function TiptapEditor({
       },
     },
     onUpdate: ({ editor: instance }) => {
-      onChange(instance.getJSON() as Record<string, unknown>, instance.getText());
+      if (suppressEcho.current) return;
+      const json = instance.getJSON() as Record<string, unknown>;
+      lastEmitted.current = JSON.stringify(json);
+      onChange(json, instance.getText());
     },
   });
 
@@ -87,18 +103,26 @@ export function TiptapEditor({
     if (editor) editor.setEditable(editable);
   }, [editor, editable]);
 
-  // External replacements (version restore, reload) sync into the canvas safely.
+  /**
+   * Apply external replacements only (version restore, explicit reload).
+   * Documents that this editor just emitted are ignored, so the canvas is never
+   * overwritten with a stale copy while the user is typing.
+   */
   useEffect(() => {
-    if (!editor || !content) return;
-    const incoming = JSON.stringify(content);
-    if (incoming !== JSON.stringify(editor.getJSON())) {
-      const safeSetContent = (typeof content === "object" && content !== null && "type" in content) 
-        ? (content as Record<string, unknown>) 
-        : { type: "doc", content: [{ type: "paragraph" }] };
-      
-      editor.commands.setContent(safeSetContent, false);
+    if (!editor || !content || typeof content !== "object") return;
+
+    const incoming = JSON.stringify(safeContent);
+    if (incoming === lastEmitted.current) return;
+    if (incoming === JSON.stringify(editor.getJSON())) return;
+
+    suppressEcho.current = true;
+    try {
+      editor.commands.setContent(safeContent);
+    } finally {
+      suppressEcho.current = false;
     }
-  }, [editor, content]);
+    lastEmitted.current = incoming;
+  }, [editor, content, safeContent]);
 
   return (
     <div className={cn("rounded-lg border bg-background", className)}>

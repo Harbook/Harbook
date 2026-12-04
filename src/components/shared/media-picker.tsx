@@ -5,7 +5,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Check, ImagePlus, Loader2, Trash2, Upload, X } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api-client";
-// import { Badge, Button, Input, Spinner } from "@/components/ui";
 import { useUpload, type UploadedAsset } from "@/hooks/use-upload";
 import { useToast } from "@/hooks/use-toast";
 import { formatBytes } from "@/lib/format";
@@ -36,7 +35,6 @@ export function MediaPicker({
   className,
 }: MediaPickerProps) {
   const t = useTranslations("uploads");
-  const tCommon = useTranslations("common");
   const tErrors = useTranslations("errors");
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -53,8 +51,12 @@ export function MediaPicker({
     enabled: tab === "library",
   });
 
+  // Never read `items` through a non-null assertion: the list must stay
+  // iterable while loading, on error, and if the payload shape changes.
+  const items = assets.data?.items ?? [];
+
   const removeAsset = useMutation({
-    mutationFn: (id: string) => api.del("/uploads", { body: { id } } as never),
+    mutationFn: (id: string) => api.del("/uploads", { body: { id } }),
     onSuccess: () => {
       toast.success(t("deleted"));
       void queryClient.invalidateQueries({ queryKey: ["uploads"] });
@@ -137,7 +139,7 @@ export function MediaPicker({
               </Button>
               <Button size="sm" variant="destructive" onClick={() => onChange(null)}>
                 <X className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                {tCommon("remove" as never) ?? t("remove")}
+                {t("remove")}
               </Button>
             </div>
           </>
@@ -208,11 +210,11 @@ export function MediaPicker({
             <div className="flex justify-center py-6">
               <Spinner />
             </div>
-          ) : (assets.data?.items.length ?? 0) === 0 ? (
+          ) : items.length === 0 ? (
             <p className="py-6 text-center text-xs text-muted-foreground">{t("emptyLibrary")}</p>
           ) : (
             <div className="grid max-h-56 grid-cols-3 gap-2 overflow-y-auto pe-1">
-              {assets.data!.items.map((asset) => {
+              {items.map((asset) => {
                 const selected = asset.url === value;
                 return (
                   <div key={asset.id} className="group relative">
@@ -238,7 +240,12 @@ export function MediaPicker({
                     </button>
                     <button
                       type="button"
-                      onClick={() => removeAsset.mutate(asset.id)}
+                      onClick={() => {
+                        // Clear the selection first so the draft never keeps a
+                        // dangling URL pointing at a deleted asset.
+                        if (asset.url === value) onChange(null);
+                        removeAsset.mutate(asset.id);
+                      }}
                       className="absolute start-1 top-1 hidden h-5 w-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground group-hover:flex"
                       aria-label={t("delete")}
                     >

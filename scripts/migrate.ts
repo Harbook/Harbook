@@ -6,20 +6,26 @@ import { execSync } from "node:child_process";
  * Usage: `npm run migrate`
  */
 
-function run(command: string) {
-  console.log(`\n$ ${command}\n`);
+const out = (message: string) => process.stdout.write(`${message}\n`);
+const err = (message: string) => process.stderr.write(`${message}\n`);
+
+function run(command: string): void {
+  out(`\n$ ${command}\n`);
   execSync(command, { stdio: "inherit" });
 }
 
-function main() {
-  console.log("\n🗄️  Running database migrations...\n");
+function main(): void {
+  out("\n🗄️  Running database migrations...\n");
 
   try {
     run("npx prisma migrate deploy");
     run("npx prisma generate");
-    console.log("\n✅ Migrations complete!\n");
+    out("\n✅ Migrations complete!\n");
   } catch (error) {
-    console.error("\n❌ Migration failed:", error);
+    err("\n❌ Migration failed:");
+
+    err(error instanceof Error ? error.message : String(error));
+
     process.exit(1);
   }
 }

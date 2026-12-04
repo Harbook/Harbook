@@ -211,8 +211,44 @@ export const api = {
   upload<T>(path: string, form: FormData, options?: Omit<RequestOptions, "method" | "body">): Promise<T> {
     return apiRequest<T>(path, { ...options, method: "POST", body: form, timeoutMs: 120_000 });
   },
+
+  /**
+   * Paginated GET.
+   *
+   * Tolerates both server layouts:
+   *   1. { success, data: T[], meta }
+   *   2. { success, data: { items: T[], meta } }
+   *
+   * Always returns an iterable `items` array and a usable `meta` object, so list
+   * screens can neither crash on `.map` nor render an empty list because of an
+   * envelope mismatch.
+   */
   async getPage<T>(path: string, options?: Omit<RequestOptions, "method" | "body">): Promise<Paginated<T>> {
-    const envelope = await requestFull<T[]>(path, { ...options, method: "GET" });
-    return { items: envelope.data, meta: envelope.meta as PaginatedMeta };
+    const envelope = await requestFull<T[] | { items?: T[]; meta?: PaginatedMeta }>(path, {
+      ...options,
+      method: "GET",
+    });
+
+    const data = envelope.data;
+    let items: T[] = [];
+    let meta: PaginatedMeta | undefined;
+
+    if (Array.isArray(data)) {
+      items = data;
+      meta = envelope.meta;
+    } else if (data && Array.isArray(data.items)) {
+      items = data.items;
+      meta = data.meta ?? envelope.meta;
+    }
+
+    return {
+      items,
+      meta: (meta ?? {
+        page: 1,
+        pageSize: items.length || 10,
+        total: items.length,
+        totalPages: 1,
+      }) as PaginatedMeta,
+    };
   },
 };

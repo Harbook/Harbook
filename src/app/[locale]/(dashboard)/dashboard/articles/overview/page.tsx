@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import { FileText, Plus, Search } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api-client";
-// import { Button, Input, Pagination } from "@/components/ui";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LoadingState } from "@/components/shared/loading-state";
@@ -59,6 +58,11 @@ export default function MyArticlesPage() {
       }),
   });
 
+  // Read the list through a defaulted array instead of non-null assertions, so
+  // an unexpected payload can never crash the render.
+  const items = data?.items ?? [];
+  const meta = data?.meta;
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -90,17 +94,17 @@ export default function MyArticlesPage() {
             className="ps-9"
           />
         </div>
-        {STATUSES.map((s) => (
+        {STATUSES.map((value) => (
           <Button
-            key={s ?? "all"}
-            variant={status === s ? "default" : "outline"}
+            key={value ?? "all"}
+            variant={status === value ? "default" : "outline"}
             size="sm"
             onClick={() => {
-              setStatus(s);
+              setStatus(value);
               setPage(1);
             }}
           >
-            {s ?? tCommon("viewAll")}
+            {value ?? tCommon("viewAll")}
           </Button>
         ))}
       </div>
@@ -109,7 +113,7 @@ export default function MyArticlesPage() {
         <LoadingState />
       ) : isError ? (
         <ErrorState onRetry={() => void refetch()} />
-      ) : (data?.items.length ?? 0) === 0 ? (
+      ) : items.length === 0 ? (
         <EmptyState
           icon={FileText}
           title={t("empty")}
@@ -126,16 +130,12 @@ export default function MyArticlesPage() {
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {data!.items.map((article) => (
+            {items.map((article) => (
               <ArticleCardAdmin key={article.id} article={article} />
             ))}
           </div>
-          {data!.meta.totalPages > 1 && (
-            <Pagination
-              page={data!.meta.page}
-              totalPages={data!.meta.totalPages}
-              onPageChange={setPage}
-            />
+          {meta && meta.totalPages > 1 && (
+            <Pagination page={meta.page} totalPages={meta.totalPages} onPageChange={setPage} />
           )}
         </>
       )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
 import { useAutosave, type AutosaveResponse } from "@/hooks/use-autosave";
@@ -49,6 +49,29 @@ export interface PublishOptions {
 
 const DRAFTS_KEY = ["editor", "drafts"] as const;
 
+/**
+ * Query key for a single draft.
+ *
+ * IMPORTANT: the queryFn below unwraps the API envelope, so the cache holds a
+ * plain `DraftDetail` (NOT `{ draft: DraftDetail }`). Every `setQueryData` call
+ * for this key must write the same unwrapped shape, otherwise consumers receive
+ * an object whose `id`, `title`, `content` and `tags` are all undefined.
+ */
+const draftKey = (id: string | null) => ["editor", "draft", id] as const;
+
+/**
+ * Guarantees that array/object fields are always usable by the UI, even if a
+ * future API change omits them. This is a safety net, not a substitute for
+ * keeping the cache shape correct.
+ */
+function normalizeDraft(draft: DraftDetail): DraftDetail {
+  return {
+    ...draft,
+    tags: Array.isArray(draft.tags) ? draft.tags : [],
+    settings: draft.settings ?? {},
+  };
+}
+
 export function useDrafts(query: DraftListQuery = {}) {
   const queryClient = useQueryClient();
 
@@ -91,35 +114,58 @@ export function useEditorDraft(draftId: string | null) {
   const [loaded, setLoaded] = useState(false);
 
   const detail = useQuery({
-    queryKey: ["editor", "draft", draftId],
-    queryFn: () => api.get<{ draft: DraftDetail }>(`/editor/drafts/${draftId}`).then((data) => data.draft),
+    queryKey: draftKey(draftId),
+    queryFn: () =>
+      api
+        .get<{ draft: DraftDetail }>(`/editor/drafts/${draftId}`)
+        .then((data) => normalizeDraft(data.draft)),
     enabled: Boolean(draftId),
     refetchOnMount: "always",
   });
 
+  /**
+   * Seed the local editor state once per draft id.
+   *
+   * The previous implementation re-seeded on every `detail.data` identity
+   * change. Because autosave patches the cache after each save, that reset the
+   * title and content while the user was typing, which caused data loss and an
+   * autosave feedback loop. External updates (reload / version restore) now go
+   * through `applyServerDraft` explicitly instead.
+   */
+  const seededIdRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!detail.data) return;
-    setTitle(detail.data.title);
-    setContent(detail.data.content);
-    setUpdatedAt(detail.data.updatedAt);
+    const data = detail.data;
+    if (!data?.id) return;
+    if (seededIdRef.current === data.id) return;
+    seededIdRef.current = data.id;
+    setTitle(data.title ?? "");
+    setContent(data.content ?? null);
+    setUpdatedAt(data.updatedAt);
     setLoaded(true);
   }, [detail.data]);
 
   const onSaved = useCallback(
     (result: AutosaveResponse) => {
       setUpdatedAt(result.updatedAt);
-      queryClient.setQueryData<{ draft: DraftDetail }>(["editor", "draft", draftId], (previous) =>
+
+      // Patch the unwrapped DraftDetail. Writing `{ draft: ... }` here used to
+      // corrupt the cache and crash every consumer reading `draft.tags`.
+      queryClient.setQueryData<DraftDetail>(draftKey(draftId), (previous) =>
         previous
           ? {
-              draft: {
-                ...previous.draft,
-                wordCount: result.wordCount,
-                lastSavedAt: result.savedAt,
-                updatedAt: result.updatedAt,
-              },
+              ...previous,
+              wordCount: result.wordCount,
+              lastSavedAt: result.savedAt,
+              updatedAt: result.updatedAt,
             }
           : previous,
       );
+
+      // The server creates an automatic snapshot every N saves.
+      if (result.snapshotVersion != null) {
+        void queryClient.invalidateQueries({ queryKey: ["editor", "versions", draftId] });
+      }
+
       void queryClient.invalidateQueries({ queryKey: DRAFTS_KEY });
     },
     [draftId, queryClient],
@@ -134,6 +180,34 @@ export function useEditorDraft(draftId: string | null) {
     onSaved,
   });
 
+  const acknowledgeAutosave = autosave.acknowledge;
+
+  /**
+   * Single entry point for applying a server response to the local draft.
+   *
+   * It keeps three things in sync:
+   * 1. the query cache (unwrapped DraftDetail),
+   * 2. the optimistic-concurrency token used by autosave,
+   * 3. optionally the editor state (only for reload / restore).
+   *
+   * Any mutation that bumps `updatedAt` on the server (for example the metadata
+   * PATCH in DraftForm) must call this, otherwise the next autosave sends a
+   * stale `expectedUpdatedAt` and the server answers with 409 CONFLICT.
+   */
+  const applyServerDraft = useCallback(
+    (next: DraftDetail, options?: { reseed?: boolean }) => {
+      const safe = normalizeDraft(next);
+      queryClient.setQueryData<DraftDetail>(draftKey(draftId), safe);
+      setUpdatedAt(safe.updatedAt);
+      acknowledgeAutosave(safe.updatedAt);
+      if (options?.reseed) {
+        setTitle(safe.title ?? "");
+        setContent(safe.content ?? null);
+      }
+    },
+    [draftId, queryClient, acknowledgeAutosave],
+  );
+
   const publish = useMutation({
     mutationFn: (options: PublishOptions) =>
       api.post<{ targetType: "ARTICLE" | "BOOK"; content: { id: string; slug: string } }>(
@@ -142,7 +216,7 @@ export function useEditorDraft(draftId: string | null) {
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: DRAFTS_KEY });
-      void queryClient.invalidateQueries({ queryKey: ["editor", "draft", draftId] });
+      void queryClient.invalidateQueries({ queryKey: draftKey(draftId) });
     },
   });
 
@@ -153,25 +227,18 @@ export function useEditorDraft(draftId: string | null) {
 
   const restore = useMutation({
     mutationFn: (version: number) =>
-      api.post<{ draft: DraftDetail }>(`/editor/drafts/${draftId}/versions`, { version }).then((data) => data.draft),
-    onSuccess: (draft) => {
-      setTitle(draft.title);
-      setContent(draft.content);
-      setUpdatedAt(draft.updatedAt);
-      autosave.acknowledge(draft.updatedAt);
-      queryClient.setQueryData(["editor", "draft", draftId], { draft });
-    },
+      api
+        .post<{ draft: DraftDetail }>(`/editor/drafts/${draftId}/versions`, { version })
+        .then((data) => data.draft),
+    onSuccess: (draft) => applyServerDraft(draft, { reseed: true }),
   });
 
+  const refetchDetail = detail.refetch;
   const reload = useCallback(async () => {
-    const result = await detail.refetch();
-    if (result.data) {
-      setTitle(result.data.title);
-      setContent(result.data.content);
-      setUpdatedAt(result.data.updatedAt);
-      autosave.acknowledge(result.data.updatedAt);
-    }
-  }, [detail, autosave]);
+    const result = await refetchDetail();
+    if (result.data) applyServerDraft(result.data, { reseed: true });
+    void queryClient.invalidateQueries({ queryKey: DRAFTS_KEY });
+  }, [refetchDetail, applyServerDraft, queryClient]);
 
   return {
     draft: detail.data,
@@ -184,6 +251,7 @@ export function useEditorDraft(draftId: string | null) {
     wordCount: autosave.wordCount ?? detail.data?.wordCount ?? 0,
     autosave,
     reload,
+    applyServerDraft,
     publish: publish.mutateAsync,
     isPublishing: publish.isPending,
     snapshot: snapshot.mutateAsync,
@@ -205,12 +273,9 @@ export function useDraftVersions(draftId: string | null, page = 1, pageSize = 20
         createdAt: string;
         createdBy: { id: string; username: string; name: string | null; avatarUrl: string | null } | null;
       }>(`/editor/drafts/${draftId}/versions`, { query: { page, pageSize } });
-      
-      // BULLETPROOF FIX: Ensure items is always an array
-      return {
-        ...response,
-        items: response.items ?? [],
-      };
+
+      // Keep `items` iterable so the list can never crash on a missing array.
+      return { ...response, items: response.items ?? [] };
     },
     enabled: Boolean(draftId),
   });

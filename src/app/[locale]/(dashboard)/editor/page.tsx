@@ -53,9 +53,13 @@ export default function EditorDraftsPage() {
 
   const confirmDelete = async () => {
     if (!pendingDelete) return;
-    await deleteDraft(pendingDelete.id);
-    toast.success(t("draftDeleted"));
-    setPendingDelete(null);
+    try {
+      await deleteDraft(pendingDelete.id);
+      toast.success(t("draftDeleted"));
+      setPendingDelete(null);
+    } catch (error) {
+      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    }
   };
 
   return (

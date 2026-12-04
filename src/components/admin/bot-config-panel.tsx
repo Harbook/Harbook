@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Bot, RefreshCw, Save, Shield, Zap } from "lucide-react";
+import { Bot, Save, Shield, Zap } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api-client";
 // import { Button, Card, CardContent, Input, Switch, Textarea } from "@/components/ui";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Card, CardContent } from "@/components/ui/card";
 import { MediaPicker } from "@/components/shared/media-picker";
 import { useToast } from "@/hooks/use-toast";
-import { cn } from "@/lib/utils";
+// import { cn } from "@/lib/utils";
 
 interface BotConfig {
   name: string;

@@ -38,10 +38,16 @@ export interface PublishResult {
 
 export interface PublishFormProps {
   draft: DraftSummary;
+  /**
+   * Flush pending editor changes before publishing.
+   * Without this, the last keystrokes may still be inside the autosave debounce
+   * window and the published content would lag behind the canvas.
+   */
+  prepare?: () => Promise<void>;
   onPublished?(result: PublishResult): void;
 }
 
-export function PublishForm({ draft, onPublished }: PublishFormProps) {
+export function PublishForm({ draft, prepare, onPublished }: PublishFormProps) {
   const t = useTranslations("editor");
   const tCommon = useTranslations("common");
   const tRoot = useTranslations();
@@ -50,37 +56,51 @@ export function PublishForm({ draft, onPublished }: PublishFormProps) {
   const [access, setAccess] = useState<"FREE" | "PAID" | "SUBSCRIBERS">("FREE");
   const [price, setPrice] = useState("0");
   const [currencyCode, setCurrencyCode] = useState("");
-  const [excerpt, setExcerpt] = useState(draft.excerpt ?? "");
-  const [coverImageUrl, setCoverImageUrl] = useState(draft.coverImageUrl ?? "");
-  const [categoryId, setCategoryId] = useState(draft.categoryId ?? "none");
-  const [tags, setTags] = useState(draft.tags.map((tag) => tag.name).join(", "));
+  const [excerpt, setExcerpt] = useState(draft?.excerpt ?? "");
+  const [coverImageUrl, setCoverImageUrl] = useState(draft?.coverImageUrl ?? "");
+  const [categoryId, setCategoryId] = useState(draft?.categoryId ?? "none");
+  // Guard the array: this initializer runs on mount and previously threw
+  // "Cannot read properties of undefined (reading 'map')" when tags was missing.
+  const [tags, setTags] = useState((draft?.tags ?? []).map((tag) => tag.name).join(", "));
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Accept both response shapes: a bare array or an object wrapper.
   const categories = useQuery({
     queryKey: ["categories", "active"],
-    queryFn: () => api.get<{ categories: CategoryOption[] }>("/categories").then((data) => data.categories),
+    queryFn: async () => {
+      const data = await api.get<{ categories?: CategoryOption[] } | CategoryOption[]>("/categories");
+      return Array.isArray(data) ? data : (data.categories ?? []);
+    },
     staleTime: 5 * 60_000,
   });
 
   const currencies = useQuery({
     queryKey: ["currencies", "active"],
-    queryFn: () => api.get<{ currencies: CurrencyOption[] }>("/currencies").then((data) => data.currencies),
+    queryFn: async () => {
+      const data = await api.get<{ currencies?: CurrencyOption[] } | CurrencyOption[]>("/currencies");
+      return Array.isArray(data) ? data : (data.currencies ?? []);
+    },
     staleTime: 5 * 60_000,
   });
 
   useEffect(() => {
-    if (!currencyCode && currencies.data?.length) {
-      setCurrencyCode((currencies.data.find((c) => c.isDefault) ?? currencies.data[0]!).code);
-    }
+    if (currencyCode || !currencies.data?.length) return;
+    const fallback = currencies.data.find((currency) => currency.isDefault) ?? currencies.data[0];
+    if (fallback) setCurrencyCode(fallback.code);
   }, [currencies.data, currencyCode]);
 
   const selectedCurrency = useMemo(
-    () => currencies.data?.find((c) => c.code === currencyCode),
+    () => currencies.data?.find((currency) => currency.code === currencyCode),
     [currencies.data, currencyCode],
   );
 
   const publish = async () => {
+    if (!draft?.id) {
+      setError(tRoot("errors.generic"));
+      return;
+    }
+
     setPublishing(true);
     setError(null);
     try {
@@ -89,6 +109,9 @@ export function PublishForm({ draft, onPublished }: PublishFormProps) {
         setError(t("price"));
         return;
       }
+
+      // Persist the newest document before creating the publication.
+      await prepare?.();
 
       const result = await api.post<PublishResult>(`/editor/drafts/${draft.id}/publish`, {
         access,
@@ -156,14 +179,20 @@ export function PublishForm({ draft, onPublished }: PublishFormProps) {
       )}
 
       <Textarea label={t("excerpt")} rows={3} value={excerpt} onChange={(event) => setExcerpt(event.target.value)} />
-      <Input label={t("coverImage")} value={coverImageUrl} onChange={(event) => setCoverImageUrl(event.target.value)} placeholder="https://" />
+      <Input
+        label={t("coverImage")}
+        value={coverImageUrl}
+        onChange={(event) => setCoverImageUrl(event.target.value)}
+        placeholder="https://"
+      />
 
       <Select value={categoryId} onValueChange={setCategoryId}>
         <SelectTrigger label={t("category")}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="none">{tCommon("free")}</SelectItem>
+          {/* This option clears the category; it is not the "free" access label. */}
+          <SelectItem value="none">{tCommon("none")}</SelectItem>
           {(categories.data ?? []).map((category) => (
             <SelectItem key={category.id} value={category.id}>
               {category.name}

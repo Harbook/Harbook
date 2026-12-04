@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { BarChart3, BookOpen, Eye, FileText, Heart, Users } from "lucide-react";
+import { Eye, FileText, Heart, Users } from "lucide-react";
 import { api } from "@/lib/api-client";
 // import { Badge, Card, CardContent, Skeleton } from "@/components/ui";
 import { PageHeader } from "@/components/shared/page-header";

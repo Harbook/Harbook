@@ -38,23 +38,31 @@ export function CategoryCard({ category }: CategoryCardProps) {
             <BookOpen className="h-10 w-10 ink-text" aria-hidden="true" />
           </div>
         )}
+
         <CardContent className="space-y-3 p-5">
           <h3 className="text-base font-semibold tracking-tight transition-colors group-hover:text-primary">
             {category.name}
           </h3>
+
           {category.description && (
             <p className="line-clamp-2 text-sm leading-6 text-muted-foreground">
               {category.description}
             </p>
           )}
+
           <div className="flex flex-wrap gap-2">
             <Badge variant="outline" className="gap-1 text-[10px] tabular-nums">
               <FileText className="h-3 w-3" aria-hidden="true" />
               {formatCompact(category.articleCount, locale)}
             </Badge>
+
             <Badge variant="outline" className="gap-1 text-[10px] tabular-nums">
               <BookOpen className="h-3 w-3" aria-hidden="true" />
               {formatCompact(category.bookCount, locale)}
+            </Badge>
+
+            <Badge variant="outline" className="text-[10px] tabular-nums">
+              {formatCompact(total, locale)} {t("common.total")}
             </Badge>
           </div>
         </CardContent>

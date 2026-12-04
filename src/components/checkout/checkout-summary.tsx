@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { BookOpen, FileText, ShieldCheck, User } from "lucide-react";
 import { Card, CardContent, Badge } from "@/components/ui";
-import { Avatar } from "@/components/ui/avatar";
+// import { Avatar } from "@/components/ui/avatar";
 import { formatCurrency } from "@/lib/format";
 
 export interface CheckoutSummaryProps {
@@ -32,7 +32,7 @@ export function CheckoutSummary({
   currencyCode,
 }: CheckoutSummaryProps) {
   const t = useTranslations("checkout");
-  const tCommon = useTranslations("common");
+//   const tCommon = useTranslations("common");
   const locale = useLocale();
 
   const Icon = targetType === "BOOK" ? BookOpen : FileText;

@@ -5,24 +5,8 @@ import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import type { Editor } from "@tiptap/react";
 import { History, Save, Send, Sparkles } from "lucide-react";
-// import {
-//   Button,
-//   Dialog,
-//   DialogContent,
-//   DialogDescription,
-//   DialogHeader,
-//   DialogTitle,
-// } from "@/components/ui";
 import { LoadingState } from "@/components/shared/loading-state";
 import { ErrorState } from "@/components/shared/error-state";
-// import {
-//   AutosaveIndicator,
-//   EditorToolbar,
-//   SlashMenu,
-//   TiptapEditor,
-//   VersionHistory,
-//   WordCount,
-// } from "@/components/editor";
 import { AiPanel } from "@/components/ai/ai-panel";
 import { DraftForm } from "@/components/forms/draft-form";
 import { PublishForm } from "@/components/forms/publish-form";
@@ -64,6 +48,7 @@ export default function EditorCanvasPage() {
     wordCount,
     autosave,
     reload,
+    applyServerDraft,
     snapshot,
     isSnapshotting,
     restore,
@@ -146,14 +131,9 @@ export default function EditorCanvasPage() {
         </div>
 
         <aside className="space-y-4">
-          {aiOpen && (
-            <AiPanel
-              editor={editor}
-              documentTitle={title}
-              onClose={() => setAiOpen(false)}
-            />
-          )}
-          <DraftForm draft={draft} />
+          {aiOpen && <AiPanel editor={editor} documentTitle={title} onClose={() => setAiOpen(false)} />}
+          {/* Keep the autosave concurrency token in sync after a metadata save. */}
+          <DraftForm draft={draft} onDraftUpdated={applyServerDraft} />
         </aside>
       </div>
 
@@ -161,9 +141,16 @@ export default function EditorCanvasPage() {
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>{t("publishOptions")}</DialogTitle>
-            <DialogDescription>{draft.title}</DialogDescription>
+            <DialogDescription>{draft.title || t("untitled")}</DialogDescription>
           </DialogHeader>
-          <PublishForm draft={draft} onPublished={() => setPublishOpen(false)} />
+          <PublishForm
+            draft={draft}
+            prepare={() => autosave.saveNow()}
+            onPublished={() => {
+              setPublishOpen(false);
+              void reload();
+            }}
+          />
         </DialogContent>
       </Dialog>
 

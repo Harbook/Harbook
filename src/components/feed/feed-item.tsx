@@ -3,7 +3,8 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Heart, MessageSquare, Share2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { Avatar, Badge, Button } from "@/components/ui";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { formatCompact, formatRelativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { FeedItem as FeedItemType } from "@/types/feed.types";
@@ -16,7 +17,7 @@ export interface FeedItemProps {
 }
 
 export function FeedItem({ item, onLike, onShare, onComment }: FeedItemProps) {
-  const t = useTranslations("social");
+//   const t = useTranslations("social");
   const tCommon = useTranslations("common");
   const locale = useLocale();
 
