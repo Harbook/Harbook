@@ -52,7 +52,8 @@ export interface AiFeedbackRequest {
 }
 
 export interface CoverStyle {
-  key: "literary" | "noir" | "fantasy" | "scifi" | "minimal" | "botanical" | "editorial" | "abstract";
+  key:
+    "literary" | "noir" | "fantasy" | "scifi" | "minimal" | "botanical" | "editorial" | "abstract";
   label: string;
 }
 

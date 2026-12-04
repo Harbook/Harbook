@@ -11,7 +11,13 @@ export const draftInclude = {
 export type DraftRecord = Prisma.DraftGetPayload<{ include: typeof draftInclude }>;
 
 export const editorRepository = {
-  list(authorId: string, where: Prisma.DraftWhereInput, skip: number, take: number, orderBy: Prisma.DraftOrderByWithRelationInput) {
+  list(
+    authorId: string,
+    where: Prisma.DraftWhereInput,
+    skip: number,
+    take: number,
+    orderBy: Prisma.DraftOrderByWithRelationInput,
+  ) {
     return prisma.draft.findMany({
       where: { ...where, authorId, deletedAt: null },
       skip,
