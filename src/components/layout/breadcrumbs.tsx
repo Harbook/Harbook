@@ -58,7 +58,10 @@ export function Breadcrumbs({ className }: { className?: string }) {
   });
 
   return (
-    <nav aria-label="Breadcrumb" className={cn("flex items-center gap-1 text-xs text-muted-foreground", className)}>
+    <nav
+      aria-label="Breadcrumb"
+      className={cn("flex items-center gap-1 text-xs text-muted-foreground", className)}
+    >
       <Link href="/" className="flex items-center gap-1 hover:text-foreground">
         <Home className="h-3.5 w-3.5" aria-hidden="true" />
         <span className="sr-only">{t("nav.home")}</span>

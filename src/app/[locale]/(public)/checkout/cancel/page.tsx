@@ -16,11 +16,7 @@ export default function CheckoutCancelPage() {
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
           <XCircle className="h-10 w-10 text-destructive" />
         </div>
-        <PageHeader 
-          title={t("cancelTitle")} 
-          description={t("cancelDesc")}
-          className="mt-4"
-        />
+        <PageHeader title={t("cancelTitle")} description={t("cancelDesc")} className="mt-4" />
       </div>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">

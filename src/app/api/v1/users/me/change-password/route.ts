@@ -15,7 +15,7 @@ export const POST = withApi(
         newPassword: input.newPassword,
         revokeOtherSessions: input.revokeOtherSessions ?? false,
       },
-      auth!.sessionId
+      auth!.sessionId,
     );
     return ok(result);
   },

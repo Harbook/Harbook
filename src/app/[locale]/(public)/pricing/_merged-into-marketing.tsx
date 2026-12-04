@@ -14,11 +14,7 @@ export const metadata: Metadata = {
   description: "Choose the plan that fits your publishing goals.",
 };
 
-export default async function PricingPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function PricingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
 

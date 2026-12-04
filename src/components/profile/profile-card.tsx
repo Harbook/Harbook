@@ -43,9 +43,7 @@ export function ProfileCard({ profile, showFollow = true, compact = false }: Pro
             <p className="truncate text-xs text-muted-foreground">@{profile.username}</p>
 
             {!compact && profile.bio && (
-              <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
-                {profile.bio}
-              </p>
+              <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">{profile.bio}</p>
             )}
 
             <div className="flex flex-wrap gap-2 pt-1 text-[11px] text-muted-foreground">

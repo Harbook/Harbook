@@ -60,7 +60,7 @@ export default async function AuthorsPage({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[hsl(var(--teal)/0.14)]">
-              <Users className="h-5 w-5 teal-text" aria-hidden="true" />
+              <Users className="teal-text h-5 w-5" aria-hidden="true" />
             </span>
             <div>
               <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("nav.authors")}</h1>
@@ -84,15 +84,11 @@ export default async function AuthorsPage({
             />
           </form>
         </div>
-        <div className="h-px w-full rule-line" aria-hidden="true" />
+        <div className="rule-line h-px w-full" aria-hidden="true" />
       </header>
 
       {result.items.length === 0 ? (
-        <EmptyState
-          icon={Users}
-          title={t("authors.empty")}
-          description={t("authors.emptyDesc")}
-        />
+        <EmptyState icon={Users} title={t("authors.empty")} description={t("authors.emptyDesc")} />
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {result.items.map((author) => (

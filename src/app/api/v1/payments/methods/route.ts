@@ -1,4 +1,3 @@
-
 import type { NextRequest } from "next/server";
 import { withApi } from "@/server/core/middleware";
 import { ok } from "@/server/core/response";
@@ -24,12 +23,7 @@ export const GET = withApi(
       .filter((gateway) => gateway.supportsPayments)
       .map((gateway) => ({
         id: gateway.key,
-        type:
-          gateway.key === "stripe"
-            ? "card"
-            : gateway.key === "manual"
-              ? "bank"
-              : "wallet",
+        type: gateway.key === "stripe" ? "card" : gateway.key === "manual" ? "bank" : "wallet",
         label: gateway.name,
         logoUrl: gateway.logoUrl,
         isDefault: gateway.key === settings.defaultGatewayKey,
