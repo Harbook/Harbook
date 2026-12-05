@@ -27,14 +27,20 @@ export default function SubscriptionSuccessPage() {
       <Card>
         <CardContent className="flex flex-col items-center gap-4 p-10 text-center">
           <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[hsl(var(--teal)/0.18)]">
-            {loading ? <Spinner size="lg" /> : <CheckCircle2 className="h-8 w-8 teal-text" aria-hidden="true" />}
+            {loading ? (
+              <Spinner size="lg" />
+            ) : (
+              <CheckCircle2 className="teal-text h-8 w-8" aria-hidden="true" />
+            )}
           </span>
           <h1 className="text-2xl font-bold tracking-tight">{t("successTitle")}</h1>
           <p className="max-w-md text-muted-foreground">
             Your subscription is active. You can now enjoy all the benefits of your plan.
           </p>
           {subscriptionId && (
-            <p className="text-xs text-muted-foreground">Subscription #{subscriptionId.slice(0, 8)}</p>
+            <p className="text-xs text-muted-foreground">
+              Subscription #{subscriptionId.slice(0, 8)}
+            </p>
           )}
           <div className="flex gap-2 pt-2">
             <Link

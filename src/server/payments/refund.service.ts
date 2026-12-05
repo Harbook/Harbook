@@ -17,7 +17,12 @@ export interface RefundResult {
 
 async function findStripeGateway() {
   const gateway = await prisma.paymentGateway.findFirst({
-    where: { adapter: "stripe", isEnabled: true, supportsPayments: true, credentialsEncrypted: { not: null } },
+    where: {
+      adapter: "stripe",
+      isEnabled: true,
+      supportsPayments: true,
+      credentialsEncrypted: { not: null },
+    },
     orderBy: { sortOrder: "asc" },
   });
   if (!gateway?.credentialsEncrypted) return null;
@@ -33,10 +38,7 @@ async function findStripeGateway() {
  * Process a refund through the configured payment gateway.
  * Revokes entitlements when fully refunded and records a ledger entry.
  */
-export async function processRefund(
-  orderId: string,
-  amountCents?: number,
-): Promise<RefundResult> {
+export async function processRefund(orderId: string, amountCents?: number): Promise<RefundResult> {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
     include: { product: true },
@@ -82,6 +84,9 @@ export async function processRefund(
     logger.warn({ err: error, orderId }, "Failed to record refund in ledger"),
   );
 
-  logger.info({ orderId, refundId: result.refundId, amountCents: result.amountCents, fullyRefunded }, "Refund processed");
+  logger.info(
+    { orderId, refundId: result.refundId, amountCents: result.amountCents, fullyRefunded },
+    "Refund processed",
+  );
   return result;
 }
