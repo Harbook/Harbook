@@ -64,7 +64,11 @@ export interface AuthorContentCard {
  * - anyone else sees PUBLIC posts only.
  * Soft-deleted posts are always excluded.
  */
-function postWhereFor(authorId: string, isOwner: boolean, isFollower: boolean): Prisma.PostWhereInput {
+function postWhereFor(
+  authorId: string,
+  isOwner: boolean,
+  isFollower: boolean,
+): Prisma.PostWhereInput {
   if (isOwner) return { authorId, deletedAt: null };
   return {
     authorId,
@@ -77,86 +81,85 @@ function postWhereFor(authorId: string, isOwner: boolean, isFollower: boolean): 
  * Wrapped in React cache so generateMetadata and the page share one round trip
  * per request.
  */
-export const getPublicProfile = cache(async (
-  username: string,
-  viewerId?: string,
-): Promise<PublicProfile> => {
-  const user = await prisma.user.findUnique({
-    where: { username },
-    select: {
-      id: true,
-      username: true,
-      name: true,
-      bio: true,
-      avatarUrl: true,
-      coverUrl: true,
-      status: true,
-      createdAt: true,
-      _count: { select: { followers: true, following: true } },
-    },
-  });
+export const getPublicProfile = cache(
+  async (username: string, viewerId?: string): Promise<PublicProfile> => {
+    const user = await prisma.user.findUnique({
+      where: { username },
+      select: {
+        id: true,
+        username: true,
+        name: true,
+        bio: true,
+        avatarUrl: true,
+        coverUrl: true,
+        status: true,
+        createdAt: true,
+        _count: { select: { followers: true, following: true } },
+      },
+    });
 
-  if (!user || user.status !== "ACTIVE") throw notFound("Author not found");
+    if (!user || user.status !== "ACTIVE") throw notFound("Author not found");
 
-  const isOwner = viewerId === user.id;
-  const follow =
-    viewerId && !isOwner
-      ? await prisma.follow.findUnique({
-          where: { followerId_followingId: { followerId: viewerId, followingId: user.id } },
-          select: { id: true },
-        })
-      : null;
-  const isFollowing = follow !== null;
+    const isOwner = viewerId === user.id;
+    const follow =
+      viewerId && !isOwner
+        ? await prisma.follow.findUnique({
+            where: { followerId_followingId: { followerId: viewerId, followingId: user.id } },
+            select: { id: true },
+          })
+        : null;
+    const isFollowing = follow !== null;
 
-  const publishedArticle = { authorId: user.id, status: "PUBLISHED" as const };
-  const publishedBook = { authorId: user.id, status: "PUBLISHED" as const };
-  const visiblePost = postWhereFor(user.id, isOwner, isFollowing);
+    const publishedArticle = { authorId: user.id, status: "PUBLISHED" as const };
+    const publishedBook = { authorId: user.id, status: "PUBLISHED" as const };
+    const visiblePost = postWhereFor(user.id, isOwner, isFollowing);
 
-  const [articles, books, posts, articleSums, bookSums, postSums] = await Promise.all([
-    prisma.article.count({ where: publishedArticle }),
-    prisma.book.count({ where: publishedBook }),
-    prisma.post.count({ where: visiblePost }),
-    prisma.article.aggregate({
-      where: publishedArticle,
-      _sum: { likeCount: true, viewCount: true, commentCount: true },
-    }),
-    prisma.book.aggregate({
-      where: publishedBook,
-      _sum: { likeCount: true, viewCount: true, commentCount: true },
-    }),
-    prisma.post.aggregate({
-      where: visiblePost,
-      _sum: { likeCount: true, commentCount: true },
-    }),
-  ]);
+    const [articles, books, posts, articleSums, bookSums, postSums] = await Promise.all([
+      prisma.article.count({ where: publishedArticle }),
+      prisma.book.count({ where: publishedBook }),
+      prisma.post.count({ where: visiblePost }),
+      prisma.article.aggregate({
+        where: publishedArticle,
+        _sum: { likeCount: true, viewCount: true, commentCount: true },
+      }),
+      prisma.book.aggregate({
+        where: publishedBook,
+        _sum: { likeCount: true, viewCount: true, commentCount: true },
+      }),
+      prisma.post.aggregate({
+        where: visiblePost,
+        _sum: { likeCount: true, commentCount: true },
+      }),
+    ]);
 
-  return {
-    id: user.id,
-    username: user.username,
-    name: user.name,
-    bio: user.bio,
-    avatarUrl: user.avatarUrl,
-    coverUrl: user.coverUrl,
-    memberSince: user.createdAt.toISOString(),
-    stats: {
-      articles,
-      books,
-      posts,
-      followers: user._count.followers,
-      following: user._count.following,
-      likes:
-        (articleSums._sum.likeCount ?? 0) +
-        (bookSums._sum.likeCount ?? 0) +
-        (postSums._sum.likeCount ?? 0),
-      views: (articleSums._sum.viewCount ?? 0) + (bookSums._sum.viewCount ?? 0),
-      comments:
-        (articleSums._sum.commentCount ?? 0) +
-        (bookSums._sum.commentCount ?? 0) +
-        (postSums._sum.commentCount ?? 0),
-    },
-    isFollowing,
-  };
-});
+    return {
+      id: user.id,
+      username: user.username,
+      name: user.name,
+      bio: user.bio,
+      avatarUrl: user.avatarUrl,
+      coverUrl: user.coverUrl,
+      memberSince: user.createdAt.toISOString(),
+      stats: {
+        articles,
+        books,
+        posts,
+        followers: user._count.followers,
+        following: user._count.following,
+        likes:
+          (articleSums._sum.likeCount ?? 0) +
+          (bookSums._sum.likeCount ?? 0) +
+          (postSums._sum.likeCount ?? 0),
+        views: (articleSums._sum.viewCount ?? 0) + (bookSums._sum.viewCount ?? 0),
+        comments:
+          (articleSums._sum.commentCount ?? 0) +
+          (bookSums._sum.commentCount ?? 0) +
+          (postSums._sum.commentCount ?? 0),
+      },
+      isFollowing,
+    };
+  },
+);
 
 /** Published articles of one author, newest first. */
 export async function listAuthorArticles(

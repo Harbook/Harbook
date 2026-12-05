@@ -49,6 +49,7 @@ We follow [Conventional Commits](https://www.conventionalcommits.org/):
 ```
 
 **Types:**
+
 - `feat`: New feature
 - `fix`: Bug fix
 - `docs`: Documentation changes
@@ -60,6 +61,7 @@ We follow [Conventional Commits](https://www.conventionalcommits.org/):
 - `ci`: CI/CD changes
 
 **Examples:**
+
 ```
 feat(editor): add autosave functionality
 fix(auth): resolve token refresh race condition
@@ -208,6 +210,7 @@ npm run test:watch
 ## Recognition
 
 Contributors will be:
+
 - Listed in CONTRIBUTORS.md
 - Mentioned in release notes
 - Credited in commit messages
@@ -216,6 +219,7 @@ Contributors will be:
 ## Questions?
 
 If you have questions about contributing, please:
+
 1. Check existing documentation
 2. Search existing issues/discussions
 3. Open a new discussion

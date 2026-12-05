@@ -47,15 +47,26 @@ async function assertTargetExists(targetType: TargetType, targetId: string): Pro
               : targetType === "USER"
                 ? await prisma.user.findUnique({ where: { id: targetId }, select: { id: true } })
                 : targetType === "PRODUCT"
-                  ? await prisma.product.findUnique({ where: { id: targetId }, select: { id: true } })
-                  : await prisma.draft.findUnique({ where: { id: targetId }, select: { id: true } });
+                  ? await prisma.product.findUnique({
+                      where: { id: targetId },
+                      select: { id: true },
+                    })
+                  : await prisma.draft.findUnique({
+                      where: { id: targetId },
+                      select: { id: true },
+                    });
 
   if (!row) throw notFound("The reported item no longer exists.");
 }
 
 export async function submitReport(
   reporterId: string,
-  input: { targetType: TargetType; targetId: string; reason: ReportReason; details?: string | null },
+  input: {
+    targetType: TargetType;
+    targetId: string;
+    reason: ReportReason;
+    details?: string | null;
+  },
 ): Promise<ReportView> {
   await assertTargetExists(input.targetType, input.targetId);
 
@@ -83,17 +94,27 @@ export async function submitReport(
 
   // Escalate immediately when a single item attracts several independent reports.
   const openCount = await prisma.report.count({
-    where: { targetType: input.targetType, targetId: input.targetId, status: { in: ["OPEN", "IN_REVIEW"] } },
+    where: {
+      targetType: input.targetType,
+      targetId: input.targetId,
+      status: { in: ["OPEN", "IN_REVIEW"] },
+    },
   });
   if (openCount >= 3) {
     await prisma.report.updateMany({
       where: { targetType: input.targetType, targetId: input.targetId, status: "OPEN" },
       data: { status: "IN_REVIEW" },
     });
-    logger.warn({ targetType: input.targetType, targetId: input.targetId, openCount }, "Report threshold reached");
+    logger.warn(
+      { targetType: input.targetType, targetId: input.targetId, openCount },
+      "Report threshold reached",
+    );
   }
 
-  logger.info({ reportId: report.id, targetType: input.targetType, reason: input.reason }, "Report submitted");
+  logger.info(
+    { reportId: report.id, targetType: input.targetType, reason: input.reason },
+    "Report submitted",
+  );
 
   return {
     id: report.id,
@@ -135,8 +156,15 @@ export async function listMyReports(
 }
 
 /** Called by the admin resolver so the reporter learns the outcome. */
-export async function notifyReportOutcome(reportId: string, status: ReportStatus, resolution: string | null): Promise<void> {
-  const report = await prisma.report.findUnique({ where: { id: reportId }, select: { reporterId: true, targetType: true } });
+export async function notifyReportOutcome(
+  reportId: string,
+  status: ReportStatus,
+  resolution: string | null,
+): Promise<void> {
+  const report = await prisma.report.findUnique({
+    where: { id: reportId },
+    select: { reporterId: true, targetType: true },
+  });
   if (!report) return;
 
   await createNotification({
