@@ -7,8 +7,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { z } from "zod";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-
-// import { MediaPicker } from "@/components/shared/media-picker";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { ApiClientError, api } from "@/lib/api-client";
@@ -36,8 +34,11 @@ interface ProfileResponse {
     locale: string;
     timezone: string;
     avatarUrl: string | null;
+    coverUrl: string | null;
   };
 }
+
+type ImageField = "avatarUrl" | "coverUrl";
 
 export function ProfileForm() {
   const t = useTranslations("profile");
@@ -51,6 +52,7 @@ export function ProfileForm() {
   const toast = useToast();
 
   const [avatarUrl, setAvatarUrl] = useState<string | null>(user?.avatarUrl ?? null);
+  const [coverUrl, setCoverUrl] = useState<string | null>(null);
 
   const timezones = useMemo(() => {
     const supported = (Intl as unknown as { supportedValuesOf?: (key: string) => string[] })
@@ -81,6 +83,7 @@ export function ProfileForm() {
     handleSubmit,
     control,
     reset,
+    watch,
     setError,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<FormValues>({
@@ -94,7 +97,10 @@ export function ProfileForm() {
     },
   });
 
-  // Load full profile (bio/timezone live on /users/me, not /auth/me).
+  const watchedUsername = watch("username");
+  const publicUsername = watchedUsername || user?.username || "";
+
+  // Load the full profile (bio, timezone and cover live on /users/me, not /auth/me).
   useEffect(() => {
     let cancelled = false;
     void (async () => {
@@ -102,6 +108,7 @@ export function ProfileForm() {
         const data = await api.get<ProfileResponse>("/users/me");
         if (cancelled) return;
         setAvatarUrl(data.user.avatarUrl ?? null);
+        setCoverUrl(data.user.coverUrl ?? null);
         reset({
           name: data.user.name ?? "",
           username: data.user.username,
@@ -110,7 +117,7 @@ export function ProfileForm() {
           timezone: data.user.timezone,
         });
       } catch {
-        // defaults remain; user can still edit
+        // Defaults remain; the author can still edit the form.
       }
     })();
     return () => {
@@ -128,6 +135,8 @@ export function ProfileForm() {
         timezone: values.timezone,
       });
       await refreshUser();
+      // Server-rendered profile pages must pick up the new values.
+      router.refresh();
       toast.success(t("updated"));
 
       if (values.locale !== currentLocale) {
@@ -142,13 +151,22 @@ export function ProfileForm() {
     }
   });
 
-  const handleAvatarChange = async (url: string | null) => {
-    setAvatarUrl(url);
+  /**
+   * Images are persisted immediately after selection, and rolled back locally
+   * if the request fails so the preview never lies about what is saved.
+   */
+  const saveImage = async (field: ImageField, url: string | null) => {
+    const previous = field === "avatarUrl" ? avatarUrl : coverUrl;
+    const apply = field === "avatarUrl" ? setAvatarUrl : setCoverUrl;
+
+    apply(url);
     try {
-      await api.patch("/users/me", { avatarUrl: url });
+      await api.patch("/users/me", { [field]: url });
       await refreshUser();
+      router.refresh();
       toast.success(t("updated"));
     } catch (error) {
+      apply(previous);
       toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
     }
   };
@@ -160,20 +178,31 @@ export function ProfileForm() {
         <CardDescription>{t("subtitle")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
+        <p className="text-xs text-muted-foreground">{t("imagesSavedInstantly")}</p>
+
+        <MediaPicker
+          kind="COVER"
+          label={t("coverImage")}
+          hint={t("coverHint")}
+          aspect="3 / 1"
+          value={coverUrl}
+          onChange={(url) => void saveImage("coverUrl", url)}
+        />
+
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
           <MediaPicker
             kind="AVATAR"
             label={t("avatar")}
             hint={t("avatarHint")}
             aspect="1 / 1"
-            value={avatarUrl ?? null}
-            onChange={handleAvatarChange}
-            className="w-full max-w-[240px]"
+            value={avatarUrl}
+            onChange={(url) => void saveImage("avatarUrl", url)}
+            className="w-full max-w-[200px]"
           />
-          {user?.username && (
+          {publicUsername && (
             <div className="flex items-end sm:pb-1">
               <Link
-                href={`/authors/${user.username}`}
+                href={`/authors/${publicUsername}`}
                 className="text-xs font-medium text-primary hover:underline"
               >
                 {t("viewPublic")}
@@ -207,9 +236,9 @@ export function ProfileForm() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {routing.locales.map((locale) => (
-                    <SelectItem key={locale} value={locale}>
-                      {tRoot(`locales.${locale}`)}
+                  {routing.locales.map((code) => (
+                    <SelectItem key={code} value={code}>
+                      {tRoot(`locales.${code}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -236,9 +265,14 @@ export function ProfileForm() {
             )}
           />
 
-          <Button type="submit" loading={isSubmitting} disabled={!isDirty}>
-            {tCommon("save")}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="submit" loading={isSubmitting} disabled={!isDirty}>
+              {tCommon("save")}
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/profile">{tCommon("cancel")}</Link>
+            </Button>
+          </div>
         </form>
       </CardContent>
     </Card>

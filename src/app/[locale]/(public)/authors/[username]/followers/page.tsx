@@ -8,13 +8,14 @@ import { ACCESS_TOKEN_COOKIE } from "@/config/constants";
 import { verifyAccessToken } from "@/server/auth/jwt.service";
 import { getPublicProfile } from "@/server/users/profile.service";
 import { listFollowers } from "@/server/social/follow.service";
-// import { Avatar, Card, CardContent } from "@/components/ui";
-// import { FollowButton } from "@/components/social";
-import { EmptyState } from "@/components/shared/empty-state";
+import { FollowList } from "@/components/profile/follow-list";
 import { isAppError } from "@/server/core/errors";
-import { Card, CardContent } from "@/components/ui/card";
-import { Avatar } from "@/components/ui/avatar";
-import { FollowButton } from "@/components/social/follow-button";
+
+type Search = Record<string, string | string[] | undefined>;
+
+function single(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
 
 export async function generateMetadata({
   params,
@@ -23,16 +24,24 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, username } = await params;
   const t = await getTranslations({ locale, namespace: "social" });
-  return { title: `${t("followersList")} · @${username}` };
+  return {
+    title: `${t("followersList")} · @${username}`,
+    robots: { index: false, follow: true },
+  };
 }
 
 export default async function AuthorFollowersPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; username: string }>;
+  searchParams: Promise<Search>;
 }) {
   const { locale, username } = await params;
   setRequestLocale(locale);
+
+  const sp = await searchParams;
+  const page = Math.max(1, Number(single(sp.page) ?? 1) || 1);
 
   const t = await getTranslations();
   const store = await cookies();
@@ -47,7 +56,7 @@ export default async function AuthorFollowersPage({
     throw error;
   }
 
-  const followers = await listFollowers(profile.id, { page: 1, pageSize: 50 });
+  const followers = await listFollowers(profile.id, { page, pageSize: 20 });
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-14 sm:px-6">
@@ -69,45 +78,18 @@ export default async function AuthorFollowersPage({
         </div>
       </header>
 
-      {followers.items.length === 0 ? (
-        <EmptyState
-          icon={Users}
-          title={t("social.noFollowers")}
-          description={t("social.noFollowersDesc")}
-        />
-      ) : (
-        <ul className="space-y-3">
-          {followers.items.map((follower) => (
-            <li key={follower.id}>
-              <Card className="ink-card-hover">
-                <CardContent className="flex items-center gap-3 p-4">
-                  <Link href={`/authors/${follower.username}`}>
-                    <Avatar
-                      src={follower.avatarUrl}
-                      name={follower.name ?? follower.username}
-                      size="md"
-                    />
-                  </Link>
-                  <div className="min-w-0 flex-1">
-                    <Link
-                      href={`/authors/${follower.username}`}
-                      className="block truncate font-medium hover:text-primary"
-                    >
-                      {follower.name ?? follower.username}
-                    </Link>
-                    <p className="truncate text-xs text-muted-foreground">@{follower.username}</p>
-                  </div>
-                  <FollowButton
-                    userId={follower.userId}
-                    size="sm"
-                    variant="outline"
-                  />
-                </CardContent>
-              </Card>
-            </li>
-          ))}
-        </ul>
-      )}
+      <FollowList
+        items={followers.items}
+        total={followers.meta.total}
+        page={followers.meta.page}
+        totalPages={followers.meta.totalPages}
+        basePath={`/authors/${username}/followers`}
+        locale={locale}
+        emptyTitle={t("social.noFollowers")}
+        emptyDescription={t("social.noFollowersDesc")}
+        previousLabel={t("common.previous")}
+        nextLabel={t("common.next")}
+      />
     </div>
   );
 }

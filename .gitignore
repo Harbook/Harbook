@@ -50,3 +50,4 @@ prisma\migrations/*
 # Sentry Config File
 .env.sentry-build-plugin
 commit-message.txt
+.env*

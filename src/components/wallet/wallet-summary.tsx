@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { Wallet, TrendingUp, Clock } from "lucide-react";
-import { Card, CardContent } from "@/components/ui";
+import { Card } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/format";
 
 export interface WalletData {

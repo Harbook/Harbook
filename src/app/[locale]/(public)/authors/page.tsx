@@ -4,19 +4,21 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { DEFAULT_PAGE_SIZE } from "@/config/constants";
 import { listPublicAuthors } from "@/server/users/profile.service";
-// import { Avatar, Badge, Card, CardContent, Input } from "@/components/ui";
+import { ProfileCard } from "@/components/profile/profile-card";
 import { EmptyState } from "@/components/shared/empty-state";
-import { formatCompact } from "@/lib/format";
-import { truncate } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
-import { Avatar } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 
-type Search = Record<string, string | string[] | undefined>;
+type Search_ = Record<string, string | string[] | undefined>;
 
 function single(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
+}
+
+const SORTS = ["recent", "followers", "name"] as const;
+type Sort = (typeof SORTS)[number];
+
+function normalizeSort(value: string | undefined): Sort {
+  return SORTS.includes(value as Sort) ? (value as Sort) : "recent";
 }
 
 export async function generateMetadata({
@@ -26,7 +28,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "nav" });
-  return { title: t("authors") };
+  const tAuthors = await getTranslations({ locale, namespace: "authors" });
+  return {
+    title: t("authors"),
+    description: tAuthors("directoryDesc", { count: 0 }),
+    alternates: { canonical: "/authors" },
+  };
 }
 
 export default async function AuthorsPage({
@@ -34,24 +41,38 @@ export default async function AuthorsPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<Search>;
+  searchParams: Promise<Search_>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
   const sp = await searchParams;
   const q = single(sp.q)?.trim() || undefined;
+  const sort = normalizeSort(single(sp.sort));
   const page = Math.max(1, Number(single(sp.page) ?? 1) || 1);
 
   const t = await getTranslations();
-  const result = await listPublicAuthors({ page, pageSize: DEFAULT_PAGE_SIZE, q, order: "desc" });
+  const result = await listPublicAuthors({
+    page,
+    pageSize: DEFAULT_PAGE_SIZE,
+    q,
+    sort,
+    order: "desc",
+  });
 
-  const hrefFor = (nextPage: number) => {
-    const params = new URLSearchParams();
-    if (q) params.set("q", q);
-    if (nextPage > 1) params.set("page", String(nextPage));
-    const qs = params.toString();
+  const hrefFor = (nextPage: number, nextSort: Sort = sort) => {
+    const search = new URLSearchParams();
+    if (q) search.set("q", q);
+    if (nextSort !== "recent") search.set("sort", nextSort);
+    if (nextPage > 1) search.set("page", String(nextPage));
+    const qs = search.toString();
     return qs ? `/authors?${qs}` : "/authors";
+  };
+
+  const sortLabel: Record<Sort, string> = {
+    recent: t("authors.sortRecent"),
+    followers: t("authors.sortFollowers"),
+    name: t("authors.sortName"),
   };
 
   return (
@@ -82,8 +103,27 @@ export default async function AuthorsPage({
               aria-label={t("common.search")}
               className="ps-9"
             />
+            {sort !== "recent" && <input type="hidden" name="sort" value={sort} />}
           </form>
         </div>
+
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("authors.sortLabel")}>
+          {SORTS.map((value) => (
+            <Link
+              key={value}
+              href={hrefFor(1, value)}
+              aria-pressed={sort === value}
+              className={`inline-flex h-8 items-center rounded-full border px-3 text-xs font-medium transition-colors ${
+                sort === value
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:bg-accent"
+              }`}
+            >
+              {sortLabel[value]}
+            </Link>
+          ))}
+        </div>
+
         <div className="h-px w-full rule-line" aria-hidden="true" />
       </header>
 
@@ -96,44 +136,7 @@ export default async function AuthorsPage({
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {result.items.map((author) => (
-            <Link key={author.id} href={`/authors/${author.username}`} className="group">
-              <Card className="ink-card ink-card-hover grain h-full">
-                <CardContent className="space-y-4 p-6">
-                  <div className="flex items-start gap-3">
-                    <Avatar
-                      src={author.avatarUrl}
-                      name={author.name ?? author.username}
-                      size="lg"
-                      className="ring-2 ring-border transition-all group-hover:ring-[hsl(var(--ink)/0.4)]"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-base font-semibold tracking-tight">
-                        {author.name ?? author.username}
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">@{author.username}</p>
-                    </div>
-                  </div>
-
-                  {author.bio && (
-                    <p className="text-pretty text-xs leading-6 text-muted-foreground">
-                      {truncate(author.bio, 130)}
-                    </p>
-                  )}
-
-                  <div className="flex flex-wrap gap-2 border-t pt-3">
-                    <Badge variant="outline" className="text-[10px] tabular-nums">
-                      {author.stats.articles} {t("common.articles")}
-                    </Badge>
-                    <Badge variant="outline" className="text-[10px] tabular-nums">
-                      {author.stats.books} {t("common.books")}
-                    </Badge>
-                    <Badge variant="secondary" className="text-[10px] tabular-nums">
-                      {formatCompact(author.stats.followers, locale)} {t("common.followers")}
-                    </Badge>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
+            <ProfileCard key={author.id} profile={author} />
           ))}
         </div>
       )}

@@ -5,7 +5,7 @@ import { Check, Sparkles } from "lucide-react";
 import { Badge, Button, Card, CardContent } from "@/components/ui";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { PLAN_FEATURE_CATALOG } from "@/config/features";
+// import { PLAN_FEATURE_CATALOG } from "@/config/features";
 
 export interface PricingPlan {
   id: string;

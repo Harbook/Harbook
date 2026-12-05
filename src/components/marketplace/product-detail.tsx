@@ -1,7 +1,7 @@
 "use client";
 
 // import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { BookOpen, FileText, ShoppingCart } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -39,10 +39,10 @@ export interface ProductDetailProps {
 export function ProductDetail({ product, owned, isAuthor }: ProductDetailProps) {
   const t = useTranslations("marketplace");
   const tCommon = useTranslations("common");
-  const tErrors = useTranslations("errors");
+//   const tErrors = useTranslations("errors");
   const locale = useLocale();
   const toast = useToast();
-  const queryClient = useQueryClient();
+//   const queryClient = useQueryClient();
   const { user } = useAuth();
 
   const checkout = useMutation({

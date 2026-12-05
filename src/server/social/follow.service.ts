@@ -24,22 +24,30 @@ export async function isFollowing(followerId: string, followingId: string): Prom
 
 export async function follow(followerId: string, followingId: string): Promise<{ created: boolean }> {
   if (followerId === followingId) throw badRequest("You cannot follow yourself");
-  const target = await prisma.user.findUnique({ where: { id: followingId }, select: { id: true, status: true, username: true, name: true } });
+
+  const target = await prisma.user.findUnique({
+    where: { id: followingId },
+    select: { id: true, status: true },
+  });
   if (!target || target.status !== "ACTIVE") throw notFound("User not found");
 
-  const created = await prisma.follow.upsert({
+  const existing = await prisma.follow.findUnique({
     where: { followerId_followingId: { followerId, followingId } },
-    update: {},
-    create: { followerId, followingId },
+    select: { id: true },
   });
+  if (existing) return { created: false };
 
-  if (created.id) {
-    await notifyFollow({ username: "", name: null }, followingId).catch(() => undefined);
-    // Load follower name lazily to attach to the notification.
-    const follower = await prisma.user.findUnique({ where: { id: followerId }, select: { username: true, name: true } });
-    if (follower) {
-      await notifyFollow({ username: follower.username, name: follower.name }, followingId);
-    }
+  await prisma.follow.create({ data: { followerId, followingId } });
+
+  // Notify once, with the real actor. Never block the follow on notification failure.
+  const actor = await prisma.user.findUnique({
+    where: { id: followerId },
+    select: { username: true, name: true },
+  });
+  if (actor) {
+    await notifyFollow({ username: actor.username, name: actor.name }, followingId).catch(
+      () => undefined,
+    );
   }
 
   return { created: true };

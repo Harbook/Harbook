@@ -4,7 +4,7 @@ import { badRequest, forbidden, notFound } from "@/server/core/errors";
 import { getPagination, paginatedResult } from "@/server/core/pagination";
 import { hasPermission } from "@/config/permissions";
 import { encryptCredentials, decryptCredentials, redactCredential } from "@/server/payments/credentials.crypto";
-import { ADAPTER_REGISTRY, getAdapter } from "@/server/payments/gateway-registry";
+import { getAdapter } from "@/server/payments/gateway-registry";
 import { invalidatePlatformSettingsCache, updatePlatformSettings } from "@/server/payments/settings.service";
 import type { Paginated, PaginationQuery } from "@/types/api.types";
 

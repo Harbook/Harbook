@@ -1,5 +1,5 @@
 import { createLogger } from "@/server/core/logger";
-import { githubApi, type GitHubPullRequest } from "./github-api.service";
+import { githubApi } from "./github-api.service";
 import { getBotConfig } from "./bot-config.service";
 import { prisma } from "@/server/database/prisma";
 

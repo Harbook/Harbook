@@ -3,8 +3,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { UserPlus, UserMinus } from "lucide-react";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -27,57 +28,72 @@ export function FollowButton({
   const tRoot = useTranslations();
   const toast = useToast();
   const queryClient = useQueryClient();
+  const pathname = usePathname();
+  const router = useRouter();
   const { user } = useAuth();
 
   const { data } = useQuery({
     queryKey: ["follows", userId],
     queryFn: () => api.get<{ following: boolean }>(`/follows/${userId}`).then((d) => d.following),
     initialData: initialFollowing,
-    enabled: !!user,
+    enabled: Boolean(user),
+    staleTime: 30_000,
   });
 
   const following = data ?? false;
   const isSelf = user?.id === userId;
 
-  const followMutation = useMutation({
-    mutationFn: () => api.post(`/follows/${userId}`, {}),
-    onSuccess: () => {
-      queryClient.setQueryData(["follows", userId], true);
+  const mutation = useMutation({
+    mutationFn: () =>
+      following ? api.del(`/follows/${userId}`) : api.post(`/follows/${userId}`, {}),
+    // Optimistic toggle so the control reacts immediately.
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ["follows", userId] });
+      const previous = queryClient.getQueryData<boolean>(["follows", userId]) ?? false;
+      queryClient.setQueryData(["follows", userId], !previous);
+      return { previous };
     },
-    onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    onError: (error, _input, context) => {
+      queryClient.setQueryData(["follows", userId], context?.previous ?? false);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
+    },
+    onSuccess: () => {
+      // Follower counters live in server components: refresh the route data.
+      router.refresh();
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ["follows", userId] });
     },
   });
 
-  const unfollowMutation = useMutation({
-    mutationFn: () => api.del(`/follows/${userId}`),
-    onSuccess: () => {
-      queryClient.setQueryData(["follows", userId], false);
-    },
-    onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
-    },
-  });
+  // Guests get a working control that routes to login and returns here after.
+  if (!user) {
+    return (
+      <Button asChild size={size} variant={variant}>
+        <Link href={`/login?next=${encodeURIComponent(pathname)}`}>
+          {showIcon && <UserPlus className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />}
+          {t("followAuthor")}
+        </Link>
+      </Button>
+    );
+  }
 
-  if (!user || isSelf) return null;
-
-  const handleClick = () => {
-    if (following) {
-      unfollowMutation.mutate();
-    } else {
-      followMutation.mutate();
-    }
-  };
+  if (isSelf) return null;
 
   const Icon = following ? UserMinus : UserPlus;
   const label = following ? t("unfollowAuthor") : t("followAuthor");
 
   return (
     <Button
+      type="button"
       size={size}
       variant={following ? "outline" : variant}
-      onClick={handleClick}
-      loading={followMutation.isPending || unfollowMutation.isPending}
+      onClick={() => mutation.mutate()}
+      loading={mutation.isPending}
+      aria-pressed={following}
     >
       {showIcon && <Icon className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />}
       {label}

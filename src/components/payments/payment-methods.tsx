@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { CreditCard, Wallet as WalletIcon } from "lucide-react";
 import { Badge, Button, Card, CardContent } from "@/components/ui";

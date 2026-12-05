@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { Heart, MessageSquare, MoreHorizontal, Share2, Trash2 } from "lucide-react";
+import { Heart, MessageSquare, MoreHorizontal, Trash2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
 import {
@@ -16,6 +16,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { ShareMenu } from "@/components/shared/share-menu";
+import { CommentList } from "@/components/social/comment-list";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { formatRelativeTime } from "@/lib/format";
@@ -36,10 +38,13 @@ export interface PostCardData {
 
 export interface PostCardProps {
   post: PostCardData;
+  /** Optional external handler; when omitted the card toggles its own thread. */
   onCommentsClick?(): void;
+  /** Permalink page opens the thread immediately. */
+  defaultCommentsOpen?: boolean;
 }
 
-export function PostCard({ post, onCommentsClick }: PostCardProps) {
+export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }: PostCardProps) {
   const t = useTranslations("social");
   const tCommon = useTranslations("common");
   const tRoot = useTranslations();
@@ -49,8 +54,10 @@ export function PostCard({ post, onCommentsClick }: PostCardProps) {
   const { user } = useAuth();
 
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [showComments, setShowComments] = useState(defaultCommentsOpen);
   const [localLiked, setLocalLiked] = useState(post.viewerLiked);
   const [localLikeCount, setLocalLikeCount] = useState(post.likeCount);
+  const [localShareCount, setLocalShareCount] = useState(post.shareCount);
 
   const likeMutation = useMutation({
     mutationFn: () =>
@@ -58,14 +65,25 @@ export function PostCard({ post, onCommentsClick }: PostCardProps) {
         ? api.del(`/posts/${post.id}/like`)
         : api.post(`/posts/${post.id}/like`, {}),
     onMutate: () => {
-      setLocalLiked((v) => !v);
-      setLocalLikeCount((c) => (localLiked ? c - 1 : c + 1));
+      setLocalLiked((value) => !value);
+      setLocalLikeCount((count) => (localLiked ? Math.max(0, count - 1) : count + 1));
     },
     onError: (error) => {
       setLocalLiked(post.viewerLiked);
       setLocalLikeCount(post.likeCount);
       toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
     },
+  });
+
+  /**
+   * Sharing is a public, fire-and-forget counter. Failures stay silent so the
+   * share sheet is never interrupted by a toast.
+   */
+  const shareMutation = useMutation({
+    mutationFn: () => api.post<{ shareCount: number }>(`/posts/${post.id}/share`, {}),
+    onMutate: () => setLocalShareCount((count) => count + 1),
+    onSuccess: (data) => setLocalShareCount(data.shareCount),
+    onError: () => setLocalShareCount(post.shareCount),
   });
 
   const deleteMutation = useMutation({
@@ -83,12 +101,21 @@ export function PostCard({ post, onCommentsClick }: PostCardProps) {
   const isOwner = user?.id === post.author.id;
   const canDelete = isOwner || user?.roleKey === "ADMIN";
   const authorHref = `/authors/${post.author.username}`;
+  const permalink = `/posts/${post.id}`;
   const contentHref = post.article
     ? `/articles/${post.article.slug}`
     : post.book
       ? `/books/${post.book.slug}`
       : null;
   const contentTitle = post.article?.title ?? post.book?.title;
+
+  const toggleComments = () => {
+    if (onCommentsClick) {
+      onCommentsClick();
+      return;
+    }
+    setShowComments((value) => !value);
+  };
 
   return (
     <>
@@ -100,9 +127,7 @@ export function PostCard({ post, onCommentsClick }: PostCardProps) {
               <p className="truncate text-sm font-semibold">
                 {post.author.name ?? post.author.username}
               </p>
-              <p className="text-xs text-muted-foreground">
-                @{post.author.username} · {formatRelativeTime(post.publishedAt, locale)}
-              </p>
+              <p className="text-xs text-muted-foreground">@{post.author.username}</p>
             </div>
           </Link>
 
@@ -147,11 +172,19 @@ export function PostCard({ post, onCommentsClick }: PostCardProps) {
           </Link>
         )}
 
+        <Link
+          href={permalink}
+          className="block text-xs text-muted-foreground hover:text-primary"
+        >
+          {formatRelativeTime(post.publishedAt, locale)}
+        </Link>
+
         <div className="flex items-center gap-4 border-t pt-3 text-sm">
           <button
             type="button"
             onClick={() => likeMutation.mutate()}
             disabled={likeMutation.isPending || !user}
+            aria-pressed={localLiked}
             className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-destructive disabled:opacity-50"
           >
             <Heart
@@ -163,21 +196,40 @@ export function PostCard({ post, onCommentsClick }: PostCardProps) {
 
           <button
             type="button"
-            onClick={onCommentsClick}
+            onClick={toggleComments}
+            aria-expanded={showComments}
             className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
           >
             <MessageSquare className="h-4 w-4" aria-hidden="true" />
             <span className="tabular-nums">{post.commentCount}</span>
+            <span className="sr-only">
+              {showComments ? t("hideComments") : tRoot("comments.comments")}
+            </span>
           </button>
 
-          <button
-            type="button"
-            className="ms-auto inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <Share2 className="h-4 w-4" aria-hidden="true" />
-            <span className="tabular-nums">{post.shareCount}</span>
-          </button>
+          <div className="ms-auto inline-flex items-center gap-1.5 text-muted-foreground">
+            <ShareMenu
+              title={post.body.slice(0, 80) || post.author.username}
+              path={permalink}
+              size="icon"
+              variant="ghost"
+              iconOnly
+              className="h-8 w-8"
+              onShared={() => shareMutation.mutate()}
+            />
+            <span className="tabular-nums">{localShareCount}</span>
+          </div>
         </div>
+
+        {showComments && (
+          <div className="border-t pt-4">
+            <CommentList
+              targetType="POST"
+              targetId={post.id}
+              targetLabel={post.body.slice(0, 80)}
+            />
+          </div>
+        )}
       </article>
 
       <ConfirmDialog

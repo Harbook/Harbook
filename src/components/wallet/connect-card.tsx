@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { BadgeCheck, Loader2, RefreshCw, ShieldAlert } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api-client";
@@ -17,7 +17,7 @@ export function ConnectCard({ locale }: ConnectCardProps) {
   const t = useTranslations("wallet.connect");
   const tErrors = useTranslations("errors");
   const toast = useToast();
-  const queryClient = useQueryClient();
+//   const queryClient = useQueryClient();
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["wallet", "connect-status"],

@@ -9,7 +9,7 @@ import { Badge, Button, Card, CardContent } from "@/components/ui";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { formatDate } from "@/lib/format";
-import { PLAN_FEATURE_CATALOG } from "@/config/features";
+// import { PLAN_FEATURE_CATALOG } from "@/config/features";
 import type { CurrentSubscriptionView } from "@/server/subscriptions/subscription.service";
 
 export interface CurrentPlanCardProps {

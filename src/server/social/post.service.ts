@@ -1,8 +1,8 @@
+import { PostVisibility, type Prisma } from "@prisma/client";
 import { prisma } from "@/server/database/prisma";
 import { badRequest, forbidden, notFound } from "@/server/core/errors";
 import { getPagination, paginatedResult } from "@/server/core/pagination";
 import { hasPermission } from "@/config/permissions";
-import { PostVisibility } from "@prisma/client";
 import type { Paginated, PaginationQuery } from "@/types/api.types";
 
 export interface PostView {
@@ -30,6 +30,12 @@ export interface ListPostsQuery extends PaginationQuery {
   authorId?: string;
   includePrivate?: boolean;
 }
+
+const POST_INCLUDE = {
+  author: { select: { id: true, username: true, name: true, avatarUrl: true } },
+  article: { select: { id: true, slug: true, title: true } },
+  book: { select: { id: true, slug: true, title: true } },
+} satisfies Prisma.PostInclude;
 
 export async function createPost(
   authorId: string,
@@ -63,21 +69,18 @@ export async function createPost(
       articleId: input.articleId ?? null,
       bookId: input.bookId ?? null,
     },
-    include: {
-      author: { select: { id: true, username: true, name: true, avatarUrl: true } },
-      article: { select: { id: true, slug: true, title: true } },
-      book: { select: { id: true, slug: true, title: true } },
-    },
+    include: POST_INCLUDE,
   });
 
   const followers = await prisma.follow.findMany({
     where: { followingId: authorId },
     select: { followerId: true },
   });
+
   if (followers.length > 0 && post.visibility !== PostVisibility.PRIVATE) {
     await prisma.feedItem.createMany({
-      data: followers.map((f) => ({
-        recipientId: f.followerId,
+      data: followers.map((follower) => ({
+        recipientId: follower.followerId,
         authorId,
         postId: post.id,
         score: Date.now(),
@@ -95,37 +98,35 @@ export async function listFeed(
 ): Promise<Paginated<PostView>> {
   const { page, pageSize, skip, take } = getPagination(query);
 
+  // Soft-deleted posts must never resurface through a stale feed item, and a
+  // post that became private after fan-out must not stay readable.
+  const where: Prisma.FeedItemWhereInput = {
+    recipientId: userId,
+    post: { deletedAt: null, visibility: { not: PostVisibility.PRIVATE } },
+  };
+
   const [rows, total] = await Promise.all([
     prisma.feedItem.findMany({
-      where: { recipientId: userId },
+      where,
       skip,
       take,
       orderBy: { createdAt: "desc" },
-      include: {
-        post: {
-          include: {
-            author: { select: { id: true, username: true, name: true, avatarUrl: true } },
-            article: { select: { id: true, slug: true, title: true } },
-            book: { select: { id: true, slug: true, title: true } },
-          },
-        },
-      },
+      include: { post: { include: POST_INCLUDE } },
     }),
-    prisma.feedItem.count({ where: { recipientId: userId } }),
+    prisma.feedItem.count({ where }),
   ]);
 
   // Resolve viewer likes separately (polymorphic Like table).
-  const postIds = rows.map((r) => r.postId);
+  const postIds = rows.map((row) => row.postId);
   const likes = postIds.length
     ? await prisma.like.findMany({
         where: { userId, targetType: "POST", targetId: { in: postIds } },
         select: { targetId: true },
       })
     : [];
-  const likedIds = new Set(likes.map((l) => l.targetId));
+  const likedIds = new Set(likes.map((like) => like.targetId));
 
-  const posts = rows.map((r) => mapPost(r.post, likedIds.has(r.postId)));
-
+  const posts = rows.map((row) => mapPost(row.post, likedIds.has(row.postId)));
   return paginatedResult(posts, total, page, pageSize);
 }
 
@@ -135,11 +136,26 @@ export async function listPostsByAuthor(
   query: ListPostsQuery,
 ): Promise<Paginated<PostView>> {
   const { page, pageSize, skip, take } = getPagination(query);
-
   const isOwner = viewerId === authorId;
-  const where = {
+
+  // Visibility must match the counters returned by getPublicProfile:
+  // owner sees everything, a follower sees PUBLIC + FOLLOWERS, anyone else
+  // sees PUBLIC only.
+  let visibility: Prisma.PostWhereInput["visibility"];
+  if (!isOwner && !query.includePrivate) {
+    const follows = viewerId
+      ? await prisma.follow.findUnique({
+          where: { followerId_followingId: { followerId: viewerId, followingId: authorId } },
+          select: { id: true },
+        })
+      : null;
+    visibility = follows ? { not: PostVisibility.PRIVATE } : PostVisibility.PUBLIC;
+  }
+
+  const where: Prisma.PostWhereInput = {
     authorId,
-    ...(isOwner || query.includePrivate ? {} : { visibility: { not: PostVisibility.PRIVATE } }),
+    deletedAt: null,
+    ...(visibility ? { visibility } : {}),
   };
 
   const [rows, total] = await Promise.all([
@@ -148,35 +164,39 @@ export async function listPostsByAuthor(
       skip,
       take,
       orderBy: { publishedAt: "desc" },
-      include: {
-        author: { select: { id: true, username: true, name: true, avatarUrl: true } },
-        article: { select: { id: true, slug: true, title: true } },
-        book: { select: { id: true, slug: true, title: true } },
-      },
+      include: POST_INCLUDE,
     }),
     prisma.post.count({ where }),
   ]);
 
-  const postIds = rows.map((r) => r.id);
-  const likes = viewerId && postIds.length
-    ? await prisma.like.findMany({
-        where: { userId: viewerId, targetType: "POST", targetId: { in: postIds } },
-        select: { targetId: true },
-      })
-    : [];
-  const likedIds = new Set(likes.map((l) => l.targetId));
+  const postIds = rows.map((row) => row.id);
+  const likes =
+    viewerId && postIds.length
+      ? await prisma.like.findMany({
+          where: { userId: viewerId, targetType: "POST", targetId: { in: postIds } },
+          select: { targetId: true },
+        })
+      : [];
+  const likedIds = new Set(likes.map((like) => like.targetId));
 
   const posts = rows.map((row) => mapPost(row, likedIds.has(row.id)));
-
   return paginatedResult(posts, total, page, pageSize);
 }
 
-export async function deletePost(postId: string, viewer: { userId: string; permissions: string[] }): Promise<void> {
-  const post = await prisma.post.findUnique({ where: { id: postId }, select: { id: true, authorId: true } });
+export async function deletePost(
+  postId: string,
+  viewer: { userId: string; permissions: string[] },
+): Promise<void> {
+  const post = await prisma.post.findUnique({
+    where: { id: postId },
+    select: { id: true, authorId: true },
+  });
   if (!post) throw notFound("Post not found");
+
   if (post.authorId !== viewer.userId && !hasPermission(viewer.permissions, "admin:content")) {
     throw forbidden();
   }
+
   await prisma.post.update({ where: { id: postId }, data: { deletedAt: new Date() } });
   await prisma.feedItem.deleteMany({ where: { postId } });
 }
@@ -213,4 +233,62 @@ function mapPost(
     book: row.book ?? null,
     viewerLiked,
   };
+}
+
+/**
+ * Single post with visibility enforcement. Hidden posts return NOT_FOUND rather
+ * than FORBIDDEN so their existence is never leaked.
+ */
+export async function getPost(postId: string, viewerId: string | null): Promise<PostView> {
+  const row = await prisma.post.findUnique({ where: { id: postId }, include: POST_INCLUDE });
+  if (!row || row.deletedAt) throw notFound("Post not found");
+
+  const isOwner = viewerId === row.authorId;
+  if (!isOwner && row.visibility !== PostVisibility.PUBLIC) {
+    if (row.visibility === PostVisibility.PRIVATE) throw notFound("Post not found");
+    const follows = viewerId
+      ? await prisma.follow.findUnique({
+          where: { followerId_followingId: { followerId: viewerId, followingId: row.authorId } },
+          select: { id: true },
+        })
+      : null;
+    if (!follows) throw notFound("Post not found");
+  }
+
+  const liked = viewerId
+    ? await prisma.like.findUnique({
+        where: {
+          userId_targetType_targetId: { userId: viewerId, targetType: "POST", targetId: postId },
+        },
+        select: { id: true },
+      })
+    : null;
+
+  return mapPost(row, liked !== null);
+}
+
+/**
+ * Increment the public share counter. Guests may share, but a private post can
+ * only be shared by its author.
+ */
+export async function recordPostShare(
+  postId: string,
+  viewerId: string | null,
+): Promise<{ shareCount: number }> {
+  const post = await prisma.post.findUnique({
+    where: { id: postId },
+    select: { id: true, authorId: true, visibility: true, deletedAt: true },
+  });
+  if (!post || post.deletedAt) throw notFound("Post not found");
+  if (post.visibility === PostVisibility.PRIVATE && post.authorId !== viewerId) {
+    throw notFound("Post not found");
+  }
+
+  const updated = await prisma.post.update({
+    where: { id: postId },
+    data: { shareCount: { increment: 1 } },
+    select: { shareCount: true },
+  });
+
+  return { shareCount: updated.shareCount };
 }

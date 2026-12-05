@@ -19,8 +19,10 @@ async function main(): Promise<void> {
   let env: Record<string, unknown>;
 
   try {
-    const module = await import("../src/config/env");
-    env = module.env as unknown as Record<string, unknown>;
+    // Never name this binding `module`: it shadows the CommonJS module object
+    // and trips @next/next/no-assign-module-variable.
+    const envModule = await import("../src/config/env");
+    env = envModule.env as unknown as Record<string, unknown>;
   } catch (error) {
     err(error instanceof Error ? error.message : String(error));
     process.exit(1);

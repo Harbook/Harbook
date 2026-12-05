@@ -16,7 +16,6 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Card, CardContent } from "@/components/ui/card";
-import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 
 interface ConnectStatus {
@@ -38,7 +37,7 @@ const COUNTRIES = [
 function ConnectInner() {
   const t = useTranslations("wallet");
   const tCommon = useTranslations("common");
-  const tErrors = useTranslations("errors");
+//   const tErrors = useTranslations("errors");
   const locale = useLocale();
   const toast = useToast();
   const queryClient = useQueryClient();

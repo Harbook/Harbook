@@ -39,7 +39,7 @@ export function ReportDialog({
 }: ReportDialogProps) {
   const t = useTranslations("report");
   const tCommon = useTranslations("common");
-  const tErrors = useTranslations("errors");
+//   const tErrors = useTranslations("errors");
   const toast = useToast();
   const { user } = useAuth();
 

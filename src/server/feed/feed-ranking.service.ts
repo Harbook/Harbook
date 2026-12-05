@@ -14,7 +14,7 @@ const logger = createLogger("feed:ranking");
  */
 
 const RECENCY_HALF_LIFE_HOURS = 6;
-const LOG_BASE = 10;
+// const LOG_BASE = 10;
 const DEFAULT_AFFINITY = 1.0;
 const DEFAULT_NOVELTY = 0.0;
 

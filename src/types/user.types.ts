@@ -17,6 +17,18 @@ export interface UserProfile {
   preferences: Record<string, unknown>;
 }
 
+/** Aggregate counters shown on a public author profile. */
+export interface AuthorStats {
+  articles: number;
+  books: number;
+  posts: number;
+  followers: number;
+  following: number;
+  likes: number;
+  views: number;
+  comments: number;
+}
+
 export interface PublicProfile {
   id: string;
   username: string;
@@ -25,12 +37,7 @@ export interface PublicProfile {
   avatarUrl: string | null;
   coverUrl: string | null;
   memberSince: string;
-  stats: {
-    articles: number;
-    books: number;
-    followers: number;
-    following: number;
-  };
+  stats: AuthorStats;
   isFollowing: boolean;
 }
 

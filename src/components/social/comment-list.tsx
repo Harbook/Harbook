@@ -235,7 +235,7 @@ function CommentThread(props: ThreadProps) {
     enabled: repliesOpen,
   });
 
-  const isOwner = currentUserId === comment.author.id;
+//   const isOwner = currentUserId === comment.author.id;
 
   return (
     <li className="space-y-2">
