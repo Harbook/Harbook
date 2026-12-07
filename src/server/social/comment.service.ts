@@ -62,23 +62,44 @@ async function likedIds(userId: string | null, ids: string[]): Promise<Set<strin
 
 async function resolveTarget(targetType: TargetType, targetId: string) {
   if (targetType === "ARTICLE") {
-    return prisma.article.findUnique({ where: { id: targetId }, select: { id: true, authorId: true, slug: true, title: true, status: true } });
+    return prisma.article.findUnique({
+      where: { id: targetId },
+      select: { id: true, authorId: true, slug: true, title: true, status: true },
+    });
   }
   if (targetType === "BOOK") {
-    return prisma.book.findUnique({ where: { id: targetId }, select: { id: true, authorId: true, slug: true, title: true, status: true } });
+    return prisma.book.findUnique({
+      where: { id: targetId },
+      select: { id: true, authorId: true, slug: true, title: true, status: true },
+    });
   }
   if (targetType === "CHAPTER") {
     const chapter = await prisma.chapter.findUnique({
       where: { id: targetId },
-      select: { id: true, status: true, book: { select: { authorId: true, slug: true, title: true } } },
+      select: {
+        id: true,
+        status: true,
+        book: { select: { authorId: true, slug: true, title: true } },
+      },
     });
     return chapter
-      ? { id: chapter.id, authorId: chapter.book.authorId, slug: chapter.book.slug, title: chapter.book.title, status: chapter.status }
+      ? {
+          id: chapter.id,
+          authorId: chapter.book.authorId,
+          slug: chapter.book.slug,
+          title: chapter.book.title,
+          status: chapter.status,
+        }
       : null;
   }
   if (targetType === "POST") {
-    const post = await prisma.post.findUnique({ where: { id: targetId }, select: { id: true, authorId: true, deletedAt: true } });
-    return post && !post.deletedAt ? { id: post.id, authorId: post.authorId, slug: null, title: null, status: "PUBLISHED" } : null;
+    const post = await prisma.post.findUnique({
+      where: { id: targetId },
+      select: { id: true, authorId: true, deletedAt: true },
+    });
+    return post && !post.deletedAt
+      ? { id: post.id, authorId: post.authorId, slug: null, title: null, status: "PUBLISHED" }
+      : null;
   }
   throw badRequest("Comments are not supported on this target.", { field: "targetType" });
 }
@@ -97,12 +118,26 @@ export async function listComments(
   };
 
   const [rows, total] = await Promise.all([
-    prisma.comment.findMany({ where, skip, take, orderBy: { createdAt: "asc" }, select: commentSelect }),
+    prisma.comment.findMany({
+      where,
+      skip,
+      take,
+      orderBy: { createdAt: "asc" },
+      select: commentSelect,
+    }),
     prisma.comment.count({ where }),
   ]);
 
-  const liked = await likedIds(viewerId, rows.map((row) => row.id));
-  return paginatedResult(rows.map((row) => map(row, liked.has(row.id))), total, page, pageSize);
+  const liked = await likedIds(
+    viewerId,
+    rows.map((row) => row.id),
+  );
+  return paginatedResult(
+    rows.map((row) => map(row, liked.has(row.id))),
+    total,
+    page,
+    pageSize,
+  );
 }
 
 export async function createComment(
@@ -111,7 +146,8 @@ export async function createComment(
 ): Promise<CommentView> {
   const body = input.body.trim();
   if (!body) throw badRequest("Write something first.", { field: "body" });
-  if (body.length > 2000) throw badRequest("Comments are limited to 2000 characters.", { field: "body" });
+  if (body.length > 2000)
+    throw badRequest("Comments are limited to 2000 characters.", { field: "body" });
 
   const target = await resolveTarget(input.targetType, input.targetId);
   if (!target) throw notFound("Target not found");
@@ -120,14 +156,23 @@ export async function createComment(
   if (input.parentId) {
     const parent = await prisma.comment.findUnique({
       where: { id: input.parentId },
-      select: { id: true, authorId: true, targetType: true, targetId: true, status: true, parentId: true },
+      select: {
+        id: true,
+        authorId: true,
+        targetType: true,
+        targetId: true,
+        status: true,
+        parentId: true,
+      },
     });
-    if (!parent || parent.status !== "VISIBLE") throw notFound("The comment you replied to is gone.");
+    if (!parent || parent.status !== "VISIBLE")
+      throw notFound("The comment you replied to is gone.");
     if (parent.targetId !== input.targetId || parent.targetType !== input.targetType) {
       throw badRequest("Reply does not belong to this thread.", { field: "parentId" });
     }
     // Keep threads two levels deep so the UI stays readable.
-    if (parent.parentId) throw badRequest("Replies can only be one level deep.", { field: "parentId" });
+    if (parent.parentId)
+      throw badRequest("Replies can only be one level deep.", { field: "parentId" });
     parentAuthorId = parent.authorId;
   }
 
@@ -143,16 +188,28 @@ export async function createComment(
   });
 
   if (input.targetType === "ARTICLE") {
-    await prisma.article.update({ where: { id: input.targetId }, data: { commentCount: { increment: 1 } } });
+    await prisma.article.update({
+      where: { id: input.targetId },
+      data: { commentCount: { increment: 1 } },
+    });
   } else if (input.targetType === "BOOK") {
-    await prisma.book.update({ where: { id: input.targetId }, data: { commentCount: { increment: 1 } } });
+    await prisma.book.update({
+      where: { id: input.targetId },
+      data: { commentCount: { increment: 1 } },
+    });
   } else if (input.targetType === "POST") {
-    await prisma.post.update({ where: { id: input.targetId }, data: { commentCount: { increment: 1 } } });
+    await prisma.post.update({
+      where: { id: input.targetId },
+      data: { commentCount: { increment: 1 } },
+    });
   }
 
   const recipientId = parentAuthorId ?? target.authorId;
   if (recipientId && recipientId !== authorId) {
-    const actor = await prisma.user.findUnique({ where: { id: authorId }, select: { username: true, name: true } });
+    const actor = await prisma.user.findUnique({
+      where: { id: authorId },
+      select: { username: true, name: true },
+    });
     if (actor) {
       await createNotification({
         userId: recipientId,
@@ -162,7 +219,10 @@ export async function createComment(
           : `${actor.name ?? actor.username} commented on your work`,
         body: body.slice(0, 140),
         data: {
-          contentType: input.targetType === "BOOK" || input.targetType === "CHAPTER" ? "BOOK" : input.targetType,
+          contentType:
+            input.targetType === "BOOK" || input.targetType === "CHAPTER"
+              ? "BOOK"
+              : input.targetType,
           contentSlug: target.slug,
           commentId: comment.id,
           targetId: input.targetId,
@@ -184,9 +244,13 @@ export async function updateComment(
   const trimmed = body.trim();
   if (!trimmed) throw badRequest("Write something first.", { field: "body" });
 
-  const existing = await prisma.comment.findUnique({ where: { id: commentId }, select: { id: true, authorId: true, status: true } });
+  const existing = await prisma.comment.findUnique({
+    where: { id: commentId },
+    select: { id: true, authorId: true, status: true },
+  });
   if (!existing || existing.status === "DELETED") throw notFound("Comment not found");
-  if (existing.authorId !== viewer.userId && !hasPermission(viewer.permissions, "admin:content")) throw forbidden();
+  if (existing.authorId !== viewer.userId && !hasPermission(viewer.permissions, "admin:content"))
+    throw forbidden();
 
   const updated = await prisma.comment.update({
     where: { id: commentId },
@@ -196,13 +260,24 @@ export async function updateComment(
   return map(updated, false);
 }
 
-export async function deleteComment(commentId: string, viewer: { userId: string; permissions: string[] }): Promise<void> {
+export async function deleteComment(
+  commentId: string,
+  viewer: { userId: string; permissions: string[] },
+): Promise<void> {
   const comment = await prisma.comment.findUnique({
     where: { id: commentId },
-    select: { id: true, authorId: true, targetType: true, targetId: true, status: true, parentId: true },
+    select: {
+      id: true,
+      authorId: true,
+      targetType: true,
+      targetId: true,
+      status: true,
+      parentId: true,
+    },
   });
   if (!comment) throw notFound("Comment not found");
-  if (comment.authorId !== viewer.userId && !hasPermission(viewer.permissions, "admin:content")) throw forbidden();
+  if (comment.authorId !== viewer.userId && !hasPermission(viewer.permissions, "admin:content"))
+    throw forbidden();
   if (comment.status === "DELETED") return;
 
   const replies = await prisma.comment.count({ where: { parentId: commentId, status: "VISIBLE" } });

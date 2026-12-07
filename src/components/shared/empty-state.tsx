@@ -19,7 +19,9 @@ export function EmptyState({
   className,
 }: EmptyStateProps) {
   return (
-    <div className={cn("flex flex-col items-center justify-center gap-3 py-12 text-center", className)}>
+    <div
+      className={cn("flex flex-col items-center justify-center gap-3 py-12 text-center", className)}
+    >
       <span className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
         <Icon className="h-6 w-6" aria-hidden="true" />
       </span>

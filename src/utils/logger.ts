@@ -73,7 +73,10 @@ export function createClientLogger(scope: string) {
 }
 
 /** Scrub sensitive keys from any object before logging. */
-export function scrub<T>(value: T, sensitiveKeys: string[] = ["password", "token", "secret", "apiKey", "authorization", "cookie"]): T {
+export function scrub<T>(
+  value: T,
+  sensitiveKeys: string[] = ["password", "token", "secret", "apiKey", "authorization", "cookie"],
+): T {
   if (value === null || value === undefined) return value;
   if (typeof value !== "object") return value;
   if (Array.isArray(value)) return value.map((item) => scrub(item, sensitiveKeys)) as T;

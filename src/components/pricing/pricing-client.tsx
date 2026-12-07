@@ -88,10 +88,7 @@ export function PricingClient({
         router.push("/login?next=/pricing");
         return;
       }
-      toast.error(
-        tErrors("generic"),
-        error instanceof ApiClientError ? error.message : undefined,
-      );
+      toast.error(tErrors("generic"), error instanceof ApiClientError ? error.message : undefined);
     },
   });
 
@@ -115,7 +112,9 @@ export function PricingClient({
                 onClick={() => setCurrencyCode(c)}
                 className={cn(
                   "rounded-full px-3 py-1 text-xs font-semibold uppercase transition-colors",
-                  currencyCode === c ? "bg-primary text-primary-foreground" : "text-muted-foreground",
+                  currencyCode === c
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground",
                 )}
               >
                 {c}
@@ -158,7 +157,8 @@ export function PricingClient({
                   key={plan.id}
                   className={cn(
                     "ink-card relative flex h-full flex-col",
-                    plan.isFeatured && "border-[hsl(var(--ink)/0.6)] shadow-lg shadow-[hsl(var(--ink)/0.12)]",
+                    plan.isFeatured &&
+                      "border-[hsl(var(--ink)/0.6)] shadow-lg shadow-[hsl(var(--ink)/0.12)]",
                     isCurrent && "border-[hsl(var(--teal)/0.5)]",
                   )}
                 >
@@ -209,7 +209,7 @@ export function PricingClient({
                     <ul className="space-y-2 text-sm">
                       {plan.features.slice(0, 6).map((feature) => (
                         <li key={feature} className="flex items-start gap-2">
-                          <Check className="mt-0.5 h-4 w-4 shrink-0 teal-text" aria-hidden="true" />
+                          <Check className="teal-text mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                           <span>{feature}</span>
                         </li>
                       ))}
@@ -231,8 +231,15 @@ export function PricingClient({
                           loading={subscribe.isPending && selectedPlanId === plan.id}
                           disabled={!isAuthenticated && subscribe.isPending}
                         >
-                          {isAuthenticated ? t("subscribe") : t("loginToSubscribe" as never) ?? tCommon("login")}
-                          {!isAuthenticated && <ArrowRight className="ms-1.5 h-4 w-4 rtl:rotate-180" aria-hidden="true" />}
+                          {isAuthenticated
+                            ? t("subscribe")
+                            : (t("loginToSubscribe" as never) ?? tCommon("login"))}
+                          {!isAuthenticated && (
+                            <ArrowRight
+                              className="ms-1.5 h-4 w-4 rtl:rotate-180"
+                              aria-hidden="true"
+                            />
+                          )}
                         </Button>
                       ) : (
                         <Button className="w-full" variant="outline" disabled>
@@ -251,7 +258,10 @@ export function PricingClient({
           <div className="mt-10 text-center">
             <p className="text-sm text-muted-foreground">
               {t("alreadyHaveAccount" as never) ?? "Already have an account?"}{" "}
-              <Link href="/login?next=/pricing" className="font-medium text-primary hover:underline">
+              <Link
+                href="/login?next=/pricing"
+                className="font-medium text-primary hover:underline"
+              >
                 {tCommon("login" as never) ?? "Log in"}
               </Link>
             </p>
