@@ -26,11 +26,21 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
   const branding = await getBranding();
 
+  // Resolve a real origin in production; localhost only for local development.
+  const appUrl =
+    process.env.NEXT_PUBLIC_APP_URL ??
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+    metadataBase: new URL(appUrl),
     title: { default: branding.appName, template: `%s | ${branding.appName}` },
     description: branding.tagline,
     keywords: [
@@ -48,18 +58,19 @@ export async function generateMetadata(): Promise<Metadata> {
     ],
     applicationName: branding.appName,
     authors: [{ name: branding.appName }],
+    // No `images` here on purpose. Declaring it (even as an empty array) would
+    // override every generated opengraph-image / twitter-image in the app.
     openGraph: {
       type: "website",
       siteName: branding.appName,
       title: branding.appName,
       description: branding.tagline,
-      images: branding.logoUrl ? [branding.logoUrl] : [],
+      locale: isRtlLocale(locale) ? "ar_EG" : "en_US",
     },
     twitter: {
       card: "summary_large_image",
       title: branding.appName,
       description: branding.tagline,
-      images: branding.logoUrl ? [branding.logoUrl] : [],
     },
     robots: { index: true, follow: true },
     manifest: "/manifest.webmanifest",
