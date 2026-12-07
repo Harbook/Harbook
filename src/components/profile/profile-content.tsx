@@ -95,7 +95,11 @@ export async function ProfileContent({
 
   return (
     <section className="space-y-5">
-      <div role="tablist" aria-label={t("contentTitle")} className="flex gap-1 overflow-x-auto border-b">
+      <div
+        role="tablist"
+        aria-label={t("contentTitle")}
+        className="flex gap-1 overflow-x-auto border-b"
+      >
         {tabs.map((item) => {
           const active = item.key === tab;
           return (
@@ -158,7 +162,7 @@ export async function ProfileContent({
                         />
                       ) : (
                         <span className="aurora flex h-full w-full items-center justify-center">
-                          <TypeIcon className="h-5 w-5 ink-text" aria-hidden="true" />
+                          <TypeIcon className="ink-text h-5 w-5" aria-hidden="true" />
                         </span>
                       )}
                     </div>
@@ -207,7 +211,10 @@ export async function ProfileContent({
       )}
 
       {totalPages > 1 && (
-        <nav className="flex items-center justify-center gap-3 pt-2" aria-label={tCommon("pagination")}>
+        <nav
+          className="flex items-center justify-center gap-3 pt-2"
+          aria-label={tCommon("pagination")}
+        >
           <Link
             href={hrefFor(base, tab, Math.max(1, page - 1))}
             aria-disabled={page <= 1}
@@ -233,7 +240,7 @@ export async function ProfileContent({
       )}
 
       {total > pageSize && (
-        <p className="text-center text-xs text-muted-foreground tabular-nums">
+        <p className="text-center text-xs tabular-nums text-muted-foreground">
           {formatCompact(total, locale)}
         </p>
       )}

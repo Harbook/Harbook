@@ -61,7 +61,8 @@ export default function AdminGatewaysPage() {
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin", "gateways"],
-    queryFn: () => api.get<{ gateways: GatewayRow[]; adapters: AdapterInfo[] }>("/admin/payment-gateways"),
+    queryFn: () =>
+      api.get<{ gateways: GatewayRow[]; adapters: AdapterInfo[] }>("/admin/payment-gateways"),
   });
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["admin", "gateways"] });
@@ -144,14 +145,21 @@ export default function AdminGatewaysPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {data!.gateways.map((gateway) => (
-            <Card key={gateway.id} className={gateway.isDefault ? "border-[hsl(var(--ink)/0.5)]" : ""}>
+            <Card
+              key={gateway.id}
+              className={gateway.isDefault ? "border-[hsl(var(--ink)/0.5)]" : ""}
+            >
               <CardContent className="space-y-3 p-6">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       {gateway.logoUrl && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={gateway.logoUrl} alt="" className="h-6 w-6 rounded object-contain" />
+                        <img
+                          src={gateway.logoUrl}
+                          alt=""
+                          className="h-6 w-6 rounded object-contain"
+                        />
                       )}
                       <h3 className="font-semibold">{gateway.name}</h3>
                       {gateway.isDefault && (
@@ -167,7 +175,9 @@ export default function AdminGatewaysPage() {
                   </div>
                   <Switch
                     checked={gateway.isEnabled}
-                    onCheckedChange={(next) => toggleMutation.mutate({ id: gateway.id, isEnabled: next })}
+                    onCheckedChange={(next) =>
+                      toggleMutation.mutate({ id: gateway.id, isEnabled: next })
+                    }
                   />
                 </div>
 
@@ -227,7 +237,9 @@ export default function AdminGatewaysPage() {
         </DialogContent>
       </Dialog>
 
-      {editingId && <GatewayCredentialsDialog gatewayId={editingId} onClose={() => setEditingId(null)} />}
+      {editingId && (
+        <GatewayCredentialsDialog gatewayId={editingId} onClose={() => setEditingId(null)} />
+      )}
 
       <ConfirmDialog
         open={deleteTarget !== null}
@@ -254,21 +266,23 @@ function GatewayCredentialsDialog({ gatewayId, onClose }: { gatewayId: string; o
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "gateways", gatewayId],
     queryFn: () =>
-      api.get<{
-        gateway: GatewayRow & {
-          capabilities?: {
-            credentialFields: Array<{
-              key: string;
-              label: string;
-              secret: boolean;
-              required: boolean;
-              hint?: string;
-            }>;
-            publicConfigFields: Array<{ key: string; label: string; hint?: string }>;
+      api
+        .get<{
+          gateway: GatewayRow & {
+            capabilities?: {
+              credentialFields: Array<{
+                key: string;
+                label: string;
+                secret: boolean;
+                required: boolean;
+                hint?: string;
+              }>;
+              publicConfigFields: Array<{ key: string; label: string; hint?: string }>;
+            };
+            credentialsPreview: Record<string, string>;
           };
-          credentialsPreview: Record<string, string>;
-        };
-      }>(`/admin/payment-gateways/${gatewayId}`).then((d) => d.gateway),
+        }>(`/admin/payment-gateways/${gatewayId}`)
+        .then((d) => d.gateway),
   });
 
   const [credentials, setCredentials] = useState<Record<string, string>>({});
@@ -356,7 +370,11 @@ function GatewayCredentialsDialog({ gatewayId, onClose }: { gatewayId: string; o
           <Button variant="outline" onClick={onClose} disabled={saveMutation.isPending}>
             {tCommon("cancel")}
           </Button>
-          <Button onClick={() => saveMutation.mutate()} loading={saveMutation.isPending} disabled={isLoading}>
+          <Button
+            onClick={() => saveMutation.mutate()}
+            loading={saveMutation.isPending}
+            disabled={isLoading}
+          >
             {t("saveCredentials")}
           </Button>
         </DialogFooter>

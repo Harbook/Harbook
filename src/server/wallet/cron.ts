@@ -104,7 +104,10 @@ export async function releasePendingFunds(): Promise<{ released: number; skipped
     }
   }
 
-  logger.info({ released, skipped, cutoff: cutoff.toISOString() }, "Pending funds release finished");
+  logger.info(
+    { released, skipped, cutoff: cutoff.toISOString() },
+    "Pending funds release finished",
+  );
   return { released, skipped };
 }
 

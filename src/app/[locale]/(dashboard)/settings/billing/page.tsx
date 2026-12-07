@@ -22,9 +22,9 @@ export default function BillingSettingsPage() {
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["subscriptions", "current"],
     queryFn: () =>
-      api.get<{ subscription: CurrentSubscriptionView | null }>("/subscriptions/current").then(
-        (d) => d.subscription,
-      ),
+      api
+        .get<{ subscription: CurrentSubscriptionView | null }>("/subscriptions/current")
+        .then((d) => d.subscription),
   });
 
   return (
@@ -54,9 +54,7 @@ export default function BillingSettingsPage() {
       ) : (
         <Card>
           <CardContent className="space-y-4 p-6 text-center">
-            <p className="text-sm text-muted-foreground">
-              {t("noActiveSubscription")}
-            </p>
+            <p className="text-sm text-muted-foreground">{t("noActiveSubscription")}</p>
             <Link
               href="/pricing"
               className="inline-flex h-10 items-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground"

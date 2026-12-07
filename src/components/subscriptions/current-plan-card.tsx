@@ -40,7 +40,10 @@ export function CurrentPlanCard({ subscription, onUpgrade }: CurrentPlanCardProp
       setCancelOpen(false);
     },
     onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -90,7 +93,7 @@ export function CurrentPlanCard({ subscription, onUpgrade }: CurrentPlanCardProp
             <ul className="grid gap-1.5 sm:grid-cols-2">
               {subscription.features.map((f) => (
                 <li key={f} className="flex items-center gap-2 text-sm">
-                  <Check className="h-4 w-4 teal-text" aria-hidden="true" />
+                  <Check className="teal-text h-4 w-4" aria-hidden="true" />
                   {tFeatures(f as never)}
                 </li>
               ))}
