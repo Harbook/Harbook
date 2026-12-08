@@ -37,6 +37,7 @@
     "dark": "Dark",
     "system": "System",
     "actions": "Actions",
+    "settings": "Settings",
     "status": "Status",
     "words": "{count} words",
     "minRead": "{minutes} min read",
@@ -1468,7 +1469,19 @@
     "accessContinues": "Access continues until {date}.",
     "noActive": "No active subscription",
     "noActiveDesc": "Subscribe to unlock premium features.",
-    "history": "Subscription history"
+    "history": "Subscription history",
+    "successTitle": "Your subscription is active",
+    "successTrialTitle": "Your free trial has started",
+    "successPendingTitle": "Confirming your payment",
+    "successCanceledTitle": "This checkout was canceled",
+    "successBody": "Subscriber-only content is now unlocked across the platform.",
+    "successPendingBody": "The payment provider is still confirming this charge. This page updates automatically.",
+    "successCanceledBody": "No charge was completed. You can start again whenever you are ready.",
+    "successWaiting": "Waiting for the provider confirmation…",
+    "successSupportHint": "Need help with billing?",
+    "goToLibrary": "Open my library",
+    "manageSubscription": "Manage subscription",
+    "trialEndsOnLabel": "Trial ends"
   },
   "auditLogs": {
     "actor": "Actor",

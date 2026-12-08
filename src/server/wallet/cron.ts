@@ -1,15 +1,14 @@
-import Stripe from "stripe";
 import { prisma } from "@/server/database/prisma";
 import { createLogger } from "@/server/core/logger";
 import { getPlatformSettings } from "@/server/payments/settings.service";
 import { decryptCredentials } from "@/server/payments/credentials.crypto";
+import { getAdapter } from "@/server/payments/gateway-registry";
 import { creditPendingFromOrder } from "@/server/wallet/wallet.service";
 import {
   markPayoutFailed,
   markPayoutPaid,
   markPayoutProcessing,
 } from "@/server/wallet/payout.service";
-import type { StripeCredentials } from "@/server/payments/adapters/stripe.adapter";
 
 const logger = createLogger("cron:wallet");
 
@@ -74,8 +73,8 @@ export async function releasePendingFunds(): Promise<{ released: number; skipped
       await prisma.$transaction(async (tx) => {
         const current = await tx.walletAccount.findUnique({ where: { id: wallet.id } });
         if (!current) return;
-
         const balanceAfter = current.availableCents + amount;
+
         await tx.ledgerEntry.create({
           data: {
             walletId: current.id,
@@ -108,71 +107,127 @@ export async function releasePendingFunds(): Promise<{ released: number; skipped
   return { released, skipped };
 }
 
-async function findPayoutGateway(): Promise<{ credentials: StripeCredentials } | null> {
-  const gateway = await prisma.paymentGateway.findFirst({
-    where: {
-      adapter: "stripe",
-      isEnabled: true,
-      supportsPayouts: true,
-      credentialsEncrypted: { not: null },
-    },
+/**
+ * Resolve the gateway that pays sellers.
+ *
+ * Preference: the platform default gateway, then any enabled gateway that
+ * declares payout support and has credentials. The adapter is never hardcoded —
+ * whatever the admin configured in the dashboard is what runs.
+ */
+async function resolvePayoutGateway() {
+  const settings = await getPlatformSettings();
+
+  const consider = (row: {
+    key: string;
+    adapter: string;
+    isEnabled: boolean;
+    supportsPayouts: boolean;
+    credentialsEncrypted: string | null;
+  }) => {
+    if (!row.isEnabled || !row.supportsPayouts || !row.credentialsEncrypted) return null;
+    const adapter = getAdapter(row.adapter);
+    if (!adapter?.createPayout) return null;
+    return {
+      key: row.key,
+      adapter,
+      credentials: decryptCredentials<Record<string, unknown>>(row.credentialsEncrypted),
+    };
+  };
+
+  if (settings.defaultGatewayKey) {
+    const preferred = await prisma.paymentGateway.findUnique({
+      where: { key: settings.defaultGatewayKey },
+    });
+    if (preferred) {
+      const resolved = consider(preferred);
+      if (resolved) return resolved;
+    }
+  }
+
+  const candidates = await prisma.paymentGateway.findMany({
+    where: { isEnabled: true, supportsPayouts: true, credentialsEncrypted: { not: null } },
     orderBy: { sortOrder: "asc" },
   });
-  if (!gateway?.credentialsEncrypted) return null;
-  return { credentials: decryptCredentials<StripeCredentials>(gateway.credentialsEncrypted) };
+  for (const candidate of candidates) {
+    const resolved = consider(candidate);
+    if (resolved) return resolved;
+  }
+
+  return null;
 }
 
 /**
- * Processes approved payouts.
- * A payout is only marked PAID after a real provider transfer succeeds.
- * Manual/offline payouts must be marked paid by an admin explicitly.
+ * Processes approved payouts through the configured gateway.
+ *
+ * A payout is only marked PAID after a real provider transfer succeeds. When no
+ * gateway can automate transfers, the payout is left for a finance admin to
+ * settle offline and mark paid — funds are never silently debited.
  */
-export async function processApprovedPayouts(): Promise<{ processed: number; failed: number }> {
+export async function processApprovedPayouts(): Promise<{
+  processed: number;
+  failed: number;
+  skipped: number;
+}> {
+  const settings = await getPlatformSettings();
+  if (!settings.payoutsEnabled) {
+    logger.info("Payouts are disabled by the platform; skipping the run");
+    return { processed: 0, failed: 0, skipped: 0 };
+  }
+
   const payouts = await prisma.payout.findMany({
     where: { status: "APPROVED" },
     take: 20,
     orderBy: { requestedAt: "asc" },
   });
+  if (payouts.length === 0) return { processed: 0, failed: 0, skipped: 0 };
+
+  const gateway = await resolvePayoutGateway();
+  if (!gateway) {
+    logger.warn(
+      { pending: payouts.length },
+      "No payout-capable gateway configured; approved payouts await manual settlement",
+    );
+    return { processed: 0, failed: 0, skipped: payouts.length };
+  }
 
   let processed = 0;
   let failed = 0;
 
   for (const payout of payouts) {
+    const seller = await prisma.sellerAccount.findUnique({ where: { userId: payout.userId } });
+    if (!seller?.stripeAccountId) {
+      await markPayoutFailed(payout.id, "Seller has no connected payout account.");
+      failed += 1;
+      continue;
+    }
+
     await markPayoutProcessing(payout.id);
-
     try {
-      const seller = await prisma.sellerAccount.findUnique({ where: { userId: payout.userId } });
-      if (!seller?.stripeAccountId) {
-        await markPayoutFailed(payout.id, "Seller has no connected payout account.");
-        failed += 1;
-        continue;
-      }
-
-      const gateway = await findPayoutGateway();
-      if (!gateway) {
-        await markPayoutFailed(payout.id, "No payout gateway is configured.");
-        failed += 1;
-        continue;
-      }
-
-      const stripe = new Stripe(gateway.credentials.secretKey);
-      const transfer = await stripe.transfers.create({
-        amount: payout.amountCents,
-        currency: payout.currencyCode.toLowerCase(),
-        destination: seller.stripeAccountId,
-        metadata: { payoutId: payout.id, userId: payout.userId },
+      // The payout id is the provider idempotency key: a retry cannot double-pay.
+      const transfer = await gateway.adapter.createPayout!(gateway.credentials, {
+        amountCents: payout.amountCents,
+        currencyCode: payout.currencyCode,
+        destinationAccountId: seller.stripeAccountId,
+        reference: `payout-${payout.id}`,
+        metadata: { payoutId: payout.id, userId: payout.userId, gatewayKey: gateway.key },
       });
 
-      await markPayoutPaid(payout.id, transfer.id);
+      if (transfer.status === "failed") {
+        await markPayoutFailed(payout.id, "The provider rejected the transfer.");
+        failed += 1;
+        continue;
+      }
+
+      await markPayoutPaid(payout.id, transfer.transferId);
       processed += 1;
     } catch (error) {
       const message = error instanceof Error ? error.message.slice(0, 500) : String(error);
       await markPayoutFailed(payout.id, message);
-      logger.warn({ err: error, payoutId: payout.id }, "Payout transfer failed");
+      logger.warn({ err: error, payoutId: payout.id, gateway: gateway.key }, "Payout transfer failed");
       failed += 1;
     }
   }
 
-  logger.info({ processed, failed }, "Approved payouts processed");
-  return { processed, failed };
+  logger.info({ processed, failed, gateway: gateway.key }, "Approved payouts processed");
+  return { processed, failed, skipped: 0 };
 }

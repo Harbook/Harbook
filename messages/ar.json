@@ -70,6 +70,7 @@
     "views": "مشاهدات",
     "likes": "إعجابات",
     "revenue": "إيرادات",
+    "settings": "الإعدادات",
     "title": "العنوان",
     "noContent": "لا يوجد محتوى منشور بعد.",
     "provider": "المزوّد",
@@ -1466,7 +1467,19 @@
     "accessContinues": "يستمر الوصول حتى {date}.",
     "noActive": "لا يوجد اشتراك نشط",
     "noActiveDesc": "اشترك لفتح الميزات المميزة.",
-    "history": "سجل الاشتراكات"
+    "history": "سجل الاشتراكات",
+    "successTitle": "اشتراكك أصبح نشطًا",
+    "successTrialTitle": "بدأت تجربتك المجانية",
+    "successPendingTitle": "جارٍ تأكيد الدفع",
+    "successCanceledTitle": "تم إلغاء عملية الدفع",
+    "successBody": "تم فتح المحتوى المخصص للمشتركين على المنصة.",
+    "successPendingBody": "مزود الدفع ما زال يؤكد العملية. هذه الصفحة تتحدث تلقائيًا.",
+    "successCanceledBody": "لم يتم خصم أي مبلغ. يمكنك المحاولة مرة أخرى في أي وقت.",
+    "successWaiting": "في انتظار تأكيد مزود الدفع…",
+    "successSupportHint": "تحتاج مساعدة في الفوترة؟",
+    "goToLibrary": "فتح مكتبتي",
+    "manageSubscription": "إدارة الاشتراك",
+    "trialEndsOnLabel": "تنتهي التجربة"
   },
   "auditLogs": {
     "actor": "المنفّذ",

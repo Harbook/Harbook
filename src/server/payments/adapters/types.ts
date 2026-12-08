@@ -1,12 +1,15 @@
 /**
  * Payment gateway adapter contract.
- * Every supported gateway (Stripe, PayPal, Paymob, Manual, ...) implements
- * this interface. New adapters are added by:
- *   1) Creating server/payments/adapters/<name>.adapter.ts
- *   2) Registering it in server/payments/gateway-registry.ts
  *
- * The admin UI lists adapters from REGISTRY regardless of whether they have
- * credentials configured — admins see "Coming soon" or "Needs credentials".
+ * Two distinct layers:
+ *   - Adapters (this folder + gateway-registry) are *integration strategies*:
+ *     Stripe, universal REST, custom webhook, manual. They contain no keys.
+ *   - Providers (Paymob, Tap, Fawry, Stripe EU, ...) are PaymentGateway rows an
+ *     admin creates from the dashboard, pointing at one of these strategies and
+ *     carrying encrypted credentials plus payload mappings.
+ *
+ * Payout and account-onboarding methods are optional: a gateway that cannot pay
+ * sellers simply omits them, and the platform falls back to manual settlement.
  */
 
 export interface CheckoutRequest {
@@ -47,6 +50,45 @@ export interface RefundResponse {
   refundId: string;
   status: "succeeded" | "pending" | "failed";
   amountCents: number;
+}
+
+/** Move funds to a seller's provider account. */
+export interface PayoutRequest {
+  amountCents: number;
+  currencyCode: string;
+  destinationAccountId: string;
+  metadata: Record<string, string>;
+  /** Stable idempotency key so a retried cron run cannot pay twice. */
+  reference: string;
+}
+
+export interface PayoutResponse {
+  transferId: string;
+  status: "succeeded" | "pending" | "failed";
+}
+
+export type PayoutAccountState = "NOT_CONNECTED" | "PENDING" | "ACTIVE" | "RESTRICTED";
+
+export interface PayoutAccountStatus {
+  accountId: string;
+  status: PayoutAccountState;
+  payoutsEnabled: boolean;
+  chargesEnabled: boolean;
+  disabledReason: string | null;
+}
+
+export interface OnboardingRequest {
+  userId: string;
+  email?: string;
+  country?: string;
+  returnUrl: string;
+  refreshUrl: string;
+  existingAccountId?: string | null;
+}
+
+export interface OnboardingResponse {
+  accountId: string;
+  url: string;
 }
 
 export interface WebhookContext {
@@ -116,7 +158,7 @@ export interface AdapterCapabilities {
 }
 
 export interface PaymentGatewayAdapter<Credentials = unknown> {
-  /** Stable adapter key, e.g. "stripe", "paypal", "manual". */
+  /** Stable adapter key, e.g. "stripe", "rest-api", "manual". */
   key: string;
   /** Human name shown in the admin UI. */
   name: string;
@@ -133,4 +175,14 @@ export interface PaymentGatewayAdapter<Credentials = unknown> {
   handleWebhook(credentials: Credentials, ctx: WebhookContext): Promise<WebhookResult>;
   /** Optional: sanity-check credentials before the admin saves them. */
   validateCredentials?(credentials: Credentials): Promise<void> | void;
+
+  /**
+   * Optional seller payout. When absent, approved payouts stay pending until a
+   * finance admin settles them offline and marks them paid.
+   */
+  createPayout?(credentials: Credentials, request: PayoutRequest): Promise<PayoutResponse>;
+  /** Optional: create (or reuse) a seller account and return an onboarding URL. */
+  createPayoutAccount?(credentials: Credentials, request: OnboardingRequest): Promise<OnboardingResponse>;
+  /** Optional: read the live KYC/capability state of a seller account. */
+  getPayoutAccount?(credentials: Credentials, accountId: string): Promise<PayoutAccountStatus>;
 }

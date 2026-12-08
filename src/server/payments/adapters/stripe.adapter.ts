@@ -4,7 +4,12 @@ import { createLogger } from "@/server/core/logger";
 import type {
   CheckoutRequest,
   CheckoutResponse,
+  OnboardingRequest,
+  OnboardingResponse,
   PaymentGatewayAdapter,
+  PayoutAccountStatus,
+  PayoutRequest,
+  PayoutResponse,
   RefundRequest,
   RefundResponse,
   WebhookContext,
@@ -18,6 +23,8 @@ export interface StripeCredentials {
   webhookSecret?: string;
   connectWebhookSecret?: string;
   apiVersion?: string;
+  /** Express account country fallback when the seller does not pick one. */
+  connectCountry?: string;
 }
 
 export interface StripePublicConfig {
@@ -74,6 +81,7 @@ export const stripeAdapter: PaymentGatewayAdapter<StripeCredentials> = {
       { key: "webhookSecret", label: "Webhook signing secret (whsec_...)", secret: true, required: false, hint: "Required for checkout/purchase webhooks" },
       { key: "connectWebhookSecret", label: "Connect webhook secret", secret: true, required: false, hint: "Required for seller onboarding webhooks" },
       { key: "apiVersion", label: "API version override", secret: false, required: false, hint: "Leave empty for the default" },
+      { key: "connectCountry", label: "Default Connect country", secret: false, required: false, hint: "Two-letter code, e.g. US or EG" },
     ],
     publicConfigFields: [
       { key: "publishableKey", label: "Publishable key (pk_live_... / pk_test_...)", hint: "Exposed to the browser" },
@@ -146,6 +154,69 @@ export const stripeAdapter: PaymentGatewayAdapter<StripeCredentials> = {
       refundId: refund.id,
       status: (refund.status ?? "pending") as RefundResponse["status"],
       amountCents: refund.amount,
+    };
+  },
+
+  /**
+   * Transfer funds to a connected seller account. The payout id is used as the
+   * idempotency key, so a retried cron run can never pay the same payout twice.
+   */
+  async createPayout(credentials, request: PayoutRequest): Promise<PayoutResponse> {
+    const stripe = buildClient(credentials);
+    const transfer = await stripe.transfers.create(
+      {
+        amount: request.amountCents,
+        currency: request.currencyCode.toLowerCase(),
+        destination: request.destinationAccountId,
+        metadata: request.metadata,
+      },
+      { idempotencyKey: request.reference },
+    );
+    return { transferId: transfer.id, status: "succeeded" };
+  },
+
+  async createPayoutAccount(credentials, request: OnboardingRequest): Promise<OnboardingResponse> {
+    const stripe = buildClient(credentials);
+    let accountId = request.existingAccountId ?? null;
+
+    if (!accountId) {
+      const account = await stripe.accounts.create({
+        type: "express",
+        country: (request.country ?? credentials.connectCountry ?? "US").toUpperCase(),
+        business_type: "individual",
+        ...(request.email ? { email: request.email } : {}),
+        capabilities: {
+          card_payments: { requested: true },
+          transfers: { requested: true },
+        },
+        metadata: { userId: request.userId },
+      });
+      accountId = account.id;
+    }
+
+    const link = await stripe.accountLinks.create({
+      account: accountId,
+      type: "account_onboarding",
+      refresh_url: request.refreshUrl,
+      return_url: request.returnUrl,
+    });
+
+    return { accountId, url: link.url };
+  },
+
+  async getPayoutAccount(credentials, accountId: string): Promise<PayoutAccountStatus> {
+    const stripe = buildClient(credentials);
+    const remote = await stripe.accounts.retrieve(accountId);
+    const payoutsEnabled = remote.payouts_enabled ?? false;
+    const chargesEnabled = remote.charges_enabled ?? false;
+    const disabledReason = remote.requirements?.disabled_reason ?? null;
+
+    return {
+      accountId: remote.id,
+      status: payoutsEnabled && chargesEnabled ? "ACTIVE" : disabledReason ? "RESTRICTED" : "PENDING",
+      payoutsEnabled,
+      chargesEnabled,
+      disabledReason,
     };
   },
 
