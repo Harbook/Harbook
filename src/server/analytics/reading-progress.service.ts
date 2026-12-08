@@ -100,16 +100,14 @@ export async function getReadingProgress(
 }
 
 /** Records a lightweight "page viewed" counter used by the analytics dashboard. */
-export async function recordPageView(
-  input: {
-    userId: string | null;
-    targetType: "ARTICLE" | "BOOK" | "CHAPTER";
-    targetId: string;
-    visitorId?: string | null;
-    country?: string | null;
-    referrer?: string | null;
-  },
-): Promise<void> {
+export async function recordPageView(input: {
+  userId: string | null;
+  targetType: "ARTICLE" | "BOOK" | "CHAPTER";
+  targetId: string;
+  visitorId?: string | null;
+  country?: string | null;
+  referrer?: string | null;
+}): Promise<void> {
   try {
     await prisma.pageView.create({
       data: {

@@ -40,12 +40,19 @@ async function assertContentOwnership(
   bookId?: string | null,
 ): Promise<void> {
   if (articleId) {
-    const article = await prisma.article.findUnique({ where: { id: articleId }, select: { authorId: true } });
+    const article = await prisma.article.findUnique({
+      where: { id: articleId },
+      select: { authorId: true },
+    });
     if (!article) throw notFound("Article not found");
-    if (article.authorId !== userId && !hasPermission(permissions, "admin:content")) throw forbidden();
+    if (article.authorId !== userId && !hasPermission(permissions, "admin:content"))
+      throw forbidden();
   }
   if (bookId) {
-    const book = await prisma.book.findUnique({ where: { id: bookId }, select: { authorId: true } });
+    const book = await prisma.book.findUnique({
+      where: { id: bookId },
+      select: { authorId: true },
+    });
     if (!book) throw notFound("Book not found");
     if (book.authorId !== userId && !hasPermission(permissions, "admin:content")) throw forbidden();
   }
@@ -60,7 +67,8 @@ export async function createPost(
   if (!body && (!input.media || input.media.length === 0)) {
     throw badRequest("Post cannot be empty", { field: "body" });
   }
-  if (body.length > 2000) throw badRequest("Post is too long (max 2000 characters)", { field: "body" });
+  if (body.length > 2000)
+    throw badRequest("Post is too long (max 2000 characters)", { field: "body" });
 
   await assertContentOwnership(authorId, permissions, input.articleId, input.bookId);
 
@@ -92,7 +100,10 @@ export async function deletePost(
   postId: string,
   viewer: { userId: string; permissions: string[] },
 ): Promise<void> {
-  const post = await prisma.post.findUnique({ where: { id: postId }, select: { id: true, authorId: true, deletedAt: true } });
+  const post = await prisma.post.findUnique({
+    where: { id: postId },
+    select: { id: true, authorId: true, deletedAt: true },
+  });
   if (!post || post.deletedAt) throw notFound("Post not found");
   if (post.authorId !== viewer.userId && !hasPermission(viewer.permissions, "admin:content")) {
     throw forbidden();

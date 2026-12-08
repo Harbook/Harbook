@@ -81,7 +81,9 @@ export default async function ArticleDetailPage({
           <div className="stage-in stage-1 flex flex-wrap items-center gap-2">
             {article.category && (
               <Link href={`/articles?category=${article.category.slug}`}>
-                <Badge className="bg-primary text-primary-foreground">{article.category.name}</Badge>
+                <Badge className="bg-primary text-primary-foreground">
+                  {article.category.name}
+                </Badge>
               </Link>
             )}
             {article.access === "FREE" ? (
@@ -108,9 +110,14 @@ export default async function ArticleDetailPage({
 
           <div className="stage-in stage-4 mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t pt-6">
             <div className="flex items-center gap-3">
-              <Avatar src={article.author.avatarUrl} name={article.author.name ?? article.author.username} />
+              <Avatar
+                src={article.author.avatarUrl}
+                name={article.author.name ?? article.author.username}
+              />
               <div>
-                <p className="text-sm font-semibold">{article.author.name ?? article.author.username}</p>
+                <p className="text-sm font-semibold">
+                  {article.author.name ?? article.author.username}
+                </p>
                 <p className="text-xs text-muted-foreground">@{article.author.username}</p>
               </div>
             </div>
@@ -152,7 +159,7 @@ export default async function ArticleDetailPage({
 
             <div className="ink-card grain relative space-y-5 p-8 text-center">
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[hsl(var(--amber)/0.18)]">
-                <Lock className="h-5 w-5 amber-text" aria-hidden="true" />
+                <Lock className="amber-text h-5 w-5" aria-hidden="true" />
               </span>
               <h2 className="text-xl font-semibold tracking-tight">
                 {requiresSubscription ? t("common.subscribersOnly") : t("common.paid")}
@@ -202,10 +209,18 @@ export default async function ArticleDetailPage({
             )}
 
             <div className="ink-card mt-12 flex flex-wrap items-center gap-4 p-6">
-              <Avatar src={article.author.avatarUrl} name={article.author.name ?? article.author.username} size="lg" />
+              <Avatar
+                src={article.author.avatarUrl}
+                name={article.author.name ?? article.author.username}
+                size="lg"
+              />
               <div className="min-w-0 flex-1">
-                <p className="text-xs uppercase tracking-widest text-muted-foreground">{t("common.by")}</p>
-                <p className="text-lg font-semibold">{article.author.name ?? article.author.username}</p>
+                <p className="text-xs uppercase tracking-widest text-muted-foreground">
+                  {t("common.by")}
+                </p>
+                <p className="text-lg font-semibold">
+                  {article.author.name ?? article.author.username}
+                </p>
                 <p className="text-sm text-muted-foreground">@{article.author.username}</p>
               </div>
               <Link

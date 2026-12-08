@@ -117,7 +117,8 @@ function asNumber(value: unknown): number | undefined {
 function asBoolean(value: unknown): boolean {
   if (typeof value === "boolean") return value;
   if (typeof value === "number") return value === 1;
-  if (typeof value === "string") return ["true", "1", "yes", "enabled", "active"].includes(value.toLowerCase());
+  if (typeof value === "string")
+    return ["true", "1", "yes", "enabled", "active"].includes(value.toLowerCase());
   return false;
 }
 
@@ -202,7 +203,12 @@ function authHeaders(
     headers.authorization = `Basic ${Buffer.from(pair).toString("base64")}`;
   } else if (authType === "header" && credentials.authHeaderName && credentials.authToken) {
     headers[credentials.authHeaderName.toLowerCase()] = credentials.authToken;
-  } else if (authType === "query" && credentials.authQueryParam && credentials.authToken && endpoint) {
+  } else if (
+    authType === "query" &&
+    credentials.authQueryParam &&
+    credentials.authToken &&
+    endpoint
+  ) {
     endpoint.searchParams.set(credentials.authQueryParam, credentials.authToken);
   }
   return headers;
@@ -253,7 +259,12 @@ async function callProvider(
   return payload;
 }
 
-function verifyHmac(rawBody: string, signature: string, secret: string, algorithm: string): boolean {
+function verifyHmac(
+  rawBody: string,
+  signature: string,
+  secret: string,
+  algorithm: string,
+): boolean {
   try {
     const normalized = algorithm.toLowerCase().replace("hmac-", "");
     const expected = crypto.createHmac(normalized, secret).update(rawBody).digest("hex");
@@ -298,10 +309,13 @@ function resolveKind(status: string | undefined, mappings?: Record<string, strin
     return "unknown";
   }
   const lower = value.toLowerCase();
-  if (["paid", "completed", "success", "captured", "approved", "succeeded"].includes(lower)) return "payment_succeeded";
-  if (["failed", "declined", "expired", "rejected", "canceled", "cancelled"].includes(lower)) return "payment_failed";
+  if (["paid", "completed", "success", "captured", "approved", "succeeded"].includes(lower))
+    return "payment_succeeded";
+  if (["failed", "declined", "expired", "rejected", "canceled", "cancelled"].includes(lower))
+    return "payment_failed";
   if (["refunded", "refund_success", "refund_completed"].includes(lower)) return "refunded";
-  if (["active", "trialing", "renewed", "subscription_active"].includes(lower)) return "subscription_active";
+  if (["active", "trialing", "renewed", "subscription_active"].includes(lower))
+    return "subscription_active";
   return "unknown";
 }
 
@@ -326,16 +340,58 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
     payouts: true,
     subscriptions: true,
     credentialFields: [
-      { key: "baseUrl", label: "API base URL", secret: false, required: false, hint: "https://api.provider.com" },
-      { key: "checkoutPath", label: "Checkout path", secret: false, required: false, hint: "/v1/checkout/sessions" },
-      { key: "httpMethod", label: "HTTP method", secret: false, required: false, hint: "POST (default), GET or PUT" },
-      { key: "authType", label: "Auth type", secret: false, required: false, hint: "none | bearer | basic | header | query" },
+      {
+        key: "baseUrl",
+        label: "API base URL",
+        secret: false,
+        required: false,
+        hint: "https://api.provider.com",
+      },
+      {
+        key: "checkoutPath",
+        label: "Checkout path",
+        secret: false,
+        required: false,
+        hint: "/v1/checkout/sessions",
+      },
+      {
+        key: "httpMethod",
+        label: "HTTP method",
+        secret: false,
+        required: false,
+        hint: "POST (default), GET or PUT",
+      },
+      {
+        key: "authType",
+        label: "Auth type",
+        secret: false,
+        required: false,
+        hint: "none | bearer | basic | header | query",
+      },
       { key: "authToken", label: "Auth token / API key", secret: true, required: false },
       { key: "authUsername", label: "Basic auth username", secret: false, required: false },
       { key: "authPassword", label: "Basic auth password", secret: true, required: false },
-      { key: "authHeaderName", label: "Custom auth header name", secret: false, required: false, hint: "e.g. X-Api-Key" },
-      { key: "authQueryParam", label: "Auth query param", secret: false, required: false, hint: "e.g. api_key" },
-      { key: "headers", label: "Extra headers (JSON)", secret: false, required: false, hint: '{"Content-Type": "application/json"}' },
+      {
+        key: "authHeaderName",
+        label: "Custom auth header name",
+        secret: false,
+        required: false,
+        hint: "e.g. X-Api-Key",
+      },
+      {
+        key: "authQueryParam",
+        label: "Auth query param",
+        secret: false,
+        required: false,
+        hint: "e.g. api_key",
+      },
+      {
+        key: "headers",
+        label: "Extra headers (JSON)",
+        secret: false,
+        required: false,
+        hint: '{"Content-Type": "application/json"}',
+      },
       {
         key: "bodyTemplate",
         label: "Checkout body template (JSON)",
@@ -343,13 +399,55 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
         required: false,
         hint: '{"amount": {amount}, "currency": "{currency}", "order_id": "{orderId}", "email": "{email}"}',
       },
-      { key: "redirectUrlPath", label: "Redirect URL path in response", secret: false, required: false, hint: "data.checkout_url" },
-      { key: "referencePath", label: "Reference path in response", secret: false, required: false, hint: "data.payment_key" },
-      { key: "redirectUrlTemplate", label: "Redirect URL template", secret: false, required: false, hint: "https://pay.provider.com/{reference}" },
-      { key: "refundPath", label: "Refund path", secret: false, required: false, hint: "/v1/refunds" },
-      { key: "refundBodyTemplate", label: "Refund body template (JSON)", secret: false, required: false, hint: '{"payment_id": "{reference}", "amount": {amount}}' },
-      { key: "refundIdPath", label: "Refund id path", secret: false, required: false, hint: "data.id" },
-      { key: "payoutPath", label: "Payout path", secret: false, required: false, hint: "/v1/transfers" },
+      {
+        key: "redirectUrlPath",
+        label: "Redirect URL path in response",
+        secret: false,
+        required: false,
+        hint: "data.checkout_url",
+      },
+      {
+        key: "referencePath",
+        label: "Reference path in response",
+        secret: false,
+        required: false,
+        hint: "data.payment_key",
+      },
+      {
+        key: "redirectUrlTemplate",
+        label: "Redirect URL template",
+        secret: false,
+        required: false,
+        hint: "https://pay.provider.com/{reference}",
+      },
+      {
+        key: "refundPath",
+        label: "Refund path",
+        secret: false,
+        required: false,
+        hint: "/v1/refunds",
+      },
+      {
+        key: "refundBodyTemplate",
+        label: "Refund body template (JSON)",
+        secret: false,
+        required: false,
+        hint: '{"payment_id": "{reference}", "amount": {amount}}',
+      },
+      {
+        key: "refundIdPath",
+        label: "Refund id path",
+        secret: false,
+        required: false,
+        hint: "data.id",
+      },
+      {
+        key: "payoutPath",
+        label: "Payout path",
+        secret: false,
+        required: false,
+        hint: "/v1/transfers",
+      },
       {
         key: "payoutBodyTemplate",
         label: "Payout body template (JSON)",
@@ -357,9 +455,27 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
         required: false,
         hint: '{"amount": {amount}, "currency": "{currency}", "account": "{destination}", "reference": "{reference}"}',
       },
-      { key: "payoutIdPath", label: "Payout id path", secret: false, required: false, hint: "data.id" },
-      { key: "payoutStatusPath", label: "Payout status path", secret: false, required: false, hint: "data.status" },
-      { key: "accountPath", label: "Seller account path", secret: false, required: false, hint: "/v1/subaccounts" },
+      {
+        key: "payoutIdPath",
+        label: "Payout id path",
+        secret: false,
+        required: false,
+        hint: "data.id",
+      },
+      {
+        key: "payoutStatusPath",
+        label: "Payout status path",
+        secret: false,
+        required: false,
+        hint: "data.status",
+      },
+      {
+        key: "accountPath",
+        label: "Seller account path",
+        secret: false,
+        required: false,
+        hint: "/v1/subaccounts",
+      },
       {
         key: "accountBodyTemplate",
         label: "Account body template (JSON)",
@@ -367,16 +483,70 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
         required: false,
         hint: '{"email": "{email}", "country": "{country}", "return_url": "{returnUrl}"}',
       },
-      { key: "accountIdPath", label: "Account id path", secret: false, required: false, hint: "data.id" },
-      { key: "accountLinkPath", label: "Onboarding URL path", secret: false, required: false, hint: "data.onboarding_url" },
-      { key: "accountLinkTemplate", label: "Onboarding URL template", secret: false, required: false, hint: "https://provider.com/onboard/{accountId}" },
-      { key: "accountPayoutsEnabledPath", label: "Payouts enabled path", secret: false, required: false, hint: "data.payouts_enabled" },
-      { key: "accountChargesEnabledPath", label: "Charges enabled path", secret: false, required: false, hint: "data.charges_enabled" },
-      { key: "accountStatusPath", label: "Account status path", secret: false, required: false, hint: "data.status" },
-      { key: "accountDisabledReasonPath", label: "Disabled reason path", secret: false, required: false, hint: "data.disabled_reason" },
+      {
+        key: "accountIdPath",
+        label: "Account id path",
+        secret: false,
+        required: false,
+        hint: "data.id",
+      },
+      {
+        key: "accountLinkPath",
+        label: "Onboarding URL path",
+        secret: false,
+        required: false,
+        hint: "data.onboarding_url",
+      },
+      {
+        key: "accountLinkTemplate",
+        label: "Onboarding URL template",
+        secret: false,
+        required: false,
+        hint: "https://provider.com/onboard/{accountId}",
+      },
+      {
+        key: "accountPayoutsEnabledPath",
+        label: "Payouts enabled path",
+        secret: false,
+        required: false,
+        hint: "data.payouts_enabled",
+      },
+      {
+        key: "accountChargesEnabledPath",
+        label: "Charges enabled path",
+        secret: false,
+        required: false,
+        hint: "data.charges_enabled",
+      },
+      {
+        key: "accountStatusPath",
+        label: "Account status path",
+        secret: false,
+        required: false,
+        hint: "data.status",
+      },
+      {
+        key: "accountDisabledReasonPath",
+        label: "Disabled reason path",
+        secret: false,
+        required: false,
+        hint: "data.disabled_reason",
+      },
       { key: "webhookSecret", label: "Webhook secret", secret: true, required: false },
-      { key: "signatureHeader", label: "Signature header", secret: false, required: false, hint: "X-Signature" },
-      { key: "signatureAlgorithm", label: "Signature algorithm", secret: false, required: false, hint: "sha256" },
+      {
+        key: "signatureHeader",
+        label: "Signature header",
+        secret: false,
+        required: false,
+        hint: "X-Signature",
+      },
+      {
+        key: "signatureAlgorithm",
+        label: "Signature algorithm",
+        secret: false,
+        required: false,
+        hint: "sha256",
+      },
       {
         key: "fieldMappings",
         label: "Webhook field mappings (JSON)",
@@ -384,12 +554,26 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
         required: true,
         hint: '{"orderId": "data.order_id", "amount": "data.amount", "currency": "data.currency", "status": "data.status", "subscriptionId": "data.subscription_id"}',
       },
-      { key: "bodyFormat", label: "Webhook body format", secret: false, required: false, hint: '"json" (default) or "form"' },
+      {
+        key: "bodyFormat",
+        label: "Webhook body format",
+        secret: false,
+        required: false,
+        hint: '"json" (default) or "form"',
+      },
     ],
     publicConfigFields: [
-      { key: "checkoutUrl", label: "Static checkout URL (no API call)", hint: "Used when baseUrl/checkoutPath are empty" },
+      {
+        key: "checkoutUrl",
+        label: "Static checkout URL (no API call)",
+        hint: "Used when baseUrl/checkoutPath are empty",
+      },
       { key: "checkoutUrlOrderIdParam", label: "Order id query param", hint: "order_id" },
-      { key: "checkoutUrlExtraParams", label: "Extra query params (JSON)", hint: '{"amount": "{amount}"}' },
+      {
+        key: "checkoutUrlExtraParams",
+        label: "Extra query params (JSON)",
+        hint: '{"amount": "{amount}"}',
+      },
       { key: "successUrlParam", label: "Success URL query param", hint: "success_url" },
       { key: "cancelUrlParam", label: "Cancel URL query param", hint: "cancel_url" },
       {
@@ -399,8 +583,16 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
       },
       { key: "eventIdField", label: "Event id path", hint: "id" },
       { key: "eventTypeField", label: "Event type path", hint: "type" },
-      { key: "payoutSuccessStates", label: "Settled payout states (JSON)", hint: '["paid", "succeeded"]' },
-      { key: "payoutPendingStates", label: "Pending payout states (JSON)", hint: '["pending", "processing"]' },
+      {
+        key: "payoutSuccessStates",
+        label: "Settled payout states (JSON)",
+        hint: '["paid", "succeeded"]',
+      },
+      {
+        key: "payoutPendingStates",
+        label: "Pending payout states (JSON)",
+        hint: '["pending", "processing"]',
+      },
     ],
   },
 
@@ -424,10 +616,13 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
       for (const [key, template] of Object.entries(publicConfig.checkoutUrlExtraParams ?? {})) {
         url.searchParams.set(key, render(template, vars));
       }
-      if (publicConfig.successUrlParam) url.searchParams.set(publicConfig.successUrlParam, request.successUrl);
-      if (publicConfig.cancelUrlParam) url.searchParams.set(publicConfig.cancelUrlParam, request.cancelUrl);
+      if (publicConfig.successUrlParam)
+        url.searchParams.set(publicConfig.successUrlParam, request.successUrl);
+      if (publicConfig.cancelUrlParam)
+        url.searchParams.set(publicConfig.cancelUrlParam, request.cancelUrl);
 
-      const reference = request.metadata.orderId ?? request.metadata.subscriptionId ?? `ref-${Date.now()}`;
+      const reference =
+        request.metadata.orderId ?? request.metadata.subscriptionId ?? `ref-${Date.now()}`;
       return {
         sessionId: `rest-${reference}-${Date.now()}`,
         redirectUrl: url.toString(),
@@ -457,12 +652,16 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
       : asString(getPath(payload, credentials.redirectUrlPath));
 
     if (!redirectUrl) {
-      throw serviceUnavailable("Gateway response did not contain a redirect URL. Check redirectUrlPath.");
+      throw serviceUnavailable(
+        "Gateway response did not contain a redirect URL. Check redirectUrlPath.",
+      );
     }
 
     const finalUrl = new URL(redirectUrl);
-    if (publicConfig.successUrlParam) finalUrl.searchParams.set(publicConfig.successUrlParam, request.successUrl);
-    if (publicConfig.cancelUrlParam) finalUrl.searchParams.set(publicConfig.cancelUrlParam, request.cancelUrl);
+    if (publicConfig.successUrlParam)
+      finalUrl.searchParams.set(publicConfig.successUrlParam, request.successUrl);
+    if (publicConfig.cancelUrlParam)
+      finalUrl.searchParams.set(publicConfig.cancelUrlParam, request.cancelUrl);
 
     return {
       sessionId: asString(getPath(payload, "id")) ?? `rest-${reference}`,
@@ -475,7 +674,11 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
     // Without a refund endpoint the platform records the refund and an admin
     // settles it with the provider manually.
     if (!credentials.baseUrl || !credentials.refundPath) {
-      return { refundId: `rest-rf-${Date.now()}`, status: "pending", amountCents: request.amountCents };
+      return {
+        refundId: `rest-rf-${Date.now()}`,
+        status: "pending",
+        amountCents: request.amountCents,
+      };
     }
 
     const vars: Record<string, string> = {
@@ -546,8 +749,18 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
     })();
 
     const status = asString(getPath(payload, credentials.payoutStatusPath))?.toLowerCase();
-    const settled = publicConfig.payoutSuccessStates ?? ["paid", "succeeded", "completed", "success"];
-    const pending = publicConfig.payoutPendingStates ?? ["pending", "processing", "queued", "in_transit"];
+    const settled = publicConfig.payoutSuccessStates ?? [
+      "paid",
+      "succeeded",
+      "completed",
+      "success",
+    ];
+    const pending = publicConfig.payoutPendingStates ?? [
+      "pending",
+      "processing",
+      "queued",
+      "in_transit",
+    ];
 
     const resolved: PayoutResponse["status"] = !status
       ? "succeeded"
@@ -639,7 +852,8 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
 
     const payoutsEnabled = asBoolean(getPath(payload, credentials.accountPayoutsEnabledPath));
     const chargesEnabled = asBoolean(getPath(payload, credentials.accountChargesEnabledPath));
-    const disabledReason = asString(getPath(payload, credentials.accountDisabledReasonPath)) ?? null;
+    const disabledReason =
+      asString(getPath(payload, credentials.accountDisabledReasonPath)) ?? null;
     const rawStatus = asString(getPath(payload, credentials.accountStatusPath))?.toUpperCase();
 
     const status: PayoutAccountStatus["status"] =
@@ -741,14 +955,23 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
       throw badRequest("fieldMappings must be a JSON object", { field: "fieldMappings" });
     }
     if (!credentials.fieldMappings.orderId && !credentials.fieldMappings.subscriptionId) {
-      throw badRequest("fieldMappings needs an orderId or subscriptionId path", { field: "fieldMappings" });
+      throw badRequest("fieldMappings needs an orderId or subscriptionId path", {
+        field: "fieldMappings",
+      });
     }
     if (!credentials.fieldMappings.status) {
-      throw badRequest("fieldMappings must include a status path", { field: "fieldMappings.status" });
+      throw badRequest("fieldMappings must include a status path", {
+        field: "fieldMappings.status",
+      });
     }
     if (credentials.baseUrl) assertPublicHttps(credentials.baseUrl);
 
-    for (const key of ["bodyTemplate", "refundBodyTemplate", "payoutBodyTemplate", "accountBodyTemplate"] as const) {
+    for (const key of [
+      "bodyTemplate",
+      "refundBodyTemplate",
+      "payoutBodyTemplate",
+      "accountBodyTemplate",
+    ] as const) {
       const template = credentials[key];
       if (!template) continue;
       try {
@@ -758,13 +981,23 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
       }
     }
 
-    if (credentials.baseUrl && credentials.checkoutPath && !credentials.redirectUrlPath && !credentials.redirectUrlTemplate) {
-      throw badRequest("Set redirectUrlPath or redirectUrlTemplate so the buyer can be redirected", {
-        field: "redirectUrlPath",
-      });
+    if (
+      credentials.baseUrl &&
+      credentials.checkoutPath &&
+      !credentials.redirectUrlPath &&
+      !credentials.redirectUrlTemplate
+    ) {
+      throw badRequest(
+        "Set redirectUrlPath or redirectUrlTemplate so the buyer can be redirected",
+        {
+          field: "redirectUrlPath",
+        },
+      );
     }
     if (credentials.payoutPath && !credentials.payoutIdPath) {
-      throw badRequest("Set payoutIdPath so transfers can be reconciled", { field: "payoutIdPath" });
+      throw badRequest("Set payoutIdPath so transfers can be reconciled", {
+        field: "payoutIdPath",
+      });
     }
   },
 };
