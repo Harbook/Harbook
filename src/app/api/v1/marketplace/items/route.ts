@@ -36,15 +36,9 @@ const createSchema = z.object({
  * author already set on the content — no buyer-supplied pricing is accepted.
  */
 
-async function resolveProductForTarget(
-  targetType: "ARTICLE" | "BOOK",
-  targetId: string,
-) {
+async function resolveProductForTarget(targetType: "ARTICLE" | "BOOK", targetId: string) {
   const existing = await prisma.product.findFirst({
-    where:
-      targetType === "ARTICLE"
-        ? { articleId: targetId }
-        : { bookId: targetId },
+    where: targetType === "ARTICLE" ? { articleId: targetId } : { bookId: targetId },
     include: {
       seller: {
         select: {
@@ -69,17 +63,11 @@ async function resolveProductForTarget(
     throw notFound("Content not found");
   }
 
-  if (
-    target.status !== "PUBLISHED" ||
-    target.access !== "PAID" ||
-    target.priceCents <= 0
-  ) {
+  if (target.status !== "PUBLISHED" || target.access !== "PAID" || target.priceCents <= 0) {
     throw notFound("This content is not for sale");
   }
 
-  const currency = await contentRepository.findActiveCurrency(
-    target.currencyCode,
-  );
+  const currency = await contentRepository.findActiveCurrency(target.currencyCode);
 
   if (!currency) {
     throw badRequest("Currency is no longer enabled for this content");
@@ -95,9 +83,7 @@ async function resolveProductForTarget(
     data: {
       sellerId: target.authorId,
       type: targetType,
-      ...(targetType === "ARTICLE"
-        ? { articleId: targetId }
-        : { bookId: targetId }),
+      ...(targetType === "ARTICLE" ? { articleId: targetId } : { bookId: targetId }),
       slug: target.slug,
       title: target.title,
       description,

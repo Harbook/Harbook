@@ -52,7 +52,8 @@ export const huggingFaceImageProvider = {
   async generate(request: ImageRequest): Promise<ImageResult> {
     assertConfigured();
 
-    if (!request.prompt.trim()) throw badRequest("A cover prompt is required.", { field: "prompt" });
+    if (!request.prompt.trim())
+      throw badRequest("A cover prompt is required.", { field: "prompt" });
 
     const seed = request.seed ?? Math.floor(Math.random() * 2_147_483_647);
     const width = snapTo64(request.width ?? 1024, 512, 1536);
@@ -110,9 +111,10 @@ export const huggingFaceImageProvider = {
           };
         }
 
-        const payload = (await response.json().catch(() => null)) as
-          | { error?: string; estimated_time?: number }
-          | null;
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string;
+          estimated_time?: number;
+        } | null;
 
         if (response.status === 503 && attempt < MAX_RETRIES) {
           const waitSeconds = Math.min(Math.max(payload?.estimated_time ?? 12, 4), 25);
@@ -122,7 +124,9 @@ export const huggingFaceImageProvider = {
         }
 
         if (response.status === 400 || response.status === 422) {
-          throw badRequest(`The image model rejected the prompt: ${payload?.error ?? "invalid parameters"}`);
+          throw badRequest(
+            `The image model rejected the prompt: ${payload?.error ?? "invalid parameters"}`,
+          );
         }
 
         logger.warn({ status: response.status, error: payload?.error }, "Cover generation failed");
@@ -134,7 +138,9 @@ export const huggingFaceImageProvider = {
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") {
           if (attempt < MAX_RETRIES) continue;
-          throw serviceUnavailable("Cover generation timed out. Try fewer steps or a smaller size.");
+          throw serviceUnavailable(
+            "Cover generation timed out. Try fewer steps or a smaller size.",
+          );
         }
         throw error;
       } finally {
