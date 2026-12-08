@@ -25,6 +25,7 @@ import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { GatewayForm, type GatewayFormValues } from "@/components/admin/gateway-form";
 import { useToast } from "@/hooks/use-toast";
 import { ApiClientError } from "@/lib/api-client";
+import { GatewayEndpoints } from "@/components/admin/gateway-endpoints";
 
 interface GatewayRow {
   id: string;
@@ -313,6 +314,7 @@ function GatewayCredentialsDialog({ gatewayId, onClose }: { gatewayId: string; o
           <Skeleton className="h-40 w-full" />
         ) : (
           <div className="space-y-5">
+            <GatewayEndpoints gatewayKey={data.key} adapter={data.adapter} />
             <div className="space-y-3">
               {(data.capabilities?.credentialFields ?? []).map((field) => (
                 <Input

@@ -3,9 +3,9 @@ import { badRequest, notFound, serviceUnavailable } from "@/server/core/errors";
 import { createLogger } from "@/server/core/logger";
 import { decryptCredentials } from "@/server/payments/credentials.crypto";
 import { getAdapter } from "@/server/payments/gateway-registry";
+import { getPlatformSettings } from "@/server/payments/settings.service";
 import { revokeOrderEntitlements } from "@/server/content/entitlement.service";
 import { recordRefund } from "@/server/wallet/ledger.service";
-import type { StripeCredentials } from "@/server/payments/adapters/stripe.adapter";
 
 const logger = createLogger("payments:refund");
 
@@ -15,28 +15,55 @@ export interface RefundResult {
   status: "succeeded" | "pending" | "failed";
 }
 
-async function findStripeGateway() {
-  const gateway = await prisma.paymentGateway.findFirst({
-    where: { adapter: "stripe", isEnabled: true, supportsPayments: true, credentialsEncrypted: { not: null } },
+/**
+ * Resolve the gateway that should process a refund.
+ *
+ * Preference order: the platform default gateway, then any enabled gateway with
+ * stored credentials. The adapter is never hardcoded — whatever the admin
+ * configured in the dashboard is what runs.
+ */
+async function resolveRefundGateway() {
+  const settings = await getPlatformSettings();
+
+  if (settings.defaultGatewayKey) {
+    const preferred = await prisma.paymentGateway.findUnique({
+      where: { key: settings.defaultGatewayKey },
+    });
+    if (preferred?.isEnabled && preferred.credentialsEncrypted) {
+      const adapter = getAdapter(preferred.adapter);
+      if (adapter) {
+        return {
+          key: preferred.key,
+          adapter,
+          credentials: decryptCredentials<Record<string, unknown>>(preferred.credentialsEncrypted),
+        };
+      }
+    }
+  }
+
+  const candidates = await prisma.paymentGateway.findMany({
+    where: { isEnabled: true, supportsPayments: true, credentialsEncrypted: { not: null } },
     orderBy: { sortOrder: "asc" },
   });
-  if (!gateway?.credentialsEncrypted) return null;
-  const adapter = getAdapter("stripe");
-  if (!adapter) return null;
-  return {
-    adapter,
-    credentials: decryptCredentials<StripeCredentials>(gateway.credentialsEncrypted),
-  };
+
+  for (const gateway of candidates) {
+    const adapter = getAdapter(gateway.adapter);
+    if (!adapter || !gateway.credentialsEncrypted) continue;
+    return {
+      key: gateway.key,
+      adapter,
+      credentials: decryptCredentials<Record<string, unknown>>(gateway.credentialsEncrypted),
+    };
+  }
+
+  return null;
 }
 
 /**
  * Process a refund through the configured payment gateway.
  * Revokes entitlements when fully refunded and records a ledger entry.
  */
-export async function processRefund(
-  orderId: string,
-  amountCents?: number,
-): Promise<RefundResult> {
+export async function processRefund(orderId: string, amountCents?: number): Promise<RefundResult> {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
     include: { product: true },
@@ -44,7 +71,7 @@ export async function processRefund(
   if (!order) throw notFound("Order not found");
   if (order.status !== "PAID") throw badRequest(`Cannot refund order in status ${order.status}`);
   if (!order.stripePaymentIntentId) {
-    throw badRequest("No payment intent associated with this order.");
+    throw badRequest("No provider reference is stored for this order.");
   }
 
   const refundable = order.amountCents - order.refundAmountCents;
@@ -53,35 +80,43 @@ export async function processRefund(
     throw badRequest("Invalid refund amount.", { field: "amountCents" });
   }
 
-  const stripe = await findStripeGateway();
-  if (!stripe) throw serviceUnavailable("No payment gateway available to process this refund.");
+  const gateway = await resolveRefundGateway();
+  if (!gateway) {
+    throw serviceUnavailable("No payment gateway is available to process this refund.");
+  }
 
-  const result = await stripe.adapter.refund(stripe.credentials, {
+  const result = await gateway.adapter.refund(gateway.credentials, {
     providerReference: order.stripePaymentIntentId,
     amountCents: amount,
     reason: "requested_by_customer",
   });
 
-  const fullyRefunded = order.refundAmountCents + result.amountCents >= order.amountCents;
+  const settled = result.status === "failed" ? 0 : result.amountCents;
+  const fullyRefunded = settled > 0 && order.refundAmountCents + settled >= order.amountCents;
 
-  await prisma.order.update({
-    where: { id: orderId },
-    data: {
-      refundAmountCents: order.refundAmountCents + result.amountCents,
-      refundedAt: new Date(),
-      ...(fullyRefunded ? { status: "REFUNDED" } : {}),
-    },
-  });
+  if (settled > 0) {
+    await prisma.order.update({
+      where: { id: orderId },
+      data: {
+        refundAmountCents: order.refundAmountCents + settled,
+        refundedAt: new Date(),
+        ...(fullyRefunded ? { status: "REFUNDED" } : {}),
+      },
+    });
 
-  if (fullyRefunded) {
-    await revokeOrderEntitlements(orderId);
+    if (fullyRefunded) {
+      await revokeOrderEntitlements(orderId);
+    }
+
+    await recordRefund(orderId, order.sellerId, settled).catch((error) =>
+      logger.warn({ err: error, orderId }, "Failed to record refund in ledger"),
+    );
   }
 
-  // Record the refund in the seller's wallet ledger so their balance adjusts.
-  await recordRefund(orderId, order.sellerId, amount).catch((error) =>
-    logger.warn({ err: error, orderId }, "Failed to record refund in ledger"),
+  logger.info(
+    { orderId, gateway: gateway.key, refundId: result.refundId, amountCents: settled, fullyRefunded },
+    "Refund processed",
   );
 
-  logger.info({ orderId, refundId: result.refundId, amountCents: result.amountCents, fullyRefunded }, "Refund processed");
-  return result;
+  return { refundId: result.refundId, amountCents: settled, status: result.status };
 }

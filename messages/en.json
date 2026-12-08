@@ -473,6 +473,13 @@
     "noPrices": "No prices yet — readers cannot subscribe to this plan.",
     "currency": "Currency",
     "priceHint": "Amounts are entered in the main unit (e.g. 9.99) and stored in minor units.",
+    "webhookUrl": "Webhook URL",
+    "webhookUrlHint": "Paste this URL into the provider dashboard. It is generated from the gateway key.",
+    "subscribeToEvents": "Subscribe to these events",
+    "webhookMappingHint": "Map the provider payload fields to orderId / subscriptionId / status / amount in the credentials below.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Could not copy to clipboard",
     "last7Days": {
       "title": "Last 7 days",
       "grossRevenue": "Gross revenue",
