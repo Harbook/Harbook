@@ -49,7 +49,7 @@ interface ReportTarget {
 export default function AdminReportDetailPage() {
   const { id } = useParams<{ id: string }>();
   const t = useTranslations("admin");
-  const tCommon = useTranslations("common");
+//   const tCommon = useTranslations("common");
   const tErrors = useTranslations("errors");
   const locale = useLocale();
   const toast = useToast();

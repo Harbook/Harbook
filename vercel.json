@@ -13,6 +13,10 @@
     {
       "path": "/api/v1/cron/sweep",
       "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/v1/cron?task=all",
+      "schedule": "0 3 * * *"
     }
   ],
   "headers": [

@@ -18,6 +18,16 @@ export interface CheckoutRequest {
   cancelUrl: string;
   /** Gateway-specific config (publishable key, account id, etc.) */
   publicConfig: Record<string, unknown>;
+  /**
+   * "payment" charges once; "subscription" asks the provider to bill on a
+   * recurring schedule. Adapters without native recurring support fall back to
+   * a single charge and the platform renewal job handles the period end.
+   */
+  mode?: "payment" | "subscription";
+  /** Required when mode is "subscription". */
+  interval?: "MONTH" | "YEAR";
+  /** Free trial length in days; only used when mode is "subscription". */
+  trialPeriodDays?: number;
 }
 
 export interface CheckoutResponse {
@@ -43,6 +53,12 @@ export interface WebhookContext {
   rawBody: string;
   signature: string | null;
   headers: Record<string, string | null>;
+  /**
+   * Set only for server-side replays initiated by a finance admin. Adapters
+   * skip signature verification because the payload was already verified when
+   * it was first received and stored.
+   */
+  trusted?: boolean;
 }
 
 export interface WebhookResult {
@@ -52,8 +68,24 @@ export interface WebhookResult {
   type: string;
   /** Our normalized action, if the event maps to one. */
   action?: {
-    kind: "payment_succeeded" | "payment_failed" | "refunded" | "subscription_active" | "unknown";
+    kind:
+      | "payment_succeeded"
+      | "payment_failed"
+      | "refunded"
+      | "subscription_active"
+      | "subscription_canceled"
+      | "unknown";
+    /** One-time purchase order. */
     orderId?: string;
+    /** Our internal Subscription id, when the provider echoes our metadata. */
+    subscriptionId?: string;
+    /** Provider subscription id, used to resolve renewals. */
+    providerSubscriptionId?: string;
+    /** Payment intent / invoice id — the idempotency key for activation. */
+    providerReference?: string;
+    /** End of the paid period, when the provider reports it. */
+    periodEnd?: string;
+    cancelAtPeriodEnd?: boolean;
     amountCents?: number;
     currencyCode?: string;
     refundAmountCents?: number;
@@ -89,19 +121,16 @@ export interface PaymentGatewayAdapter<Credentials = unknown> {
   /** Human name shown in the admin UI. */
   name: string;
   capabilities: AdapterCapabilities;
-
   /** Build a checkout URL/session from decrypted credentials. */
   createCheckout(credentials: Credentials, request: CheckoutRequest): Promise<CheckoutResponse>;
-
   /** Refund a previous payment. */
   refund(credentials: Credentials, request: RefundRequest): Promise<RefundResponse>;
-
   /**
    * Verify + decode an incoming webhook. Implementations MUST verify the
-   * signature (when provided) and throw AppError("BAD_REQUEST") on failure.
+   * signature (when provided) and throw AppError("BAD_REQUEST") on failure,
+   * unless ctx.trusted marks an admin-initiated replay.
    */
   handleWebhook(credentials: Credentials, ctx: WebhookContext): Promise<WebhookResult>;
-
   /** Optional: sanity-check credentials before the admin saves them. */
   validateCredentials?(credentials: Credentials): Promise<void> | void;
 }

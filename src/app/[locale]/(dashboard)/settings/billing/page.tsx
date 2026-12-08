@@ -1,12 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ChevronLeft } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api-client";
-// import { Card, CardContent, Skeleton } from "@/components/ui";
 import { ErrorState } from "@/components/shared/error-state";
 import { CurrentPlanCard } from "@/components/subscriptions/current-plan-card";
 import type { CurrentSubscriptionView } from "@/server/subscriptions/subscription.service";
@@ -17,14 +15,12 @@ export default function BillingSettingsPage() {
   const t = useTranslations("settings");
   const tPricing = useTranslations("pricing");
 
-  const [showPlans, setShowPlans] = useState(false);
-
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["subscriptions", "current"],
     queryFn: () =>
-      api.get<{ subscription: CurrentSubscriptionView | null }>("/subscriptions/current").then(
-        (d) => d.subscription,
-      ),
+      api
+        .get<{ subscription: CurrentSubscriptionView | null }>("/subscriptions/current")
+        .then((response) => response.subscription),
   });
 
   return (
@@ -50,13 +46,13 @@ export default function BillingSettingsPage() {
       ) : isError ? (
         <ErrorState onRetry={() => void refetch()} />
       ) : data ? (
-        <CurrentPlanCard subscription={data} onUpgrade={() => setShowPlans(true)} />
+        // No onUpgrade handler: the card links to /pricing itself, so the
+        // "change plan" action always leads somewhere real.
+        <CurrentPlanCard subscription={data} />
       ) : (
         <Card>
           <CardContent className="space-y-4 p-6 text-center">
-            <p className="text-sm text-muted-foreground">
-              {t("noActiveSubscription")}
-            </p>
+            <p className="text-sm text-muted-foreground">{t("noActiveSubscription")}</p>
             <Link
               href="/pricing"
               className="inline-flex h-10 items-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground"

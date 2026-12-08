@@ -1,3 +1,4 @@
+import { MAX_PAGE_SIZE } from "@/config/constants";
 import type { ApiResponse, PaginatedMeta, Paginated } from "@/types/api.types";
 
 /**
@@ -5,6 +6,7 @@ import type { ApiResponse, PaginatedMeta, Paginated } from "@/types/api.types";
  * - Unwraps the standard { success, data, meta } envelope.
  * - On 401: single-flight refresh via /auth/refresh, then retries once.
  * - Always sends JSON (CSRF guard requires it); FormData for uploads.
+ * - Clamps pagination params to the server contract.
  * - Notifies listeners when the session is definitively unauthenticated.
  */
 
@@ -99,11 +101,39 @@ async function refreshSession(): Promise<boolean> {
   return refreshPromise;
 }
 
+/**
+ * The API validates pagination with `1 <= pageSize <= MAX_PAGE_SIZE` and rejects
+ * anything else with a 422 for the whole request. Clamp here so one oversized
+ * caller cannot blank an entire screen, and surface the mistake in development
+ * instead of hiding it.
+ */
+function clampPagination(query: QueryParams): QueryParams {
+  const next: QueryParams = { ...query };
+
+  const clamp = (key: "page" | "pageSize", min: number, max: number) => {
+    const raw = next[key];
+    if (raw === undefined || raw === null || raw === "" || Array.isArray(raw)) return;
+    const value = Number(raw);
+    if (!Number.isFinite(value)) return;
+
+    const clamped = Math.min(Math.max(min, Math.trunc(value)), max);
+    if (clamped !== value && process.env.NODE_ENV !== "production") {
+      console.warn(`[api] ${key}=${value} is outside the API contract; using ${clamped}.`);
+    }
+    next[key] = clamped;
+  };
+
+  clamp("page", 1, Number.MAX_SAFE_INTEGER);
+  clamp("pageSize", 1, MAX_PAGE_SIZE);
+
+  return next;
+}
+
 function buildUrl(path: string, query?: QueryParams): string {
   const url = `${BASE}${path.startsWith("/") ? path : `/${path}`}`;
   if (!query) return url;
   const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(query)) {
+  for (const [key, value] of Object.entries(clampPagination(query))) {
     if (value === undefined || value === null || value === "") continue;
     if (Array.isArray(value)) {
       for (const item of value) params.append(key, String(item));
@@ -250,5 +280,36 @@ export const api = {
         totalPages: 1,
       }) as PaginatedMeta,
     };
+  },
+
+  /**
+   * Fetch every page of a paginated endpoint.
+   *
+   * Only for bounded, owner-scoped collections where the UI needs the complete
+   * set to operate safely — for example the chapters of one book, which must all
+   * be present before sending a reorder payload. `maxItems` is a hard stop so a
+   * misbehaving endpoint can never spin forever.
+   */
+  async getAll<T>(
+    path: string,
+    options: Omit<RequestOptions, "method" | "body"> & { maxItems?: number } = {},
+  ): Promise<T[]> {
+    const { maxItems = 1000, query, ...rest } = options;
+    const collected: T[] = [];
+    let page = 1;
+
+    while (collected.length < maxItems) {
+      const result = await api.getPage<T>(path, {
+        ...rest,
+        query: { ...query, page, pageSize: MAX_PAGE_SIZE },
+      });
+
+      collected.push(...result.items);
+      if (result.items.length === 0) break;
+      if (page >= (result.meta.totalPages || 1)) break;
+      page += 1;
+    }
+
+    return collected.slice(0, maxItems);
   },
 };

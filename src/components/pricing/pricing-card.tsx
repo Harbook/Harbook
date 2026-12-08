@@ -1,11 +1,12 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { Badge, Button, Card, CardContent } from "@/components/ui";
+import { PLAN_FEATURE_CATALOG } from "@/config/features";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
-// import { PLAN_FEATURE_CATALOG } from "@/config/features";
 
 export interface PricingPlan {
   id: string;
@@ -24,6 +25,7 @@ export interface PricingPlan {
     currencyCode: string;
     interval: "MONTH" | "YEAR";
     amountCents: number;
+    isActive?: boolean;
   }>;
 }
 
@@ -32,32 +34,56 @@ export interface PricingCardProps {
   currencyCode: string;
   interval: "MONTH" | "YEAR";
   isCurrent?: boolean;
+  /** Guests get a login link instead of a dead disabled button. */
+  authed?: boolean;
+  loginHref?: string;
   onSelect(planId: string): void;
   loading?: boolean;
   disabled?: boolean;
 }
+
+/**
+ * Feature keys use dots ("ai.suggest") while translation keys are camelCase
+ * ("planFeatures.aiSuggest"). next-intl treats dots as nesting separators, so
+ * the catalog must map key -> labelKey before translating.
+ */
+const FEATURE_LABELS = new Map<string, (typeof PLAN_FEATURE_CATALOG)[number]["labelKey"]>(
+  PLAN_FEATURE_CATALOG.map((feature) => [feature.key, feature.labelKey]),
+);
 
 export function PricingCard({
   plan,
   currencyCode,
   interval,
   isCurrent = false,
+  authed = true,
+  loginHref = "/login?next=/pricing",
   onSelect,
   loading = false,
   disabled = false,
 }: PricingCardProps) {
   const t = useTranslations("pricing");
-  const tFeatures = useTranslations("planFeatures");
+  const tCommon = useTranslations("common");
+  const tRoot = useTranslations();
   const tLimits = useTranslations("planLimits");
   const locale = useLocale();
 
   const price = plan.prices.find(
-    (p) => p.currencyCode === currencyCode && p.interval === interval,
+    (item) =>
+      item.currencyCode === currencyCode &&
+      item.interval === interval &&
+      item.isActive !== false,
   );
 
   const yearlySaving = (() => {
-    const monthly = plan.prices.find((p) => p.currencyCode === currencyCode && p.interval === "MONTH");
-    const yearly = plan.prices.find((p) => p.currencyCode === currencyCode && p.interval === "YEAR");
+    const monthly = plan.prices.find(
+      (item) =>
+        item.currencyCode === currencyCode && item.interval === "MONTH" && item.isActive !== false,
+    );
+    const yearly = plan.prices.find(
+      (item) =>
+        item.currencyCode === currencyCode && item.interval === "YEAR" && item.isActive !== false,
+    );
     if (!monthly || !yearly || monthly.amountCents === 0) return null;
     const monthlyPerYear = monthly.amountCents * 12;
     const saving = monthlyPerYear - yearly.amountCents;
@@ -81,7 +107,8 @@ export function PricingCard({
         </span>
       )}
       {isCurrent && (
-        <span className="absolute -top-3 end-6 rounded-full bg-[hsl(var(--teal))] px-3 py-1 text-[11px] font-bold text-[hsl(var(--teal)/var(--tw-text-opacity,1))] text-white">
+        <span className="absolute -top-3 end-6 inline-flex items-center gap-1 rounded-full bg-[hsl(var(--teal))] px-3 py-1 text-[11px] font-bold text-white">
+          <Check className="h-3 w-3" aria-hidden="true" />
           {t("currentPlan")}
         </span>
       )}
@@ -107,14 +134,14 @@ export function PricingCard({
           ) : (
             <div className="text-2xl font-semibold text-muted-foreground">—</div>
           )}
-          {interval === "YEAR" && yearlySaving && (
+          {interval === "YEAR" && yearlySaving !== null && (
             <p className="mt-1 text-xs font-medium teal-text">
-              Save {yearlySaving}% vs monthly
+              {t("yearlySaving", { percent: yearlySaving })}
             </p>
           )}
           {plan.trialDays > 0 && (
             <p className="mt-1 text-xs text-muted-foreground">
-              {plan.trialDays}-day free trial
+              {t("freeTrialDays", { count: plan.trialDays })}
             </p>
           )}
         </div>
@@ -130,22 +157,28 @@ export function PricingCard({
           <li className="flex items-start gap-2">
             <Check className="mt-0.5 h-4 w-4 shrink-0 teal-text" aria-hidden="true" />
             <span>
-              {tLimits("maxBooks")}: <span className="font-semibold tabular-nums">{plan.maxBooks}</span>
+              {tLimits("maxBooks")}:{" "}
+              <span className="font-semibold tabular-nums">{plan.maxBooks}</span>
             </span>
           </li>
           <li className="flex items-start gap-2">
             <Check className="mt-0.5 h-4 w-4 shrink-0 teal-text" aria-hidden="true" />
             <span>
               {tLimits("platformFeeBps")}:{" "}
-              <span className="font-semibold tabular-nums">{(plan.platformFeeBps / 100).toFixed(2)}%</span>
+              <span className="font-semibold tabular-nums">
+                {(plan.platformFeeBps / 100).toFixed(2)}%
+              </span>
             </span>
           </li>
-          {plan.features.map((f) => (
-            <li key={f} className="flex items-start gap-2">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 ink-text" aria-hidden="true" />
-              <span>{tFeatures(f as never)}</span>
-            </li>
-          ))}
+          {plan.features.map((feature) => {
+            const labelKey = FEATURE_LABELS.get(feature);
+            return (
+              <li key={feature} className="flex items-start gap-2">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 ink-text" aria-hidden="true" />
+                <span>{labelKey ? tRoot(labelKey) : feature}</span>
+              </li>
+            );
+          })}
         </ul>
 
         <div className="mt-auto">
@@ -153,7 +186,11 @@ export function PricingCard({
             <Badge variant="success" className="w-full justify-center py-2">
               {t("currentPlan")}
             </Badge>
-          ) : price ? (
+          ) : !price ? (
+            <Button className="w-full" variant="outline" disabled>
+              {tCommon("comingSoon")}
+            </Button>
+          ) : authed ? (
             <Button
               className="w-full"
               variant={featured ? "default" : "outline"}
@@ -164,8 +201,13 @@ export function PricingCard({
               {t("subscribe")}
             </Button>
           ) : (
-            <Button className="w-full" variant="outline" disabled>
-              {t("comingSoon") ?? "Coming soon"}
+            // Guests navigate to login directly: no request, no 401 round trip
+            // and no global unauthenticated event.
+            <Button className="w-full" variant={featured ? "default" : "outline"} asChild>
+              <Link href={loginHref}>
+                {t("loginToSubscribe")}
+                <ArrowRight className="ms-1.5 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+              </Link>
             </Button>
           )}
         </div>

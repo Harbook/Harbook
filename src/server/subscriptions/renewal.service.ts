@@ -3,45 +3,80 @@ import { createLogger } from "@/server/core/logger";
 
 const logger = createLogger("renewal-service");
 
+const GRACE_MS = 3 * 86_400_000; // 3 days before an unpaid period is flagged
+const ABANDON_MS = 24 * 3_600_000; // an unopened checkout is dropped after a day
+
 /**
- * Cron job: cancels subscriptions whose current period has ended with
- * cancelAtPeriodEnd=true, and marks past-due active subscriptions as UNPAID
- * if they miss their renewal window (for manual/non-Stripe renewals).
+ * Scheduled maintenance for subscription lifecycles.
  *
- * Stripe-managed subscriptions are renewed by Stripe itself via webhooks;
- * this job covers manual gateways and the cancel-at-period-end flow.
+ * Providers with native recurring billing (Stripe) renew themselves through
+ * webhooks; this job covers everything around that:
+ *   1. finalise cancel-at-period-end once the paid period is over,
+ *   2. flag paid-up subscriptions whose renewal invoice never arrived,
+ *   3. expire trials that were never converted,
+ *   4. clean up checkouts the reader abandoned before paying.
+ *
+ * Every branch is idempotent, so running it twice changes nothing.
  */
 export async function processSubscriptionRenewals(): Promise<{
   canceled: number;
-  markedUnpaid: number;
+  markedPastDue: number;
+  trialsExpired: number;
+  abandoned: number;
 }> {
   const now = new Date();
 
-  // 1. Cancel subscriptions at period end.
   const canceled = await prisma.subscription.updateMany({
     where: {
-      status: { in: ["ACTIVE", "TRIALING"] },
+      status: { in: ["ACTIVE", "TRIALING", "PAST_DUE"] },
       cancelAtPeriodEnd: true,
       currentPeriodEnd: { lt: now },
     },
     data: { status: "CANCELED", canceledAt: now },
   });
 
-  // 2. Mark overdue active subscriptions UNPAID.
-  const graceMs = 3 * 86_400_000; // 3 days grace
-  const markedUnpaid = await prisma.subscription.updateMany({
+  const markedPastDue = await prisma.subscription.updateMany({
     where: {
       status: "ACTIVE",
       cancelAtPeriodEnd: false,
-      currentPeriodEnd: { lt: new Date(now.getTime() - graceMs) },
+      currentPeriodEnd: { lt: new Date(now.getTime() - GRACE_MS) },
     },
     data: { status: "PAST_DUE" },
   });
 
+  const trialsExpired = await prisma.subscription.updateMany({
+    where: {
+      status: "TRIALING",
+      cancelAtPeriodEnd: false,
+      trialEndsAt: { lt: new Date(now.getTime() - GRACE_MS) },
+      currentPeriodEnd: { lt: now },
+    },
+    data: { status: "PAST_DUE" },
+  });
+
+  // Never grant access for a checkout the reader never completed.
+  const abandoned = await prisma.subscription.updateMany({
+    where: {
+      status: "INCOMPLETE",
+      createdAt: { lt: new Date(now.getTime() - ABANDON_MS) },
+    },
+    data: { status: "CANCELED", canceledAt: now },
+  });
+
   logger.info(
-    { canceled: canceled.count, markedUnpaid: markedUnpaid.count },
+    {
+      canceled: canceled.count,
+      markedPastDue: markedPastDue.count,
+      trialsExpired: trialsExpired.count,
+      abandoned: abandoned.count,
+    },
     "Subscription renewals processed",
   );
 
-  return { canceled: canceled.count, markedUnpaid: markedUnpaid.count };
+  return {
+    canceled: canceled.count,
+    markedPastDue: markedPastDue.count,
+    trialsExpired: trialsExpired.count,
+    abandoned: abandoned.count,
+  };
 }

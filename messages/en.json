@@ -83,7 +83,8 @@
     "inactive": "Inactive",
     "suspended": "Suspended",
     "banned": "Banned",
-    "remove": "Remove"
+    "remove": "Remove",
+    "login": "Log in"
   },
   "nav": {
     "home": "Home",
@@ -435,8 +436,16 @@
     "noSubscriptionYet": "No active subscription",
     "comingSoon": "Coming soon",
     "loginToSubscribe": "Log in to subscribe",
-    "alreadyHaveAccount": "Already have an account?"
-
+    "alreadyHaveAccount": "Already have an account?",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "yearlySaving": "Save {percent}% vs monthly",
+    "trialEndsOn": "Trial ends on {date}",
+    "accessUntil": "Access continues until {date}.",
+    "cancelImmediately": "Cancel now",
+    "cancelSubscriptionTitle": "Cancel subscription?",
+    "cancelImmediateBody": "This cancels your subscription immediately and removes access.",
+    "subscriptionCanceled": "Subscription canceled"
   },
   "admin": {
     "dashboard": "Dashboard",
@@ -459,6 +468,11 @@
     "counterNoticeHint": "Paste the counter-notice text received from the uploader.",
     "caseResolved": "Case resolved.",
     "resolutionPlaceholder": "Optional note for the reporter…",
+    "trialDays": "Trial days",
+    "managePrices": "Prices",
+    "noPrices": "No prices yet — readers cannot subscribe to this plan.",
+    "currency": "Currency",
+    "priceHint": "Amounts are entered in the main unit (e.g. 9.99) and stored in minor units.",
     "last7Days": {
       "title": "Last 7 days",
       "grossRevenue": "Gross revenue",
@@ -1011,7 +1025,11 @@
         "freePreview": "Free preview",
         "editInBook": "Edit in book",
         "previous": "Previous chapter",
-        "next": "Next chapter"
+        "next": "Next chapter",
+        "contentTitle": "Chapter content",
+        "locked": "This chapter is locked for your account.",
+        "manageChapters": "Manage chapters",
+        "viewBook": "View book"
       }
     },
     "publication": {

@@ -316,23 +316,26 @@ export async function addPlanPrice(
 }
 
 export async function deletePlanPrice(priceId: string): Promise<void> {
-  // NOTE: PlanPrice does NOT expose a `subscriptions` relation in the Prisma
-  // client types (error TS2353). If your schema defines it, regenerate the client.
-  // As a safe fallback, check orders/subscriptions that reference this price via
-  // the plan instead, or remove the guard entirely if not needed.
   const price = await prisma.planPrice.findUnique({
     where: { id: priceId },
-    select: { id: true, planId: true },
+    select: { id: true, planId: true, currencyCode: true, interval: true },
   });
   if (!price) throw notFound("Plan price not found");
 
-  // Fallback check: active subscriptions on the parent plan
+  // Only subscriptions actually billed on this currency/interval block the
+  // delete; an unused EUR price must stay removable while USD is in use.
   const activeSubs = await prisma.subscription.count({
-    where: { planId: price.planId, status: { in: ["ACTIVE", "TRIALING"] } },
+    where: {
+      planId: price.planId,
+      status: { in: ["ACTIVE", "TRIALING"] },
+      currencyCode: price.currencyCode,
+      interval: price.interval,
+    },
   });
   if (activeSubs > 0) {
     throw badRequest("Cannot delete a price with active subscriptions.");
   }
 
   await prisma.planPrice.delete({ where: { id: priceId } });
+  logger.info({ priceId, planId: price.planId }, "Plan price deleted");
 }

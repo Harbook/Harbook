@@ -83,7 +83,8 @@
     "inactive": "غير نشط",
     "suspended": "موقوف",
     "banned": "محظور",
-    "remove": "إزالة"
+    "remove": "إزالة",
+    "login": "تسجيل الدخول"
   },
   "nav": {
     "home": "الرئيسية",
@@ -435,8 +436,16 @@
     "noSubscriptionYet": "لا يوجد اشتراك نشط",
     "comingSoon": "قريباً",
     "loginToSubscribe": "سجّل الدخول للاشتراك",
-    "alreadyHaveAccount": "لديك حساب بالفعل؟"
-
+    "alreadyHaveAccount": "لديك حساب بالفعل؟",
+    "monthly": "شهري",
+    "yearly": "سنوي",
+    "yearlySaving": "وفّر {percent}% مقارنة بالشهري",
+    "trialEndsOn": "تنتهي التجربة في {date}",
+    "accessUntil": "يستمر الوصول حتى {date}.",
+    "cancelImmediately": "إلغاء فوري",
+    "cancelSubscriptionTitle": "إلغاء الاشتراك؟",
+    "cancelImmediateBody": "سيُلغى اشتراكك فورًا ويزول الوصول للمحتوى.",
+    "subscriptionCanceled": "تم إلغاء الاشتراك"
   },
   "admin": {
     "dashboard": "لوحة التحكم",
@@ -466,6 +475,11 @@
     "counterNoticeHint": "الصق نص الإشعار المضاد المستلم من الرافع.",
     "caseResolved": "تم حل القضية.",
     "resolutionPlaceholder": "ملاحظة اختيارية للمبلّغ…",
+    "trialDays": "أيام التجربة",
+    "managePrices": "الأسعار",
+    "noPrices": "لا توجد أسعار بعد — لن يستطيع القراء الاشتراك في هذه الخطة.",
+    "currency": "العملة",
+    "priceHint": "أدخل المبلغ بالوحدة الرئيسية (مثل 9.99) وسيُخزَّن بأصغر وحدة.",
     "last7Days": {
       "title": "آخر 7 أيام",
       "grossRevenue": "إجمالي الإيرادات",
@@ -1009,7 +1023,11 @@
         "freePreview": "معاينة مجانية",
         "editInBook": "تعديل في الكتاب",
         "previous": "الفصل السابق",
-        "next": "الفصل التالي"
+        "next": "الفصل التالي",
+        "contentTitle": "محتوى الفصل",
+        "locked": "هذا الفصل مقفل بالنسبة لحسابك.",
+        "manageChapters": "إدارة الفصول",
+        "viewBook": "عرض الكتاب"
       }
     },
     "publication": {

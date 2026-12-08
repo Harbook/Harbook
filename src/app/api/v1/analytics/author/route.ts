@@ -64,6 +64,7 @@ export const GET = withApi(
       revenueTimeSeries,
       viewsTimeSeries,
       topContent,
+      revenueSummary,
     });
   },
   { auth: true },

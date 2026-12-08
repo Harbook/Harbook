@@ -6,20 +6,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp, GripVertical, Layers, Plus, Trash2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
-// import {
-//   Badge,
-//   Button,
-//   Card,
-//   CardContent,
-//   Dialog,
-//   DialogContent,
-//   DialogFooter,
-//   DialogHeader,
-//   DialogTitle,
-//   Input,
-//   Switch,
-// } from "@/components/ui";
-// import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -77,17 +63,22 @@ export default function ChaptersPage() {
     queryFn: () => api.getPage<BookRow>("/books", { query: { mine: true, pageSize: 50 } }),
   });
 
-  const activeBookId = bookId ?? books.data?.items[0]?.id ?? null;
+  const bookItems = books.data?.items ?? [];
+  const activeBookId = bookId ?? bookItems[0]?.id ?? null;
 
+  /**
+   * Reordering submits the full chapter id list, so the complete set must be
+   * loaded. The API caps pageSize at MAX_PAGE_SIZE, therefore walk every page
+   * instead of asking for an oversized page (which returns 422).
+   */
   const chapters = useQuery({
     queryKey: ["chapters", activeBookId],
-    queryFn: () =>
-      api.getPage<ChapterRow>("/chapters", { query: { bookId: activeBookId!, pageSize: 200 } }),
+    queryFn: () => api.getAll<ChapterRow>("/chapters", { query: { bookId: activeBookId! } }),
     enabled: Boolean(activeBookId),
   });
 
   const ordered = useMemo(
-    () => [...(chapters.data?.items ?? [])].sort((a, b) => a.orderIndex - b.orderIndex),
+    () => [...(chapters.data ?? [])].sort((a, b) => a.orderIndex - b.orderIndex),
     [chapters.data],
   );
 
@@ -149,14 +140,15 @@ export default function ChaptersPage() {
     if (target < 0 || target >= ordered.length) return;
     const ids = ordered.map((chapter) => chapter.id);
     const [moved] = ids.splice(index, 1);
-    ids.splice(target, 0, moved!);
+    if (!moved) return;
+    ids.splice(target, 0, moved);
     reorder.mutate(ids);
   };
 
   if (books.isLoading) return <LoadingState />;
   if (books.isError) return <ErrorState onRetry={() => void books.refetch()} />;
 
-  if ((books.data?.items.length ?? 0) === 0) {
+  if (bookItems.length === 0) {
     return (
       <div className="space-y-6">
         <PageHeader title={t("title")} description={t("subtitle")} />
@@ -174,7 +166,7 @@ export default function ChaptersPage() {
     );
   }
 
-  const activeBook = books.data!.items.find((book) => book.id === activeBookId);
+  const activeBook = bookItems.find((book) => book.id === activeBookId);
 
   return (
     <div className="space-y-6">
@@ -195,7 +187,7 @@ export default function ChaptersPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {books.data!.items.map((book) => (
+            {bookItems.map((book) => (
               <SelectItem key={book.id} value={book.id}>
                 {book.title}
               </SelectItem>
@@ -206,14 +198,19 @@ export default function ChaptersPage() {
         {activeBook && (
           <Card>
             <CardContent className="flex flex-wrap items-center gap-3 p-4 text-xs">
-              <Badge variant={activeBook.status === "PUBLISHED" ? "success" : "secondary"}>{activeBook.status}</Badge>
+              <Badge variant={activeBook.status === "PUBLISHED" ? "success" : "secondary"}>
+                {activeBook.status}
+              </Badge>
               <span className="tabular-nums text-muted-foreground">
                 {ordered.length} {t("chaptersCount")}
               </span>
               <span className="tabular-nums text-muted-foreground">
-                {activeBook.wordCount.toLocaleString(locale)} {t("wordsTotal")}
+                {(activeBook.wordCount ?? 0).toLocaleString(locale)} {t("wordsTotal")}
               </span>
-              <Link href={`/books/${activeBook.slug}`} className="ms-auto font-medium text-primary hover:underline">
+              <Link
+                href={`/books/${activeBook.slug}`}
+                className="ms-auto font-medium text-primary hover:underline"
+              >
                 {tCommon("preview")}
               </Link>
             </CardContent>
@@ -244,13 +241,21 @@ export default function ChaptersPage() {
                   </span>
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{chapter.title}</p>
+                    <Link
+                      href={`/dashboard/chapters/${chapter.id}`}
+                      className="block truncate font-medium hover:text-primary"
+                    >
+                      {chapter.title}
+                    </Link>
                     <p className="text-[11px] text-muted-foreground tabular-nums">
-                      {chapter.wordCount.toLocaleString(locale)} · {formatRelativeTime(chapter.updatedAt, locale)}
+                      {(chapter.wordCount ?? 0).toLocaleString(locale)} ·{" "}
+                      {formatRelativeTime(chapter.updatedAt, locale)}
                     </p>
                   </div>
 
-                  <Badge variant={chapter.status === "PUBLISHED" ? "success" : "secondary"}>{chapter.status}</Badge>
+                  <Badge variant={chapter.status === "PUBLISHED" ? "success" : "secondary"}>
+                    {chapter.status}
+                  </Badge>
 
                   <Switch
                     label={t("freePreview")}
@@ -260,18 +265,43 @@ export default function ChaptersPage() {
                   />
 
                   <div className="flex items-center gap-1">
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => move(index, -1)} disabled={index === 0 || reorder.isPending} aria-label={t("moveUp")}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      onClick={() => move(index, -1)}
+                      disabled={index === 0 || reorder.isPending}
+                      aria-label={t("moveUp")}
+                    >
                       <ArrowUp className="h-4 w-4" aria-hidden="true" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => move(index, 1)} disabled={index === ordered.length - 1 || reorder.isPending} aria-label={t("moveDown")}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      onClick={() => move(index, 1)}
+                      disabled={index === ordered.length - 1 || reorder.isPending}
+                      aria-label={t("moveDown")}
+                    >
                       <ArrowDown className="h-4 w-4" aria-hidden="true" />
                     </Button>
                     {chapter.status !== "PUBLISHED" && (
-                      <Button size="sm" variant="outline" onClick={() => publish.mutate(chapter.id)} loading={publish.isPending && publish.variables === chapter.id}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => publish.mutate(chapter.id)}
+                        loading={publish.isPending && publish.variables === chapter.id}
+                      >
                         {tCommon("publish")}
                       </Button>
                     )}
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteTarget(chapter)} aria-label={tCommon("delete")}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-destructive"
+                      onClick={() => setDeleteTarget(chapter)}
+                      aria-label={tCommon("delete")}
+                    >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </Button>
                   </div>
@@ -287,13 +317,27 @@ export default function ChaptersPage() {
           <DialogHeader>
             <DialogTitle>{t("addChapter")}</DialogTitle>
           </DialogHeader>
-          <Input label={t("chapterTitle")} value={newTitle} onChange={(event) => setNewTitle(event.target.value)} autoFocus />
-          <Switch label={t("freePreview")} description={t("freePreviewDesc")} checked={freePreview} onCheckedChange={setFreePreview} />
+          <Input
+            label={t("chapterTitle")}
+            value={newTitle}
+            onChange={(event) => setNewTitle(event.target.value)}
+            autoFocus
+          />
+          <Switch
+            label={t("freePreview")}
+            description={t("freePreviewDesc")}
+            checked={freePreview}
+            onCheckedChange={setFreePreview}
+          />
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreateOpen(false)} disabled={create.isPending}>
               {tCommon("cancel")}
             </Button>
-            <Button onClick={() => create.mutate()} loading={create.isPending} disabled={newTitle.trim().length === 0}>
+            <Button
+              onClick={() => create.mutate()}
+              loading={create.isPending}
+              disabled={newTitle.trim().length === 0}
+            >
               {tCommon("create")}
             </Button>
           </DialogFooter>

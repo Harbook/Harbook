@@ -27,6 +27,8 @@ export interface LibraryItem {
 export interface LibraryQuery extends PaginationQuery {
   q?: string;
   targetType?: "ARTICLE" | "BOOK";
+  /** Resolve a single entitlement without scanning the whole library. */
+  entitlementId?: string;
 }
 
 export async function listLibrary(
@@ -40,6 +42,7 @@ export async function listLibrary(
     revokedAt: null,
     OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
     ...(query.targetType ? { targetType: query.targetType } : {}),
+    ...(query.entitlementId ? { id: query.entitlementId } : {}),
   };
 
   const entitlements = await prisma.entitlement.findMany({
@@ -62,7 +65,8 @@ export async function listLibrary(
       access: true,
       priceCents: true,
       currencyCode: true,
-      commentCount: true,   // ← بدل _count.comments (scalar موجودة أصلاً)
+      // Denormalised scalar column; no relation count needed here.
+      commentCount: true,
       author: { select: { name: true, username: true, avatarUrl: true } },
     },
   });
@@ -156,8 +160,10 @@ export async function listLibrary(
 }
 
 export async function getLibraryItem(userId: string, entitlementId: string): Promise<LibraryItem> {
-  const items = await listLibrary(userId, { page: 1, pageSize: 1000 });
-  const item = items.items.find((i) => i.id === entitlementId);
+  // getPagination clamps pageSize to MAX_PAGE_SIZE, so scanning page 1 with an
+  // oversized pageSize silently missed entitlements beyond the first page.
+  const result = await listLibrary(userId, { page: 1, pageSize: 1, entitlementId });
+  const item = result.items[0];
   if (!item) throw notFound("Library item not found");
   return item;
 }
