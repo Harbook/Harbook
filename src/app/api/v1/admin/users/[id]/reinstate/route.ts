@@ -33,5 +33,9 @@ export const POST = withApi<Params>(
     logger.info({ actor: auth!.userId, target: id }, "User reinstated");
     return ok({ reinstated: true });
   },
-  { auth: true, permissions: ["admin:moderation"], rateLimit: { limit: 20, windowSeconds: 60, name: "admin:users:reinstate" } },
+  {
+    auth: true,
+    permissions: ["admin:moderation"],
+    rateLimit: { limit: 20, windowSeconds: 60, name: "admin:users:reinstate" },
+  },
 );

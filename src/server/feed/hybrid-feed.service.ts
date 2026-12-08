@@ -92,7 +92,7 @@ export async function getHybridFeed(
     .map((item) => item.post)
     .filter((post): post is NonNullable<typeof post> => post !== null);
 
-  const dedupe = new Map<string, typeof fanoutPosts[number]>();
+  const dedupe = new Map<string, (typeof fanoutPosts)[number]>();
   for (const post of [...fanoutPosts, ...celebrityPosts]) {
     if (!dedupe.has(post.id)) dedupe.set(post.id, post);
   }
@@ -118,11 +118,12 @@ export async function getHybridFeed(
   }
 
   const recentlySeen = new Set(
-    fanoutItems.slice(0, 20).map((item) => item.post?.authorId).filter((id): id is string => Boolean(id)),
+    fanoutItems
+      .slice(0, 20)
+      .map((item) => item.post?.authorId)
+      .filter((id): id is string => Boolean(id)),
   );
-  const novelAuthors = new Set(
-    followingIds.filter((id) => !recentlySeen.has(id)),
-  );
+  const novelAuthors = new Set(followingIds.filter((id) => !recentlySeen.has(id)));
 
   const ranked = rankPosts(merged, { affinityByAuthor, novelAuthors });
 
