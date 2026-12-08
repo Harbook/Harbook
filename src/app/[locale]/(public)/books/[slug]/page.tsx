@@ -125,7 +125,8 @@ export default function BookReaderPage() {
 
   const { book: meta, chapters } = book;
   const previous = activeIndex > 0 ? chapters[activeIndex - 1] : null;
-  const next = activeIndex >= 0 && activeIndex < chapters.length - 1 ? chapters[activeIndex + 1] : null;
+  const next =
+    activeIndex >= 0 && activeIndex < chapters.length - 1 ? chapters[activeIndex + 1] : null;
 
   return (
     <div className="relative">
@@ -141,7 +142,7 @@ export default function BookReaderPage() {
               <img src={meta.coverImageUrl} alt="" className="h-full w-full object-cover" />
             ) : (
               <div className="aurora flex h-full w-full flex-col items-center justify-center gap-3 p-4 text-center">
-                <BookOpen className="h-7 w-7 ink-text" aria-hidden="true" />
+                <BookOpen className="ink-text h-7 w-7" aria-hidden="true" />
                 <span className="font-serif text-sm font-semibold leading-tight">{meta.title}</span>
               </div>
             )}
@@ -171,16 +172,25 @@ export default function BookReaderPage() {
             <h1 className="text-balance text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
               {meta.title}
             </h1>
-            {meta.subtitle && <p className="text-lg italic text-muted-foreground">{meta.subtitle}</p>}
+            {meta.subtitle && (
+              <p className="text-lg italic text-muted-foreground">{meta.subtitle}</p>
+            )}
             {meta.description && (
-              <p className="max-w-2xl text-pretty leading-8 text-muted-foreground">{meta.description}</p>
+              <p className="max-w-2xl text-pretty leading-8 text-muted-foreground">
+                {meta.description}
+              </p>
             )}
 
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t pt-5">
               <div className="flex items-center gap-3">
-                <Avatar src={meta.author.avatarUrl} name={meta.author.name ?? meta.author.username} />
+                <Avatar
+                  src={meta.author.avatarUrl}
+                  name={meta.author.name ?? meta.author.username}
+                />
                 <div>
-                  <p className="text-sm font-semibold">{meta.author.name ?? meta.author.username}</p>
+                  <p className="text-sm font-semibold">
+                    {meta.author.name ?? meta.author.username}
+                  </p>
                   <p className="text-xs text-muted-foreground">@{meta.author.username}</p>
                 </div>
               </div>
@@ -192,7 +202,7 @@ export default function BookReaderPage() {
                 <span className="tabular-nums">{t("common.words", { count: meta.wordCount })}</span>
                 <span className="tabular-nums">{formatCompact(meta.viewCount, locale)}</span>
                 {meta.ratingCount > 0 && (
-                  <span className="inline-flex items-center gap-1 tabular-nums amber-text">
+                  <span className="amber-text inline-flex items-center gap-1 tabular-nums">
                     <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                     {meta.ratingAvg.toFixed(1)}
                   </span>
@@ -222,10 +232,12 @@ export default function BookReaderPage() {
                       : "text-muted-foreground hover:bg-accent hover:text-foreground",
                   )}
                 >
-                  <span className="mt-0.5 w-5 shrink-0 text-xs tabular-nums opacity-70">{index + 1}</span>
+                  <span className="mt-0.5 w-5 shrink-0 text-xs tabular-nums opacity-70">
+                    {index + 1}
+                  </span>
                   <span className="min-w-0 flex-1">{item.title}</span>
                   {item.locked && (
-                    <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 amber-text" aria-hidden="true" />
+                    <Lock className="amber-text mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   )}
                 </button>
               </li>
@@ -247,9 +259,11 @@ export default function BookReaderPage() {
               {chapter.locked ? (
                 <div className="ink-card grain space-y-5 p-10 text-center">
                   <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[hsl(var(--amber)/0.18)]">
-                    <Lock className="h-5 w-5 amber-text" aria-hidden="true" />
+                    <Lock className="amber-text h-5 w-5" aria-hidden="true" />
                   </span>
-                  <p className="text-pretty leading-8 text-muted-foreground">{chapter.contentText}</p>
+                  <p className="text-pretty leading-8 text-muted-foreground">
+                    {chapter.contentText}
+                  </p>
                   <p className="text-sm font-semibold">
                     {chapter.accessReason === "subscription_required"
                       ? t("common.subscribersOnly")

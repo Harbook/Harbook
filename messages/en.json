@@ -288,7 +288,6 @@
     "deleteAccount": "Delete account",
     "deleteAccountDesc": "Permanently delete your account and content.",
     "noActiveSubscription": "You don't have an active subscription yet."
-
   },
   "editor": {
     "drafts": "Drafts",
@@ -377,7 +376,6 @@
     "tryAgain": "Try again",
     "backToDrafts": "Back to drafts",
     "errorDetails": "Technical details"
-
   },
   "footer": {
     "rights": "© {year} {appName}. All rights reserved.",
@@ -691,7 +689,6 @@
       "details": "Details",
       "noLogs": "No bot activity yet",
       "noLogsDesc": "Bot logs will appear here once the bot starts processing PRs."
-
     }
   },
   "wallet": {
@@ -749,7 +746,6 @@
       "refreshStatus": "Refresh status",
       "continueOnboarding": "Continue onboarding",
       "onboardFailed": "Could not start onboarding."
-
     }
   },
   "checkout": {
@@ -859,7 +855,6 @@
     "noFollowersDesc": "When people follow this author, they will appear here.",
     "noFollowing": "Not following anyone",
     "noFollowingDesc": "When this author follows others, they will appear here."
-
   },
   "comments": {
     "comments": "Comments",
@@ -1081,7 +1076,7 @@
     "sortLabel": "Sort authors",
     "sortRecent": "Newest",
     "sortFollowers": "Most followed",
-    "sortName": "Name"  
+    "sortName": "Name"
   },
   "categories": {
     "desc": "Browse every subject available on the platform.",
@@ -1092,7 +1087,6 @@
     "emptyCategory": "Nothing in this category yet",
     "emptyCategoryDesc": "Be the first to publish here.",
     "subcategories": "Subcategories"
-
   },
   "dmca": {
     "title": "Copyright claim (DMCA)",
@@ -1264,7 +1258,6 @@
     "backToList": "Back to conversations",
     "composePlaceholder": "Write a message…",
     "emptyConversation": "No messages yet. Say hello!"
-
   },
   "export": {
     "title": "Export",
@@ -1379,12 +1372,30 @@
     "ctaTitle": "Start writing today",
     "ctaBody": "Free to join. Publish your first piece in minutes.",
     "pillars": {
-      "write": { "title": "A serious editor", "body": "Distraction-free writing with autosave, version history and an AI partner you control." },
-      "publish": { "title": "Real publishing", "body": "Articles, multi-chapter books, categories and tags — with print-ready PDF, EPUB and DOCX." },
-      "earn": { "title": "Transparent money", "body": "Set your price and currency. See the commission before you publish. Withdraw on your schedule." },
-      "languages": { "title": "Every language", "body": "Full right-to-left support and native-quality Arabic typesetting, not an afterthought." },
-      "safety": { "title": "Reader trust", "body": "Moderation, abuse reports and a clear refund window protect both sides of every sale." },
-      "rights": { "title": "Your rights stay yours", "body": "You own your work. We handle DMCA claims properly and never take your copyright." }
+      "write": {
+        "title": "A serious editor",
+        "body": "Distraction-free writing with autosave, version history and an AI partner you control."
+      },
+      "publish": {
+        "title": "Real publishing",
+        "body": "Articles, multi-chapter books, categories and tags — with print-ready PDF, EPUB and DOCX."
+      },
+      "earn": {
+        "title": "Transparent money",
+        "body": "Set your price and currency. See the commission before you publish. Withdraw on your schedule."
+      },
+      "languages": {
+        "title": "Every language",
+        "body": "Full right-to-left support and native-quality Arabic typesetting, not an afterthought."
+      },
+      "safety": {
+        "title": "Reader trust",
+        "body": "Moderation, abuse reports and a clear refund window protect both sides of every sale."
+      },
+      "rights": {
+        "title": "Your rights stay yours",
+        "body": "You own your work. We handle DMCA claims properly and never take your copyright."
+      }
     }
   },
   "contact": {
@@ -1412,8 +1423,14 @@
       "press": "Press & partnerships"
     },
     "channels": {
-      "support": { "title": "Technical support", "body": "Editor trouble, export failures, login problems." },
-      "billing": { "title": "Billing & payouts", "body": "Charges, refunds, commissions and withdrawal questions." },
+      "support": {
+        "title": "Technical support",
+        "body": "Editor trouble, export failures, login problems."
+      },
+      "billing": {
+        "title": "Billing & payouts",
+        "body": "Charges, refunds, commissions and withdrawal questions."
+      },
       "copyright": { "title": "Copyright", "body": "Ownership disputes and takedown requests." }
     }
   },
@@ -1426,28 +1443,88 @@
     "contactNote": "Questions about this policy? Contact our team and we will answer in plain language.",
     "relatedNote": "Related documents",
     "privacy": {
-      "collect": { "title": "What we collect", "body": "Account details (email, username, display name), the content you create, purchase and payout records, and basic technical logs needed to keep the service secure and working." },
-      "use": { "title": "How we use it", "body": "To operate your account, deliver purchases, process payouts, prevent fraud, and improve the product. We do not sell your personal data." },
-      "share": { "title": "Who we share it with", "body": "Payment processors receive what is needed to charge or pay you. Storage and email providers handle files and messages. We disclose data only when legally required." },
-      "cookies": { "title": "Cookies", "body": "We use essential cookies for authentication and a preference cookie for language and theme. No third-party advertising trackers are used." },
-      "retention": { "title": "Retention", "body": "Content stays until you delete it. Financial records are kept for the period required by accounting law, then removed." },
-      "rights": { "title": "Your rights", "body": "You can access, correct, export or delete your data from Settings. Deleting your account anonymises your identity while preserving legally required transaction records." },
-      "security": { "title": "Security", "body": "Passwords are hashed, sessions rotate, gateway credentials are encrypted at rest, and access to production data is restricted and logged." },
-      "children": { "title": "Children", "body": "The platform is not directed at children under 13. If we learn a child registered, we remove the account." },
-      "changes": { "title": "Changes", "body": "Material changes are announced in-app before they take effect. Continued use after that date means acceptance." }
+      "collect": {
+        "title": "What we collect",
+        "body": "Account details (email, username, display name), the content you create, purchase and payout records, and basic technical logs needed to keep the service secure and working."
+      },
+      "use": {
+        "title": "How we use it",
+        "body": "To operate your account, deliver purchases, process payouts, prevent fraud, and improve the product. We do not sell your personal data."
+      },
+      "share": {
+        "title": "Who we share it with",
+        "body": "Payment processors receive what is needed to charge or pay you. Storage and email providers handle files and messages. We disclose data only when legally required."
+      },
+      "cookies": {
+        "title": "Cookies",
+        "body": "We use essential cookies for authentication and a preference cookie for language and theme. No third-party advertising trackers are used."
+      },
+      "retention": {
+        "title": "Retention",
+        "body": "Content stays until you delete it. Financial records are kept for the period required by accounting law, then removed."
+      },
+      "rights": {
+        "title": "Your rights",
+        "body": "You can access, correct, export or delete your data from Settings. Deleting your account anonymises your identity while preserving legally required transaction records."
+      },
+      "security": {
+        "title": "Security",
+        "body": "Passwords are hashed, sessions rotate, gateway credentials are encrypted at rest, and access to production data is restricted and logged."
+      },
+      "children": {
+        "title": "Children",
+        "body": "The platform is not directed at children under 13. If we learn a child registered, we remove the account."
+      },
+      "changes": {
+        "title": "Changes",
+        "body": "Material changes are announced in-app before they take effect. Continued use after that date means acceptance."
+      }
     },
     "terms": {
-      "acceptance": { "title": "Acceptance", "body": "By creating an account you agree to these terms and to the Privacy Policy." },
-      "accounts": { "title": "Accounts", "body": "You are responsible for your credentials and for activity under your account. One person, one account." },
-      "content": { "title": "Your content", "body": "You retain all copyright to what you publish. You confirm you have the rights to publish it." },
-      "licence": { "title": "Licence to us", "body": "You grant us a limited licence to host, display, distribute and format your content solely to operate the service and deliver purchases." },
-      "payments": { "title": "Purchases", "body": "Prices are set by authors in their chosen currency. The platform commission is shown before publication and deducted at sale." },
-      "payouts": { "title": "Payouts", "body": "Earnings become withdrawable after the refund window. Payouts require identity verification with our payment partner and may be reviewed for fraud." },
-      "prohibited": { "title": "Prohibited use", "body": "No infringing, hateful, harassing, sexually exploitative or unlawful content. No spam, malware, or attempts to bypass access controls." },
-      "termination": { "title": "Termination", "body": "You may delete your account at any time. We may suspend accounts that break these terms, with notice where practical." },
-      "disclaimer": { "title": "Disclaimer", "body": "The service is provided as-is. We do not guarantee uninterrupted availability or specific sales outcomes." },
-      "liability": { "title": "Liability", "body": "To the extent permitted by law, our liability is limited to the amount you paid us in the twelve months before the claim." },
-      "governing": { "title": "Governing law", "body": "These terms are governed by the laws stated in your order of service; disputes are handled by the competent courts of that jurisdiction." }
+      "acceptance": {
+        "title": "Acceptance",
+        "body": "By creating an account you agree to these terms and to the Privacy Policy."
+      },
+      "accounts": {
+        "title": "Accounts",
+        "body": "You are responsible for your credentials and for activity under your account. One person, one account."
+      },
+      "content": {
+        "title": "Your content",
+        "body": "You retain all copyright to what you publish. You confirm you have the rights to publish it."
+      },
+      "licence": {
+        "title": "Licence to us",
+        "body": "You grant us a limited licence to host, display, distribute and format your content solely to operate the service and deliver purchases."
+      },
+      "payments": {
+        "title": "Purchases",
+        "body": "Prices are set by authors in their chosen currency. The platform commission is shown before publication and deducted at sale."
+      },
+      "payouts": {
+        "title": "Payouts",
+        "body": "Earnings become withdrawable after the refund window. Payouts require identity verification with our payment partner and may be reviewed for fraud."
+      },
+      "prohibited": {
+        "title": "Prohibited use",
+        "body": "No infringing, hateful, harassing, sexually exploitative or unlawful content. No spam, malware, or attempts to bypass access controls."
+      },
+      "termination": {
+        "title": "Termination",
+        "body": "You may delete your account at any time. We may suspend accounts that break these terms, with notice where practical."
+      },
+      "disclaimer": {
+        "title": "Disclaimer",
+        "body": "The service is provided as-is. We do not guarantee uninterrupted availability or specific sales outcomes."
+      },
+      "liability": {
+        "title": "Liability",
+        "body": "To the extent permitted by law, our liability is limited to the amount you paid us in the twelve months before the claim."
+      },
+      "governing": {
+        "title": "Governing law",
+        "body": "These terms are governed by the laws stated in your order of service; disputes are handled by the competent courts of that jurisdiction."
+      }
     }
   },
   "subscriptions": {

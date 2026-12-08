@@ -53,12 +53,17 @@ async function loadPricedTarget(input: InitiateCheckoutInput) {
   return target;
 }
 
-async function findStripeGateway(): Promise<{ credentials: StripeCredentials; key: string } | null> {
+async function findStripeGateway(): Promise<{
+  credentials: StripeCredentials;
+  key: string;
+} | null> {
   const settings = await getPlatformSettings();
 
   let gateway = null;
   if (settings.defaultGatewayKey) {
-    const candidate = await prisma.paymentGateway.findUnique({ where: { key: settings.defaultGatewayKey } });
+    const candidate = await prisma.paymentGateway.findUnique({
+      where: { key: settings.defaultGatewayKey },
+    });
     if (candidate?.adapter === "stripe" && candidate.isEnabled && candidate.credentialsEncrypted) {
       gateway = candidate;
     }
@@ -72,7 +77,10 @@ async function findStripeGateway(): Promise<{ credentials: StripeCredentials; ke
   }
 
   if (!gateway?.credentialsEncrypted) return null;
-  return { key: gateway.key, credentials: decryptCredentials<StripeCredentials>(gateway.credentialsEncrypted) };
+  return {
+    key: gateway.key,
+    credentials: decryptCredentials<StripeCredentials>(gateway.credentialsEncrypted),
+  };
 }
 
 export async function initiateCheckout(
@@ -80,7 +88,10 @@ export async function initiateCheckout(
   input: InitiateCheckoutInput,
 ): Promise<CheckoutSession> {
   const target = await loadPricedTarget(input);
-  const buyer = await prisma.user.findUnique({ where: { id: buyerId }, select: { id: true, email: true } });
+  const buyer = await prisma.user.findUnique({
+    where: { id: buyerId },
+    select: { id: true, email: true },
+  });
   if (!buyer) throw notFound("Buyer not found");
 
   // Fetch author email separately (contentRepository may not include it)
@@ -89,14 +100,16 @@ export async function initiateCheckout(
   if (author && buyer.email === author.email) {
     throw badRequest("You cannot purchase your own content");
   }
-  
+
   const currency = await contentRepository.findActiveCurrency(target.currencyCode);
   if (!currency) throw badRequest("Currency is not enabled", { field: "currencyCode" });
 
   const product = await prisma.product.findFirst({
     where: {
       status: "ACTIVE",
-      ...(input.targetType === "ARTICLE" ? { articleId: input.targetId } : { bookId: input.targetId }),
+      ...(input.targetType === "ARTICLE"
+        ? { articleId: input.targetId }
+        : { bookId: input.targetId }),
     },
     select: { id: true, sellerId: true, title: true, priceCents: true, currencyCode: true },
   });
@@ -158,7 +171,10 @@ export async function initiateCheckout(
     },
   });
 
-  logger.info({ orderId: order.id, gateway: gateway.key, amountCents: product.priceCents }, "Checkout initiated");
+  logger.info(
+    { orderId: order.id, gateway: gateway.key, amountCents: product.priceCents },
+    "Checkout initiated",
+  );
 
   return {
     orderId: order.id,
@@ -177,10 +193,14 @@ export async function completeCheckout(
   orderId: string,
   paymentIntentId?: string | null,
 ): Promise<{ completed: boolean; orderId: string }> {
-  const order = await prisma.order.findUnique({ where: { id: orderId }, include: { product: true } });
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: { product: true },
+  });
   if (!order) throw notFound("Order not found");
   if (order.status === "PAID") return { completed: false, orderId: order.id };
-  if (order.status !== "PENDING") throw badRequest(`Order cannot be completed in status ${order.status}`);
+  if (order.status !== "PENDING")
+    throw badRequest(`Order cannot be completed in status ${order.status}`);
 
   const targetType = order.product.articleId ? "ARTICLE" : "BOOK";
   const targetId = order.product.articleId ?? order.product.bookId;
@@ -198,12 +218,26 @@ export async function completeCheckout(
       ? [
           prisma.entitlement.upsert({
             where: { userId_targetType_targetId: { userId: order.buyerId, targetType, targetId } },
-            update: { source: "PURCHASE", orderId: order.id, grantedAt: new Date(), revokedAt: null },
-            create: { userId: order.buyerId, targetType, targetId, source: "PURCHASE", orderId: order.id },
+            update: {
+              source: "PURCHASE",
+              orderId: order.id,
+              grantedAt: new Date(),
+              revokedAt: null,
+            },
+            create: {
+              userId: order.buyerId,
+              targetType,
+              targetId,
+              source: "PURCHASE",
+              orderId: order.id,
+            },
           }),
         ]
       : []),
-    prisma.product.update({ where: { id: order.productId }, data: { salesCount: { increment: 1 } } }),
+    prisma.product.update({
+      where: { id: order.productId },
+      data: { salesCount: { increment: 1 } },
+    }),
   ]);
 
   logger.info({ orderId }, "Checkout completed — entitlement granted");
@@ -225,7 +259,9 @@ async function verifyWithStripe(order: {
     if (session.metadata?.orderId && session.metadata.orderId !== order.id) return false;
     if (session.payment_status === "paid") {
       const intent =
-        typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id ?? null;
+        typeof session.payment_intent === "string"
+          ? session.payment_intent
+          : (session.payment_intent?.id ?? null);
       await completeCheckout(order.id, intent);
       return true;
     }
@@ -249,10 +285,19 @@ async function verifyWithStripe(order: {
  * it asks the payment provider (Stripe when available) and otherwise waits for
  * the webhook / admin confirmation.
  */
-export async function confirmCheckoutForBuyer(orderId: string, buyerId: string): Promise<CheckoutConfirmation> {
+export async function confirmCheckoutForBuyer(
+  orderId: string,
+  buyerId: string,
+): Promise<CheckoutConfirmation> {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
-    select: { id: true, buyerId: true, status: true, stripeCheckoutSessionId: true, stripePaymentIntentId: true },
+    select: {
+      id: true,
+      buyerId: true,
+      status: true,
+      stripeCheckoutSessionId: true,
+      stripePaymentIntentId: true,
+    },
   });
   if (!order) throw notFound("Order not found");
   if (order.buyerId !== buyerId) throw forbidden();
@@ -265,11 +310,17 @@ export async function confirmCheckoutForBuyer(orderId: string, buyerId: string):
     try {
       await verifyWithStripe(order);
     } catch (error) {
-      logger.warn({ err: error, orderId }, "Provider confirmation check failed; waiting for webhook");
+      logger.warn(
+        { err: error, orderId },
+        "Provider confirmation check failed; waiting for webhook",
+      );
     }
   }
 
-  const refreshed = await prisma.order.findUnique({ where: { id: orderId }, select: { status: true } });
+  const refreshed = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: { status: true },
+  });
   const status = refreshed?.status ?? order.status;
   return { orderId, status, confirmed: status === "PAID" };
 }

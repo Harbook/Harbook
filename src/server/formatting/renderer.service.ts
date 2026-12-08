@@ -321,7 +321,8 @@ export async function buildExportDocument(
 }
 
 const FONT_STACKS: Record<NonNullable<RenderOptions["fontFamily"]>, string> = {
-  serif: '"Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Amiri", "Noto Naskh Arabic", serif',
+  serif:
+    '"Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Amiri", "Noto Naskh Arabic", serif',
   sans: '"Inter", "Helvetica Neue", Arial, "Noto Sans Arabic", "IBM Plex Sans Arabic", sans-serif',
   mono: '"JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace',
 };
@@ -404,7 +405,10 @@ export function buildHtmlDocument(document: ExportDocument, options: RenderOptio
 
   const toc = includeToc
     ? `<nav class="toc"><h2>${dir === "rtl" ? "المحتويات" : "Contents"}</h2><ol>${document.chapters
-        .map((chapter, index) => `<li><a href="#ch-${index + 1}">${escapeHtml(chapter.title)}</a></li>`)
+        .map(
+          (chapter, index) =>
+            `<li><a href="#ch-${index + 1}">${escapeHtml(chapter.title)}</a></li>`,
+        )
         .join("")}</ol></nav>`
     : "";
 
