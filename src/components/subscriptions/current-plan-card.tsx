@@ -28,7 +28,10 @@ const FEATURE_LABELS = new Map<string, (typeof PLAN_FEATURE_CATALOG)[number]["la
   PLAN_FEATURE_CATALOG.map((feature) => [feature.key, feature.labelKey]),
 );
 
-const STATUS_VARIANT: Record<string, "success" | "warning" | "destructive" | "secondary" | "default"> = {
+const STATUS_VARIANT: Record<
+  string,
+  "success" | "warning" | "destructive" | "secondary" | "default"
+> = {
   ACTIVE: "success",
   TRIALING: "default",
   PAST_DUE: "warning",
@@ -128,7 +131,7 @@ export function CurrentPlanCard({ subscription, onUpgrade }: CurrentPlanCardProp
                 const labelKey = FEATURE_LABELS.get(feature);
                 return (
                   <li key={feature} className="flex items-center gap-2 text-sm">
-                    <Check className="h-4 w-4 shrink-0 teal-text" aria-hidden="true" />
+                    <Check className="teal-text h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{labelKey ? tRoot(labelKey) : feature}</span>
                   </li>
                 );

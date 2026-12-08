@@ -53,7 +53,10 @@ export function Toast({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: 
         variantStyles[toast.variant],
       )}
     >
-      <Icon className={cn("mt-0.5 h-5 w-5 shrink-0", iconStyles[toast.variant])} aria-hidden="true" />
+      <Icon
+        className={cn("mt-0.5 h-5 w-5 shrink-0", iconStyles[toast.variant])}
+        aria-hidden="true"
+      />
       <div className="flex-1 space-y-1">
         <p className="text-sm font-semibold leading-none">{toast.title}</p>
         {toast.description && <p className="text-sm text-muted-foreground">{toast.description}</p>}

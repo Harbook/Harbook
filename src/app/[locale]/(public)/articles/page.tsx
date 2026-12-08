@@ -59,14 +59,33 @@ export default async function ArticlesPage({
 
   const [result, categories] = await Promise.all([
     listArticles(
-      { page, pageSize: DEFAULT_PAGE_SIZE, sort, order: "desc", q, categorySlug, authorId, tag, access },
+      {
+        page,
+        pageSize: DEFAULT_PAGE_SIZE,
+        sort,
+        order: "desc",
+        q,
+        categorySlug,
+        authorId,
+        tag,
+        access,
+      },
       viewer,
     ),
     listCategories(false),
   ]);
 
   const buildHref = (overrides: Record<string, string | undefined>) => {
-    const merged = { q, category: categorySlug, authorId, tag, access, sort, page: String(page), ...overrides };
+    const merged = {
+      q,
+      category: categorySlug,
+      authorId,
+      tag,
+      access,
+      sort,
+      page: String(page),
+      ...overrides,
+    };
     const next = new URLSearchParams();
     for (const [key, value] of Object.entries(merged)) {
       if (value && value !== "recent" && !(key === "page" && value === "1")) next.set(key, value);
@@ -95,7 +114,7 @@ export default async function ArticlesPage({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[hsl(var(--vermillion)/0.12)]">
-              <FileText className="h-5 w-5 vermillion-text" aria-hidden="true" />
+              <FileText className="vermillion-text h-5 w-5" aria-hidden="true" />
             </span>
             <div>
               <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("nav.articles")}</h1>
@@ -106,7 +125,10 @@ export default async function ArticlesPage({
           </div>
 
           <form action="" method="get" className="relative w-full max-w-sm">
-            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Search
+              className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
             <Input
               name="q"
               defaultValue={q ?? ""}
@@ -141,7 +163,9 @@ export default async function ArticlesPage({
               href={buildHref({ sort: option.key, page: "1" })}
               className={cn(
                 "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
-                sort === option.key ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground",
+                sort === option.key
+                  ? "bg-accent text-accent-foreground"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               {option.label}

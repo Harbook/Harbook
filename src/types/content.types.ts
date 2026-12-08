@@ -1,6 +1,7 @@
 export type ContentStatus = "DRAFT" | "PUBLISHED" | "UNPUBLISHED" | "ARCHIVED" | "DELETED";
 export type AccessTier = "FREE" | "PAID" | "SUBSCRIBERS";
-export type TargetType = "ARTICLE" | "BOOK" | "CHAPTER" | "POST" | "COMMENT" | "USER" | "PRODUCT" | "DRAFT";
+export type TargetType =
+  "ARTICLE" | "BOOK" | "CHAPTER" | "POST" | "COMMENT" | "USER" | "PRODUCT" | "DRAFT";
 
 export interface ArticleSummary {
   id: string;

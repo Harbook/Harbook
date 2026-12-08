@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { api, onUnauthorized } from "@/lib/api-client";
 import { useRouter } from "@/i18n/navigation";
 import type {
@@ -82,10 +90,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const completeTwoFactor = useCallback(
     async (challengeToken: string, code: string): Promise<SessionUser> => {
-      const data = await api.post<{ user: SessionUser; tokens: TokenPair }>(
-        "/auth/two-factor",
-        { challengeToken, code },
-      );
+      const data = await api.post<{ user: SessionUser; tokens: TokenPair }>("/auth/two-factor", {
+        challengeToken,
+        code,
+      });
       setUser(data.user);
       setStatus("authenticated");
       router.refresh();

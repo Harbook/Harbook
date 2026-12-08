@@ -10,7 +10,10 @@ import { z } from "zod";
  */
 
 const bool = (def: "true" | "false") =>
-  z.enum(["true", "false"]).default(def).transform((v) => v === "true");
+  z
+    .enum(["true", "false"])
+    .default(def)
+    .transform((v) => v === "true");
 
 const int = (def: number) => z.coerce.number().int().nonnegative().default(def);
 
