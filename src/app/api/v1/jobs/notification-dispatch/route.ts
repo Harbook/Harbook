@@ -31,7 +31,10 @@ async function handle(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json(
       {
         success: false,
-        error: { code: "INTERNAL", message: error instanceof Error ? error.message : "Worker failed." },
+        error: {
+          code: "INTERNAL",
+          message: error instanceof Error ? error.message : "Worker failed.",
+        },
       },
       { status: 500 },
     );

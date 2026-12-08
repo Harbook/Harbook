@@ -182,7 +182,10 @@ export interface PaymentGatewayAdapter<Credentials = unknown> {
    */
   createPayout?(credentials: Credentials, request: PayoutRequest): Promise<PayoutResponse>;
   /** Optional: create (or reuse) a seller account and return an onboarding URL. */
-  createPayoutAccount?(credentials: Credentials, request: OnboardingRequest): Promise<OnboardingResponse>;
+  createPayoutAccount?(
+    credentials: Credentials,
+    request: OnboardingRequest,
+  ): Promise<OnboardingResponse>;
   /** Optional: read the live KYC/capability state of a seller account. */
   getPayoutAccount?(credentials: Credentials, accountId: string): Promise<PayoutAccountStatus>;
 }

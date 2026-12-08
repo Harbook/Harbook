@@ -92,7 +92,12 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
                   strokeWidth="1.6"
                   strokeLinejoin="round"
                 />
-                <path d="M8 7.5h7M8 11h5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                <path
+                  d="M8 7.5h7M8 11h5"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
               </svg>
             </div>
 

@@ -27,7 +27,8 @@ import { Button } from "../ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 
-type CoverStyle = "literary" | "noir" | "fantasy" | "scifi" | "minimal" | "botanical" | "editorial" | "abstract";
+type CoverStyle =
+  "literary" | "noir" | "fantasy" | "scifi" | "minimal" | "botanical" | "editorial" | "abstract";
 type CoverMood = "warm" | "cool" | "moody" | "bright" | "monochrome" | "saturated";
 type Aspect = "2:3" | "1:1" | "3:4" | "16:9";
 
@@ -53,7 +54,16 @@ interface CoverResponse {
   };
 }
 
-const STYLES: CoverStyle[] = ["literary", "noir", "fantasy", "scifi", "minimal", "botanical", "editorial", "abstract"];
+const STYLES: CoverStyle[] = [
+  "literary",
+  "noir",
+  "fantasy",
+  "scifi",
+  "minimal",
+  "botanical",
+  "editorial",
+  "abstract",
+];
 const MOODS: CoverMood[] = ["warm", "cool", "moody", "bright", "monochrome", "saturated"];
 const ASPECTS: Record<Aspect, { width: number; height: number; css: string }> = {
   "2:3": { width: 1024, height: 1536, css: "2 / 3" },
@@ -115,7 +125,14 @@ function Slider({
   );
 }
 
-export function CoverStudio({ title, excerpt, category, currentCoverUrl, onApply, className }: CoverStudioProps) {
+export function CoverStudio({
+  title,
+  excerpt,
+  category,
+  currentCoverUrl,
+  onApply,
+  className,
+}: CoverStudioProps) {
   const t = useTranslations("cover");
   const tCommon = useTranslations("common");
   const tErrors = useTranslations("errors");
@@ -138,7 +155,12 @@ export function CoverStudio({ title, excerpt, category, currentCoverUrl, onApply
   const [grain, setGrain] = useState(DEFAULTS.grain);
 
   const [imageUrl, setImageUrl] = useState<string | null>(currentCoverUrl ?? null);
-  const [meta, setMeta] = useState<{ seed: number; width: number; height: number; latencyMs: number } | null>(null);
+  const [meta, setMeta] = useState<{
+    seed: number;
+    width: number;
+    height: number;
+    latencyMs: number;
+  } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -169,7 +191,12 @@ export function CoverStudio({ title, excerpt, category, currentCoverUrl, onApply
       }),
     onSuccess: ({ cover }) => {
       setImageUrl(cover.coverUrl);
-      setMeta({ seed: cover.seed, width: cover.width, height: cover.height, latencyMs: cover.latencyMs });
+      setMeta({
+        seed: cover.seed,
+        width: cover.width,
+        height: cover.height,
+        latencyMs: cover.latencyMs,
+      });
       setSeed(cover.seed);
       applyUsage(cover.quota);
       toast.success(t("generated"));
@@ -352,10 +379,20 @@ export function CoverStudio({ title, excerpt, category, currentCoverUrl, onApply
               <Sparkles className="me-1.5 h-4 w-4" aria-hidden="true" />
               {imageUrl ? t("regenerate") : t("generate")}
             </Button>
-            <Button variant="outline" onClick={randomize} disabled={generate.isPending} aria-label={t("randomize")}>
+            <Button
+              variant="outline"
+              onClick={randomize}
+              disabled={generate.isPending}
+              aria-label={t("randomize")}
+            >
               <Dices className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <Button variant="outline" onClick={resetAll} disabled={generate.isPending} aria-label={tCommon("retry")}>
+            <Button
+              variant="outline"
+              onClick={resetAll}
+              disabled={generate.isPending}
+              aria-label={tCommon("retry")}
+            >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
@@ -426,12 +463,54 @@ export function CoverStudio({ title, excerpt, category, currentCoverUrl, onApply
           </Select>
 
           <Slider label={t("detail")} value={steps} min={10} max={50} onChange={setSteps} />
-          <Slider label={t("adherence")} value={guidance} min={1} max={20} step={0.5} onChange={setGuidance} />
-          <Slider label={t("warmth")} value={warmth} min={-30} max={60} suffix="%" onChange={setWarmth} />
-          <Slider label={t("contrast")} value={contrast} min={60} max={160} suffix="%" onChange={setContrast} />
-          <Slider label={t("saturation")} value={saturation} min={0} max={200} suffix="%" onChange={setSaturation} />
-          <Slider label={t("vignette")} value={vignette} min={0} max={80} suffix="%" onChange={setVignette} />
-          <Slider label={t("grain")} value={grain} min={0} max={60} suffix="%" onChange={setGrain} />
+          <Slider
+            label={t("adherence")}
+            value={guidance}
+            min={1}
+            max={20}
+            step={0.5}
+            onChange={setGuidance}
+          />
+          <Slider
+            label={t("warmth")}
+            value={warmth}
+            min={-30}
+            max={60}
+            suffix="%"
+            onChange={setWarmth}
+          />
+          <Slider
+            label={t("contrast")}
+            value={contrast}
+            min={60}
+            max={160}
+            suffix="%"
+            onChange={setContrast}
+          />
+          <Slider
+            label={t("saturation")}
+            value={saturation}
+            min={0}
+            max={200}
+            suffix="%"
+            onChange={setSaturation}
+          />
+          <Slider
+            label={t("vignette")}
+            value={vignette}
+            min={0}
+            max={80}
+            suffix="%"
+            onChange={setVignette}
+          />
+          <Slider
+            label={t("grain")}
+            value={grain}
+            min={0}
+            max={60}
+            suffix="%"
+            onChange={setGrain}
+          />
 
           <label className="block space-y-1">
             <span className="flex items-baseline justify-between text-[11px]">
