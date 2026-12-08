@@ -53,7 +53,10 @@ async function readPeriodEnd(stripe: Stripe, subscriptionId: string): Promise<st
   }
 }
 
-async function readCancelFlag(stripe: Stripe, subscriptionId: string): Promise<boolean | undefined> {
+async function readCancelFlag(
+  stripe: Stripe,
+  subscriptionId: string,
+): Promise<boolean | undefined> {
   try {
     const remote = await stripe.subscriptions.retrieve(subscriptionId);
     return remote.cancel_at_period_end ?? undefined;
@@ -70,13 +73,40 @@ export const stripeAdapter: PaymentGatewayAdapter<StripeCredentials> = {
     payouts: true,
     subscriptions: true,
     credentialFields: [
-      { key: "secretKey", label: "Secret key (sk_live_... / sk_test_...)", secret: true, required: true },
-      { key: "webhookSecret", label: "Webhook signing secret (whsec_...)", secret: true, required: false, hint: "Required for checkout/purchase webhooks" },
-      { key: "connectWebhookSecret", label: "Connect webhook secret", secret: true, required: false, hint: "Required for seller onboarding webhooks" },
-      { key: "apiVersion", label: "API version override", secret: false, required: false, hint: "Leave empty for the default" },
+      {
+        key: "secretKey",
+        label: "Secret key (sk_live_... / sk_test_...)",
+        secret: true,
+        required: true,
+      },
+      {
+        key: "webhookSecret",
+        label: "Webhook signing secret (whsec_...)",
+        secret: true,
+        required: false,
+        hint: "Required for checkout/purchase webhooks",
+      },
+      {
+        key: "connectWebhookSecret",
+        label: "Connect webhook secret",
+        secret: true,
+        required: false,
+        hint: "Required for seller onboarding webhooks",
+      },
+      {
+        key: "apiVersion",
+        label: "API version override",
+        secret: false,
+        required: false,
+        hint: "Leave empty for the default",
+      },
     ],
     publicConfigFields: [
-      { key: "publishableKey", label: "Publishable key (pk_live_... / pk_test_...)", hint: "Exposed to the browser" },
+      {
+        key: "publishableKey",
+        label: "Publishable key (pk_live_... / pk_test_...)",
+        hint: "Exposed to the browser",
+      },
     ],
   },
 
@@ -95,7 +125,11 @@ export const stripeAdapter: PaymentGatewayAdapter<StripeCredentials> = {
             currency,
             unit_amount: request.amountCents,
             product_data: {
-              name: request.metadata.productTitle ?? request.metadata.planName ?? request.metadata.planKey ?? "Purchase",
+              name:
+                request.metadata.productTitle ??
+                request.metadata.planName ??
+                request.metadata.planKey ??
+                "Purchase",
             },
             // Inline recurring price: admins never have to pre-create Stripe
             // prices, so a plan price row is enough to start billing.
@@ -130,8 +164,8 @@ export const stripeAdapter: PaymentGatewayAdapter<StripeCredentials> = {
       sessionId: session.id,
       redirectUrl: session.url,
       providerReference: recurring
-        ? idOf(session.subscription as string | { id: string } | null) ?? session.id
-        : idOf(session.payment_intent as string | { id: string } | null) ?? session.id,
+        ? (idOf(session.subscription as string | { id: string } | null) ?? session.id)
+        : (idOf(session.payment_intent as string | { id: string } | null) ?? session.id),
     };
   },
 
@@ -164,7 +198,11 @@ export const stripeAdapter: PaymentGatewayAdapter<StripeCredentials> = {
         throw badRequest("Missing Stripe-Signature header");
       }
       try {
-        event = stripe.webhooks.constructEvent(ctx.rawBody, ctx.signature, credentials.webhookSecret);
+        event = stripe.webhooks.constructEvent(
+          ctx.rawBody,
+          ctx.signature,
+          credentials.webhookSecret,
+        );
       } catch (error) {
         logger.warn({ err: error }, "Stripe webhook signature verification failed");
         throw badRequest("Invalid Stripe webhook signature");
@@ -180,7 +218,9 @@ export const stripeAdapter: PaymentGatewayAdapter<StripeCredentials> = {
 
         // Subscription checkout: activate the plan, not an order.
         if (session.mode === "subscription") {
-          const providerSubscriptionId = idOf(session.subscription as string | { id: string } | null);
+          const providerSubscriptionId = idOf(
+            session.subscription as string | { id: string } | null,
+          );
           if (!session.metadata?.subscriptionId && !providerSubscriptionId) {
             return { eventId: event.id, type: event.type };
           }
@@ -288,7 +328,11 @@ export const stripeAdapter: PaymentGatewayAdapter<StripeCredentials> = {
         const pi = event.data.object as Stripe.PaymentIntent;
         const oid = pi.metadata?.orderId ?? orderId;
         if (!oid) return { eventId: event.id, type: event.type };
-        return { eventId: event.id, type: event.type, action: { kind: "payment_failed", orderId: oid } };
+        return {
+          eventId: event.id,
+          type: event.type,
+          action: { kind: "payment_failed", orderId: oid },
+        };
       }
 
       case "charge.refunded": {
@@ -317,7 +361,9 @@ export const stripeAdapter: PaymentGatewayAdapter<StripeCredentials> = {
 
   async validateCredentials(credentials: StripeCredentials): Promise<void> {
     if (!credentials.secretKey || !/^sk_(live|test)_/.test(credentials.secretKey)) {
-      throw badRequest("Stripe secret key must start with sk_live_ or sk_test_", { field: "secretKey" });
+      throw badRequest("Stripe secret key must start with sk_live_ or sk_test_", {
+        field: "secretKey",
+      });
     }
   },
 };
