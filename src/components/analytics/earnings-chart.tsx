@@ -37,8 +37,10 @@ export function EarningsChart({ data, currencyCode }: EarningsChartProps) {
                 className="h-full w-full rounded-t bg-gradient-to-t from-[hsl(var(--teal))] to-[hsl(var(--teal)/0.6)] transition-all hover:from-[hsl(var(--teal)/0.8)] hover:to-[hsl(var(--teal)/0.4)]"
                 title={`${point.date}: ${formatCurrency(point.netCents, currencyCode, locale)} (${point.orders} orders)`}
               />
-              <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden rounded bg-popover px-2 py-1 text-xs shadow group-hover:block">
-                <p className="font-semibold">{formatCurrency(point.netCents, currencyCode, locale)}</p>
+              <div className="pointer-events-none absolute bottom-full left-1/2 mb-2 hidden -translate-x-1/2 rounded bg-popover px-2 py-1 text-xs shadow group-hover:block">
+                <p className="font-semibold">
+                  {formatCurrency(point.netCents, currencyCode, locale)}
+                </p>
                 <p className="text-muted-foreground">{point.orders} orders</p>
               </div>
             </div>

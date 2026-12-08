@@ -2,7 +2,11 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { verifyAccessToken } from "@/server/auth/jwt.service";
 import { ACCESS_TOKEN_COOKIE } from "@/config/constants";
-import { notificationsStream, formatSSEFrame, type SSEMessage } from "@/server/notifications/sse.service";
+import {
+  notificationsStream,
+  formatSSEFrame,
+  type SSEMessage,
+} from "@/server/notifications/sse.service";
 import { createLogger } from "@/server/core/logger";
 
 const logger = createLogger("notifications-stream");

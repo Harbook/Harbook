@@ -34,7 +34,9 @@ async function seedAdmin(): Promise<string> {
   const resetPassword = process.argv.includes("--reset-admin-password");
 
   if (process.env.NODE_ENV === "production" && password === "ChangeMe123!") {
-    throw new Error("Refusing to seed production admin with the default password. Set SEED_ADMIN_PASSWORD.");
+    throw new Error(
+      "Refusing to seed production admin with the default password. Set SEED_ADMIN_PASSWORD.",
+    );
   }
 
   const adminRole = await prisma.role.findUnique({ where: { key: "ADMIN" } });
@@ -107,7 +109,9 @@ async function main(): Promise<void> {
 
 main()
   .catch((error) => {
-    process.stderr.write(`❌ Seed failed: ${error instanceof Error ? error.message : String(error)}\n`);
+    process.stderr.write(
+      `❌ Seed failed: ${error instanceof Error ? error.message : String(error)}\n`,
+    );
     process.exitCode = 1;
   })
   .finally(async () => {

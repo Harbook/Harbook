@@ -19,7 +19,13 @@ import {
   Switch,
   Textarea,
 } from "@/components/ui";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { PageHeader } from "@/components/shared/page-header";
 import { LoadingState } from "@/components/shared/loading-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -93,7 +99,9 @@ export default function AdminPlansPage() {
   const currencies = useQuery({
     queryKey: ["currencies", "active"],
     queryFn: async () => {
-      const payload = await api.get<{ currencies?: CurrencyOption[] } | CurrencyOption[]>("/currencies");
+      const payload = await api.get<{ currencies?: CurrencyOption[] } | CurrencyOption[]>(
+        "/currencies",
+      );
       return Array.isArray(payload) ? payload : (payload.currencies ?? []);
     },
     staleTime: 5 * 60_000,
@@ -106,7 +114,10 @@ export default function AdminPlansPage() {
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["admin", "plans"] });
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => api.del(`/admin/plans/${id}`),
@@ -157,11 +168,15 @@ export default function AdminPlansPage() {
                   </div>
                   <Switch
                     checked={plan.isActive}
-                    onCheckedChange={(next) => toggleActiveMutation.mutate({ id: plan.id, isActive: next })}
+                    onCheckedChange={(next) =>
+                      toggleActiveMutation.mutate({ id: plan.id, isActive: next })
+                    }
                   />
                 </div>
 
-                {plan.description && <p className="text-sm text-muted-foreground">{plan.description}</p>}
+                {plan.description && (
+                  <p className="text-sm text-muted-foreground">{plan.description}</p>
+                )}
 
                 <div className="flex flex-wrap gap-1">
                   {plan.features.slice(0, 5).map((feature) => {
@@ -190,7 +205,9 @@ export default function AdminPlansPage() {
                   </div>
                   <div>
                     <p className="text-muted-foreground">{tRoot("planLimits.platformFeeBps")}</p>
-                    <p className="font-semibold tabular-nums">{(plan.platformFeeBps / 100).toFixed(2)}%</p>
+                    <p className="font-semibold tabular-nums">
+                      {(plan.platformFeeBps / 100).toFixed(2)}%
+                    </p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">{t("trialDays")}</p>
@@ -321,8 +338,7 @@ function PlanFormDialog({
         const { key: _key, ...patch } = form;
         return api.patch(`/admin/plans/${plan!.id}`, patch);
       }
-      const decimalsFor = (code: string) =>
-        currencies.find((c) => c.code === code)?.decimals ?? 2;
+      const decimalsFor = (code: string) => currencies.find((c) => c.code === code)?.decimals ?? 2;
       return api.post("/admin/plans", {
         ...form,
         prices: seedPrices
@@ -340,7 +356,10 @@ function PlanFormDialog({
       onClose();
     },
     onError: (error) =>
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined),
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      ),
   });
 
   const toggleFeature = (key: string) =>
@@ -399,13 +418,17 @@ function PlanFormDialog({
               label={tRoot("planLimits.aiMonthlyRequests")}
               type="number"
               value={form.aiMonthlyRequests}
-              onChange={(event) => setForm({ ...form, aiMonthlyRequests: Number(event.target.value) })}
+              onChange={(event) =>
+                setForm({ ...form, aiMonthlyRequests: Number(event.target.value) })
+              }
             />
             <Input
               label={tRoot("planLimits.aiMonthlyTokens")}
               type="number"
               value={form.aiMonthlyTokens}
-              onChange={(event) => setForm({ ...form, aiMonthlyTokens: Number(event.target.value) })}
+              onChange={(event) =>
+                setForm({ ...form, aiMonthlyTokens: Number(event.target.value) })
+              }
             />
             <Input
               label={tRoot("planLimits.maxBooks")}
@@ -443,7 +466,9 @@ function PlanFormDialog({
                     value={row.currencyCode}
                     onValueChange={(value) =>
                       setSeedPrices((prev) =>
-                        prev.map((item, i) => (i === index ? { ...item, currencyCode: value } : item)),
+                        prev.map((item, i) =>
+                          i === index ? { ...item, currencyCode: value } : item,
+                        ),
                       )
                     }
                   >
@@ -485,7 +510,9 @@ function PlanFormDialog({
                     aria-label={t("amount")}
                     onChange={(event) =>
                       setSeedPrices((prev) =>
-                        prev.map((item, i) => (i === index ? { ...item, amount: event.target.value } : item)),
+                        prev.map((item, i) =>
+                          i === index ? { ...item, amount: event.target.value } : item,
+                        ),
                       )
                     }
                   />
@@ -572,7 +599,10 @@ function PlanPricesDialog({
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["admin", "plans"] });
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   // PUT on the plan handles both operations: a priceId deletes, otherwise adds.
   const addMutation = useMutation({
