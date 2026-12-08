@@ -713,6 +713,7 @@ model Order {
   currencyCode            String      @default("USD")
   currency                Currency    @relation(fields: [currencyCode], references: [code], onDelete: Restrict)
   status                  OrderStatus @default(PENDING)
+  gatewayFeeCents         Int         @default(0)
   stripeCheckoutSessionId String?     @unique
   stripePaymentIntentId   String?     @unique
   refundAmountCents       Int         @default(0)
@@ -919,6 +920,7 @@ model SellerAccount {
   userId              String        @unique
   user                User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   stripeAccountId     String?       @unique
+  payoutGatewayKey    String?
   connectStatus       ConnectStatus @default(NOT_CONNECTED)
   payoutsEnabled      Boolean       @default(false)
   chargesEnabled      Boolean       @default(false)
