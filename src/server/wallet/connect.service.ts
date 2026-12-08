@@ -155,7 +155,10 @@ export async function refreshConnectStatus(userId: string): Promise<ConnectStatu
   if (!gateway?.adapter.getPayoutAccount) return getConnectStatus(userId);
 
   try {
-    const remote = await gateway.adapter.getPayoutAccount(gateway.credentials, account.stripeAccountId);
+    const remote = await gateway.adapter.getPayoutAccount(
+      gateway.credentials,
+      account.stripeAccountId,
+    );
 
     const updated = await prisma.sellerAccount.update({
       where: { userId },
@@ -183,7 +186,10 @@ export async function refreshConnectStatus(userId: string): Promise<ConnectStatu
       },
     };
   } catch (error) {
-    logger.warn({ err: error, userId, gateway: gateway.key }, "Could not refresh payout account status");
+    logger.warn(
+      { err: error, userId, gateway: gateway.key },
+      "Could not refresh payout account status",
+    );
     return getConnectStatus(userId);
   }
 }

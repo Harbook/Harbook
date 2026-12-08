@@ -66,7 +66,15 @@ export default async function BooksPage({
   ]);
 
   const buildHref = (overrides: Record<string, string | undefined>) => {
-    const merged = { q, category: categorySlug, authorId, access, sort, page: String(page), ...overrides };
+    const merged = {
+      q,
+      category: categorySlug,
+      authorId,
+      access,
+      sort,
+      page: String(page),
+      ...overrides,
+    };
     const next = new URLSearchParams();
     for (const [key, value] of Object.entries(merged)) {
       if (value && value !== "recent" && !(key === "page" && value === "1")) next.set(key, value);
@@ -88,7 +96,7 @@ export default async function BooksPage({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[hsl(var(--teal)/0.14)]">
-              <BookOpen className="h-5 w-5 teal-text" aria-hidden="true" />
+              <BookOpen className="teal-text h-5 w-5" aria-hidden="true" />
             </span>
             <div>
               <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("nav.books")}</h1>
@@ -99,7 +107,10 @@ export default async function BooksPage({
           </div>
 
           <form action="" method="get" className="relative w-full max-w-sm">
-            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Search
+              className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
             <Input
               name="q"
               defaultValue={q ?? ""}
@@ -158,7 +169,11 @@ export default async function BooksPage({
       </header>
 
       {result.items.length === 0 ? (
-        <EmptyState icon={BookOpen} title={t("editor.emptyDrafts")} description={t("editor.emptyDraftsDesc")} />
+        <EmptyState
+          icon={BookOpen}
+          title={t("editor.emptyDrafts")}
+          description={t("editor.emptyDraftsDesc")}
+        />
       ) : (
         <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
           {result.items.map((book) => (

@@ -55,13 +55,19 @@ function parse(value: unknown): PlatformSettings {
   }
   const row = value as Record<string, unknown>;
   return {
-    platformFeeBps: typeof row.platformFeeBps === "number" ? row.platformFeeBps : DEFAULTS.platformFeeBps,
-    refundWindowDays: typeof row.refundWindowDays === "number" ? row.refundWindowDays : DEFAULTS.refundWindowDays,
-    payoutMinimumCents: typeof row.payoutMinimumCents === "number" ? row.payoutMinimumCents : DEFAULTS.payoutMinimumCents,
+    platformFeeBps:
+      typeof row.platformFeeBps === "number" ? row.platformFeeBps : DEFAULTS.platformFeeBps,
+    refundWindowDays:
+      typeof row.refundWindowDays === "number" ? row.refundWindowDays : DEFAULTS.refundWindowDays,
+    payoutMinimumCents:
+      typeof row.payoutMinimumCents === "number"
+        ? row.payoutMinimumCents
+        : DEFAULTS.payoutMinimumCents,
     defaultGatewayKey: typeof row.defaultGatewayKey === "string" ? row.defaultGatewayKey : null,
     checkoutEnabled: row.checkoutEnabled === true,
     payoutsEnabled: row.payoutsEnabled === true,
-    checkoutDisabledMessage: typeof row.checkoutDisabledMessage === "string" ? row.checkoutDisabledMessage : null,
+    checkoutDisabledMessage:
+      typeof row.checkoutDisabledMessage === "string" ? row.checkoutDisabledMessage : null,
     sellerOnboardingEnabled: row.sellerOnboardingEnabled !== false,
     updatedAt: typeof row.updatedAt === "string" ? row.updatedAt : null,
     updatedBy:
@@ -98,7 +104,9 @@ export interface PlatformSettingsInput {
 
 function assertBps(value: number): void {
   if (!Number.isFinite(value) || value < 0 || value > MAX_BPS) {
-    throw badRequest(`platformFeeBps must be between 0 and ${MAX_BPS}`, { field: "platformFeeBps" });
+    throw badRequest(`platformFeeBps must be between 0 and ${MAX_BPS}`, {
+      field: "platformFeeBps",
+    });
   }
 }
 
@@ -135,8 +143,10 @@ export async function updatePlatformSettings(
   if (input.defaultGatewayKey !== undefined) next.defaultGatewayKey = input.defaultGatewayKey;
   if (input.checkoutEnabled !== undefined) next.checkoutEnabled = input.checkoutEnabled;
   if (input.payoutsEnabled !== undefined) next.payoutsEnabled = input.payoutsEnabled;
-  if (input.checkoutDisabledMessage !== undefined) next.checkoutDisabledMessage = input.checkoutDisabledMessage;
-  if (input.sellerOnboardingEnabled !== undefined) next.sellerOnboardingEnabled = input.sellerOnboardingEnabled;
+  if (input.checkoutDisabledMessage !== undefined)
+    next.checkoutDisabledMessage = input.checkoutDisabledMessage;
+  if (input.sellerOnboardingEnabled !== undefined)
+    next.sellerOnboardingEnabled = input.sellerOnboardingEnabled;
 
   // If checkout is being enabled, a default gateway must exist.
   if (next.checkoutEnabled && !next.defaultGatewayKey) {

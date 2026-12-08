@@ -93,7 +93,9 @@ export default async function CheckoutSuccessPage({
       <div className="ink-card grain overflow-hidden rounded-xl border">
         <div className="h-1.5 bg-gradient-to-r from-[hsl(var(--ink))] via-[hsl(var(--amber))] to-[hsl(var(--teal))]" />
         <div className="space-y-5 p-8 text-center">
-          <span className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${tone}`}>
+          <span
+            className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${tone}`}
+          >
             <Icon className="h-8 w-8" aria-hidden="true" />
           </span>
 
@@ -153,7 +155,9 @@ export default async function CheckoutSuccessPage({
           </div>
 
           {!paid && !failed && (
-            <p className="text-[11px] leading-5 text-muted-foreground">{t("purchaseRefreshHint")}</p>
+            <p className="text-[11px] leading-5 text-muted-foreground">
+              {t("purchaseRefreshHint")}
+            </p>
           )}
         </div>
       </div>
