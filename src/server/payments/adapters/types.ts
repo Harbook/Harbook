@@ -3,13 +3,14 @@
  *
  * Two distinct layers:
  *   - Adapters (this folder + gateway-registry) are *integration strategies*:
- *     Stripe, universal REST, custom webhook, manual. They contain no keys.
+ *     universal REST, custom webhook, manual, and optional vendor SDKs. They
+ *     contain no keys and are never selected by name in business logic.
  *   - Providers (Paymob, Tap, Fawry, Stripe EU, ...) are PaymentGateway rows an
  *     admin creates from the dashboard, pointing at one of these strategies and
  *     carrying encrypted credentials plus payload mappings.
  *
- * Payout and account-onboarding methods are optional: a gateway that cannot pay
- * sellers simply omits them, and the platform falls back to manual settlement.
+ * Every capability beyond checkout/refund/webhook is optional: a gateway that
+ * cannot do it simply omits the method and the platform degrades gracefully.
  */
 
 export interface CheckoutRequest {
@@ -50,6 +51,15 @@ export interface RefundResponse {
   refundId: string;
   status: "succeeded" | "pending" | "failed";
   amountCents: number;
+}
+
+/** Result of asking the provider whether a reference settled. */
+export interface PaymentStatusResult {
+  paid: boolean;
+  /** Canonical provider reference to store, when it differs from the input. */
+  reference?: string;
+  amountCents?: number;
+  currencyCode?: string;
 }
 
 /** Move funds to a seller's provider account. */
@@ -158,7 +168,7 @@ export interface AdapterCapabilities {
 }
 
 export interface PaymentGatewayAdapter<Credentials = unknown> {
-  /** Stable adapter key, e.g. "stripe", "rest-api", "manual". */
+  /** Stable adapter key, e.g. "rest-api", "custom-webhook", "manual". */
   key: string;
   /** Human name shown in the admin UI. */
   name: string;
@@ -175,6 +185,13 @@ export interface PaymentGatewayAdapter<Credentials = unknown> {
   handleWebhook(credentials: Credentials, ctx: WebhookContext): Promise<WebhookResult>;
   /** Optional: sanity-check credentials before the admin saves them. */
   validateCredentials?(credentials: Credentials): Promise<void> | void;
+
+  /**
+   * Optional: ask the provider whether a reference is paid. Used by the
+   * buyer-facing confirmation when a webhook has not arrived yet. Gateways
+   * without a status API omit this and the webhook stays the source of truth.
+   */
+  getPaymentStatus?(credentials: Credentials, reference: string): Promise<PaymentStatusResult>;
 
   /**
    * Optional seller payout. When absent, approved payouts stay pending until a

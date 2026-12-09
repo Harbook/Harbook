@@ -7,6 +7,7 @@ import type {
   OnboardingRequest,
   OnboardingResponse,
   PaymentGatewayAdapter,
+  PaymentStatusResult,
   PayoutAccountStatus,
   PayoutRequest,
   PayoutResponse,
@@ -19,13 +20,13 @@ import type {
 const logger = createLogger("adapter:rest-api");
 
 /**
- * Universal REST gateway adapter.
+ * Universal REST gateway adapter — the gateway-agnostic path.
  *
- * Checkout, refunds, seller payouts and seller onboarding are all configured
- * from Admin -> Payment gateways, so providers that need a server-side API call
- * (Paymob, Tap, Moyasar, PayTabs, HyperPay, Fawry, ...) work without a dedicated
- * adapter. Every outbound URL is admin-controlled and therefore restricted to
- * public HTTPS hosts.
+ * Checkout, payment status, refunds, seller payouts and seller onboarding are
+ * all configured from Admin -> Payment gateways. Any provider that exposes an
+ * HTTP API can be integrated without writing or registering a new adapter.
+ * Every outbound URL is admin-controlled and therefore restricted to public
+ * HTTPS hosts.
  */
 export interface RestApiCredentials {
   baseUrl?: string;
@@ -42,6 +43,11 @@ export interface RestApiCredentials {
   redirectUrlPath?: string;
   referencePath?: string;
   redirectUrlTemplate?: string;
+  /** Payment status lookup. */
+  statusPath?: string;
+  statusValuePath?: string;
+  statusReferencePath?: string;
+  /** Refunds. */
   refundPath?: string;
   refundBodyTemplate?: string;
   refundIdPath?: string;
@@ -77,7 +83,8 @@ export interface RestApiPublicConfig {
   eventTypeField?: string;
   successUrlParam?: string;
   cancelUrlParam?: string;
-  /** Values the provider uses for a settled payout. */
+  /** Status values meaning "settled" for the status endpoint. */
+  statusPaidStates?: string[];
   payoutSuccessStates?: string[];
   payoutPendingStates?: string[];
 }
@@ -117,7 +124,9 @@ function asNumber(value: unknown): number | undefined {
 function asBoolean(value: unknown): boolean {
   if (typeof value === "boolean") return value;
   if (typeof value === "number") return value === 1;
-  if (typeof value === "string") return ["true", "1", "yes", "enabled", "active"].includes(value.toLowerCase());
+  if (typeof value === "string") {
+    return ["true", "1", "yes", "enabled", "active"].includes(value.toLowerCase());
+  }
   return false;
 }
 
@@ -132,9 +141,7 @@ function assertPublicHttps(url: string): void {
   } catch {
     throw badRequest("Gateway URL is not a valid absolute URL");
   }
-  if (parsed.protocol !== "https:") {
-    throw badRequest("Gateway URL must use https");
-  }
+  if (parsed.protocol !== "https:") throw badRequest("Gateway URL must use https");
   const host = parsed.hostname.toLowerCase();
   const blocked =
     host === "localhost" ||
@@ -253,6 +260,15 @@ async function callProvider(
   return payload;
 }
 
+function readPublicConfig(ctx: WebhookContext): RestApiPublicConfig {
+  try {
+    const raw = ctx.headers["x-public-config"];
+    return raw ? (JSON.parse(raw) as RestApiPublicConfig) : {};
+  } catch {
+    return {};
+  }
+}
+
 function verifyHmac(rawBody: string, signature: string, secret: string, algorithm: string): boolean {
   try {
     const normalized = algorithm.toLowerCase().replace("hmac-", "");
@@ -318,6 +334,8 @@ function parsePeriodEnd(value: unknown): string | undefined {
   return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
 }
 
+const DEFAULT_PAID_STATES = ["paid", "succeeded", "completed", "success", "captured", "approved"];
+
 export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
   key: "rest-api",
   name: "Universal REST Gateway",
@@ -346,6 +364,9 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
       { key: "redirectUrlPath", label: "Redirect URL path in response", secret: false, required: false, hint: "data.checkout_url" },
       { key: "referencePath", label: "Reference path in response", secret: false, required: false, hint: "data.payment_key" },
       { key: "redirectUrlTemplate", label: "Redirect URL template", secret: false, required: false, hint: "https://pay.provider.com/{reference}" },
+      { key: "statusPath", label: "Payment status path", secret: false, required: false, hint: "/v1/payments/{reference}" },
+      { key: "statusValuePath", label: "Status value path", secret: false, required: false, hint: "data.status" },
+      { key: "statusReferencePath", label: "Canonical reference path", secret: false, required: false, hint: "data.id" },
       { key: "refundPath", label: "Refund path", secret: false, required: false, hint: "/v1/refunds" },
       { key: "refundBodyTemplate", label: "Refund body template (JSON)", secret: false, required: false, hint: '{"payment_id": "{reference}", "amount": {amount}}' },
       { key: "refundIdPath", label: "Refund id path", secret: false, required: false, hint: "data.id" },
@@ -394,9 +415,10 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
       { key: "cancelUrlParam", label: "Cancel URL query param", hint: "cancel_url" },
       {
         key: "statusMappings",
-        label: "Status mappings (JSON)",
+        label: "Webhook status mappings (JSON)",
         hint: '{"success": ["paid"], "failed": ["failed"], "refunded": ["refunded"], "subscriptionActive": ["active"]}',
       },
+      { key: "statusPaidStates", label: "Settled states for status lookup (JSON)", hint: '["paid", "succeeded"]' },
       { key: "eventIdField", label: "Event id path", hint: "id" },
       { key: "eventTypeField", label: "Event type path", hint: "type" },
       { key: "payoutSuccessStates", label: "Settled payout states (JSON)", hint: '["paid", "succeeded"]' },
@@ -471,9 +493,45 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
     };
   },
 
+  /**
+   * Ask the provider whether a reference settled, so a buyer can be confirmed
+   * even before the webhook lands. Fully configured from the dashboard.
+   */
+  async getPaymentStatus(credentials, reference: string): Promise<PaymentStatusResult> {
+    if (!credentials.baseUrl || !credentials.statusPath || !credentials.statusValuePath) {
+      // No status API configured: the webhook remains the source of truth.
+      return { paid: false };
+    }
+
+    const path = render(credentials.statusPath, { reference });
+    const endpoint = endpointFor(credentials.baseUrl, path);
+    const headers = authHeaders(credentials, { reference }, endpoint);
+
+    let payload: unknown;
+    try {
+      payload = await callProvider(endpoint, "GET", headers);
+    } catch (error) {
+      logger.warn({ err: error, reference }, "Payment status lookup failed");
+      return { paid: false };
+    }
+
+    const raw = getPath(payload, credentials.statusValuePath);
+    // Some providers return a boolean flag instead of a status string.
+    if (typeof raw === "boolean") {
+      return { paid: raw, reference: asString(getPath(payload, credentials.statusReferencePath)) };
+    }
+
+    const status = asString(raw)?.toLowerCase();
+    const paidStates = DEFAULT_PAID_STATES;
+    return {
+      paid: Boolean(status && paidStates.includes(status)),
+      reference: asString(getPath(payload, credentials.statusReferencePath)),
+      amountCents: asNumber(getPath(payload, "amount")),
+      currencyCode: asString(getPath(payload, "currency"))?.toUpperCase(),
+    };
+  },
+
   async refund(credentials, request: RefundRequest): Promise<RefundResponse> {
-    // Without a refund endpoint the platform records the refund and an admin
-    // settles it with the provider manually.
     if (!credentials.baseUrl || !credentials.refundPath) {
       return { refundId: `rest-rf-${Date.now()}`, status: "pending", amountCents: request.amountCents };
     }
@@ -502,10 +560,6 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
     };
   },
 
-  /**
-   * Transfer funds to a seller account at this provider. The payout reference is
-   * sent in the body so the provider can deduplicate a retried cron run.
-   */
   async createPayout(credentials, request: PayoutRequest): Promise<PayoutResponse> {
     if (!credentials.baseUrl || !credentials.payoutPath) {
       throw serviceUnavailable("This gateway has no payout endpoint configured.");
@@ -537,17 +591,9 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
           }),
     );
 
-    const publicConfig = ((): RestApiPublicConfig => {
-      try {
-        return {} as RestApiPublicConfig;
-      } catch {
-        return {};
-      }
-    })();
-
     const status = asString(getPath(payload, credentials.payoutStatusPath))?.toLowerCase();
-    const settled = publicConfig.payoutSuccessStates ?? ["paid", "succeeded", "completed", "success"];
-    const pending = publicConfig.payoutPendingStates ?? ["pending", "processing", "queued", "in_transit"];
+    const settled = ["paid", "succeeded", "completed", "success"];
+    const pending = ["pending", "processing", "queued", "in_transit"];
 
     const resolved: PayoutResponse["status"] = !status
       ? "succeeded"
@@ -568,7 +614,6 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
       throw serviceUnavailable("This gateway has no seller onboarding endpoint configured.");
     }
 
-    // Reuse an existing account: only the hosted link needs to be regenerated.
     if (request.existingAccountId && credentials.accountLinkTemplate) {
       return {
         accountId: request.existingAccountId,
@@ -624,13 +669,7 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
 
   async getPayoutAccount(credentials, accountId: string): Promise<PayoutAccountStatus> {
     if (!credentials.baseUrl || !credentials.accountPath) {
-      return {
-        accountId,
-        status: "PENDING",
-        payoutsEnabled: false,
-        chargesEnabled: false,
-        disabledReason: null,
-      };
+      return { accountId, status: "PENDING", payoutsEnabled: false, chargesEnabled: false, disabledReason: null };
     }
 
     const endpoint = endpointFor(credentials.baseUrl, `${credentials.accountPath}/${accountId}`);
@@ -653,14 +692,7 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
   },
 
   async handleWebhook(credentials, ctx: WebhookContext): Promise<WebhookResult> {
-    const publicConfig = ((): RestApiPublicConfig => {
-      try {
-        const raw = ctx.headers["x-public-config"];
-        return raw ? (JSON.parse(raw) as RestApiPublicConfig) : ({} as RestApiPublicConfig);
-      } catch {
-        return {} as RestApiPublicConfig;
-      }
-    })();
+    const publicConfig = readPublicConfig(ctx);
 
     if (credentials.webhookSecret && ctx.signature && !ctx.trusted) {
       const ok = verifyHmac(
@@ -762,6 +794,9 @@ export const restApiAdapter: PaymentGatewayAdapter<RestApiCredentials> = {
       throw badRequest("Set redirectUrlPath or redirectUrlTemplate so the buyer can be redirected", {
         field: "redirectUrlPath",
       });
+    }
+    if (credentials.statusPath && !credentials.statusValuePath) {
+      throw badRequest("Set statusValuePath so payment status can be read", { field: "statusValuePath" });
     }
     if (credentials.payoutPath && !credentials.payoutIdPath) {
       throw badRequest("Set payoutIdPath so transfers can be reconciled", { field: "payoutIdPath" });

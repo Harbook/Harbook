@@ -1,5 +1,5 @@
 import { prisma } from "@/server/database/prisma";
-import { forbidden, serviceUnavailable } from "@/server/core/errors";
+import { badRequest, forbidden, notFound, serviceUnavailable } from "@/server/core/errors";
 import { createLogger } from "@/server/core/logger";
 import { getPlatformSettings } from "@/server/payments/settings.service";
 import { decryptCredentials } from "@/server/payments/credentials.crypto";
@@ -14,6 +14,7 @@ export interface PayoutProvider {
   logoUrl: string | null;
   mode: string;
   isDefault: boolean;
+  isReady: boolean;
 }
 
 export interface ConnectStatus {
@@ -24,36 +25,38 @@ export interface ConnectStatus {
   chargesEnabled: boolean;
   defaultCurrencyCode: string;
   disabledReason: string | null;
-  /** Payout provider the admin configured, when one is available. */
+  /** Provider this seller is onboarded with, when one is available. */
   provider: PayoutProvider | null;
+  /** Gateway key the seller explicitly chose; null = platform default. */
+  selectedGatewayKey: string | null;
+}
+
+interface GatewayRow {
+  key: string;
+  name: string;
+  logoUrl: string | null;
+  mode: string;
+  adapter: string;
+  isEnabled: boolean;
+  supportsPayouts: boolean;
+  credentialsEncrypted: string | null;
 }
 
 /**
- * Resolve the gateway used for seller onboarding and payouts.
+ * Resolve the payout gateway for a seller.
  *
- * Preference: the platform default gateway, then any enabled gateway that
- * declares payout support, has credentials, and whose adapter implements
- * account onboarding. The adapter is never hardcoded — whatever the admin
- * configured in the dashboard is what runs.
+ * Order: the seller's own choice, then the platform default, then any enabled
+ * gateway that declares payout support and whose adapter can onboard accounts.
+ * No provider is ever selected by name in code.
  *
- * NOTE: SellerAccount.stripeAccountId is the generic provider account id
- * column; it stores a Stripe `acct_...`, a Paymob sub-account, or any other
- * provider identifier.
+ * NOTE: SellerAccount.stripeAccountId is the generic provider account id column.
  */
-async function resolvePayoutGateway() {
+async function resolvePayoutGateway(preferredKey?: string | null) {
   const settings = await getPlatformSettings();
 
-  const consider = (row: {
-    key: string;
-    name: string;
-    logoUrl: string | null;
-    mode: string;
-    adapter: string;
-    isEnabled: boolean;
-    supportsPayouts: boolean;
-    credentialsEncrypted: string | null;
-  }) => {
-    if (!row.isEnabled || !row.supportsPayouts || !row.credentialsEncrypted) return null;
+  const consider = (row: GatewayRow, isReadyOnly = true) => {
+    if (!row.isEnabled || !row.supportsPayouts) return null;
+    if (isReadyOnly && !row.credentialsEncrypted) return null;
     const adapter = getAdapter(row.adapter);
     if (!adapter?.createPayoutAccount) return null;
     return {
@@ -62,19 +65,22 @@ async function resolvePayoutGateway() {
       logoUrl: row.logoUrl,
       mode: row.mode,
       isDefault: row.key === settings.defaultGatewayKey,
+      isReady: row.credentialsEncrypted !== null,
       adapter,
-      credentials: decryptCredentials<Record<string, unknown>>(row.credentialsEncrypted),
+      credentials: row.credentialsEncrypted
+        ? decryptCredentials<Record<string, unknown>>(row.credentialsEncrypted)
+        : {},
     };
   };
 
-  if (settings.defaultGatewayKey) {
-    const preferred = await prisma.paymentGateway.findUnique({
-      where: { key: settings.defaultGatewayKey },
-    });
-    if (preferred) {
-      const resolved = consider(preferred);
-      if (resolved) return resolved;
-    }
+  const keys = [preferredKey, settings.defaultGatewayKey].filter(
+    (key): key is string => typeof key === "string" && key.length > 0,
+  );
+  for (const key of keys) {
+    const row = await prisma.paymentGateway.findUnique({ where: { key } });
+    if (!row) continue;
+    const resolved = consider(row);
+    if (resolved) return resolved;
   }
 
   const candidates = await prisma.paymentGateway.findMany({
@@ -89,28 +95,81 @@ async function resolvePayoutGateway() {
   return null;
 }
 
-/** Enabled payout providers, shown to sellers so they know their options. */
+/** Payout providers the admin enabled, for the seller-facing picker. */
 export async function listPayoutProviders(): Promise<PayoutProvider[]> {
   const settings = await getPlatformSettings();
   const rows = await prisma.paymentGateway.findMany({
     where: { isEnabled: true, supportsPayouts: true },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    select: { key: true, name: true, logoUrl: true, mode: true, credentialsEncrypted: true },
+    select: { key: true, name: true, logoUrl: true, mode: true, adapter: true, credentialsEncrypted: true },
   });
 
-  return rows.map((row) => ({
-    key: row.key,
-    name: row.name,
-    logoUrl: row.logoUrl,
-    mode: row.mode,
-    isDefault: row.key === settings.defaultGatewayKey,
-    // Credentials are never exposed; only readiness is.
-    ...{ hasCredentials: row.credentialsEncrypted !== null },
-  })) as PayoutProvider[];
+  return rows
+    .filter((row) => Boolean(getAdapter(row.adapter)?.createPayoutAccount))
+    .map((row) => ({
+      key: row.key,
+      name: row.name,
+      logoUrl: row.logoUrl,
+      mode: row.mode,
+      isDefault: row.key === settings.defaultGatewayKey,
+      isReady: row.credentialsEncrypted !== null,
+    }));
+}
+
+/**
+ * Seller chooses which enabled provider pays them.
+ *
+ * Switching providers clears the stored account id: an account created at one
+ * provider is meaningless at another, so onboarding must start fresh.
+ */
+export async function selectPayoutProvider(
+  userId: string,
+  gatewayKey: string,
+): Promise<{ selectedGatewayKey: string }> {
+  const settings = await getPlatformSettings();
+  if (!settings.sellerOnboardingEnabled) {
+    throw forbidden("Seller onboarding is currently disabled by the platform.");
+  }
+
+  const row = await prisma.paymentGateway.findUnique({ where: { key: gatewayKey } });
+  if (!row || !row.isEnabled || !row.supportsPayouts) {
+    throw notFound("Payout provider not found");
+  }
+  const adapter = getAdapter(row.adapter);
+  if (!adapter?.createPayoutAccount) {
+    throw badRequest("This provider cannot onboard seller accounts.");
+  }
+  if (!row.credentialsEncrypted) {
+    throw badRequest("This provider is not configured yet. Pick another one or contact support.");
+  }
+
+  const existing = await prisma.sellerAccount.findUnique({ where: { userId } });
+  const switching = Boolean(existing?.payoutGatewayKey && existing.payoutGatewayKey !== gatewayKey);
+
+  await prisma.sellerAccount.upsert({
+    where: { userId },
+    update: {
+      payoutGatewayKey: gatewayKey,
+      ...(switching
+        ? {
+            stripeAccountId: null,
+            connectStatus: "NOT_CONNECTED",
+            payoutsEnabled: false,
+            chargesEnabled: false,
+          }
+        : {}),
+    },
+    create: { userId, payoutGatewayKey: gatewayKey, connectStatus: "NOT_CONNECTED" },
+  });
+
+  logger.info({ userId, gatewayKey, switching }, "Payout provider selected");
+  return { selectedGatewayKey: gatewayKey };
 }
 
 export async function getConnectStatus(userId: string): Promise<ConnectStatus> {
-  const gateway = await resolvePayoutGateway();
+  const account = await prisma.sellerAccount.findUnique({ where: { userId } });
+  const gateway = await resolvePayoutGateway(account?.payoutGatewayKey ?? null);
+
   const provider: PayoutProvider | null = gateway
     ? {
         key: gateway.key,
@@ -118,10 +177,10 @@ export async function getConnectStatus(userId: string): Promise<ConnectStatus> {
         logoUrl: gateway.logoUrl,
         mode: gateway.mode,
         isDefault: gateway.isDefault,
+        isReady: gateway.isReady,
       }
     : null;
 
-  const account = await prisma.sellerAccount.findUnique({ where: { userId } });
   if (!account) {
     return {
       connected: false,
@@ -132,6 +191,7 @@ export async function getConnectStatus(userId: string): Promise<ConnectStatus> {
       defaultCurrencyCode: "USD",
       disabledReason: null,
       provider,
+      selectedGatewayKey: null,
     };
   }
 
@@ -144,6 +204,7 @@ export async function getConnectStatus(userId: string): Promise<ConnectStatus> {
     defaultCurrencyCode: account.defaultCurrencyCode,
     disabledReason: null,
     provider,
+    selectedGatewayKey: account.payoutGatewayKey,
   };
 }
 
@@ -151,7 +212,7 @@ export async function refreshConnectStatus(userId: string): Promise<ConnectStatu
   const account = await prisma.sellerAccount.findUnique({ where: { userId } });
   if (!account?.stripeAccountId) return getConnectStatus(userId);
 
-  const gateway = await resolvePayoutGateway();
+  const gateway = await resolvePayoutGateway(account.payoutGatewayKey);
   if (!gateway?.adapter.getPayoutAccount) return getConnectStatus(userId);
 
   try {
@@ -180,7 +241,9 @@ export async function refreshConnectStatus(userId: string): Promise<ConnectStatu
         logoUrl: gateway.logoUrl,
         mode: gateway.mode,
         isDefault: gateway.isDefault,
+        isReady: gateway.isReady,
       },
+      selectedGatewayKey: updated.payoutGatewayKey,
     };
   } catch (error) {
     logger.warn({ err: error, userId, gateway: gateway.key }, "Could not refresh payout account status");
@@ -190,21 +253,33 @@ export async function refreshConnectStatus(userId: string): Promise<ConnectStatu
 
 export async function startConnectOnboarding(
   userId: string,
-  input: { country?: string; locale?: string },
+  input: { country?: string; locale?: string; gatewayKey?: string },
 ): Promise<{ url: string; accountId: string }> {
   const settings = await getPlatformSettings();
   if (!settings.sellerOnboardingEnabled) {
     throw forbidden("Seller onboarding is currently disabled by the platform.");
   }
 
-  const gateway = await resolvePayoutGateway();
+  const account = await prisma.sellerAccount.findUnique({ where: { userId } });
+
+  // An explicit key in the request wins, then the stored choice, then defaults.
+  if (input.gatewayKey && input.gatewayKey !== account?.payoutGatewayKey) {
+    await selectPayoutProvider(userId, input.gatewayKey);
+  }
+  const preferred = input.gatewayKey ?? account?.payoutGatewayKey ?? null;
+
+  const gateway = await resolvePayoutGateway(preferred);
   if (!gateway?.adapter.createPayoutAccount) {
     throw serviceUnavailable(
       "No payout provider is configured. Ask an admin to enable one in Admin -> Payment gateways.",
     );
   }
 
-  const existing = await prisma.sellerAccount.findUnique({ where: { userId } });
+  // Only reuse an account that belongs to the resolved provider.
+  const current = await prisma.sellerAccount.findUnique({ where: { userId } });
+  const reusable =
+    current?.payoutGatewayKey === gateway.key ? current.stripeAccountId ?? null : null;
+
   const buyer = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } });
   const locale = input.locale ?? "en";
 
@@ -212,17 +287,22 @@ export async function startConnectOnboarding(
     userId,
     email: buyer?.email,
     country: input.country,
-    existingAccountId: existing?.stripeAccountId ?? null,
-    refreshUrl: absoluteUrl(`/${locale}/wallet/connect?refresh=1`),
+    existingAccountId: reusable,
     returnUrl: absoluteUrl(`/${locale}/wallet/connect?return=1`),
+    refreshUrl: absoluteUrl(`/${locale}/wallet/connect?refresh=1`),
   });
 
   await prisma.sellerAccount.upsert({
     where: { userId },
-    update: { stripeAccountId: onboarding.accountId, connectStatus: "PENDING" },
+    update: {
+      stripeAccountId: onboarding.accountId,
+      payoutGatewayKey: gateway.key,
+      connectStatus: "PENDING",
+    },
     create: {
       userId,
       stripeAccountId: onboarding.accountId,
+      payoutGatewayKey: gateway.key,
       connectStatus: "PENDING",
       defaultCurrencyCode: "USD",
     },

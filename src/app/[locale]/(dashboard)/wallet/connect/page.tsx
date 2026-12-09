@@ -3,9 +3,10 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   BadgeCheck,
+  Check,
   ChevronLeft,
   ExternalLink,
   Landmark,
@@ -31,6 +32,7 @@ interface PayoutProviderInfo {
   logoUrl: string | null;
   mode: string;
   isDefault: boolean;
+  isReady: boolean;
 }
 
 interface ConnectStatus {
@@ -42,6 +44,8 @@ interface ConnectStatus {
   defaultCurrencyCode: string;
   disabledReason: string | null;
   provider: PayoutProviderInfo | null;
+  /** Gateway key the seller explicitly chose; null = platform default. */
+  selectedGatewayKey: string | null;
 }
 
 interface ProviderRow {
@@ -64,10 +68,14 @@ const COUNTRIES = [
 function ConnectInner() {
   const t = useTranslations("wallet");
   const tCommon = useTranslations("common");
+  const locale = useLocale();
   const toast = useToast();
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
+
   const [country, setCountry] = useState("US");
+  // Local choice until the seller starts onboarding; the API persists it then.
+  const [providerKey, setProviderKey] = useState<string | null>(null);
 
   const returned = searchParams.get("return") === "1";
   const refreshed = searchParams.get("refresh") === "1";
@@ -92,7 +100,11 @@ function ConnectInner() {
 
   const onboard = useMutation({
     mutationFn: () =>
-      api.post<{ onboarding: { url: string } }>("/wallet/connect/onboard", { country }),
+      api.post<{ onboarding: { url: string } }>("/wallet/connect/onboard", {
+        country,
+        locale,
+        gatewayKey: providerKey ?? status.data?.selectedGatewayKey ?? undefined,
+      }),
     onSuccess: ({ onboarding }) => window.location.assign(onboarding.url),
     onError: (error) =>
       toast.error(t("connect.failed"), error instanceof ApiClientError ? error.message : undefined),
@@ -116,6 +128,17 @@ function ConnectInner() {
   const active = connect.status === "ACTIVE" && connect.payoutsEnabled;
   const providerRows = providers.data?.providers ?? [];
   const payoutsEnabled = providers.data?.payoutsEnabled ?? true;
+
+  const effectiveKey = providerKey ?? connect.selectedGatewayKey ?? connect.provider?.key ?? null;
+  const effectiveReady = providerKey
+    ? (providerRows.find((row) => row.key === providerKey)?.isReady ?? false)
+    : Boolean(connect.provider?.isReady);
+
+  // Switching providers clears the stored account, so it needs its own action.
+  const switching =
+    Boolean(providerKey) &&
+    Boolean(connect.selectedGatewayKey) &&
+    providerKey !== connect.selectedGatewayKey;
 
   const statusVariant =
     connect.status === "ACTIVE"
@@ -235,7 +258,14 @@ function ConnectInner() {
             </div>
           )}
 
-          {!active && (
+          {switching && (
+            <div className="flex items-start gap-2 rounded-lg border border-[hsl(var(--amber)/0.4)] bg-[hsl(var(--amber)/0.08)] p-3 text-xs">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 amber-text" aria-hidden="true" />
+              <span>{t("connect.switchWarning")}</span>
+            </div>
+          )}
+
+          {(!active || switching) && (
             <div className="space-y-3 border-t pt-5">
               <Select value={country} onValueChange={setCountry}>
                 <SelectTrigger label={t("connect.country")}>
@@ -255,19 +285,23 @@ function ConnectInner() {
                 size="lg"
                 onClick={() => onboard.mutate()}
                 loading={onboard.isPending}
-                disabled={!connect.provider}
+                disabled={!effectiveReady || !payoutsEnabled}
               >
                 {onboard.isPending ? (
                   <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden="true" />
                 ) : (
                   <ExternalLink className="me-2 h-4 w-4" aria-hidden="true" />
                 )}
-                {connect.connected ? t("connect.continue") : t("connect.start")}
+                {switching
+                  ? t("connect.switchProvider")
+                  : connect.connected
+                    ? t("connect.continue")
+                    : t("connect.start")}
               </Button>
 
-              {!connect.provider && (
+              {!effectiveReady && (
                 <p className="text-center text-xs text-[hsl(var(--amber))]">
-                  {t("connect.noProvider")}
+                  {providerRows.length > 0 ? t("connect.pickProvider") : t("connect.noProvider")}
                 </p>
               )}
 
@@ -277,7 +311,7 @@ function ConnectInner() {
             </div>
           )}
 
-          {active && (
+          {active && !switching && (
             <div className="flex flex-wrap gap-2 border-t pt-5">
               <Link
                 href="/wallet/payouts"
@@ -294,39 +328,67 @@ function ConnectInner() {
         </CardContent>
       </Card>
 
-      {/* Payout provider catalogue: everything the admin has enabled. */}
+      {/* Payout provider catalogue: pick any provider the admin has enabled. */}
       {providerRows.length > 0 && (
         <Card>
           <CardContent className="space-y-3 p-6">
             <h3 className="text-sm font-semibold">{t("connect.availableProviders")}</h3>
             <p className="text-xs text-muted-foreground">{t("connect.availableProvidersDesc")}</p>
-            <ul className="divide-y rounded-lg border">
-              {providerRows.map((provider) => (
-                <li key={provider.key} className="flex flex-wrap items-center gap-3 p-3">
-                  {provider.logoUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={provider.logoUrl} alt="" className="h-7 w-7 rounded object-contain" />
-                  ) : (
-                    <span className="flex h-7 w-7 items-center justify-center rounded bg-secondary">
-                      <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
-                    </span>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{provider.name}</p>
-                    {provider.currencies.length > 0 && (
-                      <p className="truncate text-[11px] text-muted-foreground">
-                        {provider.currencies.join(" · ")}
-                      </p>
-                    )}
-                  </div>
-                  <Badge variant={provider.mode === "LIVE" ? "success" : "warning"}>
-                    {provider.mode}
-                  </Badge>
-                  <Badge variant={provider.isReady ? "secondary" : "destructive"}>
-                    {provider.isReady ? t("connect.ready") : t("connect.notReady")}
-                  </Badge>
-                </li>
-              ))}
+
+            <ul className="divide-y overflow-hidden rounded-lg border">
+              {providerRows.map((provider) => {
+                const selected = effectiveKey === provider.key;
+                return (
+                  <li key={provider.key}>
+                    <button
+                      type="button"
+                      disabled={!provider.isReady}
+                      aria-pressed={selected}
+                      onClick={() => setProviderKey(provider.key)}
+                      className={cn(
+                        "flex w-full flex-wrap items-center gap-3 p-3 text-start transition-colors",
+                        selected ? "bg-primary/5" : "hover:bg-accent",
+                        !provider.isReady && "cursor-not-allowed opacity-50",
+                      )}
+                    >
+                      {provider.logoUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={provider.logoUrl}
+                          alt=""
+                          className="h-7 w-7 rounded object-contain"
+                        />
+                      ) : (
+                        <span className="flex h-7 w-7 items-center justify-center rounded bg-secondary">
+                          <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
+                        </span>
+                      )}
+
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">{provider.name}</p>
+                        {provider.currencies.length > 0 && (
+                          <p className="truncate text-[11px] text-muted-foreground">
+                            {provider.currencies.join(" · ")}
+                          </p>
+                        )}
+                      </div>
+
+                      <Badge variant={provider.mode === "LIVE" ? "success" : "warning"}>
+                        {provider.mode}
+                      </Badge>
+                      <Badge variant={provider.isReady ? "secondary" : "destructive"}>
+                        {provider.isReady ? t("connect.ready") : t("connect.notReady")}
+                      </Badge>
+                      {selected && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                          <Check className="h-3 w-3" aria-hidden="true" />
+                          {t("connect.selected")}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </CardContent>
         </Card>

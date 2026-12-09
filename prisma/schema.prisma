@@ -717,6 +717,7 @@ model Order {
   stripeCheckoutSessionId String?     @unique
   stripePaymentIntentId   String?     @unique
   refundAmountCents       Int         @default(0)
+  gatewayKey              String?
   paidAt                  DateTime?
   refundedAt              DateTime?
   createdAt               DateTime    @default(now())

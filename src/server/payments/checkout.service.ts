@@ -127,6 +127,7 @@ export async function initiateCheckout(
       platformFeeCents,
       sellerNetCents,
       gatewayFeeCents: gatewayFee.feeCents,
+      gatewayKey: gateway.key,
       currencyCode: product.currencyCode,
       status: "PENDING",
     },

@@ -7,6 +7,8 @@ import { startConnectOnboarding } from "@/server/wallet/connect.service";
 const schema = z.object({
   country: z.string().trim().length(2).optional(),
   locale: z.string().trim().max(12).optional(),
+  /** Optional provider choice; validated against enabled payout gateways. */
+  gatewayKey: z.string().trim().min(2).max(40).optional(),
 });
 
 export const POST = withApi(
