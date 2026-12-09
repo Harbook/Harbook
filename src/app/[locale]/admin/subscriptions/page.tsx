@@ -38,11 +38,20 @@ interface SubscriptionRow {
   canceledAt: string | null;
   trialEndsAt: string | null;
   createdAt: string;
-  user: { id: string; username: string; name: string | null; email: string; avatarUrl: string | null };
+  user: {
+    id: string;
+    username: string;
+    name: string | null;
+    email: string;
+    avatarUrl: string | null;
+  };
 }
 
 const STATUSES = [undefined, "ACTIVE", "TRIALING", "PAST_DUE", "CANCELED"] as const;
-const STATUS_VARIANT: Record<string, "success" | "warning" | "destructive" | "secondary" | "default"> = {
+const STATUS_VARIANT: Record<
+  string,
+  "success" | "warning" | "destructive" | "secondary" | "default"
+> = {
   ACTIVE: "success",
   TRIALING: "default",
   PAST_DUE: "warning",
@@ -69,7 +78,10 @@ export default function AdminSubscriptionsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("subscriptions" as never) ?? "Subscriptions"} description={t("subscriptionsDesc")} />
+      <PageHeader
+        title={t("subscriptions" as never) ?? "Subscriptions"}
+        description={t("subscriptionsDesc")}
+      />
 
       <div className="flex flex-wrap items-center gap-2">
         {STATUSES.map((s) => (
@@ -111,9 +123,15 @@ export default function AdminSubscriptionsPage() {
                 <TableRow key={sub.id}>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <Avatar src={sub.user.avatarUrl} name={sub.user.name ?? sub.user.username} size="sm" />
+                      <Avatar
+                        src={sub.user.avatarUrl}
+                        name={sub.user.name ?? sub.user.username}
+                        size="sm"
+                      />
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">{sub.user.name ?? sub.user.username}</p>
+                        <p className="truncate text-sm font-medium">
+                          {sub.user.name ?? sub.user.username}
+                        </p>
                         <p className="truncate text-xs text-muted-foreground">{sub.user.email}</p>
                       </div>
                     </div>
@@ -144,7 +162,11 @@ export default function AdminSubscriptionsPage() {
             </TableBody>
           </Table>
           {data!.meta.totalPages > 1 && (
-            <Pagination page={data!.meta.page} totalPages={data!.meta.totalPages} onPageChange={setPage} />
+            <Pagination
+              page={data!.meta.page}
+              totalPages={data!.meta.totalPages}
+              onPageChange={setPage}
+            />
           )}
         </>
       )}

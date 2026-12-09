@@ -44,7 +44,12 @@ export default async function ExplorePage({
   const search = await searchParams;
   const q = single(search.q)?.trim() || undefined;
   const categorySlug = single(search.category) || undefined;
-  const kind = single(search.kind) === "books" ? "books" : single(search.kind) === "articles" ? "articles" : "all";
+  const kind =
+    single(search.kind) === "books"
+      ? "books"
+      : single(search.kind) === "articles"
+        ? "articles"
+        : "all";
   const sort = (single(search.sort) as "recent" | "popular" | "title" | "oldest") || "recent";
 
   const t = await getTranslations();
@@ -91,7 +96,7 @@ export default async function ExplorePage({
       <header className="space-y-5">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[hsl(var(--ink)/0.12)]">
-            <Compass className="h-5 w-5 ink-text" aria-hidden="true" />
+            <Compass className="ink-text h-5 w-5" aria-hidden="true" />
           </span>
           <div>
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("nav.explore")}</h1>
@@ -100,7 +105,10 @@ export default async function ExplorePage({
         </div>
 
         <form action="" method="get" className="relative max-w-xl">
-          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Search
+            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
           <Input
             name="q"
             defaultValue={q ?? ""}
@@ -137,7 +145,9 @@ export default async function ExplorePage({
               href={buildHref({ sort: option.key })}
               className={cn(
                 "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
-                sort === option.key ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground",
+                sort === option.key
+                  ? "bg-accent text-accent-foreground"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               {option.label}
@@ -151,7 +161,9 @@ export default async function ExplorePage({
               href={buildHref({ category: undefined })}
               className={cn(
                 "shrink-0 rounded-full border px-3 py-1 text-xs",
-                !categorySlug ? "border-[hsl(var(--ink)/0.5)] text-primary" : "text-muted-foreground",
+                !categorySlug
+                  ? "border-[hsl(var(--ink)/0.5)] text-primary"
+                  : "text-muted-foreground",
               )}
             >
               {t("common.viewAll")}
@@ -181,7 +193,9 @@ export default async function ExplorePage({
         <section className="space-y-5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-semibold tracking-tight">{t("nav.articles")}</h2>
-            <Badge variant="secondary" className="tabular-nums">{articles.meta.total}</Badge>
+            <Badge variant="secondary" className="tabular-nums">
+              {articles.meta.total}
+            </Badge>
           </div>
           <ArticleGrid articles={articles.items} locale={locale} featureFirst />
         </section>
@@ -191,7 +205,9 @@ export default async function ExplorePage({
         <section className="space-y-5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-semibold tracking-tight">{t("nav.books")}</h2>
-            <Badge variant="secondary" className="tabular-nums">{books.meta.total}</Badge>
+            <Badge variant="secondary" className="tabular-nums">
+              {books.meta.total}
+            </Badge>
           </div>
           {books.items.length > 0 ? (
             <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">

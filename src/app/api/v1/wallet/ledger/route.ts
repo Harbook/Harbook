@@ -6,7 +6,9 @@ import { listLedgerEntries } from "@/server/wallet/ledger.service";
 
 const querySchema = paginationQuerySchema.extend({
   walletId: z.string().min(1).max(64).optional(),
-  type: z.enum(["SALE", "FEE", "REFUND", "PAYOUT_HOLD", "PAYOUT_RELEASE", "PAYOUT", "ADJUSTMENT"]).optional(),
+  type: z
+    .enum(["SALE", "FEE", "REFUND", "PAYOUT_HOLD", "PAYOUT_RELEASE", "PAYOUT", "ADJUSTMENT"])
+    .optional(),
   referenceType: z.string().max(64).optional(),
   referenceId: z.string().max(64).optional(),
 });
