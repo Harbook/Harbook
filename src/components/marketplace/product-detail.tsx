@@ -39,10 +39,10 @@ export interface ProductDetailProps {
 export function ProductDetail({ product, owned, isAuthor }: ProductDetailProps) {
   const t = useTranslations("marketplace");
   const tCommon = useTranslations("common");
-//   const tErrors = useTranslations("errors");
+  //   const tErrors = useTranslations("errors");
   const locale = useLocale();
   const toast = useToast();
-//   const queryClient = useQueryClient();
+  //   const queryClient = useQueryClient();
   const { user } = useAuth();
 
   const checkout = useMutation({
@@ -68,11 +68,7 @@ export function ProductDetail({ product, owned, isAuthor }: ProductDetailProps) 
           {product.coverImageUrl && (
             <div className="relative aspect-[16/9] overflow-hidden rounded-xl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={product.coverImageUrl}
-                alt=""
-                className="h-full w-full object-cover"
-              />
+              <img src={product.coverImageUrl} alt="" className="h-full w-full object-cover" />
             </div>
           )}
 
@@ -113,7 +109,7 @@ export function ProductDetail({ product, owned, isAuthor }: ProductDetailProps) 
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">
                   {t("price")}
                 </p>
-                <p className="text-3xl font-bold tabular-nums teal-text">
+                <p className="teal-text text-3xl font-bold tabular-nums">
                   {formatCurrency(product.priceCents, product.currencyCode, locale)}
                 </p>
               </div>
