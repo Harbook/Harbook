@@ -1611,7 +1611,14 @@
     "purchaseRefreshHint": "هذه الصفحة لا تتحدث تلقائيًا — أعد تحميلها بعد تأكيد المزود.",
     "paymentReference": "المرجع",
     "openContent": "فتح المحتوى",
-    "goToLibrary": "فتح مكتبتي"
+    "goToLibrary": "فتح مكتبتي",
+    "bankTransferTitle": "أكمل التحويل البنكي",
+    "bankTransferDesc": "طلبك محجوز. حوّل المبلغ بالبيانات التالية وسيتم تأكيده من فريقنا.",
+    "bankName": "البنك",
+    "beneficiary": "المستفيد",
+    "iban": "IBAN",
+    "swiftCode": "SWIFT / BIC",
+    "manualReferenceHint": "استخدم هذا المرجع في وصف التحويل: {reference}"
   },
   "command": {
     "navigation": "التنقل",

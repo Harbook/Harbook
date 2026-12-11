@@ -43,15 +43,14 @@ export function ProductDetail({ product, owned, isAuthor }: ProductDetailProps) 
   const { user } = useAuth();
 
   /**
-   * Checkout is initiated through /payments/intent, which resolves the target
-   * content and the active gateway. The previous /marketplace/checkout endpoint
-   * with a productId payload does not exist.
+   * /marketplace/checkout runs buyProduct, which rejects purchasing your own
+   * product and re-buying content you already own before any order is created.
+   * Those guards do not exist on the lower-level payment intent endpoint.
    */
   const checkout = useMutation({
     mutationFn: () =>
-      api.post<{ session: { redirectUrl: string } }>("/payments/intent", {
-        targetType: product.type,
-        targetId: product.targetId,
+      api.post<{ session: { redirectUrl: string } }>("/marketplace/checkout", {
+        productId: product.id,
         locale,
       }),
     onSuccess: ({ session }) => window.location.assign(session.redirectUrl),

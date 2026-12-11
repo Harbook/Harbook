@@ -1613,7 +1613,14 @@
     "purchaseRefreshHint": "This page does not update automatically — reload it once the provider confirms.",
     "paymentReference": "Reference",
     "openContent": "Open content",
-    "goToLibrary": "Open my library"
+    "goToLibrary": "Open my library",
+    "bankTransferTitle": "Complete your bank transfer",
+    "bankTransferDesc": "Your order is reserved. Transfer the amount using the details below, then it will be confirmed by our team.",
+    "bankName": "Bank",
+    "beneficiary": "Beneficiary",
+    "iban": "IBAN",
+    "swiftCode": "SWIFT / BIC",
+    "manualReferenceHint": "Use this reference in the transfer description: {reference}"
   },
   "command": {
     "navigation": "Navigation",

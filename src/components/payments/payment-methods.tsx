@@ -55,47 +55,51 @@ export function PaymentMethods({
         const Icon = method.type === "card" ? CreditCard : WalletIcon;
 
         return (
-          <button
+          // A row is a container, not a button: nesting the remove button inside
+          // a selectable button produced invalid interactive markup.
+          <div
             key={method.id}
-            type="button"
-            onClick={() => onSelect(method.id)}
             className={cn(
-              "flex w-full items-center gap-3 rounded-lg border p-3 text-start transition-colors",
-              selected
-                ? "border-primary bg-primary/5"
-                : "hover:bg-accent",
+              "flex w-full items-center gap-3 rounded-lg border p-3 transition-colors",
+              selected ? "border-primary bg-primary/5" : "hover:bg-accent",
             )}
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary">
-              <Icon className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{method.label}</p>
-              {method.last4 && (
-                <p className="text-xs text-muted-foreground">
-                  •••• {method.last4}
-                  {method.brand && ` · ${method.brand}`}
-                </p>
-              )}
-            </div>
+            <button
+              type="button"
+              onClick={() => onSelect(method.id)}
+              aria-pressed={selected}
+              className="flex min-w-0 flex-1 items-center gap-3 text-start"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary">
+                <Icon className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium">{method.label}</span>
+                {method.last4 && (
+                  <span className="block text-xs text-muted-foreground">
+                    •••• {method.last4}
+                    {method.brand && ` · ${method.brand}`}
+                  </span>
+                )}
+              </span>
+            </button>
+
             {method.isDefault && (
-              <Badge variant="secondary" className="text-[10px]">
+              <Badge variant="secondary" className="shrink-0 text-[10px]">
                 {t("default")}
               </Badge>
             )}
+
             {onRemove && (
               <button
                 type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onRemove(method.id);
-                }}
-                className="text-xs text-destructive hover:underline"
+                onClick={() => onRemove(method.id)}
+                className="shrink-0 text-xs text-destructive hover:underline"
               >
-                {tCommon("remove" as never) ?? "Remove"}
+                {tCommon("delete")}
               </button>
             )}
-          </button>
+          </div>
         );
       })}
 

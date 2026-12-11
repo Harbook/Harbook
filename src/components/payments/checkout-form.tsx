@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Lock, ShoppingCart } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
@@ -27,16 +27,20 @@ export function CheckoutForm({
 }: CheckoutFormProps) {
   const t = useTranslations("payments");
   const tErrors = useTranslations("errors");
-  const locale = useTranslations("common");
+  const locale = useLocale();
   const toast = useToast();
   const [agreed, setAgreed] = useState(false);
 
+  /**
+   * /marketplace/checkout validates ownership and existing entitlements before
+   * creating the order, so it is the correct entry point for a product purchase.
+   */
   const checkout = useMutation({
     mutationFn: () =>
-      api.post<{ session: { redirectUrl: string; orderId: string } }>(
-        "/marketplace/checkout",
-        { productId },
-      ),
+      api.post<{ session: { redirectUrl: string; orderId: string } }>("/marketplace/checkout", {
+        productId,
+        locale,
+      }),
     onSuccess: (result) => {
       if (onSuccess) {
         onSuccess(result.session.redirectUrl);
@@ -55,7 +59,6 @@ export function CheckoutForm({
   return (
     <Card className="ink-card grain">
       <CardContent className="space-y-5 p-6">
-        {/* Product summary */}
         <div className="space-y-1">
           <p className="text-xs uppercase tracking-wider text-muted-foreground">
             {t("orderSummary")}
@@ -63,15 +66,13 @@ export function CheckoutForm({
           <p className="font-semibold">{title}</p>
         </div>
 
-        {/* Price */}
         <div className="flex items-baseline justify-between border-y py-4">
           <span className="text-sm text-muted-foreground">{t("total")}</span>
           <span className="text-2xl font-bold tabular-nums teal-text">
-            {formatCurrency(amountCents, currencyCode)}
+            {formatCurrency(amountCents, currencyCode, locale)}
           </span>
         </div>
 
-        {/* Terms */}
         <label className="flex items-start gap-2 text-xs text-muted-foreground">
           <input
             type="checkbox"
@@ -82,13 +83,11 @@ export function CheckoutForm({
           <span>{t("agreeToTerms")}</span>
         </label>
 
-        {/* Secure badge */}
         <div className="flex items-center gap-2 rounded-md bg-muted/40 p-2 text-xs text-muted-foreground">
           <Lock className="h-3.5 w-3.5 teal-text" aria-hidden="true" />
           <span>{t("secureCheckout")}</span>
         </div>
 
-        {/* Submit */}
         <Button
           className="w-full"
           size="lg"
