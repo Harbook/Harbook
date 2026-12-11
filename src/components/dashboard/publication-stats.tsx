@@ -54,16 +54,36 @@ export function PublicationStats({ stats, loading = false }: PublicationStatsPro
 
   const cards = [
     { label: t("views"), value: formatCompact(stats.viewCount, locale), icon: Eye, tone: "ink" },
-    { label: t("likes"), value: formatCompact(stats.likeCount, locale), icon: Heart, tone: "vermillion" },
-    { label: t("comments"), value: formatCompact(stats.commentCount, locale), icon: MessageSquare, tone: "teal" },
-    { label: t("orders"), value: stats.ordersCount.toLocaleString(locale), icon: BookOpen, tone: "amber" },
+    {
+      label: t("likes"),
+      value: formatCompact(stats.likeCount, locale),
+      icon: Heart,
+      tone: "vermillion",
+    },
+    {
+      label: t("comments"),
+      value: formatCompact(stats.commentCount, locale),
+      icon: MessageSquare,
+      tone: "teal",
+    },
+    {
+      label: t("orders"),
+      value: stats.ordersCount.toLocaleString(locale),
+      icon: BookOpen,
+      tone: "amber",
+    },
     {
       label: t("revenue"),
       value: formatCurrency(stats.revenueCents, stats.currencyCode, locale),
       icon: DollarSign,
       tone: "teal",
     },
-    { label: t("subscribers"), value: formatCompact(stats.subscribersGranted, locale), icon: Users, tone: "violet" },
+    {
+      label: t("subscribers"),
+      value: formatCompact(stats.subscribersGranted, locale),
+      icon: Users,
+      tone: "violet",
+    },
   ];
 
   return (

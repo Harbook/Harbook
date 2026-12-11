@@ -46,34 +46,32 @@ function asFeatures(value: unknown): string[] {
   return value.filter((v): v is string => typeof v === "string" && allowed.has(v));
 }
 
-function mapPlan(
-  row: {
+function mapPlan(row: {
+  id: string;
+  key: string;
+  name: string;
+  description: string | null;
+  features: unknown;
+  aiMonthlyRequests: number;
+  aiMonthlyTokens: number;
+  maxBooks: number;
+  maxDrafts: number;
+  platformFeeBps: number;
+  trialDays: number;
+  isFeatured: boolean;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt: Date;
+  updatedAt: Date;
+  prices: Array<{
     id: string;
-    key: string;
-    name: string;
-    description: string | null;
-    features: unknown;
-    aiMonthlyRequests: number;
-    aiMonthlyTokens: number;
-    maxBooks: number;
-    maxDrafts: number;
-    platformFeeBps: number;
-    trialDays: number;
-    isFeatured: boolean;
+    currencyCode: string;
+    interval: "MONTH" | "YEAR";
+    amountCents: number;
+    stripePriceId: string | null;
     isActive: boolean;
-    sortOrder: number;
-    createdAt: Date;
-    updatedAt: Date;
-    prices: Array<{
-      id: string;
-      currencyCode: string;
-      interval: "MONTH" | "YEAR";
-      amountCents: number;
-      stripePriceId: string | null;
-      isActive: boolean;
-    }>;
-  },
-): PlanView {
+  }>;
+}): PlanView {
   return {
     id: row.id,
     key: row.key,
@@ -133,9 +131,7 @@ const PLAN_SELECT = {
   },
 };
 
-export async function listPlans(
-  query: ListPlansQuery,
-): Promise<Paginated<PlanView>> {
+export async function listPlans(query: ListPlansQuery): Promise<Paginated<PlanView>> {
   const { page, pageSize, skip, take } = getPagination(query);
   const where = query.activeOnly ? { isActive: true } : {};
 
@@ -184,7 +180,10 @@ const KEY_PATTERN = /^[a-z0-9][a-z0-9-_]{1,38}[a-z0-9]$/;
 
 export async function createPlan(input: CreatePlanInput): Promise<PlanView> {
   if (!KEY_PATTERN.test(input.key)) {
-    throw badRequest("Plan key must be lowercase alphanumeric with dashes/underscores (2–40 chars)", { field: "key" });
+    throw badRequest(
+      "Plan key must be lowercase alphanumeric with dashes/underscores (2–40 chars)",
+      { field: "key" },
+    );
   }
   const existing = await prisma.plan.findUnique({ where: { key: input.key } });
   if (existing) throw badRequest("A plan with this key already exists", { field: "key" });
@@ -246,7 +245,9 @@ export async function updatePlan(id: string, input: UpdatePlanInput): Promise<Pl
       ...(input.name !== undefined ? { name: input.name } : {}),
       ...(input.description !== undefined ? { description: input.description } : {}),
       ...(input.features !== undefined ? { features: input.features as never } : {}),
-      ...(input.aiMonthlyRequests !== undefined ? { aiMonthlyRequests: input.aiMonthlyRequests } : {}),
+      ...(input.aiMonthlyRequests !== undefined
+        ? { aiMonthlyRequests: input.aiMonthlyRequests }
+        : {}),
       ...(input.aiMonthlyTokens !== undefined ? { aiMonthlyTokens: input.aiMonthlyTokens } : {}),
       ...(input.maxBooks !== undefined ? { maxBooks: input.maxBooks } : {}),
       ...(input.maxDrafts !== undefined ? { maxDrafts: input.maxDrafts } : {}),
@@ -288,11 +289,19 @@ export async function addPlanPrice(
   const plan = await prisma.plan.findUnique({ where: { id: planId } });
   if (!plan) throw notFound("Plan not found");
 
-  const currency = await prisma.currency.findFirst({ where: { code: input.currencyCode, isActive: true } });
+  const currency = await prisma.currency.findFirst({
+    where: { code: input.currencyCode, isActive: true },
+  });
   if (!currency) throw badRequest("Currency is not enabled", { field: "currencyCode" });
 
   const existing = await prisma.planPrice.findUnique({
-    where: { planId_currencyCode_interval: { planId, currencyCode: input.currencyCode, interval: input.interval } },
+    where: {
+      planId_currencyCode_interval: {
+        planId,
+        currencyCode: input.currencyCode,
+        interval: input.interval,
+      },
+    },
   });
   if (existing) throw badRequest("This price already exists");
 

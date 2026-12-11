@@ -41,12 +41,19 @@ export interface ReadingEstimate {
   chapters: number;
 }
 
-export function readingEstimate(words: number, chapters: number, wordsPerMinute = 200): ReadingEstimate {
+export function readingEstimate(
+  words: number,
+  chapters: number,
+  wordsPerMinute = 200,
+): ReadingEstimate {
   return { words, chapters, minutes: Math.max(1, Math.ceil(words / wordsPerMinute)) };
 }
 
 /** Human-readable device guidance shown next to each format. */
-export const FORMAT_NOTES: Record<"PDF" | "EPUB" | "DOCX", { devices: string; reflowable: boolean }> = {
+export const FORMAT_NOTES: Record<
+  "PDF" | "EPUB" | "DOCX",
+  { devices: string; reflowable: boolean }
+> = {
   PDF: { devices: "Print, desktop, any PDF reader", reflowable: false },
   EPUB: { devices: "Apple Books, Kobo, Google Play Books, Kindle (convert)", reflowable: true },
   DOCX: { devices: "Word, Google Docs, LibreOffice, editors", reflowable: true },

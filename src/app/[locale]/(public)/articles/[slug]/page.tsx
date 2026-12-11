@@ -93,7 +93,9 @@ export default async function ArticleDetailPage({
           <div className="stage-in stage-1 flex flex-wrap items-center gap-2">
             {article.category && (
               <Link href={`/articles?category=${article.category.slug}`}>
-                <Badge className="bg-primary text-primary-foreground">{article.category.name}</Badge>
+                <Badge className="bg-primary text-primary-foreground">
+                  {article.category.name}
+                </Badge>
               </Link>
             )}
             {article.access === "FREE" ? (
@@ -165,7 +167,7 @@ export default async function ArticleDetailPage({
 
             <div className="ink-card grain relative space-y-5 p-8 text-center">
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[hsl(var(--amber)/0.18)]">
-                <Lock className="h-5 w-5 amber-text" aria-hidden="true" />
+                <Lock className="amber-text h-5 w-5" aria-hidden="true" />
               </span>
               <h2 className="text-xl font-semibold tracking-tight">
                 {requiresSubscription ? t("common.subscribersOnly") : t("common.paid")}

@@ -29,7 +29,12 @@ export function encryptJson(value: unknown): string {
   const cipher = createCipheriv("aes-256-gcm", encryptionKey(), iv);
   const data = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
   const tag = cipher.getAuthTag();
-  return ["v1", iv.toString("base64url"), tag.toString("base64url"), data.toString("base64url")].join(".");
+  return [
+    "v1",
+    iv.toString("base64url"),
+    tag.toString("base64url"),
+    data.toString("base64url"),
+  ].join(".");
 }
 
 /** Decrypt an envelope produced by encryptJson. */
@@ -39,11 +44,7 @@ export function decryptJson<T>(envelope: string): T {
     if (version !== "v1" || !iv || !tag || !data) {
       throw new Error("Malformed envelope");
     }
-    const decipher = createDecipheriv(
-      "aes-256-gcm",
-      encryptionKey(),
-      Buffer.from(iv, "base64url"),
-    );
+    const decipher = createDecipheriv("aes-256-gcm", encryptionKey(), Buffer.from(iv, "base64url"));
     decipher.setAuthTag(Buffer.from(tag, "base64url"));
     const plaintext = Buffer.concat([
       decipher.update(Buffer.from(data, "base64url")),

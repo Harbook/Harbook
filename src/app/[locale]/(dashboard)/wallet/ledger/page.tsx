@@ -19,7 +19,14 @@ import { PageHeader } from "@/components/shared/page-header";
 import { LoadingState } from "@/components/shared/loading-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { formatCurrency, formatRelativeTime } from "@/lib/format";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Pagination } from "@/components/ui/pagination";
 import { Badge } from "@/components/ui/badge";
 
@@ -76,13 +83,19 @@ export default function WalletLedgerPage() {
                     {formatRelativeTime(entry.createdAt, locale)}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={entry.amountCents >= 0 ? "success" : "destructive"}>{entry.type}</Badge>
+                    <Badge variant={entry.amountCents >= 0 ? "success" : "destructive"}>
+                      {entry.type}
+                    </Badge>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
-                    {entry.referenceType ? `${entry.referenceType}${entry.referenceId ? ` #${entry.referenceId.slice(0, 8)}` : ""}` : "—"}
+                    {entry.referenceType
+                      ? `${entry.referenceType}${entry.referenceId ? ` #${entry.referenceId.slice(0, 8)}` : ""}`
+                      : "—"}
                     {entry.description && <p className="mt-0.5 text-xs">{entry.description}</p>}
                   </TableCell>
-                  <TableCell className={`text-end tabular-nums ${entry.amountCents >= 0 ? "teal-text" : "vermillion-text"}`}>
+                  <TableCell
+                    className={`text-end tabular-nums ${entry.amountCents >= 0 ? "teal-text" : "vermillion-text"}`}
+                  >
                     {entry.amountCents >= 0 ? "+" : ""}
                     {formatCurrency(Math.abs(entry.amountCents), "USD", locale)}
                   </TableCell>
@@ -93,7 +106,13 @@ export default function WalletLedgerPage() {
               ))}
             </TableBody>
           </Table>
-          {data?.meta && <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPageChange={setPage} />}
+          {data?.meta && (
+            <Pagination
+              page={data.meta.page}
+              totalPages={data.meta.totalPages}
+              onPageChange={setPage}
+            />
+          )}
         </>
       )}
     </div>
