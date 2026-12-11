@@ -73,7 +73,10 @@ export const manualAdapter: PaymentGatewayAdapter<ManualCredentials> = {
     redirectUrl.searchParams.set("orderId", request.metadata.orderId ?? "");
     redirectUrl.searchParams.set("pending", "1");
 
-    logger.info({ reference, orderId: request.metadata.orderId }, "Manual checkout reference issued");
+    logger.info(
+      { reference, orderId: request.metadata.orderId },
+      "Manual checkout reference issued",
+    );
 
     return {
       sessionId: reference,

@@ -55,7 +55,10 @@ export default function AdminFinancePage() {
   const rows = data?.rows ?? [];
 
   // Totals are per currency: summing different currencies would be meaningless.
-  const totals = new Map<string, { gross: number; fees: number; commission: number; margin: number }>();
+  const totals = new Map<
+    string,
+    { gross: number; fees: number; commission: number; margin: number }
+  >();
   for (const row of rows) {
     const current = totals.get(row.currencyCode) ?? { gross: 0, fees: 0, commission: 0, margin: 0 };
     current.gross += row.grossCents;
@@ -87,7 +90,11 @@ export default function AdminFinancePage() {
       ) : isError ? (
         <ErrorState onRetry={() => void refetch()} />
       ) : rows.length === 0 ? (
-        <EmptyState icon={Landmark} title={t("noFinanceData")} description={t("noFinanceDataDesc")} />
+        <EmptyState
+          icon={Landmark}
+          title={t("noFinanceData")}
+          description={t("noFinanceDataDesc")}
+        />
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -113,7 +120,9 @@ export default function AdminFinancePage() {
                   <dl className="space-y-1 border-t pt-3 text-xs">
                     <div className="flex justify-between">
                       <dt className="text-muted-foreground">{t("grossVolume")}</dt>
-                      <dd className="tabular-nums">{formatCurrency(sum.gross, currency, locale)}</dd>
+                      <dd className="tabular-nums">
+                        {formatCurrency(sum.gross, currency, locale)}
+                      </dd>
                     </div>
                     <div className="flex justify-between">
                       <dt className="text-muted-foreground">{t("platformCommission")}</dt>
@@ -157,9 +166,16 @@ export default function AdminFinancePage() {
                         <div className="flex items-center gap-2">
                           {row.logoUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={row.logoUrl} alt="" className="h-5 w-5 rounded object-contain" />
+                            <img
+                              src={row.logoUrl}
+                              alt=""
+                              className="h-5 w-5 rounded object-contain"
+                            />
                           ) : (
-                            <Landmark className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                            <Landmark
+                              className="h-4 w-4 text-muted-foreground"
+                              aria-hidden="true"
+                            />
                           )}
                           <div className="min-w-0">
                             <p className="truncate text-sm font-medium">

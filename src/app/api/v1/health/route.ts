@@ -23,8 +23,7 @@ export async function GET(): Promise<NextResponse> {
   checks.storage =
     cloudinaryProvider.isConfigured() || s3Provider.isConfigured() ? "ok" : "unconfigured";
   checks.ai = env.HF_TOKEN || env.ANTHROPIC_API_KEY ? "ok" : "unconfigured";
-  checks.email =
-    env.RESEND_API_KEY || env.BREVO_API_KEY || env.SMTP_HOST ? "ok" : "unconfigured";
+  checks.email = env.RESEND_API_KEY || env.BREVO_API_KEY || env.SMTP_HOST ? "ok" : "unconfigured";
   checks.pdf = env.WEASYPRINT_BASE_URL ? "ok" : "unconfigured";
 
   const healthy = checks.database === "ok";
