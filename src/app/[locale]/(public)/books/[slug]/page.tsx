@@ -8,13 +8,15 @@ import { Link } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
 import { ArticleContent } from "@/components/articles/article-content";
 import { BuyButton } from "@/components/marketplace/buy-button";
+import { AmbientCover } from "@/components/shared/ambient-cover";
+import { ReadAloudPlayer } from "@/components/reader/read-aloud-player";
 import { Avatar, Badge, Button, Spinner } from "@/components/ui";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
-// import { CommentList } from "@/components/social";
 import { formatCompact, formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { CommentList } from "@/components/social/comment-list";
+import { Card, CardContent } from "@/components/ui/card";
 
 interface BookResponse {
   book: {
@@ -66,7 +68,11 @@ export default function BookReaderPage() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [chapter, setChapter] = useState<ChapterResponse | null>(null);
   const [chapterLoading, setChapterLoading] = useState(false);
+  // Empty string means "generic failure"; translated at render time so the
+  // effect never depends on the translation function.
   const [chapterError, setChapterError] = useState<string | null>(null);
+  // Bumping this re-runs the chapter effect: setting the same id is a no-op.
+  const [reloadKey, setReloadKey] = useState(0);
 
   const loadBook = useCallback(async () => {
     setBookError(false);
@@ -96,7 +102,7 @@ export default function BookReaderPage() {
         if (!cancelled) setChapter(data);
       } catch (error) {
         if (!cancelled) {
-          setChapterError(error instanceof ApiClientError ? error.message : t("errors.generic"));
+          setChapterError(error instanceof ApiClientError ? error.message : "");
         }
       } finally {
         if (!cancelled) setChapterLoading(false);
@@ -106,7 +112,7 @@ export default function BookReaderPage() {
     return () => {
       cancelled = true;
     };
-  }, [activeId, t]);
+  }, [activeId, reloadKey]);
 
   const activeIndex = useMemo(
     () => book?.chapters.findIndex((item) => item.id === activeId) ?? -1,
@@ -126,12 +132,15 @@ export default function BookReaderPage() {
   const { book: meta, chapters } = book;
   const previous = activeIndex > 0 ? chapters[activeIndex - 1] : null;
   const next = activeIndex >= 0 && activeIndex < chapters.length - 1 ? chapters[activeIndex + 1] : null;
+  const authorHref = `/authors/${meta.author.username}`;
+  const authorName = meta.author.name ?? meta.author.username;
 
   return (
     <div className="relative">
       {/* ── Header ── */}
       <header className="relative isolate overflow-hidden border-b">
-        <div className="aurora absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
+        {/* Ambient backdrop tinted by this book's own cover. */}
+        <AmbientCover coverUrl={meta.coverImageUrl} intensity="strong" />
         <div className="grain absolute inset-0 -z-10" aria-hidden="true" />
 
         <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 pb-14 pt-16 sm:px-6 md:flex-row">
@@ -151,7 +160,9 @@ export default function BookReaderPage() {
           <div className="stage-in stage-2 min-w-0 flex-1 space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               {meta.category && (
-                <Badge className="bg-primary text-primary-foreground">{meta.category.name}</Badge>
+                <Link href={`/books?category=${meta.category.slug}`}>
+                  <Badge className="bg-primary text-primary-foreground">{meta.category.name}</Badge>
+                </Link>
               )}
               {meta.access === "FREE" ? (
                 <Badge variant="success">{t("common.free")}</Badge>
@@ -177,13 +188,14 @@ export default function BookReaderPage() {
             )}
 
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t pt-5">
-              <div className="flex items-center gap-3">
-                <Avatar src={meta.author.avatarUrl} name={meta.author.name ?? meta.author.username} />
+              {/* The byline links to the author's public profile. */}
+              <Link href={authorHref} className="group flex items-center gap-3">
+                <Avatar src={meta.author.avatarUrl} name={authorName} />
                 <div>
-                  <p className="text-sm font-semibold">{meta.author.name ?? meta.author.username}</p>
+                  <p className="text-sm font-semibold group-hover:text-primary">{authorName}</p>
                   <p className="text-xs text-muted-foreground">@{meta.author.username}</p>
                 </div>
-              </div>
+              </Link>
               <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-1 tabular-nums">
                   <Layers className="h-3.5 w-3.5" aria-hidden="true" />
@@ -209,38 +221,63 @@ export default function BookReaderPage() {
           <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             {t("nav.chapters")}
           </h2>
-          <ol className="no-scrollbar max-h-[60vh] space-y-1 overflow-y-auto pe-1">
-            {chapters.map((item, index) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  onClick={() => setActiveId(item.id)}
-                  className={cn(
-                    "flex w-full items-start gap-2 rounded-lg px-3 py-2.5 text-start text-sm transition-colors",
-                    item.id === activeId
-                      ? "bg-primary/10 font-semibold text-primary"
-                      : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                  )}
-                >
-                  <span className="mt-0.5 w-5 shrink-0 text-xs tabular-nums opacity-70">{index + 1}</span>
-                  <span className="min-w-0 flex-1">{item.title}</span>
-                  {item.locked && (
-                    <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 amber-text" aria-hidden="true" />
-                  )}
-                </button>
-              </li>
-            ))}
-          </ol>
+          {chapters.length === 0 ? (
+            <p className="rounded-lg border bg-muted/30 p-4 text-xs text-muted-foreground">
+              {t("books.noChapters")}
+            </p>
+          ) : (
+            <ol className="no-scrollbar max-h-[60vh] space-y-1 overflow-y-auto pe-1">
+              {chapters.map((item, index) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => setActiveId(item.id)}
+                    aria-current={item.id === activeId}
+                    className={cn(
+                      "flex w-full items-start gap-2 rounded-lg px-3 py-2.5 text-start text-sm transition-colors",
+                      item.id === activeId
+                        ? "bg-primary/10 font-semibold text-primary"
+                        : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                    )}
+                  >
+                    <span className="mt-0.5 w-5 shrink-0 text-xs tabular-nums opacity-70">
+                      {index + 1}
+                    </span>
+                    <span className="min-w-0 flex-1">{item.title}</span>
+                    {item.locked && (
+                      <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 amber-text" aria-hidden="true" />
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
         </aside>
 
         <section className="min-w-0">
-          {chapterLoading ? (
+          {chapters.length === 0 ? (
+            <Card>
+              <CardContent className="flex flex-col items-center gap-3 p-14 text-center">
+                <BookOpen className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
+                <p className="text-sm text-muted-foreground">{t("books.noChapters")}</p>
+                <Link
+                  href={`/authors/${meta.author.username}?tab=books`}
+                  className="text-sm font-medium text-primary hover:underline"
+                >
+                  {t("common.viewAll")}
+                </Link>
+              </CardContent>
+            </Card>
+          ) : chapterLoading ? (
             <LoadingState />
-          ) : chapterError ? (
-            <ErrorState description={chapterError} onRetry={() => setActiveId((value) => value)} />
+          ) : chapterError !== null ? (
+            <ErrorState
+              description={chapterError || t("errors.generic")}
+              onRetry={() => setReloadKey((value) => value + 1)}
+            />
           ) : chapter ? (
             <>
-              <h2 className="mb-8 text-balance text-3xl font-bold tracking-tight">
+              <h2 className="mb-6 text-balance text-3xl font-bold tracking-tight">
                 {chapter.chapter.title}
               </h2>
 
@@ -266,7 +303,16 @@ export default function BookReaderPage() {
                   />
                 </div>
               ) : (
-                <ArticleContent content={chapter.content} dropCap />
+                <>
+                  {/* Reads the active chapter; stops automatically on switch. */}
+                  <ReadAloudPlayer
+                    text={chapter.contentText}
+                    lang={locale}
+                    title={chapter.chapter.title}
+                    className="mb-8"
+                  />
+                  <ArticleContent content={chapter.content} dropCap />
+                </>
               )}
 
               <nav className="mt-14 flex items-center justify-between gap-3 border-t pt-6">
@@ -296,7 +342,7 @@ export default function BookReaderPage() {
         </section>
       </div>
 
-      {/* ── Comments (outside the reader grid, full-width) ── */}
+      {/* ── Comments ── */}
       <section className="mx-auto max-w-3xl px-4 pb-14 sm:px-6">
         <CommentList targetType="BOOK" targetId={meta.id} />
       </section>

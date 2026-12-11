@@ -7,40 +7,49 @@ import { Link } from "@/i18n/navigation";
 import { ACCESS_TOKEN_COOKIE } from "@/config/constants";
 import { ROLE_PERMISSIONS } from "@/config/permissions";
 import { verifyAccessToken } from "@/server/auth/jwt.service";
+import { prisma } from "@/server/database/prisma";
 import { getReadableArticle } from "@/server/content/content-access.service";
 import { isAppError } from "@/server/core/errors";
 import { ArticleContent } from "@/components/articles/article-content";
 import { BuyButton } from "@/components/marketplace/buy-button";
-// import { CommentList } from "@/components/social";
 import { EngagementBar } from "@/components/shared/engagement-bar";
-// import { Avatar, Badge } from "@/components/ui";
+import { AmbientCover } from "@/components/shared/ambient-cover";
+import { ReadAloudPlayer } from "@/components/reader/read-aloud-player";
 import { formatCompact, formatCurrency, formatDate } from "@/lib/format";
 import { truncate } from "@/lib/utils";
 import { CommentList } from "@/components/social/comment-list";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 
+/**
+ * Metadata must never mutate counters. getReadableArticle increments viewCount,
+ * so this reads the article directly and leaves analytics to the page render.
+ */
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  try {
-    const { article } = await getReadableArticle(slug, { userId: null, permissions: [] });
-    return {
+
+  const article = await prisma.article.findUnique({
+    where: { slug },
+    select: { title: true, excerpt: true, coverImageUrl: true, status: true },
+  });
+  if (!article || article.status !== "PUBLISHED") return { title: "Article" };
+
+  const description = article.excerpt ?? truncate(article.title, 150);
+  return {
+    title: article.title,
+    description,
+    alternates: { canonical: `/articles/${slug}` },
+    openGraph: {
       title: article.title,
-      description: article.excerpt ?? truncate(article.title, 150),
-      openGraph: {
-        title: article.title,
-        description: article.excerpt ?? undefined,
-        images: article.coverImageUrl ? [article.coverImageUrl] : undefined,
-        type: "article",
-      },
-    };
-  } catch {
-    return { title: "Article" };
-  }
+      description,
+      type: "article",
+      images: article.coverImageUrl ? [article.coverImageUrl] : undefined,
+    },
+  };
 }
 
 export default async function ArticleDetailPage({
@@ -57,7 +66,7 @@ export default async function ArticleDetailPage({
   const session = token ? await verifyAccessToken(token) : null;
   const viewer = {
     userId: session?.sub ?? null,
-    permissions: session ? [...ROLE_PERMISSIONS[session.role]] : [],
+    permissions: session ? [...(ROLE_PERMISSIONS[session.role] ?? [])] : [],
   };
 
   let data: Awaited<ReturnType<typeof getReadableArticle>>;
@@ -70,11 +79,14 @@ export default async function ArticleDetailPage({
 
   const { article, content, contentText, locked, accessReason } = data;
   const requiresSubscription = accessReason === "subscription_required";
+  const authorHref = `/authors/${article.author.username}`;
+  const authorName = article.author.name ?? article.author.username;
 
   return (
     <article className="relative">
       <header className="relative isolate overflow-hidden border-b">
-        <div className="aurora absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
+        {/* Ambient backdrop tinted by this article's own cover. */}
+        <AmbientCover coverUrl={article.coverImageUrl} intensity="strong" />
         <div className="grain absolute inset-0 -z-10" aria-hidden="true" />
 
         <div className="mx-auto max-w-3xl px-4 pb-14 pt-16 sm:px-6">
@@ -107,13 +119,14 @@ export default async function ArticleDetailPage({
           )}
 
           <div className="stage-in stage-4 mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t pt-6">
-            <div className="flex items-center gap-3">
-              <Avatar src={article.author.avatarUrl} name={article.author.name ?? article.author.username} />
+            {/* The whole byline links to the author's public profile. */}
+            <Link href={authorHref} className="group flex items-center gap-3">
+              <Avatar src={article.author.avatarUrl} name={authorName} />
               <div>
-                <p className="text-sm font-semibold">{article.author.name ?? article.author.username}</p>
+                <p className="text-sm font-semibold group-hover:text-primary">{authorName}</p>
                 <p className="text-xs text-muted-foreground">@{article.author.username}</p>
               </div>
-            </div>
+            </Link>
 
             <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
               {article.publishedAt && <span>{formatDate(article.publishedAt, locale)}</span>}
@@ -175,6 +188,14 @@ export default async function ArticleDetailPage({
           </div>
         ) : (
           <>
+            {/* Browser speech engine: no audio files, no provider keys. */}
+            <ReadAloudPlayer
+              text={contentText}
+              lang={locale}
+              title={article.title}
+              className="mb-8"
+            />
+
             <ArticleContent content={content} dropCap />
 
             <div className="mt-10 border-t pt-6">
@@ -202,12 +223,20 @@ export default async function ArticleDetailPage({
             )}
 
             <div className="ink-card mt-12 flex flex-wrap items-center gap-4 p-6">
-              <Avatar src={article.author.avatarUrl} name={article.author.name ?? article.author.username} size="lg" />
-              <div className="min-w-0 flex-1">
-                <p className="text-xs uppercase tracking-widest text-muted-foreground">{t("common.by")}</p>
-                <p className="text-lg font-semibold">{article.author.name ?? article.author.username}</p>
-                <p className="text-sm text-muted-foreground">@{article.author.username}</p>
-              </div>
+              <Link href={authorHref} className="group flex min-w-0 flex-1 items-center gap-4">
+                <Avatar src={article.author.avatarUrl} name={authorName} size="lg" />
+                <div className="min-w-0">
+                  <p className="text-xs uppercase tracking-widest text-muted-foreground">
+                    {t("common.by")}
+                  </p>
+                  <p className="truncate text-lg font-semibold group-hover:text-primary">
+                    {authorName}
+                  </p>
+                  <p className="truncate text-sm text-muted-foreground">
+                    @{article.author.username}
+                  </p>
+                </div>
+              </Link>
               <Link
                 href={`/articles?authorId=${article.author.id}`}
                 className="inline-flex h-10 items-center rounded-lg border px-4 text-sm font-medium hover:bg-accent"

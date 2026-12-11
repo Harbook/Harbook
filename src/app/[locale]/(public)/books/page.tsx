@@ -9,15 +9,21 @@ import { verifyAccessToken } from "@/server/auth/jwt.service";
 import { listBooks, listCategories } from "@/server/content/content.service";
 import { BookCard } from "@/components/books/book-card";
 import { EmptyState } from "@/components/shared/empty-state";
-// import { Badge, Input } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
-type Search = Record<string, string | string[] | undefined>;
+type Search_ = Record<string, string | string[] | undefined>;
 
 function single(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
+}
+
+const SORTS = ["recent", "popular", "title", "oldest"] as const;
+type Sort = (typeof SORTS)[number];
+
+function normalizeSort(value: string | undefined): Sort {
+  return SORTS.includes(value as Sort) ? (value as Sort) : "recent";
 }
 
 export async function generateMetadata({
@@ -27,7 +33,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "nav" });
-  return { title: t("books") };
+  return { title: t("books"), alternates: { canonical: "/books" } };
 }
 
 export default async function BooksPage({
@@ -35,7 +41,7 @@ export default async function BooksPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<Search>;
+  searchParams: Promise<Search_>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -45,7 +51,7 @@ export default async function BooksPage({
   const categorySlug = single(search.category) || undefined;
   const authorId = single(search.authorId) || undefined;
   const access = single(search.access) as "FREE" | "PAID" | "SUBSCRIBERS" | undefined;
-  const sort = (single(search.sort) as "recent" | "popular" | "title" | "oldest") || "recent";
+  const sort = normalizeSort(single(search.sort));
   const page = Math.max(1, Number(single(search.page) ?? 1) || 1);
 
   const t = await getTranslations();
@@ -54,7 +60,7 @@ export default async function BooksPage({
   const session = token ? await verifyAccessToken(token) : null;
   const viewer = {
     userId: session?.sub ?? null,
-    permissions: session ? [...ROLE_PERMISSIONS[session.role]] : [],
+    permissions: session ? [...(ROLE_PERMISSIONS[session.role] ?? [])] : [],
   };
 
   const [result, categories] = await Promise.all([
@@ -69,7 +75,10 @@ export default async function BooksPage({
     const merged = { q, category: categorySlug, authorId, access, sort, page: String(page), ...overrides };
     const next = new URLSearchParams();
     for (const [key, value] of Object.entries(merged)) {
-      if (value && value !== "recent" && !(key === "page" && value === "1")) next.set(key, value);
+      if (!value) continue;
+      if (key === "sort" && value === "recent") continue;
+      if (key === "page" && value === "1") continue;
+      next.set(key, value);
     }
     const qs = next.toString();
     return qs ? `/books?${qs}` : "/books";
@@ -80,6 +89,13 @@ export default async function BooksPage({
     { key: "FREE", label: t("common.free") },
     { key: "PAID", label: t("common.paid") },
     { key: "SUBSCRIBERS", label: t("common.subscribersOnly") },
+  ];
+
+  const sorts: Array<{ key: Sort; label: string }> = [
+    { key: "recent", label: t("common.sortRecent") },
+    { key: "popular", label: t("common.sortPopular") },
+    { key: "title", label: t("common.sortTitle") },
+    { key: "oldest", label: t("common.sortOldest") },
   ];
 
   return (
@@ -99,7 +115,10 @@ export default async function BooksPage({
           </div>
 
           <form action="" method="get" className="relative w-full max-w-sm">
-            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Search
+              className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
             <Input
               name="q"
               defaultValue={q ?? ""}
@@ -108,6 +127,8 @@ export default async function BooksPage({
               className="ps-9"
             />
             {categorySlug && <input type="hidden" name="category" value={categorySlug} />}
+            {authorId && <input type="hidden" name="authorId" value={authorId} />}
+            {access && <input type="hidden" name="access" value={access} />}
             {sort !== "recent" && <input type="hidden" name="sort" value={sort} />}
           </form>
         </div>
@@ -115,8 +136,9 @@ export default async function BooksPage({
         <div className="flex flex-wrap items-center gap-2">
           {tiers.map((tier) => (
             <Link
-              key={tier.label}
+              key={tier.key ?? "all"}
               href={buildHref({ access: tier.key, page: "1" })}
+              aria-pressed={access === tier.key}
               className={cn(
                 "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
                 access === tier.key
@@ -125,6 +147,22 @@ export default async function BooksPage({
               )}
             >
               {tier.label}
+            </Link>
+          ))}
+          <span className="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true" />
+          {sorts.map((option) => (
+            <Link
+              key={option.key}
+              href={buildHref({ sort: option.key, page: "1" })}
+              aria-pressed={sort === option.key}
+              className={cn(
+                "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                sort === option.key
+                  ? "bg-accent text-accent-foreground"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {option.label}
             </Link>
           ))}
         </div>
@@ -158,7 +196,7 @@ export default async function BooksPage({
       </header>
 
       {result.items.length === 0 ? (
-        <EmptyState icon={BookOpen} title={t("editor.emptyDrafts")} description={t("editor.emptyDraftsDesc")} />
+        <EmptyState icon={BookOpen} title={t("books.empty")} description={t("books.emptyDesc")} />
       ) : (
         <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
           {result.items.map((book) => (
@@ -171,6 +209,7 @@ export default async function BooksPage({
         <nav className="flex items-center justify-center gap-3 pt-4">
           <Link
             href={buildHref({ page: String(Math.max(1, page - 1)) })}
+            aria-disabled={page <= 1}
             className={cn(
               "inline-flex h-10 items-center gap-1.5 rounded-lg border px-4 text-sm font-medium",
               page <= 1 ? "pointer-events-none opacity-40" : "hover:bg-accent",
@@ -184,6 +223,7 @@ export default async function BooksPage({
           </Badge>
           <Link
             href={buildHref({ page: String(Math.min(result.meta.totalPages, page + 1)) })}
+            aria-disabled={page >= result.meta.totalPages}
             className={cn(
               "inline-flex h-10 items-center gap-1.5 rounded-lg border px-4 text-sm font-medium",
               page >= result.meta.totalPages ? "pointer-events-none opacity-40" : "hover:bg-accent",

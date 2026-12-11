@@ -8,15 +8,21 @@ import { ROLE_PERMISSIONS } from "@/config/permissions";
 import { verifyAccessToken } from "@/server/auth/jwt.service";
 import { listArticles, listCategories } from "@/server/content/content.service";
 import { ArticleGrid } from "@/components/articles/article-grid";
-// import { Badge, Input } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 
-type Search = Record<string, string | string[] | undefined>;
+type Search_ = Record<string, string | string[] | undefined>;
 
 function single(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
+}
+
+const SORTS = ["recent", "popular", "title", "oldest"] as const;
+type Sort = (typeof SORTS)[number];
+
+function normalizeSort(value: string | undefined): Sort {
+  return SORTS.includes(value as Sort) ? (value as Sort) : "recent";
 }
 
 export async function generateMetadata({
@@ -26,7 +32,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "nav" });
-  return { title: t("articles") };
+  return { title: t("articles"), alternates: { canonical: "/articles" } };
 }
 
 export default async function ArticlesPage({
@@ -34,7 +40,7 @@ export default async function ArticlesPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<Search>;
+  searchParams: Promise<Search_>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -45,7 +51,7 @@ export default async function ArticlesPage({
   const authorId = single(search.authorId) || undefined;
   const tag = single(search.tag) || undefined;
   const access = single(search.access) as "FREE" | "PAID" | "SUBSCRIBERS" | undefined;
-  const sort = (single(search.sort) as "recent" | "popular" | "title" | "oldest") || "recent";
+  const sort = normalizeSort(single(search.sort));
   const page = Math.max(1, Number(single(search.page) ?? 1) || 1);
 
   const t = await getTranslations();
@@ -54,7 +60,8 @@ export default async function ArticlesPage({
   const session = token ? await verifyAccessToken(token) : null;
   const viewer = {
     userId: session?.sub ?? null,
-    permissions: session ? [...ROLE_PERMISSIONS[session.role]] : [],
+    // An unknown role must never crash the page by spreading undefined.
+    permissions: session ? [...(ROLE_PERMISSIONS[session.role] ?? [])] : [],
   };
 
   const [result, categories] = await Promise.all([
@@ -65,21 +72,29 @@ export default async function ArticlesPage({
     listCategories(false),
   ]);
 
+  /**
+   * Only the default sort and the first page are omitted from the URL. Skipping
+   * any value equal to "recent" used to silently drop a search query that
+   * happened to be that word.
+   */
   const buildHref = (overrides: Record<string, string | undefined>) => {
     const merged = { q, category: categorySlug, authorId, tag, access, sort, page: String(page), ...overrides };
     const next = new URLSearchParams();
     for (const [key, value] of Object.entries(merged)) {
-      if (value && value !== "recent" && !(key === "page" && value === "1")) next.set(key, value);
+      if (!value) continue;
+      if (key === "sort" && value === "recent") continue;
+      if (key === "page" && value === "1") continue;
+      next.set(key, value);
     }
     const qs = next.toString();
     return qs ? `/articles?${qs}` : "/articles";
   };
 
-  const sorts = [
-    { key: "recent", label: t("common.published") },
-    { key: "popular", label: t("nav.analytics") },
-    { key: "title", label: t("editor.draftTitle") },
-    { key: "oldest", label: t("profile.memberSince", { date: "" }).trim() },
+  const sorts: Array<{ key: Sort; label: string }> = [
+    { key: "recent", label: t("common.sortRecent") },
+    { key: "popular", label: t("common.sortPopular") },
+    { key: "title", label: t("common.sortTitle") },
+    { key: "oldest", label: t("common.sortOldest") },
   ];
 
   const tiers = [
@@ -106,7 +121,10 @@ export default async function ArticlesPage({
           </div>
 
           <form action="" method="get" className="relative w-full max-w-sm">
-            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Search
+              className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
             <Input
               name="q"
               defaultValue={q ?? ""}
@@ -114,7 +132,11 @@ export default async function ArticlesPage({
               aria-label={t("common.search")}
               className="ps-9"
             />
+            {/* Preserve the active filters across a new search. */}
             {categorySlug && <input type="hidden" name="category" value={categorySlug} />}
+            {authorId && <input type="hidden" name="authorId" value={authorId} />}
+            {tag && <input type="hidden" name="tag" value={tag} />}
+            {access && <input type="hidden" name="access" value={access} />}
             {sort !== "recent" && <input type="hidden" name="sort" value={sort} />}
           </form>
         </div>
@@ -122,8 +144,9 @@ export default async function ArticlesPage({
         <div className="flex flex-wrap items-center gap-2">
           {tiers.map((tier) => (
             <Link
-              key={tier.label}
+              key={tier.key ?? "all"}
               href={buildHref({ access: tier.key, page: "1" })}
+              aria-pressed={access === tier.key}
               className={cn(
                 "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
                 access === tier.key
@@ -139,9 +162,12 @@ export default async function ArticlesPage({
             <Link
               key={option.key}
               href={buildHref({ sort: option.key, page: "1" })}
+              aria-pressed={sort === option.key}
               className={cn(
                 "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
-                sort === option.key ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground",
+                sort === option.key
+                  ? "bg-accent text-accent-foreground"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               {option.label}
@@ -179,6 +205,7 @@ export default async function ArticlesPage({
         {(authorId || tag) && (
           <div className="flex flex-wrap items-center gap-2">
             {tag && <Badge variant="outline">#{tag}</Badge>}
+            {authorId && <Badge variant="secondary">{t("nav.authors")}</Badge>}
             <Link href="/articles" className="text-xs font-medium text-primary hover:underline">
               {t("common.viewAll")}
             </Link>

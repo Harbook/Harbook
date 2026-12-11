@@ -8,10 +8,9 @@ import { listArticles, listBooks } from "@/server/content/content.service";
 import { ArticleGrid } from "@/components/articles/article-grid";
 import { BookCard, type BookCardData } from "@/components/books/book-card";
 import { CategoryCard, type CategoryData } from "@/components/categories/category-card";
-// import { Badge } from "@/components/ui";
+import { AmbientCover } from "@/components/shared/ambient-cover";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
-// import { isAppError } from "@/server/core/errors";
 
 export async function generateMetadata({
   params,
@@ -21,7 +20,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const category = await prisma.category.findUnique({ where: { slug } });
   if (!category || !category.isActive) return { title: "Category" };
-  return { title: category.name, description: category.description ?? undefined };
+  return {
+    title: category.name,
+    description: category.description ?? undefined,
+    alternates: { canonical: `/categories/${slug}` },
+  };
 }
 
 export default async function CategoryDetailPage({
@@ -61,15 +64,16 @@ export default async function CategoryDetailPage({
 
   if (!category || !category.isActive) notFound();
 
-  const articlesResult = await listArticles(
-    { page: 1, pageSize: 12, sort: "recent", order: "desc", categorySlug: slug },
-    { userId: null, permissions: [] },
-  );
-
-  const booksResult = await listBooks(
-    { page: 1, pageSize: 12, sort: "recent", order: "desc", categorySlug: slug },
-    { userId: null, permissions: [] },
-  );
+  const [articlesResult, booksResult] = await Promise.all([
+    listArticles(
+      { page: 1, pageSize: 12, sort: "recent", order: "desc", categorySlug: slug },
+      { userId: null, permissions: [] },
+    ),
+    listBooks(
+      { page: 1, pageSize: 12, sort: "recent", order: "desc", categorySlug: slug },
+      { userId: null, permissions: [] },
+    ),
+  ]);
 
   const children: CategoryData[] = category.children.map((child) => ({
     id: child.id,
@@ -84,7 +88,10 @@ export default async function CategoryDetailPage({
   const totalItems = articlesResult.meta.total + booksResult.meta.total;
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-10 px-4 py-14 sm:px-6">
+    <div className="relative isolate mx-auto max-w-[1400px] space-y-10 px-4 py-14 sm:px-6">
+      {/* Ambient backdrop tinted by this category's own cover. */}
+      <AmbientCover coverUrl={category.coverImageUrl} intensity="soft" />
+
       <header className="space-y-5">
         <Link
           href="/categories"

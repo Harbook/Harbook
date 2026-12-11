@@ -22,6 +22,10 @@
     "previous": "Previous",
     "confirm": "Confirm",
     "close": "Close",
+    "sortRecent": "Newest",
+    "sortPopular": "Most read",
+    "sortTitle": "Title",
+    "sortOldest": "Oldest",
     "retry": "Try again",
     "viewAll": "View all",
     "free": "Free",
@@ -1045,6 +1049,7 @@
       "subtitle": "Every book you are writing or have published.",
       "newBook": "New book",
       "searchPlaceholder": "Search your books…",
+      "noChapters": "This book has no published chapters yet.",
       "empty": "No books yet",
       "emptyDesc": "Start your first book in the editor.",
       "chapters": "chapters",
@@ -1626,5 +1631,28 @@
     "profile": "Profile",
     "settings": "Settings",
     "logout": "Log out"
+  },
+  "reader": {
+    "listen": "Listen",
+    "listenTitle": "Read aloud",
+    "listenHint": "Uses the voices installed on your device.",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "previousSentence": "Previous",
+    "nextSentence": "Next",
+    "speed": "Speed",
+    "voice": "Voice",
+    "chunkProgress": "Part {current} of {total}",
+    "noVoiceForLanguage": "Your device has no voice for this language. Install one in your system settings to hear it correctly."
+  },
+  "books": { 
+    "empty": "No books found",  
+    "noChapters": "This book has no published chapters yet.",
+    "emptyDesc": "Try a different search term or category."
+  },
+  "articles": {
+    "empty": "No articles found",
+    "emptyDesc": "Try a different search term or category."
   }
 }

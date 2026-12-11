@@ -1,5 +1,5 @@
 import { FileText } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Skeleton } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -12,11 +12,19 @@ export interface ArticleGridProps {
   className?: string;
 }
 
-export function ArticleGrid({ articles, locale, featureFirst = false, className }: ArticleGridProps) {
-  const t = useTranslations("editor");
-
+/**
+ * Public article grid. The empty copy is reader-facing: it must never reuse the
+ * editor's "no drafts" wording.
+ */
+export async function ArticleGrid({
+  articles,
+  locale,
+  featureFirst = false,
+  className,
+}: ArticleGridProps) {
   if (articles.length === 0) {
-    return <EmptyState icon={FileText} title={t("emptyDrafts")} description={t("emptyDraftsDesc")} />;
+    const t = await getTranslations("articles");
+    return <EmptyState icon={FileText} title={t("empty")} description={t("emptyDesc")} />;
   }
 
   const [first, ...rest] = articles;
