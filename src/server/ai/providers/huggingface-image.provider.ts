@@ -50,6 +50,57 @@ function snapTo64(value: number, min: number, max: number): number {
   return Math.round(clamped / 64) * 64;
 }
 
+/**
+ * Normalize the provider response into bytes.
+ *
+ * The declared return type differs across client versions, and providers do not
+ * agree on the wire format either: current clients resolve to a Blob, older ones
+ * to a base64 data URL, and some providers answer with a plain URL even when
+ * binary was requested. The value is therefore inspected at runtime instead of
+ * being asserted to a single shape.
+ */
+async function toImageBytes(output: unknown): Promise<{ bytes: Buffer; mimeType: string }> {
+  if (typeof Blob !== "undefined" && output instanceof Blob) {
+    const bytes = Buffer.from(await output.arrayBuffer());
+    return { bytes, mimeType: output.type?.split(";")[0] || "image/png" };
+  }
+
+  if (typeof output === "string") {
+    const trimmed = output.trim();
+
+    const dataUrl = /^data:([^;,]+)?;base64,(.+)$/s.exec(trimmed);
+    if (dataUrl) {
+      const payload = (dataUrl[2] ?? "").replace(/\s/g, "");
+      if (!payload) {
+        throw serviceUnavailable("The provider returned an empty image payload.");
+      }
+      return {
+        bytes: Buffer.from(payload, "base64"),
+        mimeType: dataUrl[1] || "image/png",
+      };
+    }
+
+    // A few providers return a hosted URL instead of inline bytes.
+    if (/^https:\/\//i.test(trimmed)) {
+      const response = await fetch(trimmed, {
+        signal: AbortSignal.timeout(30_000),
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        throw serviceUnavailable(`Provider image URL returned ${response.status}.`);
+      }
+      return {
+        bytes: Buffer.from(await response.arrayBuffer()),
+        mimeType: response.headers.get("content-type")?.split(";")[0] || "image/png",
+      };
+    }
+  }
+
+  throw serviceUnavailable(
+    "Unexpected image response from the provider. Update @huggingface/inference.",
+  );
+}
+
 function isTimeout(error: unknown): boolean {
   return error instanceof Error && error.message === TIMEOUT_MARKER;
 }
@@ -107,7 +158,8 @@ export const huggingFaceImageProvider = {
       });
 
       try {
-        const output = await Promise.race([
+        // Widened on purpose: the declared type varies between client versions.
+        const output: unknown = await Promise.race([
           client.textToImage({
             provider,
             model,
@@ -124,29 +176,15 @@ export const huggingFaceImageProvider = {
           guard,
         ]);
 
-        // Current clients resolve to a Blob. Fail loudly on an older client
-        // instead of silently producing a corrupt asset.
-        if (!output || typeof (output as Blob).arrayBuffer !== "function") {
-          throw serviceUnavailable(
-            "Unexpected image response from the provider. Update @huggingface/inference.",
-          );
-        }
-
-        const arrayBuffer = await (output as Blob).arrayBuffer();
-        if (arrayBuffer.byteLength < 1024) {
+        const { bytes, mimeType } = await toImageBytes(output);
+        if (bytes.byteLength < 1024) {
           throw serviceUnavailable("The image model returned an empty image.");
         }
 
         const latencyMs = Date.now() - started;
         logger.info({ provider, model, width, height, latencyMs }, "Cover generated");
 
-        return {
-          buffer: Buffer.from(arrayBuffer),
-          mimeType: (output as Blob).type?.split(";")[0] || "image/png",
-          model,
-          seed,
-          latencyMs,
-        };
+        return { buffer: bytes, mimeType, model, seed, latencyMs };
       } catch (error) {
         lastError = error;
 
