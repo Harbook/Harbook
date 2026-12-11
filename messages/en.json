@@ -90,7 +90,11 @@
     "suspended": "Suspended",
     "banned": "Banned",
     "remove": "Remove",
-    "login": "Log in"
+    "login": "Log in",
+    "similarArticles": "Similar Articles",
+    "similarArticlesDesc": "More stories you might enjoy",
+    "similarBooks": "Similar Books",
+    "similarBooksDesc": "Discover your next great read"
   },
   "nav": {
     "home": "Home",

@@ -17,6 +17,7 @@ import { formatCompact, formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { CommentList } from "@/components/social/comment-list";
 import { Card, CardContent } from "@/components/ui/card";
+import { RecommendationsSection } from "@/components/shared/recommendations-section";
 
 interface BookResponse {
   book: {
@@ -342,6 +343,13 @@ export default function BookReaderPage() {
           </section>
         </div>
 
+        {!chapter?.locked && (
+            <RecommendationsSection 
+                type="book" 
+                contentId={meta.id} 
+                locale={locale} 
+            />
+        )}
         {/* ── Comments ── */}
         <section className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
           <div className="glass-panel rounded-2xl border p-6">

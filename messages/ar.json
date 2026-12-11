@@ -90,7 +90,11 @@
     "suspended": "موقوف",
     "banned": "محظور",
     "remove": "إزالة",
-    "login": "تسجيل الدخول"
+    "login": "تسجيل الدخول",
+    "similarArticles": "مقالات مشابهة",
+    "similarArticlesDesc": "المزيد من القصص التي قد تعجبك",
+    "similarBooks": "كتب مشابهة",
+    "similarBooksDesc": "اكتشف قراءتك الرائعة التالية"
   },
   "nav": {
     "home": "الرئيسية",
