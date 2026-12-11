@@ -91,7 +91,10 @@ export function ProductDetail({ product, owned, isAuthor }: ProductDetailProps) 
             </div>
 
             <div className="flex items-center gap-3 border-t pt-5">
-              <Link href={`/authors/${product.seller.username}`} className="group flex items-center gap-3">
+              <Link
+                href={`/authors/${product.seller.username}`}
+                className="group flex items-center gap-3"
+              >
                 <Avatar
                   src={product.seller.avatarUrl}
                   name={product.seller.name ?? product.seller.username}
@@ -114,7 +117,7 @@ export function ProductDetail({ product, owned, isAuthor }: ProductDetailProps) 
                   <p className="text-xs uppercase tracking-wider text-muted-foreground">
                     {t("price")}
                   </p>
-                  <p className="text-3xl font-bold tabular-nums teal-text">
+                  <p className="teal-text text-3xl font-bold tabular-nums">
                     {formatCurrency(product.priceCents, product.currencyCode, locale)}
                   </p>
                 </div>
@@ -150,7 +153,9 @@ export function ProductDetail({ product, owned, isAuthor }: ProductDetailProps) 
                 <div className="space-y-2 border-t pt-4 text-xs text-muted-foreground">
                   <div className="flex items-center justify-between">
                     <span>{t("sales")}</span>
-                    <span className="tabular-nums">{formatCompact(product.salesCount, locale)}</span>
+                    <span className="tabular-nums">
+                      {formatCompact(product.salesCount, locale)}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span>{t("secureCheckout")}</span>

@@ -5,7 +5,7 @@ import { User, Settings, CreditCard, LogOut, ChevronDown } from "lucide-react";
 import { Button } from "../ui/button";
 // import {
 //   DropdownMenu,
-  // DropdownMenuContent,
+// DropdownMenuContent,
 //   DropdownMenuGroup,
 //   DropdownMenuItem,
 //   DropdownMenuLabel,
@@ -15,7 +15,15 @@ import { Button } from "../ui/button";
 import { Avatar } from "../ui/avatar";
 import { useAuth } from "@/hooks/use-auth";
 import { useRouter } from "@/i18n/navigation";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "../ui/dropdown";
 
 export function UserMenu() {
   const t = useTranslations("userMenu");
