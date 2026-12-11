@@ -47,7 +47,8 @@ export function EngagementBar({
 
   const likeState = useQuery({
     queryKey: ["likes", targetType, targetId],
-    queryFn: () => api.get<{ liked: boolean; likeCount: number }>("/likes", { query: { targetType, targetId } }),
+    queryFn: () =>
+      api.get<{ liked: boolean; likeCount: number }>("/likes", { query: { targetType, targetId } }),
     enabled: mounted,
     staleTime: 30_000,
   });
@@ -150,7 +151,9 @@ export function EngagementBar({
         aria-pressed={liked}
         className={cn(
           "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
-          liked ? "bg-[hsl(var(--vermillion)/0.12)] text-[hsl(var(--vermillion))]" : "hover:bg-accent",
+          liked
+            ? "bg-[hsl(var(--vermillion)/0.12)] text-[hsl(var(--vermillion))]"
+            : "hover:bg-accent",
         )}
       >
         <Heart className={cn("h-4 w-4", liked && "fill-current")} aria-hidden="true" />

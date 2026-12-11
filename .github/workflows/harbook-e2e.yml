@@ -101,7 +101,7 @@ jobs:
           script: |
             const fs = require('fs');
             const path = 'playwright-report/index.json';
-            
+
             if (fs.existsSync(path)) {
               const report = JSON.parse(fs.readFileSync(path, 'utf8'));
               const summary = `## 🧪 E2E Test Results\n\n` +

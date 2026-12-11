@@ -91,19 +91,28 @@ export function ArticleCard({ article, locale, variant = "default", className }:
       <div className={cn("flex flex-1 flex-col gap-3 p-5", isFeature && "sm:p-6")}>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           {article.tags.slice(0, 2).map((tag) => (
-            <Badge key={tag.id} variant="outline" className="border-[hsl(var(--teal)/0.4)] text-[11px]">
+            <Badge
+              key={tag.id}
+              variant="outline"
+              className="border-[hsl(var(--teal)/0.4)] text-[11px]"
+            >
               #{tag.name}
             </Badge>
           ))}
           {article.tags.length === 0 && !isCompact && (
-            <span className="inline-flex items-center gap-1 teal-text">
+            <span className="teal-text inline-flex items-center gap-1">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               {t("published")}
             </span>
           )}
         </div>
 
-        <h3 className={cn("font-semibold leading-snug tracking-tight", isFeature ? "text-2xl" : "text-lg")}>
+        <h3
+          className={cn(
+            "font-semibold leading-snug tracking-tight",
+            isFeature ? "text-2xl" : "text-lg",
+          )}
+        >
           <Link href={`/articles/${article.slug}`} className="transition-colors hover:text-primary">
             {article.title}
           </Link>
@@ -116,7 +125,7 @@ export function ArticleCard({ article, locale, variant = "default", className }:
         )}
 
         <div className="mt-auto space-y-3 pt-2">
-          <div className="h-px w-full rule-line opacity-60" />
+          <div className="rule-line h-px w-full opacity-60" />
 
           <div className="flex items-center justify-between gap-3">
             <Link
