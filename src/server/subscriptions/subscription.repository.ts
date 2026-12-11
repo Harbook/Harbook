@@ -24,7 +24,9 @@ export interface SubscriptionRow {
 
 const INCLUDE_PLAN = { plan: { select: { key: true, name: true } } } as const;
 
-function mapRow(row: Prisma.SubscriptionGetPayload<{ include: typeof INCLUDE_PLAN }>): SubscriptionRow {
+function mapRow(
+  row: Prisma.SubscriptionGetPayload<{ include: typeof INCLUDE_PLAN }>,
+): SubscriptionRow {
   return {
     id: row.id,
     userId: row.userId,
@@ -83,7 +85,13 @@ export const subscriptionRepository = {
       ...(query.planId ? { planId: query.planId } : {}),
     };
     const [rows, total] = await Promise.all([
-      prisma.subscription.findMany({ where, skip, take, orderBy: { createdAt: "desc" }, include: INCLUDE_PLAN }),
+      prisma.subscription.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: "desc" },
+        include: INCLUDE_PLAN,
+      }),
       prisma.subscription.count({ where }),
     ]);
     return paginatedResult(rows.map(mapRow), total, page, pageSize);

@@ -18,7 +18,11 @@ function single(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "marketplace" });
   return { title: t("title"), description: t("subtitle") };
@@ -48,10 +52,7 @@ export default async function MarketplacePage({
     permissions: session ? [...ROLE_PERMISSIONS[session.role]] : [],
   };
 
-  const result = await listProducts(
-    { page, pageSize: 12, q, sort, status: "ACTIVE" },
-    viewer,
-  );
+  const result = await listProducts({ page, pageSize: 12, q, sort, status: "ACTIVE" }, viewer);
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-10 px-4 py-14 sm:px-6">
@@ -59,8 +60,11 @@ export default async function MarketplacePage({
         <div className="aurora absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
         <div className="grain absolute inset-0 -z-10" aria-hidden="true" />
         <div className="space-y-5 p-6 sm:p-10">
-          <Badge variant="outline" className="gap-1.5 border-[hsl(var(--ink)/0.35)] bg-card/70 backdrop-blur">
-            <Sparkles className="h-3 w-3 amber-text" aria-hidden="true" />
+          <Badge
+            variant="outline"
+            className="gap-1.5 border-[hsl(var(--ink)/0.35)] bg-card/70 backdrop-blur"
+          >
+            <Sparkles className="amber-text h-3 w-3" aria-hidden="true" />
             {t("marketplace.title")}
           </Badge>
           <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl">
@@ -94,7 +98,11 @@ export default async function MarketplacePage({
       </header>
 
       {result.items.length === 0 ? (
-        <EmptyState icon={Store} title={t("marketplace.empty")} description={t("marketplace.emptyDesc")} />
+        <EmptyState
+          icon={Store}
+          title={t("marketplace.empty")}
+          description={t("marketplace.emptyDesc")}
+        />
       ) : (
         <ItemGrid
           items={result.items as unknown as MarketItem[]}

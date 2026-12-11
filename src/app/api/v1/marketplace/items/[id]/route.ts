@@ -22,7 +22,10 @@ const updateSchema = z.object({
 });
 
 async function requireOwnedProduct(id: string, viewer: { userId: string; permissions: string[] }) {
-  const product = await prisma.product.findUnique({ where: { id }, select: { id: true, sellerId: true } });
+  const product = await prisma.product.findUnique({
+    where: { id },
+    select: { id: true, sellerId: true },
+  });
   if (!product) throw notFound("Product not found");
   const isAdmin = hasPermission(viewer.permissions, "admin:marketplace");
   if (product.sellerId !== viewer.userId && !isAdmin) throw forbidden();

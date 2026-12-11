@@ -114,7 +114,13 @@ export async function processRefund(orderId: string, amountCents?: number): Prom
   }
 
   logger.info(
-    { orderId, gateway: gateway.key, refundId: result.refundId, amountCents: settled, fullyRefunded },
+    {
+      orderId,
+      gateway: gateway.key,
+      refundId: result.refundId,
+      amountCents: settled,
+      fullyRefunded,
+    },
     "Refund processed",
   );
 

@@ -45,7 +45,7 @@ export const GET = withApi(
     const gatewayMap = new Map(gateways.map((gateway) => [gateway.key, gateway]));
 
     const rows = grouped.map((row) => {
-      const gateway = row.gatewayKey ? gatewayMap.get(row.gatewayKey) ?? null : null;
+      const gateway = row.gatewayKey ? (gatewayMap.get(row.gatewayKey) ?? null) : null;
       const gross = row._sum.amountCents ?? 0;
       const providerCost = row._sum.gatewayFeeCents ?? 0;
       const commission = row._sum.platformFeeCents ?? 0;

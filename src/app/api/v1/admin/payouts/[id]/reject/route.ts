@@ -17,5 +17,9 @@ export const POST = withApi<Params>(
     const payout = await rejectPayout(id, adminNote, { id: auth!.userId });
     return ok({ payout });
   },
-  { auth: true, permissions: ["admin:finance"], rateLimit: { limit: 20, windowSeconds: 60, name: "admin:payouts:reject" } },
+  {
+    auth: true,
+    permissions: ["admin:finance"],
+    rateLimit: { limit: 20, windowSeconds: 60, name: "admin:payouts:reject" },
+  },
 );
