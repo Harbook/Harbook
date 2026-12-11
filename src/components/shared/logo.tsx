@@ -16,23 +16,16 @@ export function Logo({ className, showText = false }: LogoProps) {
   const darkSrc = branding.logoDarkUrl || branding.logoUrl;
   const alt = branding.appName || "Logo";
 
-   // Fall back to the text wordmark when no logo image is configured, so the
+  // Fall back to the text wordmark when no logo image is configured, so the
   // Image component never receives an empty src.
   if (!lightSrc && !darkSrc) {
     return showText ? (
-      <span className={cn("text-lg font-bold tracking-tight", className)}>
-        {branding.appName}
-      </span>
+      <span className={cn("text-lg font-bold tracking-tight", className)}>{branding.appName}</span>
     ) : null;
   }
 
   return (
-    <span
-      className={cn(
-        "inline-flex w-fit shrink-0 items-center gap-2",
-        className,
-      )}
-    >
+    <span className={cn("inline-flex w-fit shrink-0 items-center gap-2", className)}>
       {lightSrc && (
         <Image
           src={lightSrc}

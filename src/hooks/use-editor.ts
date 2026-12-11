@@ -271,7 +271,12 @@ export function useDraftVersions(draftId: string | null, page = 1, pageSize = 20
         wordCount: number;
         note: string | null;
         createdAt: string;
-        createdBy: { id: string; username: string; name: string | null; avatarUrl: string | null } | null;
+        createdBy: {
+          id: string;
+          username: string;
+          name: string | null;
+          avatarUrl: string | null;
+        } | null;
       }>(`/editor/drafts/${draftId}/versions`, { query: { page, pageSize } });
 
       // Keep `items` iterable so the list can never crash on a missing array.

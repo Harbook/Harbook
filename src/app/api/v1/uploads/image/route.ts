@@ -17,7 +17,8 @@ export const POST = withApi(
     const file = form.get("file");
     const rawKind = String(form.get("kind") ?? "IMAGE").toUpperCase();
 
-    if (!(file instanceof File)) throw badRequest("Attach an image in the 'file' field.", { field: "file" });
+    if (!(file instanceof File))
+      throw badRequest("Attach an image in the 'file' field.", { field: "file" });
     if (!["IMAGE", "COVER", "AVATAR"].includes(rawKind)) {
       throw badRequest("kind must be IMAGE, COVER or AVATAR.", { field: "kind" });
     }
@@ -26,9 +27,7 @@ export const POST = withApi(
     const validated = await readImage(file);
 
     const processed =
-      kind === "AVATAR"
-        ? await toAvatar(validated.buffer)
-        : await toMasterImage(validated.buffer);
+      kind === "AVATAR" ? await toAvatar(validated.buffer) : await toMasterImage(validated.buffer);
 
     const asset = await storeBinary({
       userId: auth!.userId,
