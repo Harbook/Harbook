@@ -68,10 +68,7 @@ export default function BookReaderPage() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [chapter, setChapter] = useState<ChapterResponse | null>(null);
   const [chapterLoading, setChapterLoading] = useState(false);
-  // Empty string means "generic failure"; translated at render time so the
-  // effect never depends on the translation function.
   const [chapterError, setChapterError] = useState<string | null>(null);
-  // Bumping this re-runs the chapter effect: setting the same id is a no-op.
   const [reloadKey, setReloadKey] = useState(0);
 
   const loadBook = useCallback(async () => {
@@ -136,216 +133,222 @@ export default function BookReaderPage() {
   const authorName = meta.author.name ?? meta.author.username;
 
   return (
-    <div className="relative">
-      {/* ── Header ── */}
-      <header className="relative isolate overflow-hidden border-b">
-        {/* Ambient backdrop tinted by this book's own cover. */}
-        <AmbientCover coverUrl={meta.coverImageUrl} intensity="strong" />
-        <div className="grain absolute inset-0 -z-10" aria-hidden="true" />
+    // isolate creates the stacking context; the backdrop is fixed to the
+    // viewport inside it, and every content block sits above at z-10.
+    <div className="relative isolate min-h-dvh" data-ambient="true">
+      <AmbientCover coverUrl={meta.coverImageUrl} scope="page" intensity="strong" />
 
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 pb-14 pt-16 sm:px-6 md:flex-row">
-          <div className="stage-in stage-1 relative h-64 w-44 shrink-0 overflow-hidden rounded-xl border bg-secondary shadow-2xl">
-            {meta.coverImageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={meta.coverImageUrl} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <div className="aurora flex h-full w-full flex-col items-center justify-center gap-3 p-4 text-center">
-                <BookOpen className="h-7 w-7 ink-text" aria-hidden="true" />
-                <span className="font-serif text-sm font-semibold leading-tight">{meta.title}</span>
-              </div>
-            )}
-            <span className="absolute inset-y-0 start-0 w-2 bg-gradient-to-b from-[hsl(var(--ink)/0.6)] to-[hsl(var(--scrim)/0.4)]" />
-          </div>
-
-          <div className="stage-in stage-2 min-w-0 flex-1 space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {meta.category && (
-                <Link href={`/books?category=${meta.category.slug}`}>
-                  <Badge className="bg-primary text-primary-foreground">{meta.category.name}</Badge>
-                </Link>
-              )}
-              {meta.access === "FREE" ? (
-                <Badge variant="success">{t("common.free")}</Badge>
+      <div className="relative z-10">
+        {/* ── Header ── */}
+        <header className="border-b ambient-rule">
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 pb-14 pt-16 sm:px-6 md:flex-row">
+            <div className="stage-in stage-1 relative h-72 w-48 shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-secondary shadow-2xl">
+              {meta.coverImageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={meta.coverImageUrl} alt="" className="h-full w-full object-cover" />
               ) : (
-                <Badge className="gap-1 bg-[hsl(var(--amber))] text-[hsl(var(--warning-foreground))]">
-                  <Lock className="h-3 w-3" aria-hidden="true" />
-                  {meta.access === "PAID"
-                    ? formatCurrency(meta.priceCents, meta.currencyCode, locale)
-                    : t("common.subscribersOnly")}
-                </Badge>
+                <div className="aurora flex h-full w-full flex-col items-center justify-center gap-3 p-4 text-center">
+                  <BookOpen className="h-7 w-7 ink-text" aria-hidden="true" />
+                  <span className="font-serif text-sm font-semibold leading-tight">{meta.title}</span>
+                </div>
               )}
-              <Badge variant="outline" className="uppercase">
-                {meta.language}
-              </Badge>
+              <span className="absolute inset-y-0 start-0 w-2 bg-gradient-to-b from-[hsl(var(--ink)/0.6)] to-[hsl(var(--scrim)/0.4)]" />
             </div>
 
-            <h1 className="text-balance text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-              {meta.title}
-            </h1>
-            {meta.subtitle && <p className="text-lg italic text-muted-foreground">{meta.subtitle}</p>}
-            {meta.description && (
-              <p className="max-w-2xl text-pretty leading-8 text-muted-foreground">{meta.description}</p>
-            )}
-
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t pt-5">
-              {/* The byline links to the author's public profile. */}
-              <Link href={authorHref} className="group flex items-center gap-3">
-                <Avatar src={meta.author.avatarUrl} name={authorName} />
-                <div>
-                  <p className="text-sm font-semibold group-hover:text-primary">{authorName}</p>
-                  <p className="text-xs text-muted-foreground">@{meta.author.username}</p>
-                </div>
-              </Link>
-              <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1 tabular-nums">
-                  <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                  {chapters.length}
-                </span>
-                <span className="tabular-nums">{t("common.words", { count: meta.wordCount })}</span>
-                <span className="tabular-nums">{formatCompact(meta.viewCount, locale)}</span>
-                {meta.ratingCount > 0 && (
-                  <span className="inline-flex items-center gap-1 tabular-nums amber-text">
-                    <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                    {meta.ratingAvg.toFixed(1)}
-                  </span>
+            <div className="stage-in stage-2 min-w-0 flex-1 space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {meta.category && (
+                  <Link href={`/books?category=${meta.category.slug}`}>
+                    <Badge className="bg-primary text-primary-foreground">{meta.category.name}</Badge>
+                  </Link>
                 )}
+                {meta.access === "FREE" ? (
+                  <Badge variant="success">{t("common.free")}</Badge>
+                ) : (
+                  <Badge className="gap-1 bg-[hsl(var(--amber))] text-[hsl(var(--warning-foreground))]">
+                    <Lock className="h-3 w-3" aria-hidden="true" />
+                    {meta.access === "PAID"
+                      ? formatCurrency(meta.priceCents, meta.currencyCode, locale)
+                      : t("common.subscribersOnly")}
+                  </Badge>
+                )}
+                <Badge variant="outline" className="uppercase backdrop-blur-sm">
+                  {meta.language}
+                </Badge>
+              </div>
+
+              <h1 className="text-balance text-4xl font-bold leading-tight tracking-tight drop-shadow-sm sm:text-5xl">
+                {meta.title}
+              </h1>
+              {meta.subtitle && <p className="text-lg italic text-foreground/80">{meta.subtitle}</p>}
+              {meta.description && (
+                <p className="max-w-2xl text-pretty leading-8 text-foreground/75">
+                  {meta.description}
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t ambient-rule pt-5">
+                <Link href={authorHref} className="group flex items-center gap-3">
+                  <Avatar src={meta.author.avatarUrl} name={authorName} />
+                  <div>
+                    <p className="text-sm font-semibold group-hover:text-primary">{authorName}</p>
+                    <p className="text-xs text-muted-foreground">@{meta.author.username}</p>
+                  </div>
+                </Link>
+                <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1 tabular-nums">
+                    <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                    {chapters.length}
+                  </span>
+                  <span className="tabular-nums">{t("common.words", { count: meta.wordCount })}</span>
+                  <span className="tabular-nums">{formatCompact(meta.viewCount, locale)}</span>
+                  {meta.ratingCount > 0 && (
+                    <span className="inline-flex items-center gap-1 tabular-nums amber-text">
+                      <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                      {meta.ratingAvg.toFixed(1)}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* ── Reader Grid ── */}
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            {t("nav.chapters")}
-          </h2>
-          {chapters.length === 0 ? (
-            <p className="rounded-lg border bg-muted/30 p-4 text-xs text-muted-foreground">
-              {t("books.noChapters")}
-            </p>
-          ) : (
-            <ol className="no-scrollbar max-h-[60vh] space-y-1 overflow-y-auto pe-1">
-              {chapters.map((item, index) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => setActiveId(item.id)}
-                    aria-current={item.id === activeId}
-                    className={cn(
-                      "flex w-full items-start gap-2 rounded-lg px-3 py-2.5 text-start text-sm transition-colors",
-                      item.id === activeId
-                        ? "bg-primary/10 font-semibold text-primary"
-                        : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                    )}
-                  >
-                    <span className="mt-0.5 w-5 shrink-0 text-xs tabular-nums opacity-70">
-                      {index + 1}
-                    </span>
-                    <span className="min-w-0 flex-1">{item.title}</span>
-                    {item.locked && (
-                      <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 amber-text" aria-hidden="true" />
-                    )}
-                  </button>
-                </li>
-              ))}
-            </ol>
-          )}
-        </aside>
-
-        <section className="min-w-0">
-          {chapters.length === 0 ? (
-            <Card>
-              <CardContent className="flex flex-col items-center gap-3 p-14 text-center">
-                <BookOpen className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
-                <p className="text-sm text-muted-foreground">{t("books.noChapters")}</p>
-                <Link
-                  href={`/authors/${meta.author.username}?tab=books`}
-                  className="text-sm font-medium text-primary hover:underline"
-                >
-                  {t("common.viewAll")}
-                </Link>
-              </CardContent>
-            </Card>
-          ) : chapterLoading ? (
-            <LoadingState />
-          ) : chapterError !== null ? (
-            <ErrorState
-              description={chapterError || t("errors.generic")}
-              onRetry={() => setReloadKey((value) => value + 1)}
-            />
-          ) : chapter ? (
-            <>
-              <h2 className="mb-6 text-balance text-3xl font-bold tracking-tight">
-                {chapter.chapter.title}
+        {/* ── Reader Grid ── */}
+        <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+          <aside className="lg:sticky lg:top-24 lg:self-start">
+            <div className="glass-panel rounded-2xl border p-4">
+              <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                {t("nav.chapters")}
               </h2>
-
-              {chapter.locked ? (
-                <div className="ink-card grain space-y-5 p-10 text-center">
-                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[hsl(var(--amber)/0.18)]">
-                    <Lock className="h-5 w-5 amber-text" aria-hidden="true" />
-                  </span>
-                  <p className="text-pretty leading-8 text-muted-foreground">{chapter.contentText}</p>
-                  <p className="text-sm font-semibold">
-                    {chapter.accessReason === "subscription_required"
-                      ? t("common.subscribersOnly")
-                      : formatCurrency(meta.priceCents, meta.currencyCode, locale)}
-                  </p>
-                  <BuyButton
-                    targetType="BOOK"
-                    targetId={meta.id}
-                    targetSlug={meta.slug}
-                    priceCents={meta.priceCents}
-                    currencyCode={meta.currencyCode}
-                    access={meta.access as "FREE" | "PAID" | "SUBSCRIBERS"}
-                    className="mx-auto"
-                  />
-                </div>
+              {chapters.length === 0 ? (
+                <p className="text-xs text-muted-foreground">{t("books.noChapters")}</p>
               ) : (
-                <>
-                  {/* Reads the active chapter; stops automatically on switch. */}
-                  <ReadAloudPlayer
-                    text={chapter.contentText}
-                    lang={locale}
-                    title={chapter.chapter.title}
-                    className="mb-8"
-                  />
-                  <ArticleContent content={chapter.content} dropCap />
-                </>
+                <ol className="no-scrollbar max-h-[60vh] space-y-1 overflow-y-auto pe-1">
+                  {chapters.map((item, index) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => setActiveId(item.id)}
+                        aria-current={item.id === activeId}
+                        className={cn(
+                          "flex w-full items-start gap-2 rounded-lg px-3 py-2.5 text-start text-sm transition-colors",
+                          item.id === activeId
+                            ? "bg-primary/15 font-semibold text-primary"
+                            : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+                        )}
+                      >
+                        <span className="mt-0.5 w-5 shrink-0 text-xs tabular-nums opacity-70">
+                          {index + 1}
+                        </span>
+                        <span className="min-w-0 flex-1">{item.title}</span>
+                        {item.locked && (
+                          <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 amber-text" aria-hidden="true" />
+                        )}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
               )}
-
-              <nav className="mt-14 flex items-center justify-between gap-3 border-t pt-6">
-                <Button
-                  variant="outline"
-                  disabled={!previous}
-                  onClick={() => previous && setActiveId(previous.id)}
-                >
-                  <ChevronLeft className="me-1.5 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-                  {t("common.previous")}
-                </Button>
-                <span className="text-xs tabular-nums text-muted-foreground">
-                  {activeIndex + 1} / {chapters.length}
-                </span>
-                <Button disabled={!next} onClick={() => next && setActiveId(next.id)}>
-                  {t("common.next")}
-                  <ChevronRight className="ms-1.5 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-                </Button>
-              </nav>
-            </>
-          ) : (
-            <div className="ink-card flex flex-col items-center gap-3 p-14 text-center">
-              <Spinner size="lg" />
-              <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
             </div>
-          )}
+          </aside>
+
+          <section className="min-w-0">
+            {chapters.length === 0 ? (
+              <Card>
+                <CardContent className="flex flex-col items-center gap-3 p-14 text-center">
+                  <BookOpen className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
+                  <p className="text-sm text-muted-foreground">{t("books.noChapters")}</p>
+                  <Link
+                    href={`/authors/${meta.author.username}?tab=books`}
+                    className="text-sm font-medium text-primary hover:underline"
+                  >
+                    {t("common.viewAll")}
+                  </Link>
+                </CardContent>
+              </Card>
+            ) : chapterLoading ? (
+              <LoadingState />
+            ) : chapterError !== null ? (
+              <ErrorState
+                description={chapterError || t("errors.generic")}
+                onRetry={() => setReloadKey((value) => value + 1)}
+              />
+            ) : chapter ? (
+              <div className="glass-panel-strong rounded-2xl border p-6 sm:p-9">
+                <h2 className="mb-6 text-balance text-3xl font-bold tracking-tight">
+                  {chapter.chapter.title}
+                </h2>
+
+                {chapter.locked ? (
+                  <div className="space-y-5 py-6 text-center">
+                    <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[hsl(var(--amber)/0.18)]">
+                      <Lock className="h-5 w-5 amber-text" aria-hidden="true" />
+                    </span>
+                    <p className="text-pretty leading-8 text-muted-foreground">
+                      {chapter.contentText}
+                    </p>
+                    <p className="text-sm font-semibold">
+                      {chapter.accessReason === "subscription_required"
+                        ? t("common.subscribersOnly")
+                        : formatCurrency(meta.priceCents, meta.currencyCode, locale)}
+                    </p>
+                    <BuyButton
+                      targetType="BOOK"
+                      targetId={meta.id}
+                      targetSlug={meta.slug}
+                      priceCents={meta.priceCents}
+                      currencyCode={meta.currencyCode}
+                      access={meta.access as "FREE" | "PAID" | "SUBSCRIBERS"}
+                      className="mx-auto"
+                    />
+                  </div>
+                ) : (
+                  <>
+                    <ReadAloudPlayer
+                      text={chapter.contentText}
+                      lang={locale}
+                      title={chapter.chapter.title}
+                      className="mb-8"
+                    />
+                    <ArticleContent content={chapter.content} dropCap />
+                  </>
+                )}
+
+                <nav className="mt-12 flex items-center justify-between gap-3 border-t ambient-rule pt-6">
+                  <Button
+                    variant="outline"
+                    disabled={!previous}
+                    onClick={() => previous && setActiveId(previous.id)}
+                  >
+                    <ChevronLeft className="me-1.5 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                    {t("common.previous")}
+                  </Button>
+                  <span className="text-xs tabular-nums text-muted-foreground">
+                    {activeIndex + 1} / {chapters.length}
+                  </span>
+                  <Button disabled={!next} onClick={() => next && setActiveId(next.id)}>
+                    {t("common.next")}
+                    <ChevronRight className="ms-1.5 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                  </Button>
+                </nav>
+              </div>
+            ) : (
+              <div className="glass-panel flex flex-col items-center gap-3 rounded-2xl border p-14 text-center">
+                <Spinner size="lg" />
+                <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* ── Comments ── */}
+        <section className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
+          <div className="glass-panel rounded-2xl border p-6">
+            <CommentList targetType="BOOK" targetId={meta.id} />
+          </div>
         </section>
       </div>
-
-      {/* ── Comments ── */}
-      <section className="mx-auto max-w-3xl px-4 pb-14 sm:px-6">
-        <CommentList targetType="BOOK" targetId={meta.id} />
-      </section>
     </div>
   );
 }
