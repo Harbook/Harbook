@@ -1,12 +1,8 @@
-
 import type { NextRequest } from "next/server";
 import { withApi } from "@/server/core/middleware";
 import { created, paginated } from "@/server/core/response";
 import { parseBody, parseQuery } from "@/server/core/validation";
-import {
-  createArticleSchema,
-  listContentQuerySchema,
-} from "@/server/content/content.schema";
+import { createArticleSchema, listContentQuerySchema } from "@/server/content/content.schema";
 import { createArticle, listArticles } from "@/server/content/content.service";
 
 export const GET = withApi(async (req: NextRequest, { auth }) => {

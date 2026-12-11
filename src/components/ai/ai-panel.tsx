@@ -140,9 +140,9 @@ export function AiPanel({ editor, documentTitle, onClose, className }: AiPanelPr
       });
 
       if (!response.ok || !response.body) {
-        const payload = (await response.json().catch(() => null)) as
-          | { error?: { message?: string } }
-          | null;
+        const payload = (await response.json().catch(() => null)) as {
+          error?: { message?: string };
+        } | null;
         throw new Error(payload?.error?.message ?? tErrors("generic"));
       }
 
@@ -164,7 +164,9 @@ export function AiPanel({ editor, documentTitle, onClose, className }: AiPanelPr
 
           const lines = frame.split(/\r?\n/);
           const eventLine = lines.find((line) => line.startsWith("event:"));
-          const dataLines = lines.filter((line) => line.startsWith("data:")).map((line) => line.slice(5).trim());
+          const dataLines = lines
+            .filter((line) => line.startsWith("data:"))
+            .map((line) => line.slice(5).trim());
           if (!eventLine || dataLines.length === 0) continue;
 
           const event = eventLine.slice(6).trim();
@@ -222,7 +224,11 @@ export function AiPanel({ editor, documentTitle, onClose, className }: AiPanelPr
 
   const insert = () => {
     if (!editor || !output.trim()) return;
-    editor.chain().focus().insertContent(output.trim().replace(/\n{2,}/g, "\n\n")).run();
+    editor
+      .chain()
+      .focus()
+      .insertContent(output.trim().replace(/\n{2,}/g, "\n\n"))
+      .run();
     toast.success(t("inserted"));
   };
 
@@ -259,7 +265,12 @@ export function AiPanel({ editor, documentTitle, onClose, className }: AiPanelPr
   const disabled = quota ? !quota.enabled || quota.requestsRemaining <= 0 : false;
 
   return (
-    <Card className={cn("ink-card grain flex max-h-[calc(100dvh-12rem)] flex-col overflow-hidden", className)}>
+    <Card
+      className={cn(
+        "ink-card grain flex max-h-[calc(100dvh-12rem)] flex-col overflow-hidden",
+        className,
+      )}
+    >
       <div className="h-1 bg-gradient-to-r from-[hsl(var(--violet))] via-[hsl(var(--ink))] to-[hsl(var(--teal))]" />
 
       <CardContent className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5">
@@ -274,7 +285,13 @@ export function AiPanel({ editor, documentTitle, onClose, className }: AiPanelPr
             </div>
           </div>
           {onClose && (
-            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onClose} aria-label={tCommon("close")}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={onClose}
+              aria-label={tCommon("close")}
+            >
               <X className="h-4 w-4" aria-hidden="true" />
             </Button>
           )}
@@ -366,7 +383,10 @@ export function AiPanel({ editor, documentTitle, onClose, className }: AiPanelPr
         )}
 
         {errorText && (
-          <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">
+          <p
+            role="alert"
+            className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          >
             {errorText}
           </p>
         )}
@@ -434,7 +454,11 @@ export function AiPanel({ editor, documentTitle, onClose, className }: AiPanelPr
                   >
                     <ThumbsDown className="h-3.5 w-3.5" aria-hidden="true" />
                   </Button>
-                  {usageId && <Badge variant="secondary" className="ms-auto text-[9px]">{t("logged")}</Badge>}
+                  {usageId && (
+                    <Badge variant="secondary" className="ms-auto text-[9px]">
+                      {t("logged")}
+                    </Badge>
+                  )}
                 </div>
               </>
             )}

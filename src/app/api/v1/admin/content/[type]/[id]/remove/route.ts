@@ -17,7 +17,10 @@ const schema = z.object({
 
 export const POST = withApi<Params>(
   async (req: NextRequest, { auth, params }) => {
-    const { type, id } = parseParams(params, z.object({ type: z.string(), id: z.string().min(1).max(64) }));
+    const { type, id } = parseParams(
+      params,
+      z.object({ type: z.string(), id: z.string().min(1).max(64) }),
+    );
     const { reason, permanent } = await parseBody(req, schema);
 
     if (type === "article") {
@@ -39,7 +42,10 @@ export const POST = withApi<Params>(
         },
       });
 
-      logger.info({ actor: auth!.userId, target: id, type: "article", permanent }, "Content removed");
+      logger.info(
+        { actor: auth!.userId, target: id, type: "article", permanent },
+        "Content removed",
+      );
       return ok({ removed: true });
     }
 
@@ -91,5 +97,9 @@ export const POST = withApi<Params>(
 
     throw badRequest("Unsupported content type");
   },
-  { auth: true, permissions: ["admin:content"], rateLimit: { limit: 30, windowSeconds: 60, name: "admin:content:remove" } },
+  {
+    auth: true,
+    permissions: ["admin:content"],
+    rateLimit: { limit: 30, windowSeconds: 60, name: "admin:content:remove" },
+  },
 );
