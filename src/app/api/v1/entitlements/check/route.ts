@@ -48,7 +48,10 @@ export const GET = withApi(async (req: NextRequest, { auth }) => {
     return ok({
       ...base,
       allowed: false,
-      reason: target.access === "PAID" ? ("purchase_required" as const) : ("subscription_required" as const),
+      reason:
+        target.access === "PAID"
+          ? ("purchase_required" as const)
+          : ("subscription_required" as const),
     });
   }
 

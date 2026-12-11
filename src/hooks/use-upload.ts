@@ -87,9 +87,11 @@ export function useUpload(): UseUploadResult {
             payload = null;
           }
 
-          const envelope = payload as
-            | { success?: boolean; data?: UploadResponse; error?: { code?: string; message?: string } }
-            | null;
+          const envelope = payload as {
+            success?: boolean;
+            data?: UploadResponse;
+            error?: { code?: string; message?: string };
+          } | null;
 
           if (xhr.status >= 200 && xhr.status < 300 && envelope?.success && envelope.data) {
             setProgress(100);
@@ -98,7 +100,11 @@ export function useUpload(): UseUploadResult {
           }
 
           const message = envelope?.error?.message ?? `Upload failed (${xhr.status}).`;
-          const failure = new ApiClientError(envelope?.error?.code ?? "UPLOAD_FAILED", message, xhr.status);
+          const failure = new ApiClientError(
+            envelope?.error?.code ?? "UPLOAD_FAILED",
+            message,
+            xhr.status,
+          );
           setError(message);
           reject(failure);
         };

@@ -20,5 +20,9 @@ export const POST = withApi(
     });
     return created({ feedback: result });
   },
-  { auth: true, permissions: ["ai:use"], rateLimit: { limit: 30, windowSeconds: 60, name: "ai:feedback" } },
+  {
+    auth: true,
+    permissions: ["ai:use"],
+    rateLimit: { limit: 30, windowSeconds: 60, name: "ai:feedback" },
+  },
 );

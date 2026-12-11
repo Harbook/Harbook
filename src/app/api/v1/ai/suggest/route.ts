@@ -7,7 +7,10 @@ import { runAiAction } from "@/server/ai/ai.service";
 
 const schema = z.object({
   action: z.enum(["continue", "rewrite", "summarize", "titles", "outline", "expand"]),
-  text: z.string().min(1).max(AI_SUGGEST_MAX_INPUT_CHARS * 2),
+  text: z
+    .string()
+    .min(1)
+    .max(AI_SUGGEST_MAX_INPUT_CHARS * 2),
   title: z.string().max(200).optional(),
   tone: z.enum(["neutral", "vivid", "formal", "friendly", "academic", "persuasive"]).optional(),
   length: z.enum(["short", "medium", "long"]).optional(),

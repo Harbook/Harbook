@@ -2,15 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  BookOpen,
-  FileText,
-  Flag,
-  Scale,
-  ShoppingCart,
-  Users,
-  Wallet,
-} from "lucide-react";
+import { BookOpen, FileText, Flag, Scale, ShoppingCart, Users, Wallet } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api-client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -64,14 +56,14 @@ export default function AdminDashboardPage() {
         <StatCard
           label={t("totalUsers")}
           value={data ? formatCompact(data.totalUsers, locale) : undefined}
-          icon={<Users className="h-5 w-5 ink-text" />}
+          icon={<Users className="ink-text h-5 w-5" />}
           href="/admin/users"
           isLoading={isLoading}
         />
         <StatCard
           label={t("totalAuthors")}
           value={data ? formatCompact(data.totalAuthors, locale) : undefined}
-          icon={<FileText className="h-5 w-5 teal-text" />}
+          icon={<FileText className="teal-text h-5 w-5" />}
           href="/admin/authors"
           isLoading={isLoading}
         />
@@ -79,14 +71,14 @@ export default function AdminDashboardPage() {
           label={t("totalPublications")}
           value={data ? formatCompact(data.totalArticles + data.totalBooks, locale) : undefined}
           subtitle={data ? `${data.totalArticles} · ${data.totalBooks}` : undefined}
-          icon={<BookOpen className="h-5 w-5 amber-text" />}
+          icon={<BookOpen className="amber-text h-5 w-5" />}
           href="/admin/publications"
           isLoading={isLoading}
         />
         <StatCard
           label={t("totalOrders")}
           value={data ? formatCompact(data.totalOrders, locale) : undefined}
-          icon={<ShoppingCart className="h-5 w-5 vermillion-text" />}
+          icon={<ShoppingCart className="vermillion-text h-5 w-5" />}
           href="/admin/transactions"
           isLoading={isLoading}
         />
@@ -133,12 +125,16 @@ export default function AdminDashboardPage() {
                 />
                 <Row
                   label={t("last7Days.grossRevenue")}
-                  value={data ? formatCurrency(data.last7Days.grossRevenueCents, "USD", locale) : "$0"}
+                  value={
+                    data ? formatCurrency(data.last7Days.grossRevenueCents, "USD", locale) : "$0"
+                  }
                   tone="teal-text"
                 />
                 <Row
                   label={t("last7Days.platformFees")}
-                  value={data ? formatCurrency(data.last7Days.platformFeesCents, "USD", locale) : "$0"}
+                  value={
+                    data ? formatCurrency(data.last7Days.platformFeesCents, "USD", locale) : "$0"
+                  }
                   tone="amber-text"
                 />
               </>
@@ -150,7 +146,7 @@ export default function AdminDashboardPage() {
       {/* ── Quick Actions Grid ── */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <ActionCard
-          icon={<Wallet className="h-5 w-5 ink-text" />}
+          icon={<Wallet className="ink-text h-5 w-5" />}
           label={t("pendingPayouts")}
           value={data?.pendingPayouts ?? 0}
           href="/admin/payouts"
@@ -158,7 +154,7 @@ export default function AdminDashboardPage() {
           isLoading={isLoading}
         />
         <ActionCard
-          icon={<Flag className="h-5 w-5 amber-text" />}
+          icon={<Flag className="amber-text h-5 w-5" />}
           label={t("openReports")}
           value={data?.openReports ?? 0}
           href="/admin/reports"
@@ -166,7 +162,7 @@ export default function AdminDashboardPage() {
           isLoading={isLoading}
         />
         <ActionCard
-          icon={<Scale className="h-5 w-5 vermillion-text" />}
+          icon={<Scale className="vermillion-text h-5 w-5" />}
           label={t("dmca")}
           value={data?.openDmcaCases ?? 0}
           href="/admin/dmca"
@@ -241,7 +237,9 @@ function ActionCard({
 }) {
   return (
     <Link href={href}>
-      <Card className={`ink-card-hover h-full ${highlight ? "border-[hsl(var(--amber)/0.5)]" : ""}`}>
+      <Card
+        className={`ink-card-hover h-full ${highlight ? "border-[hsl(var(--amber)/0.5)]" : ""}`}
+      >
         <CardContent className="flex items-center gap-3 p-5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary">
             {icon}
