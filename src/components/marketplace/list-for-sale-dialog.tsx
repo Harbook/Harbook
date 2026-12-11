@@ -25,7 +25,14 @@ import { api, ApiClientError } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
 import { formatCurrency } from "@/lib/format";
 import { toMinorUnits } from "@/config/pricing";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog";
 import { Spinner } from "../ui/spinner";
 import { Badge } from "../ui/badge";
 import { Input } from "../ui/input";
@@ -62,7 +69,9 @@ export function ListForSaleDialog({ open, onOpenChange }: ListForSaleDialogProps
   const toast = useToast();
   const queryClient = useQueryClient();
 
-  const [selected, setSelected] = useState<{ type: "ARTICLE" | "BOOK"; row: ContentRow } | null>(null);
+  const [selected, setSelected] = useState<{ type: "ARTICLE" | "BOOK"; row: ContentRow } | null>(
+    null,
+  );
   const [price, setPrice] = useState("");
   const [currencyCode, setCurrencyCode] = useState("");
 
@@ -86,7 +95,8 @@ export function ListForSaleDialog({ open, onOpenChange }: ListForSaleDialogProps
 
   const currencies = useQuery({
     queryKey: ["currencies", "active"],
-    queryFn: () => api.get<{ currencies: CurrencyOption[] }>("/currencies").then((d) => d.currencies),
+    queryFn: () =>
+      api.get<{ currencies: CurrencyOption[] }>("/currencies").then((d) => d.currencies),
     enabled: open,
     staleTime: 300_000,
   });
@@ -159,7 +169,9 @@ export function ListForSaleDialog({ open, onOpenChange }: ListForSaleDialogProps
                       }`}
                     >
                       <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{row.title}</span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                        {row.title}
+                      </span>
                       <Badge variant="outline" className="shrink-0 text-[10px]">
                         {formatCurrency(row.priceCents, row.currencyCode, locale)}
                       </Badge>
@@ -197,10 +209,18 @@ export function ListForSaleDialog({ open, onOpenChange }: ListForSaleDialogProps
         )}
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={createMutation.isPending}>
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={createMutation.isPending}
+          >
             {tCommon("cancel")}
           </Button>
-          <Button onClick={() => createMutation.mutate()} loading={createMutation.isPending} disabled={!valid}>
+          <Button
+            onClick={() => createMutation.mutate()}
+            loading={createMutation.isPending}
+            disabled={!valid}
+          >
             {t("listForSale")}
           </Button>
         </DialogFooter>
