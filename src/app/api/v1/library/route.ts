@@ -1,4 +1,3 @@
-
 import type { NextRequest } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/server/database/prisma";
@@ -21,11 +20,7 @@ interface ProgressMetadata {
  * Safely extracts reading progress from Prisma JSON metadata.
  */
 function readProgressMetadata(value: Prisma.JsonValue): ProgressMetadata {
-  if (
-    typeof value !== "object" ||
-    value === null ||
-    Array.isArray(value)
-  ) {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return {};
   }
 
@@ -49,10 +44,7 @@ export const GET = withApi(
     const where = {
       userId: auth!.userId,
       revokedAt: null,
-      OR: [
-        { expiresAt: null },
-        { expiresAt: { gt: new Date() } },
-      ],
+      OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
       ...(query.type ? { targetType: query.type } : {}),
     };
 
@@ -92,9 +84,7 @@ export const GET = withApi(
       .filter((row) => row.targetType === "ARTICLE")
       .map((row) => row.targetId);
 
-    const bookIds = rows
-      .filter((row) => row.targetType === "BOOK")
-      .map((row) => row.targetId);
+    const bookIds = rows.filter((row) => row.targetType === "BOOK").map((row) => row.targetId);
 
     // Fetch content and reading progress independently.
     const [articles, books, progressRows] = await Promise.all([
@@ -165,19 +155,12 @@ export const GET = withApi(
     ]);
 
     // Build lookup maps for efficient O(1) access.
-    const articleMap = new Map(
-      articles.map((article) => [article.id, article]),
-    );
+    const articleMap = new Map(articles.map((article) => [article.id, article]));
 
-    const bookMap = new Map(
-      books.map((book) => [book.id, book]),
-    );
+    const bookMap = new Map(books.map((book) => [book.id, book]));
 
     const progressMap = new Map<string, ProgressMetadata>(
-      progressRows.map((row) => [
-        row.targetId,
-        readProgressMetadata(row.metadata),
-      ]),
+      progressRows.map((row) => [row.targetId, readProgressMetadata(row.metadata)]),
     );
 
     // Convert entitlements to API response items.
@@ -273,10 +256,7 @@ export const GET = withApi(
       })
       .filter((item): item is NonNullable<typeof item> => item !== null);
 
-    return paginated(
-      items,
-      paginatedResult(items, total, page, pageSize).meta,
-    );
+    return paginated(items, paginatedResult(items, total, page, pageSize).meta);
   },
   { auth: true },
 );

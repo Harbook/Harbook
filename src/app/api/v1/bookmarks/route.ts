@@ -2,7 +2,12 @@ import type { NextRequest } from "next/server";
 import { withApi } from "@/server/core/middleware";
 import { ok, paginated } from "@/server/core/response";
 import { paginationQuerySchema, parseBody, parseQuery, z } from "@/server/core/validation";
-import { bookmark, bookmarkStatus, listBookmarks, unbookmark } from "@/server/social/bookmark.service";
+import {
+  bookmark,
+  bookmarkStatus,
+  listBookmarks,
+  unbookmark,
+} from "@/server/social/bookmark.service";
 
 const targetSchema = z.object({
   targetType: z.enum(["ARTICLE", "BOOK", "POST"]),

@@ -57,7 +57,12 @@ export const POST = withApi(
     if (!challenge) throw unauthorized("Invalid or expired challenge");
 
     const user = await authRepository.findById(challenge.userId);
-    if (!user || user.status === "BANNED" || user.status === "SUSPENDED" || user.status === "DELETED") {
+    if (
+      !user ||
+      user.status === "BANNED" ||
+      user.status === "SUSPENDED" ||
+      user.status === "DELETED"
+    ) {
       throw unauthorized();
     }
     if (!user.twoFactorEnabled || !user.twoFactorSecret) {
@@ -65,8 +70,7 @@ export const POST = withApi(
     }
 
     const valid =
-      verifyTotp(user.twoFactorSecret, input.code) ||
-      (await verifyBackupCode(user.id, input.code));
+      verifyTotp(user.twoFactorSecret, input.code) || (await verifyBackupCode(user.id, input.code));
     if (!valid) throw unauthorized("Invalid verification code");
 
     await authRepository.touchLastLogin(user.id);
@@ -86,7 +90,11 @@ export const POST = withApi(
     //   refreshToken: session.refreshToken,
     //   expiresIn: session.expiresAt.getTime() - Date.now(),
     // };
-    const tokens = { accessToken, refreshToken: session.refreshToken, expiresIn: env.ACCESS_TOKEN_TTL_SECONDS };
+    const tokens = {
+      accessToken,
+      refreshToken: session.refreshToken,
+      expiresIn: env.ACCESS_TOKEN_TTL_SECONDS,
+    };
     const response = ok({ user: toSessionUser(user), tokens });
     setAuthCookies(response, tokens, challenge.rememberMe);
     return response;

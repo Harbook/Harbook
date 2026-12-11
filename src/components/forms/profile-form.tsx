@@ -147,7 +147,10 @@ export function ProfileForm() {
         setError("username", { message: tAuth("usernameTaken") });
         return;
       }
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     }
   });
 
@@ -167,7 +170,10 @@ export function ProfileForm() {
       toast.success(t("updated"));
     } catch (error) {
       apply(previous);
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     }
   };
 
