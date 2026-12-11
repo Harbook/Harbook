@@ -28,8 +28,13 @@ import type { ConversationSummary } from "@/server/messaging/conversation.servic
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export default function MessagesPage() {
   const t = useTranslations("messages");
@@ -46,12 +51,14 @@ export default function MessagesPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["messages", "conversations"],
-    queryFn: () => api.getPage<ConversationSummary>("/messages", { query: { page: 1, pageSize: 50 } }),
+    queryFn: () =>
+      api.getPage<ConversationSummary>("/messages", { query: { page: 1, pageSize: 50 } }),
     refetchInterval: 15_000,
   });
 
   const startMutation = useMutation({
-    mutationFn: () => api.post<{ conversation: ConversationSummary }>("/messages", { username: username.trim() }),
+    mutationFn: () =>
+      api.post<{ conversation: ConversationSummary }>("/messages", { username: username.trim() }),
     onSuccess: (result) => {
       setActiveId(result.conversation.id);
       setNewOpen(false);
@@ -94,12 +101,7 @@ export default function MessagesPage() {
       <Card className="overflow-hidden">
         <CardContent className="p-0">
           <div className="grid min-h-[560px] lg:grid-cols-[320px_minmax(0,1fr)]">
-            <div
-              className={cn(
-                "min-h-0 border-e lg:block",
-                activeId ? "hidden" : "block",
-              )}
-            >
+            <div className={cn("min-h-0 border-e lg:block", activeId ? "hidden" : "block")}>
               <div className="border-b p-3">
                 <div className="relative">
                   <Search

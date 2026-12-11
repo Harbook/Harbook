@@ -57,16 +57,16 @@ function readingTime(wordCount: number): number {
   return Math.max(1, Math.ceil(wordCount / 200));
 }
 
-async function assertArticleOwner(articleId: string, viewer: { userId: string; permissions: string[] }) {
+async function assertArticleOwner(
+  articleId: string,
+  viewer: { userId: string; permissions: string[] },
+) {
   const article = await prisma.article.findUnique({
     where: { id: articleId },
     select: { id: true, authorId: true },
   });
   if (!article) throw notFound("Article not found");
-  if (
-    article.authorId !== viewer.userId &&
-    !hasPermission(viewer.permissions, "admin:content")
-  ) {
+  if (article.authorId !== viewer.userId && !hasPermission(viewer.permissions, "admin:content")) {
     throw forbidden("You do not have access to this article.");
   }
   return article;
@@ -78,10 +78,7 @@ async function assertBookOwner(bookId: string, viewer: { userId: string; permiss
     select: { id: true, authorId: true },
   });
   if (!book) throw notFound("Book not found");
-  if (
-    book.authorId !== viewer.userId &&
-    !hasPermission(viewer.permissions, "admin:content")
-  ) {
+  if (book.authorId !== viewer.userId && !hasPermission(viewer.permissions, "admin:content")) {
     throw forbidden("You do not have access to this book.");
   }
   return book;
