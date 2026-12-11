@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { CheckCircle2, Clock, Package, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, Landmark, Package, XCircle } from "lucide-react";
 import { Link, redirect } from "@/i18n/navigation";
 import { prisma } from "@/server/database/prisma";
 import { ACCESS_TOKEN_COOKIE } from "@/config/constants";
 import { verifyAccessToken } from "@/server/auth/jwt.service";
+import { decryptCredentials } from "@/server/payments/credentials.crypto";
 import { formatCurrency } from "@/lib/format";
 
 export async function generateMetadata({
@@ -19,12 +20,77 @@ export async function generateMetadata({
   return { title: t("orderSummary"), robots: { index: false, follow: false } };
 }
 
+function single(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+/** Buyer-facing bank details configured by the admin on a manual gateway. */
+interface TransferInstructions {
+  gatewayName: string;
+  bankName: string | null;
+  iban: string | null;
+  swiftCode: string | null;
+  beneficiaryName: string | null;
+  notes: string | null;
+  instructions: string | null;
+}
+
+/**
+ * Reads only the buyer-facing fields of a manual gateway. publicConfig is
+ * public by definition, and `instructions` is the one credential the manual
+ * adapter explicitly marks as "shown to the buyer". Nothing else from the
+ * credentials envelope is ever read or rendered.
+ */
+async function loadTransferInstructions(
+  gatewayKey: string | undefined,
+): Promise<TransferInstructions | null> {
+  if (!gatewayKey) return null;
+
+  const gateway = await prisma.paymentGateway.findUnique({
+    where: { key: gatewayKey },
+    select: { name: true, adapter: true, publicConfig: true, credentialsEncrypted: true },
+  });
+  if (!gateway || gateway.adapter !== "manual") return null;
+
+  const config =
+    gateway.publicConfig && typeof gateway.publicConfig === "object" && !Array.isArray(gateway.publicConfig)
+      ? (gateway.publicConfig as Record<string, unknown>)
+      : {};
+
+  const text = (value: unknown): string | null =>
+    typeof value === "string" && value.trim() !== "" ? value.trim() : null;
+
+  let instructions: string | null = null;
+  if (gateway.credentialsEncrypted) {
+    try {
+      const credentials = decryptCredentials<Record<string, unknown>>(gateway.credentialsEncrypted);
+      instructions = text(credentials.instructions);
+    } catch {
+      instructions = null;
+    }
+  }
+
+  return {
+    gatewayName: gateway.name,
+    bankName: text(config.bankName),
+    iban: text(config.iban),
+    swiftCode: text(config.swiftCode),
+    beneficiaryName: text(config.beneficiaryName),
+    notes: text(config.notes),
+    instructions,
+  };
+}
+
 /**
  * Post-checkout landing page for one-time purchases.
  *
- * The provider confirms payment asynchronously through the webhook, so this
- * page reads the order straight from the database and never assumes success
- * from the redirect alone. A pending order shows an explicit waiting state.
+ * Handles every arrival path on this single route:
+ *  - card/redirect gateways: ?order=<id>&gateway=<key>
+ *  - manual gateway: additionally ?orderId=<id>&reference=<ref>&pending=1
+ *
+ * The provider confirms payment asynchronously, so the order is always read
+ * from the database. A manual transfer additionally renders the bank details
+ * the buyer needs to complete the payment.
  */
 export default async function CheckoutSuccessPage({
   params,
@@ -37,8 +103,11 @@ export default async function CheckoutSuccessPage({
   setRequestLocale(locale);
 
   const sp = await searchParams;
-  const rawOrder = Array.isArray(sp.order) ? sp.order[0] : sp.order;
-  const reference = Array.isArray(sp.reference) ? sp.reference[0] : sp.reference;
+  // Accept both spellings: checkout.service sends `order`, the manual adapter
+  // appends `orderId`. Older links keep working.
+  const orderId = single(sp.order) ?? single(sp.orderId);
+  const gatewayKey = single(sp.gateway);
+  const reference = single(sp.reference);
 
   const store = await cookies();
   const token = store.get(ACCESS_TOKEN_COOKIE)?.value;
@@ -51,10 +120,10 @@ export default async function CheckoutSuccessPage({
     redirect({ href: "/login", locale });
     return null;
   }
-  if (!rawOrder) notFound();
+  if (!orderId) notFound();
 
   const order = await prisma.order.findUnique({
-    where: { id: rawOrder },
+    where: { id: orderId },
     include: { product: { select: { title: true, articleId: true, bookId: true } } },
   });
   // Ownership is enforced before any order detail is rendered.
@@ -65,6 +134,7 @@ export default async function CheckoutSuccessPage({
 
   const paid = order.status === "PAID";
   const failed = order.status === "FAILED" || order.status === "CANCELED";
+  const transfer = paid || failed ? null : await loadTransferInstructions(gatewayKey);
 
   let contentHref: string | null = null;
   if (paid && order.product.articleId) {
@@ -81,12 +151,37 @@ export default async function CheckoutSuccessPage({
     if (book) contentHref = `/books/${book.slug}`;
   }
 
-  const Icon = paid ? CheckCircle2 : failed ? XCircle : Clock;
+  const Icon = paid ? CheckCircle2 : failed ? XCircle : transfer ? Landmark : Clock;
   const tone = paid
     ? "bg-[hsl(var(--teal)/0.16)] teal-text"
     : failed
       ? "bg-destructive/10 text-destructive"
       : "bg-[hsl(var(--amber)/0.16)] amber-text";
+
+  const title = paid
+    ? t("purchaseComplete")
+    : failed
+      ? t("purchaseFailed")
+      : transfer
+        ? t("bankTransferTitle")
+        : t("purchasePending");
+
+  const body = paid
+    ? t("purchaseCompleteDesc")
+    : failed
+      ? t("purchaseFailedDesc")
+      : transfer
+        ? t("bankTransferDesc")
+        : t("purchasePendingDesc");
+
+  const bankRows = transfer
+    ? [
+        { label: t("bankName"), value: transfer.bankName },
+        { label: t("beneficiary"), value: transfer.beneficiaryName },
+        { label: t("iban"), value: transfer.iban },
+        { label: t("swiftCode"), value: transfer.swiftCode },
+      ].filter((row): row is { label: string; value: string } => Boolean(row.value))
+    : [];
 
   return (
     <div className="mx-auto w-full max-w-xl space-y-6 py-10">
@@ -98,16 +193,8 @@ export default async function CheckoutSuccessPage({
           </span>
 
           <div className="space-y-2">
-            <h1 className="text-balance text-2xl font-bold tracking-tight">
-              {paid ? t("purchaseComplete") : failed ? t("purchaseFailed") : t("purchasePending")}
-            </h1>
-            <p className="text-pretty text-sm leading-7 text-muted-foreground">
-              {paid
-                ? t("purchaseCompleteDesc")
-                : failed
-                  ? t("purchaseFailedDesc")
-                  : t("purchasePendingDesc")}
-            </p>
+            <h1 className="text-balance text-2xl font-bold tracking-tight">{title}</h1>
+            <p className="text-pretty text-sm leading-7 text-muted-foreground">{body}</p>
           </div>
 
           <div className="space-y-3 rounded-lg border bg-muted/30 p-4 text-start">
@@ -126,6 +213,40 @@ export default async function CheckoutSuccessPage({
               </p>
             )}
           </div>
+
+          {/* Manual transfer: the buyer needs the details to actually pay. */}
+          {transfer && (
+            <div className="space-y-3 rounded-lg border border-[hsl(var(--amber)/0.4)] bg-[hsl(var(--amber)/0.06)] p-4 text-start">
+              <p className="text-sm font-semibold">{transfer.gatewayName}</p>
+
+              {bankRows.length > 0 && (
+                <dl className="space-y-2 text-xs">
+                  {bankRows.map((row) => (
+                    <div key={row.label} className="flex flex-wrap justify-between gap-2">
+                      <dt className="text-muted-foreground">{row.label}</dt>
+                      <dd className="break-all font-mono font-medium">{row.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+
+              {transfer.instructions && (
+                <p className="whitespace-pre-wrap border-t pt-3 text-xs leading-6">
+                  {transfer.instructions}
+                </p>
+              )}
+
+              {transfer.notes && (
+                <p className="text-[11px] leading-5 text-muted-foreground">{transfer.notes}</p>
+              )}
+
+              {reference && (
+                <p className="border-t pt-3 text-[11px] font-medium">
+                  {t("manualReferenceHint", { reference })}
+                </p>
+              )}
+            </div>
+          )}
 
           <div className="flex flex-wrap justify-center gap-2 border-t pt-5">
             {contentHref ? (
