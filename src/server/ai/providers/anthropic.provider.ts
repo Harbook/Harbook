@@ -20,7 +20,9 @@ function assertConfigured(): void {
 }
 
 function client(): Anthropic {
-  return new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, timeout: env.HF_TIMEOUT_MS });
+  // Anthropic uses its own timeout instead of sharing HF_TIMEOUT_MS.
+  const timeoutMs = 90_000;
+  return new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, timeout: timeoutMs });
 }
 
 function splitMessages(messages: CompletionRequest["messages"]) {
@@ -79,6 +81,12 @@ export const anthropicProvider = {
     assertConfigured();
     const { system, conversation } = splitMessages(request.messages);
 
+    // The Anthropic SDK accepts an abort signal directly, so the stream stops
+    // immediately when the client disconnects instead of finishing the request.
+    const controller = new AbortController();
+    const onAbort = () => controller.abort();
+    request.signal?.addEventListener("abort", onAbort, { once: true });
+
     try {
       const stream = await client().messages.create({
         model: env.ANTHROPIC_MODEL,
@@ -93,7 +101,7 @@ export const anthropicProvider = {
       let completionTokens: number | null = null;
 
       for await (const event of stream) {
-        if (request.signal?.aborted) break;
+        if (request.signal?.aborted || controller.signal.aborted) break;
 
         if (event.type === "message_start") {
           promptTokens = event.message.usage?.input_tokens ?? null;
@@ -111,6 +119,8 @@ export const anthropicProvider = {
         throw serviceUnavailable(`AI provider error (${error.status}).`);
       }
       throw error;
+    } finally {
+      request.signal?.removeEventListener("abort", onAbort);
     }
   },
 };

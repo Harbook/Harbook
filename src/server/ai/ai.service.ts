@@ -149,22 +149,28 @@ export async function runAiAction(userId: string, input: AiRequestInput): Promis
     reportedCompletion: completion.completionTokens,
   });
 
-  const recorded = await aiRepository.recordUsage({
-    userId,
-    kind: input.action === "titles" ? "TITLE" : input.action === "summarize" ? "SUMMARIZE" : input.action === "rewrite" ? "REWRITE" : "SUGGEST",
-    provider: provider.key,
-    model: completion.model,
-    promptTokens: usage.promptTokens,
-    completionTokens: usage.completionTokens,
-    totalTokens: usage.totalTokens,
-    latencyMs: Date.now() - started,
-    success: true,
-  });
+  const recorded = await aiRepository
+    .recordUsage({
+      userId,
+      kind: input.action === "titles" ? "TITLE" : input.action === "summarize" ? "SUMMARIZE" : input.action === "rewrite" ? "REWRITE" : "SUGGEST",
+      provider: provider.key,
+      model: completion.model,
+      promptTokens: usage.promptTokens,
+      completionTokens: usage.completionTokens,
+      totalTokens: usage.totalTokens,
+      latencyMs: Date.now() - started,
+      success: true,
+    })
+    .catch((error) => {
+      // Telemetry must never discard a completion the writer already paid for.
+      logger.warn({ err: error, userId }, "Could not record AI usage");
+      return null;
+    });
 
   const period = await consumeQuota(userId, usage.totalTokens);
 
   return {
-    usageId: recorded.id,
+    usageId: recorded?.id ?? "",
     action: input.action,
     text: completion.text.trim(),
     provider: provider.key,
@@ -252,24 +258,29 @@ export async function* streamAiAction(
     reportedCompletion,
   });
 
-  const recorded = await aiRepository.recordUsage({
-    userId,
-    kind: input.action === "titles" ? "TITLE" : input.action === "summarize" ? "SUMMARIZE" : input.action === "rewrite" ? "REWRITE" : "SUGGEST",
-    provider: provider.key,
-    model: provider.model(),
-    promptTokens: usage.promptTokens,
-    completionTokens: usage.completionTokens,
-    totalTokens: usage.totalTokens,
-    latencyMs: Date.now() - started,
-    success: true,
-  });
+  const recorded = await aiRepository
+    .recordUsage({
+      userId,
+      kind: input.action === "titles" ? "TITLE" : input.action === "summarize" ? "SUMMARIZE" : input.action === "rewrite" ? "REWRITE" : "SUGGEST",
+      provider: provider.key,
+      model: provider.model(),
+      promptTokens: usage.promptTokens,
+      completionTokens: usage.completionTokens,
+      totalTokens: usage.totalTokens,
+      latencyMs: Date.now() - started,
+      success: true,
+    })
+    .catch((error) => {
+      logger.warn({ err: error, userId }, "Could not record AI usage (stream)");
+      return null;
+    });
 
   const period = await consumeQuota(userId, usage.totalTokens);
 
   yield {
     event: "usage",
     data: {
-      usageId: recorded.id,
+      usageId: recorded?.id ?? "",
       tokens: usage.totalTokens,
       estimated: usage.estimated,
       requestsRemaining: Math.max(0, quota.requestsLimit - period.requestsUsed),

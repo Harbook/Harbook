@@ -117,9 +117,18 @@ export async function generateCover(userId: string, input: CoverRequestInput): P
   // Image models are billed per request; we charge a token-equivalent so the
   // shared monthly budget still governs heavy cover runs.
   const COVER_TOKEN_COST = 2500;
-  const quota = await assertQuota(userId, estimateTokens(prompt) + COVER_TOKEN_COST);
+  const promptTokens = estimateTokens(prompt);
+  const totalTokens = promptTokens + COVER_TOKEN_COST;
+  const quota = await assertQuota(userId, totalTokens);
 
+  // assertQuota reserves the request. Every failure past this point must give it
+  // back — including image processing and storage, not just the model call.
   let generated;
+  let master;
+  let thumb;
+  let coverAsset;
+  let thumbAsset;
+
   try {
     generated = await huggingFaceImageProvider.generate({
       prompt,
@@ -130,54 +139,62 @@ export async function generateCover(userId: string, input: CoverRequestInput): P
       guidanceScale: input.guidanceScale,
       seed: input.seed,
     });
+
+    master = await toMasterImage(generated.buffer, { maxEdge: 1600, quality: 92 });
+    thumb = await toThumbnail(generated.buffer);
+
+    coverAsset = await storeBinary({
+      userId,
+      buffer: master.buffer,
+      kind: "COVER",
+      mimeType: master.mimeType,
+      extension: "webp",
+      folder: "covers",
+      width: master.width,
+      height: master.height,
+    });
+
+    thumbAsset = await storeBinary({
+      userId,
+      buffer: thumb.buffer,
+      kind: "IMAGE",
+      mimeType: thumb.mimeType,
+      extension: "webp",
+      folder: "cover-thumbnails",
+      width: thumb.width,
+      height: thumb.height,
+    });
   } catch (error) {
-    await refundQuota(userId);
+    await refundQuota(userId).catch((refundError) =>
+      logger.error({ err: refundError, userId }, "Quota refund failed after cover error"),
+    );
     throw error;
   }
 
-  const master = await toMasterImage(generated.buffer, { maxEdge: 1600, quality: 92 });
-  const thumb = await toThumbnail(generated.buffer);
-
-  const coverAsset = await storeBinary({
-    userId,
-    buffer: master.buffer,
-    kind: "COVER",
-    mimeType: master.mimeType,
-    extension: "webp",
-    folder: "covers",
-    width: master.width,
-    height: master.height,
-  });
-
-  const thumbAsset = await storeBinary({
-    userId,
-    buffer: thumb.buffer,
-    kind: "IMAGE",
-    mimeType: thumb.mimeType,
-    extension: "webp",
-    folder: "cover-thumbnails",
-    width: thumb.width,
-    height: thumb.height,
-  });
-
-  const totalTokens = estimateTokens(prompt) + COVER_TOKEN_COST;
-  const recorded = await aiRepository.recordUsage({
-    userId,
-    kind: "COVER",
-    provider: huggingFaceImageProvider.key,
-    model: generated.model,
-    promptTokens: estimateTokens(prompt),
-    completionTokens: COVER_TOKEN_COST,
-    totalTokens,
-    latencyMs: generated.latencyMs,
-    success: true,
-  });
+  // Usage telemetry must never discard a cover that was already generated and
+  // stored, so a logging failure is downgraded to a warning.
+  const recorded = await aiRepository
+    .recordUsage({
+      userId,
+      kind: "COVER",
+      provider: huggingFaceImageProvider.key,
+      model: generated.model,
+      promptTokens,
+      completionTokens: COVER_TOKEN_COST,
+      totalTokens,
+      latencyMs: generated.latencyMs,
+      success: true,
+    })
+    .catch((error) => {
+      logger.warn({ err: error, userId }, "Could not record cover usage");
+      return null;
+    });
 
   const period = await consumeQuota(userId, totalTokens);
   logger.info({ userId, assetId: coverAsset.id, seed: generated.seed }, "Cover generated");
 
   return {
-    usageId: recorded.id,
+    usageId: recorded?.id ?? "",
     coverUrl: coverAsset.url,
     thumbnailUrl: thumbAsset.url,
     assetId: coverAsset.id,

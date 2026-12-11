@@ -55,7 +55,35 @@ export const aiRepository = {
     });
   },
 
-  /** Atomic increment; creates the period row on first use of the month. */
+  /**
+   * Reserve one request slot before the provider is called.
+   *
+   * The increment is atomic, so two concurrent requests can never both spend
+   * the last remaining slot, and a later refund has a real reservation to undo.
+   */
+  async reserveRequest(userId: string, periodStart: Date) {
+    return prisma.aiQuotaPeriod.upsert({
+      where: { userId_periodStart: { userId, periodStart } },
+      update: { requestsUsed: { increment: 1 } },
+      create: { userId, periodStart, requestsUsed: 1, tokensUsed: 0 },
+      select: { requestsUsed: true, tokensUsed: true },
+    });
+  },
+
+  /**
+   * Charge tokens for a completed request. The request slot was already
+   * reserved by reserveRequest, so this must not increment it again.
+   */
+  async addTokens(userId: string, periodStart: Date, tokens: number) {
+    return prisma.aiQuotaPeriod.upsert({
+      where: { userId_periodStart: { userId, periodStart } },
+      update: { tokensUsed: { increment: tokens } },
+      create: { userId, periodStart, requestsUsed: 0, tokensUsed: tokens },
+      select: { requestsUsed: true, tokensUsed: true },
+    });
+  },
+
+  /** Legacy combined increment, kept for administrative adjustments. */
   async consume(userId: string, periodStart: Date, tokens: number) {
     return prisma.aiQuotaPeriod.upsert({
       where: { userId_periodStart: { userId, periodStart } },
@@ -65,7 +93,7 @@ export const aiRepository = {
     });
   },
 
-  /** Refunds a request slot when the provider failed before producing output. */
+  /** Refunds a reserved request slot when the request produced no output. */
   async refundRequest(userId: string, periodStart: Date) {
     const existing = await prisma.aiQuotaPeriod.findUnique({
       where: { userId_periodStart: { userId, periodStart } },

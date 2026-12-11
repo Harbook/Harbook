@@ -10,6 +10,11 @@ import { aiRepository, currentPeriodStart } from "@/server/ai/ai.repository";
  * Free accounts use the platform defaults from env; subscribers use the limits
  * stored on their plan (admins edit these from /admin/plans). A plan that does
  * not include the `ai.suggest` feature blocks AI entirely for that subscriber.
+ *
+ * Accounting contract:
+ *   assertQuota  -> validates, then atomically RESERVES one request slot
+ *   consumeQuota -> charges tokens only (the slot is already reserved)
+ *   refundQuota  -> releases the reserved slot when nothing was produced
  */
 
 const FREE_TOKEN_CAP = env.AI_FREE_MONTHLY_TOKENS;
@@ -65,7 +70,11 @@ export async function getQuota(userId: string): Promise<QuotaSnapshot> {
   };
 }
 
-/** Throws before any provider call when the caller may not proceed. */
+/**
+ * Throws before any provider call when the caller may not proceed, and reserves
+ * a request slot when they may. Every failure after this point must call
+ * refundQuota, otherwise the reserved slot is silently lost.
+ */
 export async function assertQuota(userId: string, estimatedTokens: number): Promise<QuotaSnapshot> {
   if (!env.FEATURE_AI) throw forbidden("AI features are disabled on this platform.");
 
@@ -91,11 +100,20 @@ export async function assertQuota(userId: string, estimatedTokens: number): Prom
     });
   }
 
+  // Reserve atomically: a read-then-write check would let two concurrent
+  // requests both spend the last slot, and would leave refundQuota decrementing
+  // a counter that was never incremented.
+  await aiRepository.reserveRequest(userId, currentPeriodStart());
+
   return snapshot;
 }
 
+/**
+ * Charges tokens for a finished request. The request slot was reserved by
+ * assertQuota, so only the token counter moves here.
+ */
 export async function consumeQuota(userId: string, tokens: number) {
-  return aiRepository.consume(userId, currentPeriodStart(), tokens);
+  return aiRepository.addTokens(userId, currentPeriodStart(), tokens);
 }
 
 export async function refundQuota(userId: string) {
