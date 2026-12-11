@@ -65,7 +65,10 @@ export async function createDmcaCase(input: CreateDmcaCaseInput): Promise<{ id: 
     text,
   }).catch((error) => logger.warn({ err: error }, "DMCA acknowledgement email failed"));
 
-  logger.info({ caseId: record.id, targetType: input.targetType, targetId: input.targetId }, "DMCA case created");
+  logger.info(
+    { caseId: record.id, targetType: input.targetType, targetId: input.targetId },
+    "DMCA case created",
+  );
   return { id: record.id };
 }
 
@@ -116,7 +119,11 @@ export async function resolveDmcaCase(
   logger.info({ caseId, status, handler: handledById, takeDown }, "DMCA case resolved");
 }
 
-async function unpublishTarget(tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0], targetType: TargetType, targetId: string): Promise<void> {
+async function unpublishTarget(
+  tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+  targetType: TargetType,
+  targetId: string,
+): Promise<void> {
   switch (targetType) {
     case "ARTICLE":
       await tx.article.update({ where: { id: targetId }, data: { status: "UNPUBLISHED" } });
@@ -132,7 +139,10 @@ async function unpublishTarget(tx: Parameters<Parameters<typeof prisma.$transact
       await tx.feedItem.deleteMany({ where: { postId: targetId } });
       break;
     case "COMMENT":
-      await tx.comment.update({ where: { id: targetId }, data: { status: "DELETED", deletedAt: new Date() } });
+      await tx.comment.update({
+        where: { id: targetId },
+        data: { status: "DELETED", deletedAt: new Date() },
+      });
       break;
     case "PRODUCT":
       await tx.product.update({ where: { id: targetId }, data: { status: "PAUSED" } });

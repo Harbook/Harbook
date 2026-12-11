@@ -170,9 +170,7 @@ export function AmbientCover({
   }, [coverUrl, tint]);
 
   const imageOpacity =
-    intensity === "strong"
-      ? "opacity-70 dark:opacity-55"
-      : "opacity-45 dark:opacity-35";
+    intensity === "strong" ? "opacity-70 dark:opacity-55" : "opacity-45 dark:opacity-35";
 
   const scrim =
     intensity === "strong"

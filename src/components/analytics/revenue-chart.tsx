@@ -65,7 +65,9 @@ export function RevenueChart({ data, currencyCode = "USD", className }: RevenueC
             stroke="hsl(var(--muted-foreground))"
             fontSize={11}
             tickLine={false}
-            tickFormatter={(value) => formatCurrency(value, currencyCode, locale).replace(/\.\d{2}$/, "")}
+            tickFormatter={(value) =>
+              formatCurrency(value, currencyCode, locale).replace(/\.\d{2}$/, "")
+            }
           />
           <Tooltip
             contentStyle={{
@@ -73,7 +75,10 @@ export function RevenueChart({ data, currencyCode = "USD", className }: RevenueC
               border: "1px solid hsl(var(--border))",
               borderRadius: "var(--radius)",
             }}
-            formatter={(value: number) => [formatCurrency(value, currencyCode, locale), t("last7Days.grossRevenue")]}
+            formatter={(value: number) => [
+              formatCurrency(value, currencyCode, locale),
+              t("last7Days.grossRevenue"),
+            ]}
             labelStyle={{ color: "hsl(var(--foreground))" }}
           />
           <Area

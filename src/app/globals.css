@@ -131,7 +131,10 @@
 
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "rlig" 1, "calt" 1, "ss01" 1;
+    font-feature-settings:
+      "rlig" 1,
+      "calt" 1,
+      "ss01" 1;
     text-rendering: optimizeLegibility;
   }
 
@@ -199,7 +202,7 @@
   /* Multi-stop aurora field built from ink, amber, vermillion and teal */
   .aurora {
     background:
-      radial-gradient(60% 55% at 12% 8%, hsl(var(--ink) / 0.30), transparent 62%),
+      radial-gradient(60% 55% at 12% 8%, hsl(var(--ink) / 0.3), transparent 62%),
       radial-gradient(48% 46% at 88% 4%, hsl(var(--amber) / 0.26), transparent 60%),
       radial-gradient(52% 50% at 76% 82%, hsl(var(--teal) / 0.24), transparent 64%),
       radial-gradient(44% 42% at 22% 88%, hsl(var(--vermillion) / 0.18), transparent 62%),
@@ -225,7 +228,10 @@
   }
 
   .ink-card-hover {
-    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease, border-color 260ms ease;
+    transition:
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 260ms ease,
+      border-color 260ms ease;
   }
 
   .ink-card-hover:hover {
@@ -251,7 +257,7 @@
     @apply prose prose-zinc max-w-none dark:prose-invert;
     @apply prose-headings:font-semibold prose-headings:tracking-tight;
     @apply prose-a:text-primary prose-a:no-underline hover:prose-a:underline;
-    @apply prose-img:rounded-xl prose-blockquote:border-s-primary;
+    @apply prose-blockquote:border-s-primary prose-img:rounded-xl;
     --tw-prose-body: hsl(var(--foreground));
     --tw-prose-headings: hsl(var(--foreground));
     --tw-prose-links: hsl(var(--ink));
@@ -289,7 +295,13 @@
   .content-prose :where(hr):not(:where([class~="not-prose"] *)) {
     height: 2px;
     border: 0;
-    background-image: linear-gradient(90deg, transparent, hsl(var(--ink) / 0.4), hsl(var(--amber) / 0.55), transparent);
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      hsl(var(--ink) / 0.4),
+      hsl(var(--amber) / 0.55),
+      transparent
+    );
   }
 
   .tiptap p.is-editor-empty:first-child::before {
@@ -340,11 +352,21 @@
     animation: stage-in 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  .stage-1 { animation-delay: 60ms; }
-  .stage-2 { animation-delay: 160ms; }
-  .stage-3 { animation-delay: 260ms; }
-  .stage-4 { animation-delay: 360ms; }
-  .stage-5 { animation-delay: 460ms; }
+  .stage-1 {
+    animation-delay: 60ms;
+  }
+  .stage-2 {
+    animation-delay: 160ms;
+  }
+  .stage-3 {
+    animation-delay: 260ms;
+  }
+  .stage-4 {
+    animation-delay: 360ms;
+  }
+  .stage-5 {
+    animation-delay: 460ms;
+  }
 
   .drift-slow {
     animation: drift 22s ease-in-out infinite alternate;
@@ -373,13 +395,21 @@
 }
 
 @keyframes drift {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(2.5%, -3%, 0) scale(1.08); }
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2.5%, -3%, 0) scale(1.08);
+  }
 }
 
 @keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 /* Scroll-driven reveals: progressive enhancement only.
@@ -401,8 +431,12 @@
 }
 
 @keyframes parallax-shift {
-  from { transform: translateY(38px); }
-  to { transform: translateY(-38px); }
+  from {
+    transform: translateY(38px);
+  }
+  to {
+    transform: translateY(-38px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -424,7 +458,9 @@
     border-radius: 999px;
     background: linear-gradient(140deg, hsl(var(--violet)), hsl(var(--ink)));
     border: 2px solid hsl(var(--background));
-    box-shadow: 0 0 0 1px hsl(var(--violet) / 0.5), 0 2px 6px hsl(var(--scrim) / 0.35);
+    box-shadow:
+      0 0 0 1px hsl(var(--violet) / 0.5),
+      0 2px 6px hsl(var(--scrim) / 0.35);
     cursor: grab;
     transition: transform 140ms ease;
   }
@@ -449,7 +485,6 @@
     background: hsl(var(--muted));
   }
 }
-
 
 /* ── Ambient pages ──────────────────────────────────────────────────────────
    Any wrapper marked data-ambient renders its panels as frosted glass so the
