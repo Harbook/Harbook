@@ -74,11 +74,7 @@ export function ConversationView({ conversationId, currentUserId }: Conversation
   return (
     <div className="flex flex-col gap-3 overflow-y-auto p-4">
       {data.map((message) => (
-        <MessageBubble
-          key={message.id}
-          message={message}
-          currentUserId={currentUserId}
-        />
+        <MessageBubble key={message.id} message={message} currentUserId={currentUserId} />
       ))}
       <div ref={bottomRef} />
     </div>

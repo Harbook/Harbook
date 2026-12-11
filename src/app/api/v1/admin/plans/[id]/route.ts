@@ -54,7 +54,11 @@ export const PATCH = withApi<Params>(
     const input = await parseBody(req, updateSchema);
     return ok({ plan: await updatePlan(id, input) });
   },
-  { auth: true, permissions: ["admin:finance"], rateLimit: { limit: 60, windowSeconds: 60, name: "admin:plans:update" } },
+  {
+    auth: true,
+    permissions: ["admin:finance"],
+    rateLimit: { limit: 60, windowSeconds: 60, name: "admin:plans:update" },
+  },
 );
 
 export const DELETE = withApi<Params>(
@@ -77,5 +81,9 @@ export const PUT = withApi<Params>(
     const price = await addPlanPrice(id, body);
     return ok({ price });
   },
-  { auth: true, permissions: ["admin:finance"], rateLimit: { limit: 30, windowSeconds: 60, name: "admin:plans:prices" } },
+  {
+    auth: true,
+    permissions: ["admin:finance"],
+    rateLimit: { limit: 30, windowSeconds: 60, name: "admin:plans:prices" },
+  },
 );

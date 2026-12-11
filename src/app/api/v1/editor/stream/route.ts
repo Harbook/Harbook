@@ -14,7 +14,10 @@ const logger = createLogger("editor:stream");
 
 const schema = z.object({
   action: z.enum(["continue", "rewrite", "summarize", "titles", "outline", "expand"]),
-  text: z.string().min(1).max(AI_SUGGEST_MAX_INPUT_CHARS * 2),
+  text: z
+    .string()
+    .min(1)
+    .max(AI_SUGGEST_MAX_INPUT_CHARS * 2),
   title: z.string().max(200).optional(),
   tone: z.enum(["neutral", "vivid", "formal", "friendly", "academic", "persuasive"]).optional(),
   length: z.enum(["short", "medium", "long"]).optional(),
@@ -39,13 +42,19 @@ export async function POST(req: NextRequest): Promise<Response> {
   const auth = await getAuthContext(req);
   if (!auth || !auth.permissions.includes("ai:use")) {
     return NextResponse.json(
-      { success: false, error: { code: "FORBIDDEN", message: "AI access is not permitted for this account." } },
+      {
+        success: false,
+        error: { code: "FORBIDDEN", message: "AI access is not permitted for this account." },
+      },
       { status: 403 },
     );
   }
   if (!auth.emailVerified) {
     return NextResponse.json(
-      { success: false, error: { code: "EMAIL_NOT_VERIFIED", message: "Verify your email to use AI assistance." } },
+      {
+        success: false,
+        error: { code: "EMAIL_NOT_VERIFIED", message: "Verify your email to use AI assistance." },
+      },
       { status: 403 },
     );
   }
@@ -55,7 +64,10 @@ export async function POST(req: NextRequest): Promise<Response> {
     input = schema.parse(await req.json());
   } catch {
     return NextResponse.json(
-      { success: false, error: { code: "VALIDATION_ERROR", message: "Invalid assistant request." } },
+      {
+        success: false,
+        error: { code: "VALIDATION_ERROR", message: "Invalid assistant request." },
+      },
       { status: 422 },
     );
   }

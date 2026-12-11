@@ -90,7 +90,9 @@ export async function initiateCheckout(
   const product = await prisma.product.findFirst({
     where: {
       status: "ACTIVE",
-      ...(input.targetType === "ARTICLE" ? { articleId: input.targetId } : { bookId: input.targetId }),
+      ...(input.targetType === "ARTICLE"
+        ? { articleId: input.targetId }
+        : { bookId: input.targetId }),
     },
     select: { id: true, sellerId: true, title: true, priceCents: true, currencyCode: true },
   });
@@ -206,10 +208,14 @@ export async function completeCheckout(
   orderId: string,
   paymentIntentId?: string | null,
 ): Promise<{ completed: boolean; orderId: string }> {
-  const order = await prisma.order.findUnique({ where: { id: orderId }, include: { product: true } });
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: { product: true },
+  });
   if (!order) throw notFound("Order not found");
   if (order.status === "PAID") return { completed: false, orderId: order.id };
-  if (order.status !== "PENDING") throw badRequest(`Order cannot be completed in status ${order.status}`);
+  if (order.status !== "PENDING")
+    throw badRequest(`Order cannot be completed in status ${order.status}`);
 
   const targetType = order.product.articleId ? "ARTICLE" : "BOOK";
   const targetId = order.product.articleId ?? order.product.bookId;
@@ -227,12 +233,26 @@ export async function completeCheckout(
       ? [
           prisma.entitlement.upsert({
             where: { userId_targetType_targetId: { userId: order.buyerId, targetType, targetId } },
-            update: { source: "PURCHASE", orderId: order.id, grantedAt: new Date(), revokedAt: null },
-            create: { userId: order.buyerId, targetType, targetId, source: "PURCHASE", orderId: order.id },
+            update: {
+              source: "PURCHASE",
+              orderId: order.id,
+              grantedAt: new Date(),
+              revokedAt: null,
+            },
+            create: {
+              userId: order.buyerId,
+              targetType,
+              targetId,
+              source: "PURCHASE",
+              orderId: order.id,
+            },
           }),
         ]
       : []),
-    prisma.product.update({ where: { id: order.productId }, data: { salesCount: { increment: 1 } } }),
+    prisma.product.update({
+      where: { id: order.productId },
+      data: { salesCount: { increment: 1 } },
+    }),
   ]);
 
   logger.info({ orderId }, "Checkout completed — entitlement granted");
@@ -283,7 +303,10 @@ async function verifyWithProvider(order: {
         return true;
       }
     } catch (error) {
-      logger.warn({ err: error, orderId: order.id, gateway: row.key }, "Provider status check failed");
+      logger.warn(
+        { err: error, orderId: order.id, gateway: row.key },
+        "Provider status check failed",
+      );
     }
   }
 
