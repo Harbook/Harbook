@@ -41,7 +41,6 @@ export async function getSimilarArticles(
       author: { select: { id: true, username: true, name: true, avatarUrl: true } },
       category: { select: { id: true, slug: true, name: true } },
       tags: { include: { tag: true } },
-      _count: { select: { likes: true, comments: true } },
     },
     take: limit * 3, // Fetch more to score
     orderBy: { publishedAt: "desc" },
@@ -70,9 +69,8 @@ export async function getSimilarArticles(
       score += Math.max(0, 5 - Math.floor(daysSincePublish / 6));
     }
 
-    // Popularity bonus (max +3)
-    const likeCount = candidate._count.likes;
-    score += Math.min(3, Math.floor(likeCount / 10));
+    // Popularity bonus (max +3) - use denormalized likeCount field
+    score += Math.min(3, Math.floor(candidate.likeCount / 10));
 
     return { article: candidate, score };
   });
@@ -115,7 +113,6 @@ export async function getSimilarBooks(
       author: { select: { id: true, username: true, name: true, avatarUrl: true } },
       category: { select: { id: true, slug: true, name: true } },
       tags: { include: { tag: true } },
-      _count: { select: { likes: true, comments: true } },
     },
     take: limit * 3,
     orderBy: { publishedAt: "desc" },
@@ -139,8 +136,8 @@ export async function getSimilarBooks(
       score += Math.max(0, 5 - Math.floor(daysSincePublish / 6));
     }
 
-    const likeCount = candidate._count.likes;
-    score += Math.min(3, Math.floor(likeCount / 10));
+    // Use denormalized likeCount field
+    score += Math.min(3, Math.floor(candidate.likeCount / 10));
 
     return { book: candidate, score };
   });
