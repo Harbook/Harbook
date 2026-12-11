@@ -34,7 +34,8 @@ export function useSettings() {
   });
 
   const mutation = useMutation({
-    mutationFn: (input: SettingsPatch) => api.patch<SettingsResponse>("/users/me/preferences", input),
+    mutationFn: (input: SettingsPatch) =>
+      api.patch<SettingsResponse>("/users/me/preferences", input),
     onSuccess: (data) => queryClient.setQueryData(KEY, data),
   });
 

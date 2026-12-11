@@ -6,7 +6,16 @@ import { useLocale, useTranslations } from "next-intl";
 import { Landmark, ShieldAlert } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api-client";
-import { Badge, Pagination, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui";
+import {
+  Badge,
+  Pagination,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui";
 import { PageHeader } from "@/components/shared/page-header";
 import { LoadingState } from "@/components/shared/loading-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -40,7 +49,10 @@ interface ConnectStatus {
   provider: ProviderInfo | null;
 }
 
-const STATUS_VARIANT: Record<string, "default" | "secondary" | "warning" | "success" | "destructive"> = {
+const STATUS_VARIANT: Record<
+  string,
+  "default" | "secondary" | "warning" | "success" | "destructive"
+> = {
   REQUESTED: "warning",
   APPROVED: "default",
   PROCESSING: "secondary",
@@ -64,7 +76,8 @@ export default function WalletPayoutsPage() {
   // Shares the cache key with the connect page, so no extra round trip.
   const connect = useQuery({
     queryKey: ["wallet", "connect"],
-    queryFn: () => api.get<{ connect: ConnectStatus }>("/wallet/connect/status").then((d) => d.connect),
+    queryFn: () =>
+      api.get<{ connect: ConnectStatus }>("/wallet/connect/status").then((d) => d.connect),
     staleTime: 60_000,
   });
 
@@ -103,7 +116,9 @@ export default function WalletPayoutsPage() {
               <p className="text-xs text-muted-foreground">{t("payoutProvider")}</p>
               <p className="truncate text-sm font-semibold">{provider.name}</p>
             </div>
-            <Badge variant={provider.mode === "LIVE" ? "success" : "warning"}>{provider.mode}</Badge>
+            <Badge variant={provider.mode === "LIVE" ? "success" : "warning"}>
+              {provider.mode}
+            </Badge>
             <Badge variant={ready ? "success" : "warning"}>
               {ready ? t("connect.ready") : t("connect.notReady")}
             </Badge>
@@ -113,7 +128,7 @@ export default function WalletPayoutsPage() {
 
       {!ready && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[hsl(var(--amber)/0.4)] bg-[hsl(var(--amber)/0.08)] p-4 text-sm">
-          <ShieldAlert className="h-4 w-4 shrink-0 amber-text" aria-hidden="true" />
+          <ShieldAlert className="amber-text h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="min-w-0 flex-1">{t("connectToGetPaid")}</span>
           <Link
             href="/wallet/connect"
@@ -164,7 +179,7 @@ export default function WalletPayoutsPage() {
                     {payout.failureReason ? (
                       <span className="text-destructive">{payout.failureReason}</span>
                     ) : (
-                      payout.adminNote ?? "—"
+                      (payout.adminNote ?? "—")
                     )}
                   </TableCell>
                 </TableRow>

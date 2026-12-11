@@ -22,7 +22,11 @@ export const DELETE = withApi<Params>(
     await adminUnpublish(input.type, id, auth!.userId, input.reason);
     return ok({ unpublished: true });
   },
-  { auth: true, permissions: ["admin:content"], rateLimit: { limit: 30, windowSeconds: 60, name: "admin:publications:unpublish" } },
+  {
+    auth: true,
+    permissions: ["admin:content"],
+    rateLimit: { limit: 30, windowSeconds: 60, name: "admin:publications:unpublish" },
+  },
 );
 
 export const PUT = withApi<Params>(
@@ -32,5 +36,9 @@ export const PUT = withApi<Params>(
     await adminRepublish(input.type, id, auth!.userId);
     return ok({ republished: true });
   },
-  { auth: true, permissions: ["admin:content"], rateLimit: { limit: 30, windowSeconds: 60, name: "admin:publications:republish" } },
+  {
+    auth: true,
+    permissions: ["admin:content"],
+    rateLimit: { limit: 30, windowSeconds: 60, name: "admin:publications:republish" },
+  },
 );

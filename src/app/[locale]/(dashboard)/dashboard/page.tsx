@@ -30,11 +30,7 @@ export async function generateMetadata({
   return { title: t("dashboard"), robots: { index: false, follow: false } };
 }
 
-export default async function DashboardPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function DashboardPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
@@ -68,8 +64,11 @@ export default async function DashboardPage({
         <div className="grain absolute inset-0 -z-10" aria-hidden="true" />
         <div className="flex flex-wrap items-end justify-between gap-4 p-6 sm:p-8">
           <div className="space-y-2">
-            <Badge variant="outline" className="gap-1.5 border-[hsl(var(--ink)/0.35)] bg-card/70 backdrop-blur">
-              <Sparkles className="h-3 w-3 amber-text" aria-hidden="true" />
+            <Badge
+              variant="outline"
+              className="gap-1.5 border-[hsl(var(--ink)/0.35)] bg-card/70 backdrop-blur"
+            >
+              <Sparkles className="amber-text h-3 w-3" aria-hidden="true" />
               {profile.roleKey}
             </Badge>
             <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">

@@ -90,10 +90,7 @@ export function ProfileCard({ profile, showFollow = true, compact = false }: Pro
           </Link>
 
           <div className="min-w-0 flex-1 space-y-1">
-            <Link
-              href={profilePath}
-              className="block truncate font-semibold hover:text-primary"
-            >
+            <Link href={profilePath} className="block truncate font-semibold hover:text-primary">
               {displayName}
             </Link>
             <p className="truncate text-xs text-muted-foreground">@{profile.username}</p>

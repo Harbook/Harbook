@@ -17,10 +17,10 @@ const schema = z.object({
   reviewTemplate: z.string().max(2000).optional(),
 });
 
-export const GET = withApi(
-  async () => ok({ config: await getBotConfig(true) }),
-  { auth: true, permissions: ["admin:settings"] },
-);
+export const GET = withApi(async () => ok({ config: await getBotConfig(true) }), {
+  auth: true,
+  permissions: ["admin:settings"],
+});
 
 export const PATCH = withApi(
   async (req: NextRequest, { auth }) => {
@@ -28,5 +28,9 @@ export const PATCH = withApi(
     const config = await updateBotConfig(input, auth!.userId);
     return ok({ config });
   },
-  { auth: true, permissions: ["admin:settings"], rateLimit: { limit: 30, windowSeconds: 60, name: "admin:bot:config" } },
+  {
+    auth: true,
+    permissions: ["admin:settings"],
+    rateLimit: { limit: 30, windowSeconds: 60, name: "admin:bot:config" },
+  },
 );

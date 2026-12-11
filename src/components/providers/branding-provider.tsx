@@ -60,7 +60,7 @@ async function fetchBrandingOnce(): Promise<Branding | null> {
         success?: boolean;
         data?: { branding?: Branding };
       };
-      const next = payload.success ? payload.data?.branding ?? null : null;
+      const next = payload.success ? (payload.data?.branding ?? null) : null;
       if (next) moduleCache = next;
       return next;
     } catch {

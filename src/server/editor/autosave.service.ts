@@ -21,11 +21,7 @@ function readSaveCount(settings: unknown): number {
 }
 
 function toPrismaInputJson(value: unknown): Prisma.InputJsonValue {
-  if (
-    value === null ||
-    typeof value === "string" ||
-    typeof value === "boolean"
-  ) {
+  if (value === null || typeof value === "string" || typeof value === "boolean") {
     if (value === null) {
       throw new TypeError("Top-level JSON value cannot be null");
     }
