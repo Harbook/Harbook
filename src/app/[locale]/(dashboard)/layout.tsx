@@ -60,7 +60,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 </p>
                 <ul className="space-y-0.5">
                   {items.map((item) => {
-                    const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+                    const active = item.exact
+                      ? pathname === item.href
+                      : pathname.startsWith(item.href);
                     const Icon = item.icon;
                     return (
                       <li key={item.href}>
@@ -116,9 +118,18 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               aria-label={t("common.theme")}
               onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
             >
-              {resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {resolvedTheme === "dark" ? (
+                <Sun className="h-4 w-4" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
             </Button>
-            <Button variant="ghost" size="icon" aria-label={t("nav.logout")} onClick={() => void logout()}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("nav.logout")}
+              onClick={() => void logout()}
+            >
               <LogOut className="h-4 w-4" />
             </Button>
           </div>
