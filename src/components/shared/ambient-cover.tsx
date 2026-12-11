@@ -38,7 +38,8 @@ function ambientSource(url: string | null): string | null {
  */
 export function AmbientCover({ coverUrl, className, intensity = "soft" }: AmbientCoverProps) {
   const source = ambientSource(coverUrl);
-  const opacity = intensity === "strong" ? "opacity-30 dark:opacity-25" : "opacity-[0.18] dark:opacity-[0.14]";
+  const opacity =
+    intensity === "strong" ? "opacity-30 dark:opacity-25" : "opacity-[0.18] dark:opacity-[0.14]";
 
   return (
     <div
