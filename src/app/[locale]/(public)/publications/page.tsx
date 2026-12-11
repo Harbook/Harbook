@@ -19,7 +19,11 @@ function single(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "publications" });
   return { title: t("title"), description: t("subtitle") };
@@ -36,7 +40,8 @@ export default async function PublicationsPage({
   setRequestLocale(locale);
 
   const sp = await searchParams;
-  const kind = single(sp.kind) === "books" ? "books" : single(sp.kind) === "articles" ? "articles" : "all";
+  const kind =
+    single(sp.kind) === "books" ? "books" : single(sp.kind) === "articles" ? "articles" : "all";
   const categorySlug = single(sp.category) || undefined;
   const sort = (single(sp.sort) as "recent" | "popular" | "title") ?? "recent";
 
@@ -74,12 +79,19 @@ export default async function PublicationsPage({
         <div className="aurora absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
         <div className="grain absolute inset-0 -z-10" aria-hidden="true" />
         <div className="space-y-5 p-6 sm:p-10">
-          <Badge variant="outline" className="gap-1.5 border-[hsl(var(--ink)/0.35)] bg-card/70 backdrop-blur">
-            <Sparkles className="h-3 w-3 amber-text" aria-hidden="true" />
+          <Badge
+            variant="outline"
+            className="gap-1.5 border-[hsl(var(--ink)/0.35)] bg-card/70 backdrop-blur"
+          >
+            <Sparkles className="amber-text h-3 w-3" aria-hidden="true" />
             {total.toLocaleString(locale)} {t("publications.works")}
           </Badge>
-          <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl">{t("publications.title")}</h1>
-          <p className="max-w-2xl text-pretty leading-8 text-muted-foreground">{t("publications.subtitle")}</p>
+          <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl">
+            {t("publications.title")}
+          </h1>
+          <p className="max-w-2xl text-pretty leading-8 text-muted-foreground">
+            {t("publications.subtitle")}
+          </p>
 
           <div className="flex flex-wrap gap-2 border-t pt-5">
             {(["all", "articles", "books"] as const).map((value) => (
@@ -87,10 +99,16 @@ export default async function PublicationsPage({
                 key={value}
                 href={hrefFor({ kind: value })}
                 className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
-                  kind === value ? "border-transparent bg-primary text-primary-foreground" : "bg-card/70 text-muted-foreground hover:text-foreground"
+                  kind === value
+                    ? "border-transparent bg-primary text-primary-foreground"
+                    : "bg-card/70 text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {value === "all" ? t("common.viewAll") : value === "articles" ? t("nav.articles") : t("nav.books")}
+                {value === "all"
+                  ? t("common.viewAll")
+                  : value === "articles"
+                    ? t("nav.articles")
+                    : t("nav.books")}
               </Link>
             ))}
             <span className="mx-1 hidden h-6 w-px bg-border sm:block" />
@@ -99,7 +117,9 @@ export default async function PublicationsPage({
                 key={value}
                 href={hrefFor({ sort: value })}
                 className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                  sort === value ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground"
+                  sort === value
+                    ? "bg-accent text-accent-foreground"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {t(`publications.sort.${value}`)}
@@ -112,7 +132,9 @@ export default async function PublicationsPage({
               <Link
                 href={hrefFor({ category: undefined })}
                 className={`shrink-0 rounded-full border px-3 py-1 text-xs ${
-                  !categorySlug ? "border-[hsl(var(--ink)/0.5)] text-primary" : "text-muted-foreground"
+                  !categorySlug
+                    ? "border-[hsl(var(--ink)/0.5)] text-primary"
+                    : "text-muted-foreground"
                 }`}
               >
                 {t("nav.categories")}
@@ -122,7 +144,9 @@ export default async function PublicationsPage({
                   key={category.id}
                   href={hrefFor({ category: category.slug })}
                   className={`shrink-0 rounded-full border px-3 py-1 text-xs ${
-                    categorySlug === category.slug ? "border-[hsl(var(--ink)/0.5)] text-primary" : "text-muted-foreground hover:text-foreground"
+                    categorySlug === category.slug
+                      ? "border-[hsl(var(--ink)/0.5)] text-primary"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {category.name}
@@ -134,14 +158,21 @@ export default async function PublicationsPage({
       </header>
 
       {total === 0 ? (
-        <EmptyState icon={Library} title={t("publications.empty")} description={t("publications.emptyDesc")} />
+        <EmptyState
+          icon={Library}
+          title={t("publications.empty")}
+          description={t("publications.emptyDesc")}
+        />
       ) : (
         <div className="space-y-12">
           {articles && articles.items.length > 0 && (
             <section className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-xl font-semibold tracking-tight">{t("nav.articles")}</h2>
-                <Link href={`/articles${categorySlug ? `?category=${categorySlug}` : ""}`} className="text-sm font-medium text-primary hover:underline">
+                <Link
+                  href={`/articles${categorySlug ? `?category=${categorySlug}` : ""}`}
+                  className="text-sm font-medium text-primary hover:underline"
+                >
                   {t("common.viewAll")}
                 </Link>
               </div>
@@ -153,7 +184,10 @@ export default async function PublicationsPage({
             <section className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-xl font-semibold tracking-tight">{t("nav.books")}</h2>
-                <Link href={`/books${categorySlug ? `?category=${categorySlug}` : ""}`} className="text-sm font-medium text-primary hover:underline">
+                <Link
+                  href={`/books${categorySlug ? `?category=${categorySlug}` : ""}`}
+                  className="text-sm font-medium text-primary hover:underline"
+                >
                   {t("common.viewAll")}
                 </Link>
               </div>

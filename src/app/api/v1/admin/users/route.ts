@@ -20,7 +20,9 @@ export const GET = withApi(
     const { page, pageSize, skip, take } = getPagination(query);
 
     const where: Prisma.UserWhereInput = {
-      ...(query.status ? { status: query.status as UserStatus } : { status: { not: UserStatus.DELETED } }),
+      ...(query.status
+        ? { status: query.status as UserStatus }
+        : { status: { not: UserStatus.DELETED } }),
       ...(query.role ? { role: { key: query.role } } : {}),
       ...(query.q
         ? {

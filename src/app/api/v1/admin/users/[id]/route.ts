@@ -29,7 +29,9 @@ const updateSchema = z
     revokeSessions: z.boolean().optional(),
     reason: z.string().trim().max(500).optional(),
   })
-  .refine((data) => Object.keys(data).length > 0, { message: "Provide at least one field to update." });
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Provide at least one field to update.",
+  });
 
 export const PATCH = withApi<Params>(
   async (req: NextRequest, { auth, params }) => {
@@ -45,7 +47,9 @@ export const PATCH = withApi<Params>(
     // Self-protection: admins cannot ban or demote themselves via this endpoint.
     if (auth!.userId === id) {
       if (input.status && input.status !== existing.status) {
-        throw badRequest("Use your own settings to change your account status.", { field: "status" });
+        throw badRequest("Use your own settings to change your account status.", {
+          field: "status",
+        });
       }
       if (input.roleKey && input.roleKey !== existing.role.key) {
         throw badRequest("Cannot change your own role.", { field: "roleKey" });
@@ -106,10 +110,7 @@ export const PATCH = withApi<Params>(
       },
     });
 
-    logger.info(
-      { actor: auth!.userId, target: id, changes: input },
-      "Admin updated user",
-    );
+    logger.info({ actor: auth!.userId, target: id, changes: input }, "Admin updated user");
 
     return ok({ updated: true, userId: updated.id });
   },
