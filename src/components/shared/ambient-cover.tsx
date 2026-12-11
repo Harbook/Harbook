@@ -34,7 +34,7 @@ function ambientSource(url: string | null): { src: string; preBlurred: boolean }
     const parsed = new URL(url);
     if (parsed.hostname === "res.cloudinary.com" && url.includes("/upload/")) {
       return {
-        src: url.replace("/upload/", "/upload/w_160,c_fill,e_blur:1400,q_auto,f_auto/"),
+        src: url.replace("/upload/", "/upload/w_240,c_fill,e_blur:800,q_auto,f_auto/"),
         preBlurred: true,
       };
     }
@@ -140,10 +140,12 @@ async function readPalette(url: string): Promise<Palette | null> {
  *
  * Layer order inside the fixed container:
  *   1. flat colour sampled from the cover (instant, before the image loads),
- *   2. the cover itself, scaled to the viewport and heavily blurred,
- *   3. a light, never fully opaque scrim plus an edge vignette for legibility.
+ *   2. the cover itself, scaled to the viewport and lightly blurred,
+ *   3. a gentle scrim plus an edge vignette for legibility.
  *
- * The parent must wrap its content in `relative z-10` so the text sits above.
+ * The scrim is deliberately light so the cover remains visible through it.
+ * Glass panels (`.glass-panel`, `.ink-card`) add their own frosted layer on
+ * top, which is where readability actually comes from.
  */
 export function AmbientCover({
   coverUrl,
@@ -169,15 +171,17 @@ export function AmbientCover({
     };
   }, [coverUrl, tint]);
 
+  // Higher opacity so the cover art is clearly visible through the backdrop.
   const imageOpacity =
     intensity === "strong"
-      ? "opacity-70 dark:opacity-55"
-      : "opacity-45 dark:opacity-35";
+      ? "opacity-90 dark:opacity-80"
+      : "opacity-70 dark:opacity-60";
 
+  // Light scrim: just enough to soften the image, not to hide it.
   const scrim =
     intensity === "strong"
-      ? "bg-background/45 dark:bg-background/62"
-      : "bg-background/62 dark:bg-background/75";
+      ? "bg-background/25 dark:bg-background/45"
+      : "bg-background/40 dark:bg-background/60";
 
   const tintStyle = palette
     ? ({
@@ -212,14 +216,14 @@ export function AmbientCover({
             decoding="async"
             fetchPriority="low"
             className={cn(
-              "absolute inset-0 h-full w-full scale-110 object-cover saturate-[1.35]",
-              source.preBlurred ? "blur-[12px]" : "blur-[72px]",
+              "absolute inset-0 h-full w-full scale-110 object-cover saturate-[1.4]",
+              source.preBlurred ? "blur-[6px]" : "blur-[48px]",
               imageOpacity,
             )}
           />
           <div className={cn("absolute inset-0", scrim)} />
-          {/* Edge vignette keeps long-form text readable without hiding the art. */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,hsl(var(--background)/0.55)_100%)]" />
+          {/* Subtle vignette that preserves readability without hiding the art. */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,hsl(var(--background)/0.4)_100%)]" />
         </>
       ) : (
         <>
