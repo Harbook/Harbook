@@ -1,14 +1,8 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { after } from "next/server";
 import { createLogger } from "@/server/core/logger";
-import {
-  handleWebhookEvent,
-  type WebhookEvent,
-} from "@/server/bot/github-webhook.service";
-import {
-  appApiRequest,
-  isAppAuthConfigured,
-} from "@/server/bot/github-app-auth.service";
+import { handleWebhookEvent, type WebhookEvent } from "@/server/bot/github-webhook.service";
+import { appApiRequest, isAppAuthConfigured } from "@/server/bot/github-app-auth.service";
 
 /**
  * GitHub Webhook receiver.
@@ -38,10 +32,7 @@ function verifySignature(raw: string, signature: string, secret: string): boolea
   return timingSafeEqual(a, b);
 }
 
-async function processDelivery(
-  payload: WebhookEvent,
-  eventName: string,
-): Promise<void> {
+async function processDelivery(payload: WebhookEvent, eventName: string): Promise<void> {
   let conclusion: "success" | "failure" = "success";
 
   try {

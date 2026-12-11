@@ -53,7 +53,8 @@ export function CommentList({ targetType, targetId, targetLabel }: CommentListPr
 
   const { data, isLoading } = useQuery({
     queryKey: key,
-    queryFn: () => api.getPage<Comment>("/comments", { query: { targetType, targetId, pageSize: 50 } }),
+    queryFn: () =>
+      api.getPage<Comment>("/comments", { query: { targetType, targetId, pageSize: 50 } }),
   });
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: key });
@@ -105,7 +106,7 @@ export function CommentList({ targetType, targetId, targetLabel }: CommentListPr
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h3 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-          <MessageSquare className="h-4 w-4 ink-text" aria-hidden="true" />
+          <MessageSquare className="ink-text h-4 w-4" aria-hidden="true" />
           {t("comments")}
           {data?.meta?.total ? (
             <Badge variant="secondary" className="tabular-nums">
@@ -113,7 +114,9 @@ export function CommentList({ targetType, targetId, targetLabel }: CommentListPr
             </Badge>
           ) : null}
         </h3>
-        {targetLabel && <ReportButton targetType={targetType} targetId={targetId} targetLabel={targetLabel} />}
+        {targetLabel && (
+          <ReportButton targetType={targetType} targetId={targetId} targetLabel={targetLabel} />
+        )}
       </div>
 
       {user ? (
@@ -123,7 +126,11 @@ export function CommentList({ targetType, targetId, targetLabel }: CommentListPr
               <span className="truncate">
                 {t("replyingTo", { name: replyTo.author.name ?? replyTo.author.username })}
               </span>
-              <button type="button" onClick={() => setReplyTo(null)} className="shrink-0 text-primary hover:underline">
+              <button
+                type="button"
+                onClick={() => setReplyTo(null)}
+                className="shrink-0 text-primary hover:underline"
+              >
                 {tCommon("cancel")}
               </button>
             </div>
@@ -137,8 +144,15 @@ export function CommentList({ targetType, targetId, targetLabel }: CommentListPr
             aria-label={t("commentPlaceholder")}
           />
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] tabular-nums text-muted-foreground">{draft.length}/2000</span>
-            <Button size="sm" onClick={() => submit.mutate()} loading={submit.isPending} disabled={!draft.trim()}>
+            <span className="text-[11px] tabular-nums text-muted-foreground">
+              {draft.length}/2000
+            </span>
+            <Button
+              size="sm"
+              onClick={() => submit.mutate()}
+              loading={submit.isPending}
+              disabled={!draft.trim()}
+            >
               {replyTo ? t("reply") : t("submit")}
             </Button>
           </div>
@@ -166,7 +180,9 @@ export function CommentList({ targetType, targetId, targetLabel }: CommentListPr
               locale={locale}
               currentUserId={user?.id ?? null}
               repliesOpen={Boolean(openReplies[comment.id])}
-              onToggleReplies={() => setOpenReplies((prev) => ({ ...prev, [comment.id]: !prev[comment.id] }))}
+              onToggleReplies={() =>
+                setOpenReplies((prev) => ({ ...prev, [comment.id]: !prev[comment.id] }))
+              }
               onReply={() => {
                 setReplyTo(comment);
                 setDraft("");
@@ -222,7 +238,8 @@ interface ThreadProps {
 }
 
 function CommentThread(props: ThreadProps) {
-  const { comment, targetType, targetId, locale, currentUserId, repliesOpen, onToggleReplies } = props;
+  const { comment, targetType, targetId, locale, currentUserId, repliesOpen, onToggleReplies } =
+    props;
   const t = useTranslations("comments");
   const queryClient = useQueryClient();
 
@@ -235,7 +252,7 @@ function CommentThread(props: ThreadProps) {
     enabled: repliesOpen,
   });
 
-//   const isOwner = currentUserId === comment.author.id;
+  //   const isOwner = currentUserId === comment.author.id;
 
   return (
     <li className="space-y-2">
@@ -259,10 +276,18 @@ function CommentThread(props: ThreadProps) {
             // SAFE MAPPING: Ensures replies.data?.items is always an array
             (replies.data?.items ?? []).map((reply) => (
               <li key={reply.id} className="flex gap-2">
-                <Avatar src={reply.author.avatarUrl} name={reply.author.name ?? reply.author.username} size="sm" className="h-7 w-7" />
+                <Avatar
+                  src={reply.author.avatarUrl}
+                  name={reply.author.name ?? reply.author.username}
+                  size="sm"
+                  className="h-7 w-7"
+                />
                 <div className="min-w-0 flex-1 rounded-lg bg-muted/40 p-3">
                   <div className="flex items-center justify-between gap-2">
-                    <Link href={`/authors/${reply.author.username}`} className="truncate text-xs font-semibold hover:underline">
+                    <Link
+                      href={`/authors/${reply.author.username}`}
+                      className="truncate text-xs font-semibold hover:underline"
+                    >
                       {reply.author.name ?? reply.author.username}
                     </Link>
                     <span className="shrink-0 text-[10px] text-muted-foreground">
@@ -275,7 +300,9 @@ function CommentThread(props: ThreadProps) {
                       type="button"
                       onClick={async () => {
                         await api.del(`/comments/${reply.id}`);
-                        void queryClient.invalidateQueries({ queryKey: ["comments", targetType, targetId] });
+                        void queryClient.invalidateQueries({
+                          queryKey: ["comments", targetType, targetId],
+                        });
                       }}
                       className="mt-1 text-[11px] text-muted-foreground hover:text-destructive"
                     >
@@ -333,14 +360,21 @@ function CommentBody({
   return (
     <div className="flex gap-3">
       <Link href={`/authors/${comment.author.username}`} className="shrink-0">
-        <Avatar src={comment.author.avatarUrl} name={comment.author.name ?? comment.author.username} size="sm" />
+        <Avatar
+          src={comment.author.avatarUrl}
+          name={comment.author.name ?? comment.author.username}
+          size="sm"
+        />
       </Link>
 
       <div className="min-w-0 flex-1">
         <div className="ink-card p-3">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <Link href={`/authors/${comment.author.username}`} className="block truncate text-sm font-medium hover:underline">
+              <Link
+                href={`/authors/${comment.author.username}`}
+                className="block truncate text-sm font-medium hover:underline"
+              >
                 {comment.author.name ?? comment.author.username}
               </Link>
               <p className="text-[11px] text-muted-foreground">
@@ -350,10 +384,20 @@ function CommentBody({
             </div>
             {isOwner && !editing && (
               <span className="flex shrink-0 gap-0.5">
-                <button type="button" onClick={onEdit} className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label={tCommon("edit")}>
+                <button
+                  type="button"
+                  onClick={onEdit}
+                  className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+                  aria-label={tCommon("edit")}
+                >
                   <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
-                <button type="button" onClick={onDelete} className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-destructive" aria-label={t("delete")}>
+                <button
+                  type="button"
+                  onClick={onDelete}
+                  className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-destructive"
+                  aria-label={t("delete")}
+                >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </span>
@@ -362,13 +406,23 @@ function CommentBody({
 
           {editing ? (
             <div className="mt-2 space-y-2">
-              <Textarea value={editBody} onChange={(event) => onEditBodyChange(event.target.value)} rows={3} maxLength={2000} />
+              <Textarea
+                value={editBody}
+                onChange={(event) => onEditBodyChange(event.target.value)}
+                rows={3}
+                maxLength={2000}
+              />
               <div className="flex justify-end gap-1.5">
                 <Button size="sm" variant="ghost" onClick={onCancelEdit} disabled={savingEdit}>
                   <X className="me-1 h-3.5 w-3.5" aria-hidden="true" />
                   {tCommon("cancel")}
                 </Button>
-                <Button size="sm" onClick={onSaveEdit} loading={savingEdit} disabled={!editBody.trim()}>
+                <Button
+                  size="sm"
+                  onClick={onSaveEdit}
+                  loading={savingEdit}
+                  disabled={!editBody.trim()}
+                >
                   <Check className="me-1 h-3.5 w-3.5" aria-hidden="true" />
                   {tCommon("save")}
                 </Button>
@@ -387,18 +441,29 @@ function CommentBody({
               disabled={!currentUserId || like.isPending}
               className={cn(
                 "inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium transition-colors disabled:opacity-50",
-                liked ? "text-[hsl(var(--vermillion))]" : "text-muted-foreground hover:text-foreground",
+                liked
+                  ? "text-[hsl(var(--vermillion))]"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Heart className={cn("h-3.5 w-3.5", liked && "fill-current")} aria-hidden="true" />
               <span className="tabular-nums">{likeCount}</span>
             </button>
             {currentUserId && (
-              <button type="button" onClick={onReply} className="rounded px-2 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground">
+              <button
+                type="button"
+                onClick={onReply}
+                className="rounded px-2 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+              >
                 {t("reply")}
               </button>
             )}
-            <ReportButton targetType="COMMENT" targetId={comment.id} targetLabel={comment.body.slice(0, 80)} className="px-2 py-1 text-[11px]" />
+            <ReportButton
+              targetType="COMMENT"
+              targetId={comment.id}
+              targetLabel={comment.body.slice(0, 80)}
+              className="px-2 py-1 text-[11px]"
+            />
           </div>
         )}
       </div>

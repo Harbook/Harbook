@@ -25,7 +25,10 @@ interface FanoutPayload {
  * - Celebrities (follower count >= FANOUT_FOLLOWER_LIMIT): enqueued for
  *   hybrid pull-based feed instead of full fanout.
  */
-export async function enqueueFanout(postId: string, tx: Parameters<typeof outboxRepository.enqueue>[0] = prisma): Promise<void> {
+export async function enqueueFanout(
+  postId: string,
+  tx: Parameters<typeof outboxRepository.enqueue>[0] = prisma,
+): Promise<void> {
   const post = await prisma.post.findUnique({
     where: { id: postId },
     select: { id: true, authorId: true, visibility: true, publishedAt: true, deletedAt: true },
@@ -54,7 +57,10 @@ export async function enqueueFanout(postId: string, tx: Parameters<typeof outbox
 export const fanoutHandler: OutboxHandler<FanoutPayload> = async (event) => {
   const { postId, authorId, visibility } = event.payload;
 
-  const post = await prisma.post.findUnique({ where: { id: postId }, select: { id: true, deletedAt: true } });
+  const post = await prisma.post.findUnique({
+    where: { id: postId },
+    select: { id: true, deletedAt: true },
+  });
   if (!post || post.deletedAt) return;
 
   const followers = await prisma.follow.findMany({
