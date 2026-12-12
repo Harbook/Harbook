@@ -85,12 +85,14 @@ export default async function ArticleDetailPage({
       <AmbientCover coverUrl={article.coverImageUrl} scope="page" intensity="strong" />
 
       <article className="relative z-10">
-        <header className="border-b ambient-rule">
+        <header className="ambient-rule border-b">
           <div className="mx-auto max-w-3xl px-4 pb-12 pt-16 sm:px-6">
             <div className="stage-in stage-1 flex flex-wrap items-center gap-2">
               {article.category && (
                 <Link href={`/articles?category=${article.category.slug}`}>
-                  <Badge className="bg-primary text-primary-foreground">{article.category.name}</Badge>
+                  <Badge className="bg-primary text-primary-foreground">
+                    {article.category.name}
+                  </Badge>
                 </Link>
               )}
               {article.access === "FREE" ? (
@@ -115,7 +117,7 @@ export default async function ArticleDetailPage({
               </p>
             )}
 
-            <div className="stage-in stage-4 mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t ambient-rule pt-6">
+            <div className="stage-in stage-4 ambient-rule mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t pt-6">
               <Link href={authorHref} className="group flex items-center gap-3">
                 <Avatar src={article.author.avatarUrl} name={authorName} />
                 <div>
@@ -158,7 +160,7 @@ export default async function ArticleDetailPage({
               <p className="text-pretty text-lg leading-8 text-foreground/80">{contentText}</p>
               <div className="glass-panel-strong space-y-5 rounded-2xl border p-8 text-center">
                 <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[hsl(var(--amber)/0.18)]">
-                  <Lock className="h-5 w-5 amber-text" aria-hidden="true" />
+                  <Lock className="amber-text h-5 w-5" aria-hidden="true" />
                 </span>
                 <h2 className="text-xl font-semibold tracking-tight">
                   {requiresSubscription ? t("common.subscribersOnly") : t("common.paid")}
@@ -191,7 +193,7 @@ export default async function ArticleDetailPage({
                 <ArticleContent content={content} dropCap />
               </div>
 
-              <div className="mt-8 border-t ambient-rule pt-6">
+              <div className="ambient-rule mt-8 border-t pt-6">
                 <EngagementBar
                   targetType="ARTICLE"
                   targetId={article.id}
@@ -207,7 +209,10 @@ export default async function ArticleDetailPage({
                   <Tag className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                   {article.tags.map((tag) => (
                     <Link key={tag.id} href={`/articles?tag=${encodeURIComponent(tag.slug)}`}>
-                      <Badge variant="outline" className="border-[hsl(var(--teal)/0.4)] backdrop-blur-sm">
+                      <Badge
+                        variant="outline"
+                        className="border-[hsl(var(--teal)/0.4)] backdrop-blur-sm"
+                      >
                         #{tag.name}
                       </Badge>
                     </Link>
@@ -241,11 +246,7 @@ export default async function ArticleDetailPage({
           )}
         </div>
         {!locked && (
-            <RecommendationsSection 
-                type="article" 
-                contentId={article.id} 
-                locale={locale} 
-            />
+          <RecommendationsSection type="article" contentId={article.id} locale={locale} />
         )}
 
         <section id="comments" className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">

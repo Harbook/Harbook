@@ -3,10 +3,7 @@ import { prisma } from "@/server/database/prisma";
 import { withApi } from "@/server/core/middleware";
 import { ok } from "@/server/core/response";
 import { parseQuery, z } from "@/server/core/validation";
-import {
-  getAuthorStats,
-  getTopContent,
-} from "@/server/analytics/author-analytics.service";
+import { getAuthorStats, getTopContent } from "@/server/analytics/author-analytics.service";
 import {
   getRevenueSummary,
   getRevenueTimeSeries,

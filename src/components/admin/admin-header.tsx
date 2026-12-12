@@ -30,7 +30,9 @@ export function AdminHeader() {
       <div className="hidden min-w-0 items-center gap-2 md:flex">
         <Avatar src={user.avatarUrl} name={user.name ?? user.username} size="sm" />
         <span className="truncate text-sm font-medium">{user.name ?? user.username}</span>
-        <span className="rounded bg-secondary px-2 py-0.5 text-xs font-semibold">{user.roleKey}</span>
+        <span className="rounded bg-secondary px-2 py-0.5 text-xs font-semibold">
+          {user.roleKey}
+        </span>
       </div>
 
       <div className="flex items-center gap-1">
@@ -52,7 +54,12 @@ export function AdminHeader() {
         >
           {resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </Button>
-        <Button variant="ghost" size="icon" aria-label={t("nav.logout")} onClick={() => void logout()}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("nav.logout")}
+          onClick={() => void logout()}
+        >
           <LogOut className="h-4 w-4" />
         </Button>
       </div>

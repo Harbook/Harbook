@@ -28,7 +28,8 @@ export function BotAnalyticsPanel() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "bot", "analytics"],
-    queryFn: () => api.get<{ analytics: BotAnalytics }>("/admin/bot/analytics").then((d) => d.analytics),
+    queryFn: () =>
+      api.get<{ analytics: BotAnalytics }>("/admin/bot/analytics").then((d) => d.analytics),
     refetchInterval: 60_000,
   });
 
@@ -89,7 +90,9 @@ export function BotAnalyticsPanel() {
                   </p>
                   <p className="mt-2 text-2xl font-bold tabular-nums">{stat.value}</p>
                 </div>
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary`}>
+                <span
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary`}
+                >
                   <Icon className={`h-5 w-5 ${stat.tone}`} aria-hidden="true" />
                 </span>
               </CardContent>
@@ -103,7 +106,10 @@ export function BotAnalyticsPanel() {
           <h3 className="mb-4 font-semibold">{t("recentActivity")}</h3>
           <div className="space-y-2">
             {data.recentActivity.slice(-7).map((day) => (
-              <div key={day.date} className="flex items-center justify-between border-b pb-2 last:border-0">
+              <div
+                key={day.date}
+                className="flex items-center justify-between border-b pb-2 last:border-0"
+              >
                 <span className="text-sm text-muted-foreground">{day.date}</span>
                 <div className="flex gap-4 text-sm">
                   <span className="tabular-nums">
@@ -111,11 +117,11 @@ export function BotAnalyticsPanel() {
                     {day.reviews}
                   </span>
                   <span className="tabular-nums">
-                    <CheckCircle2 className="me-1 inline h-3 w-3 teal-text" />
+                    <CheckCircle2 className="teal-text me-1 inline h-3 w-3" />
                     {day.merges}
                   </span>
                   <span className="tabular-nums">
-                    <XCircle className="me-1 inline h-3 w-3 vermillion-text" />
+                    <XCircle className="vermillion-text me-1 inline h-3 w-3" />
                     {day.failures}
                   </span>
                 </div>

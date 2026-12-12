@@ -204,15 +204,12 @@ export const huggingFaceImageProvider = {
     }
 
     if (isTimeout(lastError)) {
-      throw serviceUnavailable(
-        "Cover generation timed out. Try fewer steps or a smaller size.",
-      );
+      throw serviceUnavailable("Cover generation timed out. Try fewer steps or a smaller size.");
     }
 
     // Surface the provider's own reason: a missing Inference Providers permission
     // or an unserved model is otherwise indistinguishable from a generic failure.
-    const detail =
-      lastError instanceof Error ? lastError.message.slice(0, 300) : String(lastError);
+    const detail = lastError instanceof Error ? lastError.message.slice(0, 300) : String(lastError);
     logger.error({ provider, model, detail }, "Cover generation failed");
     throw serviceUnavailable(`Cover provider error: ${detail}`);
   },

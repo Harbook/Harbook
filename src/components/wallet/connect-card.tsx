@@ -17,11 +17,12 @@ export function ConnectCard({ locale }: ConnectCardProps) {
   const t = useTranslations("wallet.connect");
   const tErrors = useTranslations("errors");
   const toast = useToast();
-//   const queryClient = useQueryClient();
+  //   const queryClient = useQueryClient();
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["wallet", "connect-status"],
-    queryFn: () => api.get<{ connect: ConnectStatus }>("/stripe/connect/status").then((d) => d.connect),
+    queryFn: () =>
+      api.get<{ connect: ConnectStatus }>("/stripe/connect/status").then((d) => d.connect),
   });
 
   const onboard = useMutation({
@@ -68,7 +69,9 @@ export function ConnectCard({ locale }: ConnectCardProps) {
         : "secondary";
 
   return (
-    <Card className={cn("ink-card grain overflow-hidden", active && "border-[hsl(var(--teal)/0.5)]")}>
+    <Card
+      className={cn("ink-card grain overflow-hidden", active && "border-[hsl(var(--teal)/0.5)]")}
+    >
       <div className={cn("h-1.5", active ? "bg-[hsl(var(--teal))]" : "bg-muted")} />
       <CardContent className="space-y-4 p-6">
         <div className="flex items-start justify-between gap-3">
@@ -97,11 +100,7 @@ export function ConnectCard({ locale }: ConnectCardProps) {
         {!data.connected ? (
           <div className="space-y-3 border-t pt-4">
             <p className="text-sm text-muted-foreground">{t("notConnectedDesc")}</p>
-            <Button
-              className="w-full"
-              onClick={() => onboard.mutate()}
-              loading={onboard.isPending}
-            >
+            <Button className="w-full" onClick={() => onboard.mutate()} loading={onboard.isPending}>
               {t("connectNow")}
             </Button>
           </div>
@@ -114,9 +113,7 @@ export function ConnectCard({ locale }: ConnectCardProps) {
               </div>
               <div className="rounded-md bg-muted/40 p-3">
                 <p className="text-muted-foreground">{t("payoutsEnabled")}</p>
-                <p className="mt-1 font-semibold">
-                  {data.payoutsEnabled ? t("yes") : t("no")}
-                </p>
+                <p className="mt-1 font-semibold">{data.payoutsEnabled ? t("yes") : t("no")}</p>
               </div>
             </div>
 

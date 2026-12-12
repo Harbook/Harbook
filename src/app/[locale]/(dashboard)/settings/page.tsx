@@ -6,7 +6,6 @@ import { Link } from "@/i18n/navigation";
 import { SettingsForm } from "@/components/forms/settings-form";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-
 export async function generateMetadata({
   params,
 }: {
@@ -17,11 +16,7 @@ export async function generateMetadata({
   return { title: t("title"), robots: { index: false, follow: false } };
 }
 
-export default async function SettingsPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function SettingsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
@@ -29,8 +24,18 @@ export default async function SettingsPage({
   const tCommon = await getTranslations("common");
 
   const links = [
-    { href: "/settings/profile", title: t("profile"), description: t("profileDesc"), icon: UserRound },
-    { href: "/settings/security", title: t("security"), description: t("securityDesc"), icon: ShieldCheck },
+    {
+      href: "/settings/profile",
+      title: t("profile"),
+      description: t("profileDesc"),
+      icon: UserRound,
+    },
+    {
+      href: "/settings/security",
+      title: t("security"),
+      description: t("securityDesc"),
+      icon: ShieldCheck,
+    },
   ] as const;
 
   return (
