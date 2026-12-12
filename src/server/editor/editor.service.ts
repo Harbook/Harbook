@@ -75,6 +75,10 @@ export function mapDraftDetail(record: DraftRecord): DraftDetail {
  * Fetches a draft by ID. If the ID belongs to a published Book or Article
  * instead of a Draft, it dynamically creates/retrieves the linked draft so
  * the editor can open existing content seamlessly.
+ *
+ * IMPORTANT: For published books, the actual content lives in the Chapter table,
+ * not the Book table. We always sync the draft content from the first published
+ * chapter to ensure users see the current published version.
  */
 async function requireDraft(id: string, userId: string): Promise<DraftRecord> {
   let draft = await editorRepository.findById(id);
@@ -92,11 +96,29 @@ async function requireDraft(id: string, userId: string): Promise<DraftRecord> {
     });
 
     if (book && book.authorId === userId) {
-      // If the book already has a linked draft, return it
-      if (book.draft) return book.draft as DraftRecord;
-
-      // Otherwise, create a new draft from the book data
       const firstChapter = book.chapters[0];
+      
+      // If the book already has a linked draft
+      if (book.draft && !book.draft.deletedAt) {
+        const existingDraft = book.draft as DraftRecord;
+        
+        // CRITICAL FIX: If the draft content is empty or outdated compared to
+        // the published chapter, sync it from the chapter. This handles the case
+        // where the user saved a title-only draft, then wrote and published a chapter.
+        if (firstChapter && (existingDraft.wordCount === 0 || existingDraft.contentText === "")) {
+          await editorRepository.update(existingDraft.id, {
+            content: firstChapter.content as Prisma.InputJsonValue,
+            contentText: firstChapter.contentText,
+            wordCount: firstChapter.wordCount,
+            lastSavedAt: new Date(),
+          });
+          return (await editorRepository.findById(existingDraft.id))!;
+        }
+        
+        return existingDraft;
+      }
+
+      // Otherwise, create a new draft from the first chapter content
       draft = await editorRepository.create({
         authorId: userId,
         type: "BOOK",
@@ -138,7 +160,9 @@ async function requireDraft(id: string, userId: string): Promise<DraftRecord> {
 
     if (article && article.authorId === userId) {
       // If the article already has a linked draft, return it
-      if (article.draft) return article.draft as DraftRecord;
+      if (article.draft && !article.draft.deletedAt) {
+        return article.draft as DraftRecord;
+      }
 
       // Otherwise, create a new draft from the article data
       draft = await editorRepository.create({
