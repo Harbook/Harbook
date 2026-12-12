@@ -242,7 +242,7 @@ export default function ChaptersPage() {
 
                   <div className="min-w-0 flex-1">
                     <Link
-                      href={`/dashboard/chapters/${chapter.id}`}
+                      href={`/chapters/${chapter.id}`}
                       className="block truncate font-medium hover:text-primary"
                     >
                       {chapter.title}

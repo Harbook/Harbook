@@ -212,7 +212,7 @@ export default function ChapterDetailPage() {
               <div className="flex items-center justify-between gap-2 border-t pt-4">
                 {previous ? (
                   <Button asChild size="sm" variant="outline">
-                    <Link href={`/dashboard/chapters/${previous.id}`}>
+                    <Link href={`/chapters/${previous.id}`}>
                       <ArrowLeft className="me-1.5 h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
                       {t("previous")}
                     </Link>
@@ -222,7 +222,7 @@ export default function ChapterDetailPage() {
                 )}
                 {next ? (
                   <Button asChild size="sm" variant="outline">
-                    <Link href={`/dashboard/chapters/${next.id}`}>
+                    <Link href={`/chapters/${next.id}`}>
                       {t("next")}
                       <ArrowRight className="ms-1.5 h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
                     </Link>

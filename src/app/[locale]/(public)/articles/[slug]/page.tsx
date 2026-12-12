@@ -240,6 +240,13 @@ export default async function ArticleDetailPage({
             </>
           )}
         </div>
+
+
+        <section id="comments" className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
+          <div className="glass-panel rounded-2xl border p-6">
+            <CommentList targetType="ARTICLE" targetId={article.id} />
+          </div>
+        </section>
         {!locked && (
             <RecommendationsSection 
                 type="article" 
@@ -247,12 +254,6 @@ export default async function ArticleDetailPage({
                 locale={locale} 
             />
         )}
-
-        <section id="comments" className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
-          <div className="glass-panel rounded-2xl border p-6">
-            <CommentList targetType="ARTICLE" targetId={article.id} />
-          </div>
-        </section>
       </article>
     </div>
   );

@@ -343,6 +343,13 @@ export default function BookReaderPage() {
           </section>
         </div>
 
+
+        {/* ── Comments ── */}
+        <section className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
+          <div className="glass-panel rounded-2xl border p-6">
+            <CommentList targetType="BOOK" targetId={meta.id} />
+          </div>
+        </section>
         {!chapter?.locked && (
             <RecommendationsSection 
                 type="book" 
@@ -350,12 +357,6 @@ export default function BookReaderPage() {
                 locale={locale} 
             />
         )}
-        {/* ── Comments ── */}
-        <section className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
-          <div className="glass-panel rounded-2xl border p-6">
-            <CommentList targetType="BOOK" targetId={meta.id} />
-          </div>
-        </section>
       </div>
     </div>
   );
