@@ -8,7 +8,7 @@ import { ShieldCheck, KeyRound } from "lucide-react";
 import { z } from "zod";
 import { useRouter } from "@/i18n/navigation";
 import { authErrorKey, normalizeNextPath, TWO_FACTOR_STORAGE_KEY, useAuth } from "@/hooks/use-auth";
-import { ApiClientError, api } from "@/lib/api-client";
+import { ApiClientError } from "@/lib/api-client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";

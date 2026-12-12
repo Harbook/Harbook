@@ -22,7 +22,7 @@ interface PlatformSettings {
 export default function AdminBillingSettingsPage() {
   const t = useTranslations("admin");
   const tCommon = useTranslations("common");
-  const tErrors = useTranslations("errors");
+//   const tErrors = useTranslations("errors");
   const toast = useToast();
   const queryClient = useQueryClient();
 

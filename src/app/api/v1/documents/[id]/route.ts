@@ -29,12 +29,28 @@ export const GET = withApi<Params>(
   { auth: true, permissions: ["content:create"] },
 );
 
-/** Autosave channel: sanitized server-side, conflict-aware, snapshot cadence. */
+/**
+ * Autosave channel: sanitized server-side, conflict-aware, snapshot cadence.
+ *
+ * FIX: Before calling autosaveDraft, we resolve the input ID through getDraft().
+ * This handles the case where the client passes a Book/Article ID instead of a
+ * Draft ID. getDraft() will:
+ * - Return the existing linked draft (if any)
+ * - Or create a new draft from the published content and link it back
+ *
+ * After resolution, we use the actual draft.id for autosave to guarantee the
+ * target exists and is owned by the current user.
+ */
 export const PATCH = withApi<Params>(
   async (req: NextRequest, { auth, params }) => {
     const { id } = parseParams(params, idParamSchema);
     const input = await parseBody(req, autosaveSchema, { maxBytes: 4_000_000 });
-    return ok(await autosaveDraft(id, auth!.userId, input));
+
+    // Resolve any Book/Article/Chapter ID into a real Draft ID before autosave.
+    // This is the same logic used by GET, so the user experience is consistent.
+    const resolved = await getDraft(id, auth!.userId);
+
+    return ok(await autosaveDraft(resolved.id, auth!.userId, input));
   },
   {
     auth: true,

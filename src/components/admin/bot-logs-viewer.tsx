@@ -29,7 +29,7 @@ export function BotLogsViewer() {
   const locale = useLocale();
 
   const [action, setAction] = useState<string | undefined>(undefined);
-  const [status, setStatus] = useState<string | undefined>(undefined);
+  const [status] = useState<string | undefined>(undefined);
   const [page, setPage] = useState(1);
 
   const { data, isLoading, isError, refetch } = useQuery({

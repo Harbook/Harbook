@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 import { ACCESS_TOKEN_COOKIE } from "@/config/constants";
 import { verifyAccessToken } from "@/server/auth/jwt.service";
 import { getProduct } from "@/server/marketplace/product.service";
@@ -31,7 +31,7 @@ export default async function ProductDetailPage({
   const { locale, id } = await params;
   setRequestLocale(locale);
 
-  const t = await getTranslations();
+//   const t = await getTranslations();
   const store = await cookies();
   const token = store.get(ACCESS_TOKEN_COOKIE)?.value;
   const session = token ? await verifyAccessToken(token) : null;

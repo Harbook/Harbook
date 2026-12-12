@@ -42,7 +42,7 @@ export function BuyButton({
 }: BuyButtonProps) {
   const t = useTranslations("marketplace");
   const tCommon = useTranslations("common");
-  const tRoot = useTranslations();
+//   const tRoot = useTranslations();
   const locale = useLocale();
   const toast = useToast();
   const { user, status } = useAuth();
