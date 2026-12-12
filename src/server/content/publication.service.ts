@@ -269,6 +269,23 @@ export async function publishDraft(input: PublishDraftOverrides, viewer: ViewerC
       publishedAt: now,
       isFreePreview: access === "FREE",
     });
+  } else if (existingId) {
+    // CHANGE (published-editing): republish must write the draft content back
+    // into the first chapter, otherwise the LIVE book keeps stale content and
+    // edits made in the editor never reach readers.
+    const firstChapter = await prisma.chapter.findFirst({
+      where: { bookId: book.id },
+      orderBy: { orderIndex: "asc" },
+      select: { id: true },
+    });
+    if (firstChapter) {
+      await contentRepository.updateChapter(firstChapter.id, {
+        title: draft.title,
+        content: draft.content as Prisma.InputJsonValue,
+        contentText: draft.contentText,
+        wordCount,
+      });
+    }
   }
 
   await contentRepository.syncBookWordCount(book.id);

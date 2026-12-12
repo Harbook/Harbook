@@ -119,7 +119,12 @@ export default function ArticleDetailPage() {
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-2">
-                  <Link href={`/editor/${data.id}`}>
+                  {/*
+                   * CHANGE (published-editing): route to the dedicated
+                   * published editor so the draft is hydrated from the live
+                   * article body instead of a stale saved copy.
+                   */}
+                  <Link href={`/editor/published/${data.id}`}>
                     <Button size="sm" variant="outline" className="gap-1.5">
                       <Edit className="h-3.5 w-3.5" aria-hidden="true" />
                       {t("edit")}

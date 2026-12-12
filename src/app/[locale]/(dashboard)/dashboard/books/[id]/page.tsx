@@ -160,7 +160,12 @@ export default function BookDetailPage() {
               )}
 
               <div className="flex flex-wrap gap-2">
-                <Link href={`/editor/${data.id}`}>
+                {/*
+                 * CHANGE (published-editing): route to the dedicated published
+                 * editor so the backend knows the intent is "edit the LIVE
+                 * book", hydrating the draft from the published chapters.
+                 */}
+                <Link href={`/editor/published/${data.id}`}>
                   <Button size="sm" variant="outline" className="gap-1.5">
                     <Edit className="h-3.5 w-3.5" aria-hidden="true" />
                     {t("editBook")}

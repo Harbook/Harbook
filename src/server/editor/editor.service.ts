@@ -61,6 +61,7 @@ export function mapDraftSummary(record: DraftRecord): DraftSummary {
     publishedAt: record.publishedAt?.toISOString() ?? null,
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
+    // BULLETPROOF FIX: Ensure tags is ALWAYS an array to prevent .map crashes
     tags: Array.isArray(record.tags) ? record.tags.map(({ tag }) => tag) : [],
     article: record.article,
     book: record.book,
@@ -72,133 +73,185 @@ export function mapDraftDetail(record: DraftRecord): DraftDetail {
 }
 
 /**
- * Fetches a draft by ID. If the ID belongs to a published Book or Article
- * instead of a Draft, it dynamically creates/retrieves the linked draft so
- * the editor can open existing content seamlessly.
- *
- * IMPORTANT: For published books, the actual content lives in the Chapter table,
- * not the Book table. We always sync the draft content from the first published
- * chapter to ensure users see the current published version.
+ * CHANGE (published-editing): shape of the live published content used to
+ * re-hydrate an empty draft (first non-empty chapter for books, body for
+ * articles).
  */
-async function requireDraft(id: string, userId: string): Promise<DraftRecord> {
-  let draft = await editorRepository.findById(id);
+interface PublishedSource {
+  content: Prisma.JsonValue;
+  contentText: string;
+  wordCount: number;
+}
 
-  // Fallback: If the ID is not a draft, it might be a published Book or Article.
-  if (!draft) {
-    // Try to find a Book with this ID
-    const book = await prisma.book.findUnique({
-      where: { id },
-      include: {
-        draft: { include: draftInclude },
-        chapters: { where: { orderIndex: 0 }, take: 1 },
-        tags: { select: { tagId: true } },
-      },
-    });
+interface PublishedMeta {
+  excerpt: string | null;
+  coverImageUrl: string | null;
+  categoryId: string | null;
+  tagIds: string[];
+}
 
-    if (book && book.authorId === userId) {
-      const firstChapter = book.chapters[0];
-      
-      // If the book already has a linked draft
-      if (book.draft && !book.draft.deletedAt) {
-        const existingDraft = book.draft as DraftRecord;
-        
-        // CRITICAL FIX: If the draft content is empty or outdated compared to
-        // the published chapter, sync it from the chapter. This handles the case
-        // where the user saved a title-only draft, then wrote and published a chapter.
-        if (firstChapter && (existingDraft.wordCount === 0 || existingDraft.contentText === "")) {
-          await editorRepository.update(existingDraft.id, {
-            content: firstChapter.content as Prisma.InputJsonValue,
-            contentText: firstChapter.contentText,
-            wordCount: firstChapter.wordCount,
-            lastSavedAt: new Date(),
-          });
-          return (await editorRepository.findById(existingDraft.id))!;
-        }
-        
-        return existingDraft;
-      }
+/**
+ * CHANGE (published-editing): re-fill an EMPTY draft from the live published
+ * source. Runs only when the draft has no text but the published source does,
+ * so newer unpublished draft edits are never overwritten. Keeps the same
+ * draft id, therefore the version history stays intact.
+ */
+async function hydrateDraftFromPublished(
+  draft: DraftRecord,
+  source: PublishedSource | null,
+  meta: PublishedMeta,
+): Promise<DraftRecord> {
+  if (!source) return draft;
+  if (draft.contentText.trim().length > 0) return draft;
+  if (!source.contentText.trim()) return draft;
 
-      // Otherwise, create a new draft from the first chapter content
-      draft = await editorRepository.create({
-        authorId: userId,
-        type: "BOOK",
-        title: book.title,
-        content: (firstChapter?.content ?? createEmptyDocument()) as Prisma.InputJsonValue,
-        contentText: firstChapter?.contentText ?? "",
-        wordCount: firstChapter?.wordCount ?? 0,
-        excerpt: book.description,
-        coverImageUrl: book.coverImageUrl,
-        categoryId: book.categoryId,
-        settings: {},
-      });
+  await editorRepository.update(draft.id, {
+    content: source.content as Prisma.InputJsonValue,
+    contentText: source.contentText,
+    wordCount: source.wordCount,
+    excerpt: draft.excerpt ?? meta.excerpt,
+    coverImageUrl: draft.coverImageUrl ?? meta.coverImageUrl,
+    categoryId: draft.categoryId ?? meta.categoryId,
+    lastSavedAt: new Date(),
+  });
 
-      // Link the new draft to the existing book
-      await prisma.book.update({
-        where: { id: book.id },
-        data: { draftId: draft.id },
-      });
-
-      // Copy tags from the book to the draft
-      if (book.tags.length > 0) {
-        await editorRepository.setTags(
-          draft.id,
-          book.tags.map((t) => t.tagId),
-        );
-      }
-
-      return (await editorRepository.findById(draft.id))!;
-    }
-
-    // Try to find an Article with this ID
-    const article = await prisma.article.findUnique({
-      where: { id },
-      include: {
-        draft: { include: draftInclude },
-        tags: { select: { tagId: true } },
-      },
-    });
-
-    if (article && article.authorId === userId) {
-      // If the article already has a linked draft, return it
-      if (article.draft && !article.draft.deletedAt) {
-        return article.draft as DraftRecord;
-      }
-
-      // Otherwise, create a new draft from the article data
-      draft = await editorRepository.create({
-        authorId: userId,
-        type: "ARTICLE",
-        title: article.title,
-        content: article.content as Prisma.InputJsonValue,
-        contentText: article.contentText,
-        wordCount: article.wordCount,
-        excerpt: article.excerpt,
-        coverImageUrl: article.coverImageUrl,
-        categoryId: article.categoryId,
-        settings: {},
-      });
-
-      // Link the new draft to the existing article
-      await prisma.article.update({
-        where: { id: article.id },
-        data: { draftId: draft.id },
-      });
-
-      // Copy tags from the article to the draft
-      if (article.tags.length > 0) {
-        await editorRepository.setTags(
-          draft.id,
-          article.tags.map((t) => t.tagId),
-        );
-      }
-
-      return (await editorRepository.findById(draft.id))!;
-    }
+  if (draft.tags.length === 0 && meta.tagIds.length > 0) {
+    await editorRepository.setTags(draft.id, meta.tagIds);
   }
 
-  if (!draft || draft.deletedAt) throw notFound("Draft not found");
-  if (draft.authorId !== userId) throw forbidden();
-  return draft;
+  return (await editorRepository.findById(draft.id))!;
+}
+
+/**
+ * CHANGE (published-editing): resolves any editor id (Draft / Book / Article)
+ * into an editable DraftRecord.
+ *
+ * - Draft id: returned as-is.
+ * - Book id: returns the linked draft, or creates one from the first
+ *   non-empty published chapter. When `hydrate` is true (read path) an empty
+ *   draft is re-filled from the live published content.
+ * - Article id: same behaviour using the article body.
+ *
+ * `hydrate` is false for write paths (autosave / update / delete / publish)
+ * so a save is never fighting a re-hydration.
+ */
+async function resolveDraft(id: string, userId: string, hydrate: boolean): Promise<DraftRecord> {
+  const existing = await editorRepository.findById(id);
+  if (existing) {
+    if (existing.deletedAt) throw notFound("Draft not found");
+    if (existing.authorId !== userId) throw forbidden();
+    return existing;
+  }
+
+  // ---- Book id fallback ----
+  const book = await prisma.book.findUnique({
+    where: { id },
+    include: {
+      draft: { include: draftInclude },
+      chapters: {
+        orderBy: { orderIndex: "asc" },
+        select: { id: true, title: true, content: true, contentText: true, wordCount: true },
+      },
+      tags: { select: { tagId: true } },
+    },
+  });
+
+  if (book) {
+    if (book.authorId !== userId) throw forbidden();
+
+    // Prefer the first chapter that actually contains text.
+    const source: PublishedSource | null =
+      book.chapters.find((chapter) => chapter.contentText.trim().length > 0) ??
+      book.chapters[0] ??
+      null;
+
+    const meta: PublishedMeta = {
+      excerpt: book.description,
+      coverImageUrl: book.coverImageUrl,
+      categoryId: book.categoryId,
+      tagIds: book.tags.map((t) => t.tagId),
+    };
+
+    if (book.draft && !book.draft.deletedAt) {
+      const linked = book.draft as DraftRecord;
+      return hydrate ? hydrateDraftFromPublished(linked, source, meta) : linked;
+    }
+
+    const created = await editorRepository.create({
+      authorId: userId,
+      type: "BOOK",
+      title: book.title,
+      content: (source?.content ?? createEmptyDocument()) as Prisma.InputJsonValue,
+      contentText: source?.contentText ?? "",
+      wordCount: source?.wordCount ?? 0,
+      excerpt: book.description,
+      coverImageUrl: book.coverImageUrl,
+      categoryId: book.categoryId,
+      settings: {},
+    });
+
+    // Link the new draft to the existing book (no orphan drafts).
+    await prisma.book.update({ where: { id: book.id }, data: { draftId: created.id } });
+    if (meta.tagIds.length > 0) await editorRepository.setTags(created.id, meta.tagIds);
+
+    return (await editorRepository.findById(created.id))!;
+  }
+
+  // ---- Article id fallback ----
+  const article = await prisma.article.findUnique({
+    where: { id },
+    include: {
+      draft: { include: draftInclude },
+      tags: { select: { tagId: true } },
+    },
+  });
+
+  if (article) {
+    if (article.authorId !== userId) throw forbidden();
+
+    const source: PublishedSource = {
+      content: article.content,
+      contentText: article.contentText,
+      wordCount: article.wordCount,
+    };
+
+    const meta: PublishedMeta = {
+      excerpt: article.excerpt,
+      coverImageUrl: article.coverImageUrl,
+      categoryId: article.categoryId,
+      tagIds: article.tags.map((t) => t.tagId),
+    };
+
+    if (article.draft && !article.draft.deletedAt) {
+      const linked = article.draft as DraftRecord;
+      return hydrate ? hydrateDraftFromPublished(linked, source, meta) : linked;
+    }
+
+    const created = await editorRepository.create({
+      authorId: userId,
+      type: "ARTICLE",
+      title: article.title,
+      content: article.content as Prisma.InputJsonValue,
+      contentText: article.contentText,
+      wordCount: article.wordCount,
+      excerpt: article.excerpt,
+      coverImageUrl: article.coverImageUrl,
+      categoryId: article.categoryId,
+      settings: {},
+    });
+
+    await prisma.article.update({ where: { id: article.id }, data: { draftId: created.id } });
+    if (meta.tagIds.length > 0) await editorRepository.setTags(created.id, meta.tagIds);
+
+    return (await editorRepository.findById(created.id))!;
+  }
+
+  throw notFound("Draft not found");
+}
+
+/** Write paths: never hydrate, so saves are authoritative. */
+async function requireDraft(id: string, userId: string): Promise<DraftRecord> {
+  return resolveDraft(id, userId, false);
 }
 
 function orderBy(sort: ListDraftsQuery["sort"]): Prisma.DraftOrderByWithRelationInput {
@@ -231,8 +284,12 @@ export async function listDrafts(
   return paginatedResult(rows.map(mapDraftSummary), total, page, pageSize);
 }
 
+/**
+ * CHANGE (published-editing): read path hydrates empty drafts from the live
+ * published content, so the editor opens with what readers actually see.
+ */
 export async function getDraft(id: string, userId: string): Promise<DraftDetail> {
-  return mapDraftDetail(await requireDraft(id, userId));
+  return mapDraftDetail(await resolveDraft(id, userId, true));
 }
 
 export async function createDraft(userId: string, input: CreateDraftInput): Promise<DraftDetail> {

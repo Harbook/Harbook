@@ -124,6 +124,15 @@ export function useEditorDraft(draftId: string | null) {
   });
 
   /**
+   * CHANGE (published-editing): the URL may carry a Book/Article id. Once the
+   * query resolves, `detail.data.id` is the REAL draft id. Every write
+   * operation (autosave, publish, snapshot, restore) must target that real id
+   * so it never depends on id-resolution fallbacks. Cache keys stay on the
+   * URL id so refetch/reload keep working.
+   */
+  const activeId = detail.data?.id ?? draftId;
+
+  /**
    * Seed the local editor state once per draft id.
    *
    * The previous implementation re-seeded on every `detail.data` identity
@@ -172,7 +181,7 @@ export function useEditorDraft(draftId: string | null) {
   );
 
   const autosave = useAutosave({
-    draftId,
+    draftId: activeId, // CHANGE (published-editing): always the resolved draft id.
     content,
     title,
     updatedAt,
@@ -211,7 +220,7 @@ export function useEditorDraft(draftId: string | null) {
   const publish = useMutation({
     mutationFn: (options: PublishOptions) =>
       api.post<{ targetType: "ARTICLE" | "BOOK"; content: { id: string; slug: string } }>(
-        `/editor/drafts/${draftId}/publish`,
+        `/editor/drafts/${activeId}/publish`, // CHANGE (published-editing): resolved id.
         options,
       ),
     onSuccess: () => {
@@ -222,13 +231,13 @@ export function useEditorDraft(draftId: string | null) {
 
   const snapshot = useMutation({
     mutationFn: (note?: string) =>
-      api.post<{ version: { version: number } }>(`/editor/drafts/${draftId}/snapshot`, { note }),
+      api.post<{ version: { version: number } }>(`/editor/drafts/${activeId}/snapshot`, { note }), // CHANGE: resolved id.
   });
 
   const restore = useMutation({
     mutationFn: (version: number) =>
       api
-        .post<{ draft: DraftDetail }>(`/editor/drafts/${draftId}/versions`, { version })
+        .post<{ draft: DraftDetail }>(`/editor/drafts/${activeId}/versions`, { version }) // CHANGE: resolved id.
         .then((data) => data.draft),
     onSuccess: (draft) => applyServerDraft(draft, { reseed: true }),
   });
