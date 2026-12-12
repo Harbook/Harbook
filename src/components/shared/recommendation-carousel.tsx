@@ -36,7 +36,7 @@ export function RecommendationCarousel({
     if (!containerRef.current) return;
     const { scrollLeft, scrollWidth, clientWidth } = containerRef.current;
     const isRtl = document.documentElement.dir === "rtl";
-    
+
     if (isRtl) {
       setCanScrollLeft(scrollLeft > -(scrollWidth - clientWidth));
       setCanScrollRight(scrollLeft < 0);
@@ -90,11 +90,16 @@ export function RecommendationCarousel({
     if (!containerRef.current) return;
     const scrollAmount = containerRef.current.clientWidth * 0.8;
     const isRtl = document.documentElement.dir === "rtl";
-    
+
     containerRef.current.scrollBy({
-      left: direction === "left" 
-        ? (isRtl ? scrollAmount : -scrollAmount)
-        : (isRtl ? -scrollAmount : scrollAmount),
+      left:
+        direction === "left"
+          ? isRtl
+            ? scrollAmount
+            : -scrollAmount
+          : isRtl
+            ? -scrollAmount
+            : scrollAmount,
       behavior: "smooth",
     });
   };
@@ -107,18 +112,14 @@ export function RecommendationCarousel({
     >
       <div className="flex items-baseline justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-            {title}
-          </h2>
-          {subtitle && (
-            <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
-          )}
+          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h2>
+          {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
         </div>
         {/* Desktop navigation buttons */}
         <div
           className={cn(
             "hidden gap-2 transition-opacity sm:flex",
-            showNav ? "opacity-100" : "opacity-0 pointer-events-none",
+            showNav ? "opacity-100" : "pointer-events-none opacity-0",
           )}
         >
           <Button
@@ -160,10 +161,7 @@ export function RecommendationCarousel({
         onTouchEnd={handleTouchEnd}
       >
         {children.map((child, index) => (
-          <div
-            key={index}
-            className="w-[280px] flex-shrink-0 snap-start sm:w-[320px]"
-          >
+          <div key={index} className="w-[280px] flex-shrink-0 snap-start sm:w-[320px]">
             {child}
           </div>
         ))}
