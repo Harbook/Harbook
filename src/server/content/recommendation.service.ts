@@ -1,6 +1,7 @@
 import { prisma } from "@/server/database/prisma";
 import type { ArticleCard, BookCard } from "./content.service";
 import { mapArticleCard, mapBookCard } from "./content.service";
+import type { ArticleRecord, BookRecord } from "@/server/content/content.repository";
 
 export interface RecommendationOptions {
   limit?: number;
@@ -20,9 +21,9 @@ export async function getSimilarArticles(
   const article = await prisma.article.findUnique({
     where: { id: articleId },
     include: {
-      tags: { include: { tag: true } },
-      category: true,
-      author: true,
+      tags: { select: { tag: { select: { id: true } } } },
+      category: { select: { id: true } },
+      author: { select: { id: true } },
     },
   });
 
@@ -40,7 +41,7 @@ export async function getSimilarArticles(
     include: {
       author: { select: { id: true, username: true, name: true, avatarUrl: true } },
       category: { select: { id: true, slug: true, name: true } },
-      tags: { include: { tag: true } },
+      tags: { select: { tag: { select: { id: true, slug: true, name: true } } } },
     },
     take: limit * 3, // Fetch more to score
     orderBy: { publishedAt: "desc" },
@@ -62,8 +63,10 @@ export async function getSimilarArticles(
     if (candidate.authorId === article.authorId) score += 5;
 
     // Recency bonus (max +5 for last 30 days)
+    // publishedAt is nullable in the schema; use epoch as fallback for drafts
+    const publishedTime = candidate.publishedAt?.getTime() ?? 0;
     const daysSincePublish = Math.floor(
-      (Date.now() - candidate.publishedAt.getTime()) / (1000 * 60 * 60 * 24),
+      (Date.now() - publishedTime) / (1000 * 60 * 60 * 24),
     );
     if (daysSincePublish < 30) {
       score += Math.max(0, 5 - Math.floor(daysSincePublish / 6));
@@ -77,7 +80,9 @@ export async function getSimilarArticles(
 
   // Sort by score and take top N
   scored.sort((a, b) => b.score - a.score);
-  return scored.slice(0, limit).map((s) => mapArticleCard(s.article));
+  return scored
+    .slice(0, limit)
+    .map((s) => mapArticleCard(s.article as unknown as ArticleRecord));
 }
 
 /**
@@ -93,9 +98,9 @@ export async function getSimilarBooks(
   const book = await prisma.book.findUnique({
     where: { id: bookId },
     include: {
-      tags: { include: { tag: true } },
-      category: true,
-      author: true,
+      tags: { select: { tag: { select: { id: true } } } },
+      category: { select: { id: true } },
+      author: { select: { id: true } },
     },
   });
 
@@ -112,7 +117,9 @@ export async function getSimilarBooks(
     include: {
       author: { select: { id: true, username: true, name: true, avatarUrl: true } },
       category: { select: { id: true, slug: true, name: true } },
-      tags: { include: { tag: true } },
+      tags: { select: { tag: { select: { id: true, slug: true, name: true } } } },
+      // Select only ID to calculate length, avoiding heavy content fields
+      chapters: { select: { id: true } },
     },
     take: limit * 3,
     orderBy: { publishedAt: "desc" },
@@ -129,8 +136,10 @@ export async function getSimilarBooks(
 
     if (candidate.authorId === book.authorId) score += 5;
 
+    // publishedAt is nullable in the schema; use epoch as fallback for drafts
+    const publishedTime = candidate.publishedAt?.getTime() ?? 0;
     const daysSincePublish = Math.floor(
-      (Date.now() - candidate.publishedAt.getTime()) / (1000 * 60 * 60 * 24),
+      (Date.now() - publishedTime) / (1000 * 60 * 60 * 24),
     );
     if (daysSincePublish < 30) {
       score += Math.max(0, 5 - Math.floor(daysSincePublish / 6));
@@ -143,7 +152,9 @@ export async function getSimilarBooks(
   });
 
   scored.sort((a, b) => b.score - a.score);
-  return scored.slice(0, limit).map((s) => mapBookCard(s.book));
+  return scored
+    .slice(0, limit)
+    .map((s) => mapBookCard(s.book as unknown as BookRecord));
 }
 
 /**
@@ -161,7 +172,7 @@ export async function getTrendingContent(limit = 6) {
       include: {
         author: { select: { id: true, username: true, name: true, avatarUrl: true } },
         category: { select: { id: true, slug: true, name: true } },
-        tags: { include: { tag: true } },
+        tags: { select: { tag: { select: { id: true, slug: true, name: true } } } },
       },
       orderBy: { likeCount: "desc" },
       take: limit,
@@ -174,7 +185,8 @@ export async function getTrendingContent(limit = 6) {
       include: {
         author: { select: { id: true, username: true, name: true, avatarUrl: true } },
         category: { select: { id: true, slug: true, name: true } },
-        tags: { include: { tag: true } },
+        tags: { select: { tag: { select: { id: true, slug: true, name: true } } } },
+        chapters: { select: { id: true } },
       },
       orderBy: { likeCount: "desc" },
       take: limit,
@@ -182,7 +194,7 @@ export async function getTrendingContent(limit = 6) {
   ]);
 
   return {
-    articles: trendingArticles.map(mapArticleCard),
-    books: trendingBooks.map(mapBookCard),
+    articles: trendingArticles.map((a) => mapArticleCard(a as unknown as ArticleRecord)),
+    books: trendingBooks.map((b) => mapBookCard(b as unknown as BookRecord)),
   };
 }
