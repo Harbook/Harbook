@@ -6,13 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: 'Target environment'
+        description: "Target environment"
         required: true
-        default: 'production'
+        default: "production"
         type: choice
         options: [production, staging]
       skip_tests:
-        description: 'Skip tests'
+        description: "Skip tests"
         required: false
         default: false
         type: boolean

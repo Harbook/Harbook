@@ -43,7 +43,8 @@ export default function AdminCurrenciesPage() {
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin", "currencies"],
-    queryFn: () => api.get<{ currencies: CurrencyRow[] }>("/admin/currencies").then((d) => d.currencies),
+    queryFn: () =>
+      api.get<{ currencies: CurrencyRow[] }>("/admin/currencies").then((d) => d.currencies),
   });
 
   const deleteMutation = useMutation({
@@ -52,7 +53,10 @@ export default function AdminCurrenciesPage() {
       void queryClient.invalidateQueries({ queryKey: ["admin", "currencies"] });
     },
     onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -105,7 +109,9 @@ export default function AdminCurrenciesPage() {
                   </div>
                   <Switch
                     checked={c.isActive}
-                    onCheckedChange={(next) => toggleActiveMutation.mutate({ code: c.code, isActive: next })}
+                    onCheckedChange={(next) =>
+                      toggleActiveMutation.mutate({ code: c.code, isActive: next })
+                    }
                   />
                 </div>
 
@@ -122,7 +128,11 @@ export default function AdminCurrenciesPage() {
 
                 <div className="flex gap-2">
                   {!c.isDefault && c.isActive && (
-                    <Button size="sm" variant="outline" onClick={() => makeDefaultMutation.mutate(c.code)}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => makeDefaultMutation.mutate(c.code)}
+                    >
                       {t("makeDefault")}
                     </Button>
                   )}
@@ -173,7 +183,10 @@ function CurrencyFormDialog({ onClose }: { onClose: () => void }) {
       onClose();
     },
     onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -215,9 +228,21 @@ function CurrencyFormDialog({ onClose }: { onClose: () => void }) {
             onChange={(e) => setForm({ ...form, decimals: Number(e.target.value) })}
           />
           <div className="flex gap-4">
-            <Switch label={t("isActive")} checked={form.isActive} onCheckedChange={(v) => setForm({ ...form, isActive: v })} />
-            <Switch label={t("isDefault")} checked={form.isDefault} onCheckedChange={(v) => setForm({ ...form, isDefault: v })} />
-            <Switch label={t("stripeSupported")} checked={form.stripeSupported} onCheckedChange={(v) => setForm({ ...form, stripeSupported: v })} />
+            <Switch
+              label={t("isActive")}
+              checked={form.isActive}
+              onCheckedChange={(v) => setForm({ ...form, isActive: v })}
+            />
+            <Switch
+              label={t("isDefault")}
+              checked={form.isDefault}
+              onCheckedChange={(v) => setForm({ ...form, isDefault: v })}
+            />
+            <Switch
+              label={t("stripeSupported")}
+              checked={form.stripeSupported}
+              onCheckedChange={(v) => setForm({ ...form, stripeSupported: v })}
+            />
           </div>
         </div>
         <DialogFooter>
