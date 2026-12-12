@@ -32,7 +32,7 @@ export function CheckoutSummary({
   currencyCode,
 }: CheckoutSummaryProps) {
   const t = useTranslations("checkout");
-//   const tCommon = useTranslations("common");
+  //   const tCommon = useTranslations("common");
   const locale = useLocale();
 
   const Icon = targetType === "BOOK" ? BookOpen : FileText;
@@ -60,9 +60,7 @@ export function CheckoutSummary({
             <Badge variant="outline" className="text-[10px]">
               {targetType}
             </Badge>
-            <h3 className="line-clamp-2 text-lg font-semibold tracking-tight">
-              {target.title}
-            </h3>
+            <h3 className="line-clamp-2 text-lg font-semibold tracking-tight">{target.title}</h3>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <User className="h-3 w-3" aria-hidden="true" />
               <span>
@@ -87,21 +85,19 @@ export function CheckoutSummary({
           </div>
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>{t("sellerReceives")}</span>
-            <span className="tabular-nums">
-              {formatCurrency(sellerNet, currencyCode, locale)}
-            </span>
+            <span className="tabular-nums">{formatCurrency(sellerNet, currencyCode, locale)}</span>
           </div>
         </div>
 
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold">{t("total")}</span>
-          <span className="text-xl font-bold tabular-nums teal-text">
+          <span className="teal-text text-xl font-bold tabular-nums">
             {formatCurrency(amountCents, currencyCode, locale)}
           </span>
         </div>
 
         <div className="flex items-start gap-2 rounded-lg bg-[hsl(var(--teal)/0.08)] p-3 text-xs">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 teal-text" aria-hidden="true" />
+          <ShieldCheck className="teal-text mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <div>
             <p className="font-medium">{t("secureCheckout")}</p>
             <p className="mt-0.5 text-muted-foreground">{t("secureCheckoutDesc")}</p>

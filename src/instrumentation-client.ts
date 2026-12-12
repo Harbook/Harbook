@@ -21,7 +21,9 @@ if (dsn && !isDev) {
       databaseQueryData: false,
       queues: false,
       httpBodies: [],
-      httpHeaders: { deny: ["forwarded", "-ip", "remote-", "via", "-user", "authorization", "cookie"] },
+      httpHeaders: {
+        deny: ["forwarded", "-ip", "remote-", "via", "-user", "authorization", "cookie"],
+      },
       cookies: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
       urlQueryParams: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
     },

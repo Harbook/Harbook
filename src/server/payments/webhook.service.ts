@@ -62,9 +62,11 @@ export async function handleGatewayWebhook(
   // hand the adapter its own public config so field/status mappings work
   // without the provider echoing them.
   const signatureHeader =
-    typeof credentials.signatureHeader === "string" ? credentials.signatureHeader.toLowerCase() : null;
+    typeof credentials.signatureHeader === "string"
+      ? credentials.signatureHeader.toLowerCase()
+      : null;
   const resolvedSignature = signatureHeader
-    ? ctx.headers[signatureHeader] ?? ctx.signature
+    ? (ctx.headers[signatureHeader] ?? ctx.signature)
     : ctx.signature;
 
   const result = await adapter.handleWebhook(credentials, {
@@ -78,7 +80,10 @@ export async function handleGatewayWebhook(
 
   const recorded = await recordEvent(gatewayKey, result.eventId, result.type, ctx.rawBody);
   if (!recorded.isNew) {
-    logger.debug({ eventId: result.eventId, type: result.type }, "Duplicate webhook delivery ignored");
+    logger.debug(
+      { eventId: result.eventId, type: result.type },
+      "Duplicate webhook delivery ignored",
+    );
     return { processed: false, eventId: result.eventId };
   }
 
@@ -93,7 +98,11 @@ export async function handleGatewayWebhook(
         data: { status: "FAILED" },
       });
     } else if (action?.kind === "refunded" && action.orderId) {
-      await applyRefundFromWebhook(action.orderId, action.refundAmountCents ?? 0, action.currencyCode);
+      await applyRefundFromWebhook(
+        action.orderId,
+        action.refundAmountCents ?? 0,
+        action.currencyCode,
+      );
     } else if (action?.kind === "subscription_active") {
       // This branch is what turns a successful payment into an active plan.
       await activateSubscriptionFromPayment({
@@ -118,7 +127,10 @@ export async function handleGatewayWebhook(
     });
     return { processed: true, eventId: result.eventId };
   } catch (error) {
-    logger.error({ err: error, eventId: result.eventId, type: result.type }, "Webhook processing failed");
+    logger.error(
+      { err: error, eventId: result.eventId, type: result.type },
+      "Webhook processing failed",
+    );
     await prisma.webhookEvent.update({
       where: { provider_eventId: { provider: gatewayKey, eventId: result.eventId } },
       data: {
@@ -136,7 +148,10 @@ async function completeCheckoutFromWebhook(
   amountCents?: number,
   currencyCode?: string,
 ): Promise<void> {
-  const order = await prisma.order.findUnique({ where: { id: orderId }, include: { product: true } });
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: { product: true },
+  });
   if (!order || order.status !== "PENDING") return;
 
   const targetType = order.product.articleId ? "ARTICLE" : "BOOK";
@@ -156,12 +171,26 @@ async function completeCheckoutFromWebhook(
       ? [
           prisma.entitlement.upsert({
             where: { userId_targetType_targetId: { userId: order.buyerId, targetType, targetId } },
-            update: { source: "PURCHASE", orderId: order.id, grantedAt: new Date(), revokedAt: null },
-            create: { userId: order.buyerId, targetType, targetId, source: "PURCHASE", orderId: order.id },
+            update: {
+              source: "PURCHASE",
+              orderId: order.id,
+              grantedAt: new Date(),
+              revokedAt: null,
+            },
+            create: {
+              userId: order.buyerId,
+              targetType,
+              targetId,
+              source: "PURCHASE",
+              orderId: order.id,
+            },
           }),
         ]
       : []),
-    prisma.product.update({ where: { id: order.productId }, data: { salesCount: { increment: 1 } } }),
+    prisma.product.update({
+      where: { id: order.productId },
+      data: { salesCount: { increment: 1 } },
+    }),
   ]);
 }
 
@@ -171,7 +200,10 @@ async function applyRefundFromWebhook(
   currencyCode?: string,
 ): Promise<void> {
   if (refundAmountCents <= 0) return;
-  const order = await prisma.order.findUnique({ where: { id: orderId }, include: { product: true } });
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: { product: true },
+  });
   if (!order) return;
 
   const fullyRefunded = refundAmountCents >= order.amountCents;

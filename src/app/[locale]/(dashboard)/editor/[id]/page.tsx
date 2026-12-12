@@ -14,7 +14,13 @@ import { useEditorDraft } from "@/hooks/use-editor";
 import { useToast } from "@/hooks/use-toast";
 import { ApiClientError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { VersionHistory } from "@/components/editor/version-history";
 import { WordCount } from "@/components/editor/word-count";
 import { SlashMenu } from "@/components/editor/slash-menu";
@@ -63,7 +69,10 @@ export default function EditorCanvasPage() {
       await snapshot();
       toast.success(t("snapshotCreated"));
     } catch (error) {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     }
   };
 
@@ -89,13 +98,19 @@ export default function EditorCanvasPage() {
             aria-label={tAi("assistant")}
             aria-pressed={aiOpen}
             className={cn(
-              aiOpen && "bg-[hsl(var(--violet)/0.12)] text-[hsl(var(--violet))] hover:bg-[hsl(var(--violet)/0.2)]",
+              aiOpen &&
+                "bg-[hsl(var(--violet)/0.12)] text-[hsl(var(--violet))] hover:bg-[hsl(var(--violet)/0.2)]",
             )}
           >
             <Sparkles className="me-1.5 h-4 w-4" aria-hidden="true" />
             {tAi("assistant")}
           </Button>
-          <Button variant="outline" size="sm" onClick={() => void saveSnapshot()} loading={isSnapshotting}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void saveSnapshot()}
+            loading={isSnapshotting}
+          >
             <Save className="me-1.5 h-4 w-4" aria-hidden="true" />
             {t("snapshot")}
           </Button>
@@ -131,7 +146,9 @@ export default function EditorCanvasPage() {
         </div>
 
         <aside className="space-y-4">
-          {aiOpen && <AiPanel editor={editor} documentTitle={title} onClose={() => setAiOpen(false)} />}
+          {aiOpen && (
+            <AiPanel editor={editor} documentTitle={title} onClose={() => setAiOpen(false)} />
+          )}
           {/* Keep the autosave concurrency token in sync after a metadata save. */}
           <DraftForm draft={draft} onDraftUpdated={applyServerDraft} />
         </aside>
