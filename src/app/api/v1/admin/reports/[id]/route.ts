@@ -39,7 +39,9 @@ export const GET = withApi<Params>(
     const report = await prisma.report.findUnique({
       where: { id },
       include: {
-        reporter: { select: { id: true, username: true, name: true, avatarUrl: true, email: true } },
+        reporter: {
+          select: { id: true, username: true, name: true, avatarUrl: true, email: true },
+        },
         resolvedBy: { select: { id: true, username: true, name: true } },
       },
     });
@@ -70,7 +72,14 @@ export const GET = withApi<Params>(
     } else if (report.targetType === "USER") {
       target = await prisma.user.findUnique({
         where: { id: report.targetId },
-        select: { id: true, username: true, name: true, avatarUrl: true, email: true, status: true },
+        select: {
+          id: true,
+          username: true,
+          name: true,
+          avatarUrl: true,
+          email: true,
+          status: true,
+        },
       });
     }
 
@@ -107,5 +116,9 @@ export const PATCH = withApi<Params>(
     logger.info({ reportId: id, actor: auth!.userId, status }, "Report resolved");
     return ok({ report: updated });
   },
-  { auth: true, permissions: ["admin:reports"], rateLimit: { limit: 60, windowSeconds: 60, name: "admin:reports:resolve" } },
+  {
+    auth: true,
+    permissions: ["admin:reports"],
+    rateLimit: { limit: 60, windowSeconds: 60, name: "admin:reports:resolve" },
+  },
 );

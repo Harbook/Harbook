@@ -17,7 +17,9 @@ export interface TransactionRecord {
   orderId: string | null;
 }
 
-function mapTransaction(row: Prisma.TransactionGetPayload<Record<string, never>>): TransactionRecord {
+function mapTransaction(
+  row: Prisma.TransactionGetPayload<Record<string, never>>,
+): TransactionRecord {
   return {
     id: row.id,
     type: row.type,

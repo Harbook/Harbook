@@ -14,7 +14,9 @@ export interface NotificationRow {
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
 }
 
 function mapRow(row: Prisma.NotificationGetPayload<Record<string, never>>): NotificationRow {
@@ -30,7 +32,10 @@ function mapRow(row: Prisma.NotificationGetPayload<Record<string, never>>): Noti
 }
 
 export const notificationRepository = {
-  async list(userId: string, query: PaginationQuery & { unreadOnly?: boolean; type?: string }): Promise<Paginated<NotificationRow>> {
+  async list(
+    userId: string,
+    query: PaginationQuery & { unreadOnly?: boolean; type?: string },
+  ): Promise<Paginated<NotificationRow>> {
     const { page, pageSize, skip, take } = getPagination(query);
     const where: Prisma.NotificationWhereInput = {
       userId,
