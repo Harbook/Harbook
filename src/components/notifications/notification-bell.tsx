@@ -34,10 +34,9 @@ export function NotificationBell() {
     let cancelled = false;
     void (async () => {
       try {
-        const result = await api.get<{ notifications: NotificationRecord[] }>(
-          "/notifications",
-          { query: { pageSize: 8 } },
-        );
+        const result = await api.get<{ notifications: NotificationRecord[] }>("/notifications", {
+          query: { pageSize: 8 },
+        });
         if (!cancelled) setNotifications(result.notifications);
       } catch {
         // Silent fail — bell still shows unread count from SSE.
@@ -66,10 +65,7 @@ export function NotificationBell() {
         prev.map((n) => (n.id === id ? { ...n, readAt: new Date().toISOString() } : n)),
       );
     } catch (error) {
-      toast.error(
-        t("errors.generic"),
-        error instanceof ApiClientError ? error.message : undefined,
-      );
+      toast.error(t("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
     }
   };
 
@@ -78,10 +74,7 @@ export function NotificationBell() {
       await api.post("/notifications", {});
       setNotifications((prev) => prev.map((n) => ({ ...n, readAt: new Date().toISOString() })));
     } catch (error) {
-      toast.error(
-        t("errors.generic"),
-        error instanceof ApiClientError ? error.message : undefined,
-      );
+      toast.error(t("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
     }
   };
 
@@ -165,14 +158,16 @@ function NotificationItem({
   const href = notificationHref(notification);
 
   const content = (
-    <div className={cn("flex items-start gap-3 px-4 py-3", unread && "bg-[hsl(var(--amber)/0.08)]")}>
+    <div
+      className={cn("flex items-start gap-3 px-4 py-3", unread && "bg-[hsl(var(--amber)/0.08)]")}
+    >
       <span className="mt-1 flex h-2 w-2 shrink-0">
         {unread && <span className="h-2 w-2 rounded-full bg-[hsl(var(--vermillion))]" />}
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium leading-tight">{notification.title}</p>
         {notification.body && (
-          <p className="mt-0.5 text-xs text-muted-foreground line-clamp-2">{notification.body}</p>
+          <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{notification.body}</p>
         )}
         <p className="mt-1 text-[11px] text-muted-foreground">
           {formatRelativeTime(notification.createdAt)}

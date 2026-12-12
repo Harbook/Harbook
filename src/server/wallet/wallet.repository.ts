@@ -39,7 +39,10 @@ export const walletRepository = {
     return rows.map(mapRow);
   },
 
-  async findByUserAndCurrency(userId: string, currencyCode: string): Promise<WalletAccountRow | null> {
+  async findByUserAndCurrency(
+    userId: string,
+    currencyCode: string,
+  ): Promise<WalletAccountRow | null> {
     const row = await prisma.walletAccount.findUnique({
       where: { userId_currencyCode: { userId, currencyCode } },
     });

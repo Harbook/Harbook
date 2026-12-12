@@ -7,14 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, Scale, ShieldAlert } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
-import {
-  Avatar,
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  Textarea,
-} from "@/components/ui";
+import { Avatar, Badge, Button, Card, CardContent, Textarea } from "@/components/ui";
 import { PageHeader } from "@/components/shared/page-header";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
@@ -46,7 +39,13 @@ interface DmcaTarget {
   body?: string;
   contentText?: string;
   status?: string;
-  author?: { id: string; username: string; name: string | null; avatarUrl: string | null; email: string };
+  author?: {
+    id: string;
+    username: string;
+    name: string | null;
+    avatarUrl: string | null;
+    email: string;
+  };
 }
 
 export default function AdminDmcaDetailPage() {
@@ -61,8 +60,7 @@ export default function AdminDmcaDetailPage() {
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin", "dmca", id],
-    queryFn: () =>
-      api.get<{ case: DmcaCase; target: DmcaTarget | null }>(`/admin/dmca/${id}`),
+    queryFn: () => api.get<{ case: DmcaCase; target: DmcaTarget | null }>(`/admin/dmca/${id}`),
   });
 
   const resolve = useMutation({
@@ -117,7 +115,7 @@ export default function AdminDmcaDetailPage() {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[hsl(var(--vermillion)/0.12)]">
-                    <Scale className="h-5 w-5 vermillion-text" aria-hidden="true" />
+                    <Scale className="vermillion-text h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
                     <p className="font-semibold">{t("dmcaClaim")}</p>
@@ -127,7 +125,11 @@ export default function AdminDmcaDetailPage() {
                     </p>
                   </div>
                 </div>
-                <Badge variant={statusVariant as "success" | "warning" | "destructive" | "secondary" | "default"}>
+                <Badge
+                  variant={
+                    statusVariant as "success" | "warning" | "destructive" | "secondary" | "default"
+                  }
+                >
                   {dmcaCase.status}
                 </Badge>
               </div>
@@ -156,7 +158,9 @@ export default function AdminDmcaDetailPage() {
                 </Badge>
               </div>
 
-              <p className="text-xs text-muted-foreground">{formatDate(dmcaCase.createdAt, locale)}</p>
+              <p className="text-xs text-muted-foreground">
+                {formatDate(dmcaCase.createdAt, locale)}
+              </p>
             </CardContent>
           </Card>
 
