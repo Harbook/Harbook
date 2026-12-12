@@ -20,8 +20,24 @@ export const GET = withApi<Params>(
       include: {
         product: {
           include: {
-            article: { select: { id: true, title: true, slug: true, coverImageUrl: true, author: { select: { username: true } } } },
-            book: { select: { id: true, title: true, slug: true, coverImageUrl: true, author: { select: { username: true } } } },
+            article: {
+              select: {
+                id: true,
+                title: true,
+                slug: true,
+                coverImageUrl: true,
+                author: { select: { username: true } },
+              },
+            },
+            book: {
+              select: {
+                id: true,
+                title: true,
+                slug: true,
+                coverImageUrl: true,
+                author: { select: { username: true } },
+              },
+            },
           },
         },
         buyer: { select: { id: true, username: true, email: true } },

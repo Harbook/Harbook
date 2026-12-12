@@ -6,7 +6,13 @@ import { useTranslations } from "next-intl";
 import { Send } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api-client";
 import { Button, Textarea } from "@/components/ui";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 
 export interface PostComposerProps {
@@ -33,7 +39,10 @@ export function PostComposer({ onPosted }: PostComposerProps) {
       onPosted?.();
     },
     onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -61,11 +70,7 @@ export function PostComposer({ onPosted }: PostComposerProps) {
           </SelectContent>
         </Select>
 
-        <Button
-          onClick={() => mutation.mutate()}
-          loading={mutation.isPending}
-          disabled={!isValid}
-        >
+        <Button onClick={() => mutation.mutate()} loading={mutation.isPending} disabled={!isValid}>
           <Send className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
           {t("publishPost")}
         </Button>

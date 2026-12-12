@@ -103,7 +103,12 @@ export default async function RootLayout({
   } as CSSProperties;
 
   return (
-    <html lang={locale} dir={dir} suppressHydrationWarning className={`${inter.variable} ${arabic.variable}`}>
+    <html
+      lang={locale}
+      dir={dir}
+      suppressHydrationWarning
+      className={`${inter.variable} ${arabic.variable}`}
+    >
       <body style={fontVariable} className="min-h-dvh font-sans antialiased">
         <NextIntlClientProvider messages={messages}>
           <ThemeProvider>

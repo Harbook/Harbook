@@ -30,7 +30,14 @@ export async function listActiveCurrencies(): Promise<ActiveCurrency[]> {
 export async function getDefaultCurrency(): Promise<ActiveCurrency> {
   const currency = await prisma.currency.findFirst({
     where: { isActive: true, isDefault: true },
-    select: { code: true, name: true, symbol: true, decimals: true, isDefault: true, stripeSupported: true },
+    select: {
+      code: true,
+      name: true,
+      symbol: true,
+      decimals: true,
+      isDefault: true,
+      stripeSupported: true,
+    },
   });
   if (!currency) throw serviceUnavailable("No default currency is configured");
   return currency;
@@ -39,7 +46,14 @@ export async function getDefaultCurrency(): Promise<ActiveCurrency> {
 export async function requireActiveCurrency(code: string): Promise<ActiveCurrency> {
   const currency = await prisma.currency.findFirst({
     where: { code: code.toUpperCase(), isActive: true },
-    select: { code: true, name: true, symbol: true, decimals: true, isDefault: true, stripeSupported: true },
+    select: {
+      code: true,
+      name: true,
+      symbol: true,
+      decimals: true,
+      isDefault: true,
+      stripeSupported: true,
+    },
   });
   if (!currency) throw badRequest("Currency is not enabled", { field: "currencyCode" });
   assertSupportedDecimals(currency.decimals);

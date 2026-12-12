@@ -26,7 +26,10 @@ const logger = createLogger("publication-service");
  * that schema should also mark these fields optional — this type is kept here
  * so the service compiles even if the upstream schema is strict.
  */
-export type PublishDraftOverrides = Omit<PublishDraftInput, "access" | "priceCents" | "coverImageUrl" | "excerpt" | "categoryId" | "currencyCode" | "tags"> & {
+export type PublishDraftOverrides = Omit<
+  PublishDraftInput,
+  "access" | "priceCents" | "coverImageUrl" | "excerpt" | "categoryId" | "currencyCode" | "tags"
+> & {
   access?: "FREE" | "PAID" | "SUBSCRIBERS";
   priceCents?: number;
   coverImageUrl?: string | null;
@@ -176,7 +179,9 @@ export async function publishDraft(input: PublishDraftOverrides, viewer: ViewerC
 
   const currencyCode = await resolveCurrencyCode(input.currencyCode);
   const tagNames = input.tags ?? draft.tags.map(({ tag }) => tag.name);
-  const tagIds = tagNames.length ? await contentRepository.resolveTagIds(tagNames, generateSlug) : [];
+  const tagIds = tagNames.length
+    ? await contentRepository.resolveTagIds(tagNames, generateSlug)
+    : [];
   const wordCount = draft.wordCount || countWords(draft.contentText);
   const now = new Date();
 
@@ -186,7 +191,9 @@ export async function publishDraft(input: PublishDraftOverrides, viewer: ViewerC
       ? (await contentRepository.findArticleById(existingId))!.slug
       : await (async () => {
           const root = generateSlug(draft.title) || generateSlug("article", true);
-          return (await contentRepository.articleSlugTaken(root)) ? generateSlug(draft.title, true) : root;
+          return (await contentRepository.articleSlugTaken(root))
+            ? generateSlug(draft.title, true)
+            : root;
         })();
 
     const data = {
@@ -208,7 +215,11 @@ export async function publishDraft(input: PublishDraftOverrides, viewer: ViewerC
 
     const article = existingId
       ? await contentRepository.updateArticle(existingId, data)
-      : await contentRepository.createArticle({ ...data, authorId: viewer.userId, draftId: draft.id });
+      : await contentRepository.createArticle({
+          ...data,
+          authorId: viewer.userId,
+          draftId: draft.id,
+        });
 
     await contentRepository.setArticleTags(article.id, tagIds);
     await prisma.draft.update({ where: { id: draft.id }, data: { publishedAt: now } });
@@ -225,7 +236,9 @@ export async function publishDraft(input: PublishDraftOverrides, viewer: ViewerC
     ? (await contentRepository.findBookById(existingId))!.slug
     : await (async () => {
         const root = generateSlug(draft.title) || generateSlug("book", true);
-        return (await contentRepository.bookSlugTaken(root)) ? generateSlug(draft.title, true) : root;
+        return (await contentRepository.bookSlugTaken(root))
+          ? generateSlug(draft.title, true)
+          : root;
       })();
 
   const data = {

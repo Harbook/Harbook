@@ -68,7 +68,7 @@ export const GET = withApi(
     const items = rows.map((row) => {
       const account = accountMap.get(row.userId);
       const gateway = account?.payoutGatewayKey
-        ? gatewayMap.get(account.payoutGatewayKey) ?? null
+        ? (gatewayMap.get(account.payoutGatewayKey) ?? null)
         : null;
 
       return {
