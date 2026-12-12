@@ -69,7 +69,12 @@ export function ConversationList({
               />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <p className={cn("truncate text-sm", active ? "font-semibold text-primary" : "font-medium")}>
+                  <p
+                    className={cn(
+                      "truncate text-sm",
+                      active ? "font-semibold text-primary" : "font-medium",
+                    )}
+                  >
                     {other?.name ?? other?.username ?? t("unknownUser")}
                   </p>
                   {conversation.lastMessage && (

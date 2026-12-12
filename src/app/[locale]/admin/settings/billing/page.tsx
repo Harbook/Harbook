@@ -22,13 +22,14 @@ interface PlatformSettings {
 export default function AdminBillingSettingsPage() {
   const t = useTranslations("admin");
   const tCommon = useTranslations("common");
-//   const tErrors = useTranslations("errors");
+  //   const tErrors = useTranslations("errors");
   const toast = useToast();
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "settings"],
-    queryFn: () => api.get<{ settings: PlatformSettings }>("/admin/settings").then((d) => d.settings),
+    queryFn: () =>
+      api.get<{ settings: PlatformSettings }>("/admin/settings").then((d) => d.settings),
   });
 
   const [draft, setDraft] = useState<PlatformSettings | null>(null);
@@ -75,7 +76,9 @@ export default function AdminBillingSettingsPage() {
               min={0}
               max={10000}
               value={draft.platformFeeBps}
-              onChange={(event) => setDraft({ ...draft, platformFeeBps: Number(event.target.value) })}
+              onChange={(event) =>
+                setDraft({ ...draft, platformFeeBps: Number(event.target.value) })
+              }
               hint={t("platformFeeHint", { percent: (draft.platformFeeBps / 100).toFixed(2) })}
             />
             <Input
@@ -84,14 +87,18 @@ export default function AdminBillingSettingsPage() {
               min={0}
               max={365}
               value={draft.refundWindowDays}
-              onChange={(event) => setDraft({ ...draft, refundWindowDays: Number(event.target.value) })}
+              onChange={(event) =>
+                setDraft({ ...draft, refundWindowDays: Number(event.target.value) })
+              }
             />
             <Input
               label={t("payoutMinimumCents")}
               type="number"
               min={0}
               value={draft.payoutMinimumCents}
-              onChange={(event) => setDraft({ ...draft, payoutMinimumCents: Number(event.target.value) })}
+              onChange={(event) =>
+                setDraft({ ...draft, payoutMinimumCents: Number(event.target.value) })
+              }
               hint={t("payoutMinimumHint")}
             />
           </div>
@@ -144,7 +151,9 @@ export default function AdminBillingSettingsPage() {
               className="w-full rounded-md border bg-background px-3 py-2 text-sm"
               rows={2}
               value={draft.checkoutDisabledMessage ?? ""}
-              onChange={(event) => setDraft({ ...draft, checkoutDisabledMessage: event.target.value })}
+              onChange={(event) =>
+                setDraft({ ...draft, checkoutDisabledMessage: event.target.value })
+              }
             />
             <Button
               size="sm"

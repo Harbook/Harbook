@@ -21,14 +21,18 @@ const schema = z.object({
 });
 
 export const GET = withApi(
-  async (_req: NextRequest, { auth }) => ok({ preferences: await getNotificationPreferences(auth!.userId) }),
+  async (_req: NextRequest, { auth }) =>
+    ok({ preferences: await getNotificationPreferences(auth!.userId) }),
   { auth: true },
 );
 
 export const PATCH = withApi(
   async (req: NextRequest, { auth }) => {
     const input = await parseBody(req, schema);
-    const prefs = await updateNotificationPreferences(auth!.userId, input as Partial<NotificationPreferences>);
+    const prefs = await updateNotificationPreferences(
+      auth!.userId,
+      input as Partial<NotificationPreferences>,
+    );
     return ok({ preferences: prefs });
   },
   { auth: true, rateLimit: { limit: 30, windowSeconds: 60, name: "notifications:preferences" } },

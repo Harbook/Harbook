@@ -122,13 +122,19 @@ function sanitizeMarks(marks: unknown): TiptapNode["marks"] {
       const attrs = (mark.attrs ?? {}) as Record<string, unknown>;
       const href = safeUrl(attrs.href);
       if (!href) continue;
-      result.push({ type: "link", attrs: { href, target: "_blank", rel: "noopener noreferrer nofollow" } });
+      result.push({
+        type: "link",
+        attrs: { href, target: "_blank", rel: "noopener noreferrer nofollow" },
+      });
       continue;
     }
 
     if (mark.type === "highlight") {
       const attrs = (mark.attrs ?? {}) as Record<string, unknown>;
-      const color = typeof attrs.color === "string" && /^#[0-9a-fA-F]{3,8}$/.test(attrs.color) ? attrs.color : undefined;
+      const color =
+        typeof attrs.color === "string" && /^#[0-9a-fA-F]{3,8}$/.test(attrs.color)
+          ? attrs.color
+          : undefined;
       result.push(color ? { type: "highlight", attrs: { color } } : { type: "highlight" });
       continue;
     }

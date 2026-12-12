@@ -12,9 +12,21 @@ import { isTwoFactorChallenge } from "@/types/auth.types";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { authErrorKey, fieldErrorsFrom, normalizeNextPath, TWO_FACTOR_STORAGE_KEY, useAuth } from "@/hooks/use-auth";
+import {
+  authErrorKey,
+  fieldErrorsFrom,
+  normalizeNextPath,
+  TWO_FACTOR_STORAGE_KEY,
+  useAuth,
+} from "@/hooks/use-auth";
 import { Checkbox } from "../ui/checkbox";
-import { GoogleIcon, GitHubIcon, GitLabIcon, BitbucketIcon, SalesforceIcon } from "@/components/icons/oauth-icons";
+import {
+  GoogleIcon,
+  GitHubIcon,
+  GitLabIcon,
+  BitbucketIcon,
+  SalesforceIcon,
+} from "@/components/icons/oauth-icons";
 
 interface FormValues {
   email: string;
@@ -100,7 +112,10 @@ export function LoginForm() {
       </CardHeader>
       <CardContent className="space-y-4">
         {rootError && (
-          <div role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <div
+            role="alert"
+            className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
             {rootError}
           </div>
         )}
@@ -126,7 +141,11 @@ export function LoginForm() {
               control={control}
               name="rememberMe"
               render={({ field }) => (
-                <Checkbox label={t("rememberMe")} checked={field.value} onCheckedChange={field.onChange} />
+                <Checkbox
+                  label={t("rememberMe")}
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
               )}
             />
             <Link href="/forgot-password" className="text-sm text-primary hover:underline">

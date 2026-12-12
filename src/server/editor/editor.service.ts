@@ -5,7 +5,11 @@ import { publishDraft as publishDraftToContent } from "@/server/content/publicat
 import type { PublishDraftInput } from "@/server/content/content.schema";
 import { conflict, forbidden, notFound } from "@/server/core/errors";
 import { getPagination, paginatedResult } from "@/server/core/pagination";
-import { editorRepository, type DraftRecord, draftInclude } from "@/server/editor/editor.repository";
+import {
+  editorRepository,
+  type DraftRecord,
+  draftInclude,
+} from "@/server/editor/editor.repository";
 import { createEmptyDocument, processDocument } from "@/server/editor/document.service";
 import { createSnapshot, restoreVersion } from "@/server/editor/revision.service";
 import type {
@@ -320,7 +324,11 @@ export async function duplicateDraft(id: string, userId: string): Promise<DraftD
   return mapDraftDetail((await editorRepository.findById(copy.id))!);
 }
 
-export async function setDraftTags(id: string, userId: string, tags: string[]): Promise<DraftDetail> {
+export async function setDraftTags(
+  id: string,
+  userId: string,
+  tags: string[],
+): Promise<DraftDetail> {
   await requireDraft(id, userId);
   const tagIds = await contentRepository.resolveTagIds(tags, generateSlug);
   await editorRepository.setTags(id, tagIds);
@@ -336,7 +344,11 @@ export async function restoreDraftVersion(id: string, version: number, userId: s
   return mapDraftDetail(await restoreVersion(id, version, userId));
 }
 
-export async function publishDraft(input: PublishDraftInput, userId: string, permissions: string[]) {
+export async function publishDraft(
+  input: PublishDraftInput,
+  userId: string,
+  permissions: string[],
+) {
   await requireDraft(input.draftId, userId);
   return publishDraftToContent(input, { userId, permissions });
 }
