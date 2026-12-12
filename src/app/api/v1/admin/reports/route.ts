@@ -7,7 +7,9 @@ import { getPagination, paginatedResult } from "@/server/core/pagination";
 
 const querySchema = paginationQuerySchema.extend({
   status: z.enum(["OPEN", "IN_REVIEW", "RESOLVED", "DISMISSED"]).optional(),
-  targetType: z.enum(["ARTICLE", "BOOK", "CHAPTER", "POST", "COMMENT", "USER", "PRODUCT", "DRAFT"]).optional(),
+  targetType: z
+    .enum(["ARTICLE", "BOOK", "CHAPTER", "POST", "COMMENT", "USER", "PRODUCT", "DRAFT"])
+    .optional(),
 });
 
 const select = {
@@ -32,12 +34,12 @@ export const GET = withApi(
       ...(query.status ? { status: query.status } : {}),
       ...(query.targetType ? { targetType: query.targetType } : {}),
     };
-    
+
     const [rows, total] = await Promise.all([
       prisma.report.findMany({ where, skip, take, orderBy: { createdAt: "desc" }, select }),
       prisma.report.count({ where }),
     ]);
-    
+
     return paginated(rows, paginatedResult(rows, total, page, pageSize).meta);
   },
   { auth: true, permissions: ["admin:reports"] },

@@ -55,5 +55,9 @@ export const POST = withApi<Params>(
     logger.info({ actor: auth!.userId, target: id, reason }, "User suspended");
     return ok({ suspended: true });
   },
-  { auth: true, permissions: ["admin:moderation"], rateLimit: { limit: 20, windowSeconds: 60, name: "admin:users:suspend" } },
+  {
+    auth: true,
+    permissions: ["admin:moderation"],
+    rateLimit: { limit: 20, windowSeconds: 60, name: "admin:users:suspend" },
+  },
 );

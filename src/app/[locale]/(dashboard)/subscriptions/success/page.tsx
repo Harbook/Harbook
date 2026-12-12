@@ -99,7 +99,9 @@ function SuccessInner() {
       <Card className="ink-card grain overflow-hidden">
         <div className="h-1.5 bg-gradient-to-r from-[hsl(var(--ink))] via-[hsl(var(--amber))] to-[hsl(var(--teal))]" />
         <CardContent className="space-y-5 p-8 text-center">
-          <span className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${tone}`}>
+          <span
+            className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${tone}`}
+          >
             <Icon className="h-8 w-8" aria-hidden="true" />
           </span>
 

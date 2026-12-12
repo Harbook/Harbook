@@ -16,10 +16,10 @@ export default async function NotFoundPage() {
           <Logo showText />
 
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[hsl(var(--ink)/0.12)]">
-            <FileQuestion className="h-7 w-7 ink-text" aria-hidden="true" />
+            <FileQuestion className="ink-text h-7 w-7" aria-hidden="true" />
           </span>
 
-          <p className="text-5xl font-bold tabular-nums ink-text">404</p>
+          <p className="ink-text text-5xl font-bold tabular-nums">404</p>
           <h1 className="text-balance text-2xl font-bold tracking-tight">{t("notFoundTitle")}</h1>
           <p className="text-pretty text-sm leading-7 text-muted-foreground">{t("notFoundDesc")}</p>
 

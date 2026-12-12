@@ -15,11 +15,23 @@ import { useToast } from "@/hooks/use-toast";
 import { formatRelativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 
 interface BookRow {
@@ -92,7 +104,11 @@ export default function ChaptersPage() {
 
   const create = useMutation({
     mutationFn: () =>
-      api.post("/chapters", { bookId: activeBookId!, title: newTitle.trim(), isFreePreview: freePreview }),
+      api.post("/chapters", {
+        bookId: activeBookId!,
+        title: newTitle.trim(),
+        isFreePreview: freePreview,
+      }),
     onSuccess: () => {
       toast.success(t("created"));
       setCreateOpen(false);
@@ -117,7 +133,8 @@ export default function ChaptersPage() {
   });
 
   const publish = useMutation({
-    mutationFn: (id: string) => api.post("/publishing/publish", { targetType: "CHAPTER", targetId: id }),
+    mutationFn: (id: string) =>
+      api.post("/publishing/publish", { targetType: "CHAPTER", targetId: id }),
     onSuccess: () => {
       toast.success(t("published"));
       invalidate();
@@ -237,7 +254,9 @@ export default function ChaptersPage() {
                 <CardContent className="flex flex-wrap items-center gap-3 p-4">
                   <span className="flex items-center gap-2 text-muted-foreground">
                     <GripVertical className="h-4 w-4" aria-hidden="true" />
-                    <span className="w-6 text-center text-sm font-bold tabular-nums">{index + 1}</span>
+                    <span className="w-6 text-center text-sm font-bold tabular-nums">
+                      {index + 1}
+                    </span>
                   </span>
 
                   <div className="min-w-0 flex-1">
@@ -247,7 +266,7 @@ export default function ChaptersPage() {
                     >
                       {chapter.title}
                     </Link>
-                    <p className="text-[11px] text-muted-foreground tabular-nums">
+                    <p className="text-[11px] tabular-nums text-muted-foreground">
                       {(chapter.wordCount ?? 0).toLocaleString(locale)} ·{" "}
                       {formatRelativeTime(chapter.updatedAt, locale)}
                     </p>
@@ -330,7 +349,11 @@ export default function ChaptersPage() {
             onCheckedChange={setFreePreview}
           />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCreateOpen(false)} disabled={create.isPending}>
+            <Button
+              variant="outline"
+              onClick={() => setCreateOpen(false)}
+              disabled={create.isPending}
+            >
               {tCommon("cancel")}
             </Button>
             <Button

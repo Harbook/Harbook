@@ -122,7 +122,11 @@ export default function ChapterDetailPage() {
   });
 
   const statusVariant: "success" | "secondary" | "warning" =
-    chapter?.status === "PUBLISHED" ? "success" : chapter?.status === "DRAFT" ? "secondary" : "warning";
+    chapter?.status === "PUBLISHED"
+      ? "success"
+      : chapter?.status === "DRAFT"
+        ? "secondary"
+        : "warning";
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -150,14 +154,11 @@ export default function ChapterDetailPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="outline" className="gap-1">
                       <BookOpen className="h-3 w-3" aria-hidden="true" />
-                      {t("chapter")}{" "}
-                      {position >= 0 ? position + 1 : chapter.orderIndex + 1}
+                      {t("chapter")} {position >= 0 ? position + 1 : chapter.orderIndex + 1}
                       {ordered.length > 0 && ` / ${ordered.length}`}
                     </Badge>
                     <Badge variant={statusVariant}>{chapter.status}</Badge>
-                    {chapter.isFreePreview && (
-                      <Badge variant="secondary">{t("freePreview")}</Badge>
-                    )}
+                    {chapter.isFreePreview && <Badge variant="secondary">{t("freePreview")}</Badge>}
                   </div>
 
                   <h1 className="mt-2 text-balance text-2xl font-bold tracking-tight">
@@ -224,7 +225,10 @@ export default function ChapterDetailPage() {
                   <Button asChild size="sm" variant="outline">
                     <Link href={`/chapters/${next.id}`}>
                       {t("next")}
-                      <ArrowRight className="ms-1.5 h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                      <ArrowRight
+                        className="ms-1.5 h-3.5 w-3.5 rtl:rotate-180"
+                        aria-hidden="true"
+                      />
                     </Link>
                   </Button>
                 ) : (
