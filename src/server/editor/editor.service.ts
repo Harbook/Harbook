@@ -1,10 +1,11 @@
 import { Prisma } from "@prisma/client";
+import { prisma } from "@/server/database/prisma";
 import { contentRepository } from "@/server/content/content.repository";
 import { publishDraft as publishDraftToContent } from "@/server/content/publication.service";
 import type { PublishDraftInput } from "@/server/content/content.schema";
 import { conflict, forbidden, notFound } from "@/server/core/errors";
 import { getPagination, paginatedResult } from "@/server/core/pagination";
-import { editorRepository, type DraftRecord } from "@/server/editor/editor.repository";
+import { editorRepository, type DraftRecord, draftInclude } from "@/server/editor/editor.repository";
 import { createEmptyDocument, processDocument } from "@/server/editor/document.service";
 import { createSnapshot, restoreVersion } from "@/server/editor/revision.service";
 import type {
@@ -60,7 +61,6 @@ export function mapDraftSummary(record: DraftRecord): DraftSummary {
     publishedAt: record.publishedAt?.toISOString() ?? null,
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
-    // BULLETPROOF FIX: Ensure tags is ALWAYS an array to prevent .map crashes
     tags: Array.isArray(record.tags) ? record.tags.map(({ tag }) => tag) : [],
     article: record.article,
     book: record.book,
@@ -71,8 +71,107 @@ export function mapDraftDetail(record: DraftRecord): DraftDetail {
   return { ...mapDraftSummary(record), content: record.content, contentText: record.contentText };
 }
 
+/**
+ * Fetches a draft by ID. If the ID belongs to a published Book or Article
+ * instead of a Draft, it dynamically creates/retrieves the linked draft so
+ * the editor can open existing content seamlessly.
+ */
 async function requireDraft(id: string, userId: string): Promise<DraftRecord> {
-  const draft = await editorRepository.findById(id);
+  let draft = await editorRepository.findById(id);
+
+  // Fallback: If the ID is not a draft, it might be a published Book or Article.
+  if (!draft) {
+    // Try to find a Book with this ID
+    const book = await prisma.book.findUnique({
+      where: { id },
+      include: {
+        draft: { include: draftInclude },
+        chapters: { where: { orderIndex: 0 }, take: 1 },
+        tags: { select: { tagId: true } },
+      },
+    });
+
+    if (book && book.authorId === userId) {
+      // If the book already has a linked draft, return it
+      if (book.draft) return book.draft as DraftRecord;
+
+      // Otherwise, create a new draft from the book data
+      const firstChapter = book.chapters[0];
+      draft = await editorRepository.create({
+        authorId: userId,
+        type: "BOOK",
+        title: book.title,
+        content: (firstChapter?.content ?? createEmptyDocument()) as Prisma.InputJsonValue,
+        contentText: firstChapter?.contentText ?? "",
+        wordCount: firstChapter?.wordCount ?? 0,
+        excerpt: book.description,
+        coverImageUrl: book.coverImageUrl,
+        categoryId: book.categoryId,
+        settings: {},
+      });
+
+      // Link the new draft to the existing book
+      await prisma.book.update({
+        where: { id: book.id },
+        data: { draftId: draft.id },
+      });
+
+      // Copy tags from the book to the draft
+      if (book.tags.length > 0) {
+        await editorRepository.setTags(
+          draft.id,
+          book.tags.map((t) => t.tagId),
+        );
+      }
+
+      return (await editorRepository.findById(draft.id))!;
+    }
+
+    // Try to find an Article with this ID
+    const article = await prisma.article.findUnique({
+      where: { id },
+      include: {
+        draft: { include: draftInclude },
+        tags: { select: { tagId: true } },
+      },
+    });
+
+    if (article && article.authorId === userId) {
+      // If the article already has a linked draft, return it
+      if (article.draft) return article.draft as DraftRecord;
+
+      // Otherwise, create a new draft from the article data
+      draft = await editorRepository.create({
+        authorId: userId,
+        type: "ARTICLE",
+        title: article.title,
+        content: article.content as Prisma.InputJsonValue,
+        contentText: article.contentText,
+        wordCount: article.wordCount,
+        excerpt: article.excerpt,
+        coverImageUrl: article.coverImageUrl,
+        categoryId: article.categoryId,
+        settings: {},
+      });
+
+      // Link the new draft to the existing article
+      await prisma.article.update({
+        where: { id: article.id },
+        data: { draftId: draft.id },
+      });
+
+      // Copy tags from the article to the draft
+      if (article.tags.length > 0) {
+        await editorRepository.setTags(
+          draft.id,
+          article.tags.map((t) => t.tagId),
+        );
+      }
+
+      return (await editorRepository.findById(draft.id))!;
+    }
+  }
+
   if (!draft || draft.deletedAt) throw notFound("Draft not found");
   if (draft.authorId !== userId) throw forbidden();
   return draft;
