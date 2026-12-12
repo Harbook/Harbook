@@ -42,7 +42,7 @@ export function BuyButton({
 }: BuyButtonProps) {
   const t = useTranslations("marketplace");
   const tCommon = useTranslations("common");
-//   const tRoot = useTranslations();
+  //   const tRoot = useTranslations();
   const locale = useLocale();
   const toast = useToast();
   const { user, status } = useAuth();
@@ -54,8 +54,7 @@ export function BuyButton({
 
   const lookup = useQuery({
     queryKey: ["marketplace", "target", targetType, targetId],
-    queryFn: () =>
-      api.get<TargetLookup>("/marketplace/items", { query: { targetType, targetId } }),
+    queryFn: () => api.get<TargetLookup>("/marketplace/items", { query: { targetType, targetId } }),
     enabled: mounted && access === "PAID",
     retry: false,
     staleTime: 60_000,
@@ -71,10 +70,7 @@ export function BuyButton({
       window.location.assign(result.session.redirectUrl);
     },
     onError: (error) => {
-      toast.error(
-        t("purchaseFailed"),
-        error instanceof ApiClientError ? error.message : undefined,
-      );
+      toast.error(t("purchaseFailed"), error instanceof ApiClientError ? error.message : undefined);
     },
   });
 
@@ -127,11 +123,7 @@ export function BuyButton({
   }
 
   if (lookup.isError || !lookup.data) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        {t("notAvailable")}
-      </p>
-    );
+    return <p className="text-sm text-muted-foreground">{t("notAvailable")}</p>;
   }
 
   const { product, owned, isAuthor } = lookup.data;
@@ -145,7 +137,7 @@ export function BuyButton({
           "inline-flex h-11 items-center gap-2 rounded-lg border px-6 text-sm font-semibold hover:bg-accent"
         }
       >
-        <BookOpen className="h-4 w-4 teal-text" aria-hidden="true" />
+        <BookOpen className="teal-text h-4 w-4" aria-hidden="true" />
         {t("readNow")}
       </Link>
     );

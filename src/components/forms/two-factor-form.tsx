@@ -50,11 +50,7 @@ export function TwoFactorForm() {
   const schema = useMemo(
     () =>
       z.object({
-        code: z
-          .string()
-          .trim()
-          .min(6, t("invalidCode"))
-          .max(20),
+        code: z.string().trim().min(6, t("invalidCode")).max(20),
       }),
     [t],
   );
@@ -107,7 +103,10 @@ export function TwoFactorForm() {
       </CardHeader>
       <CardContent className="space-y-4">
         {rootError && (
-          <div role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <div
+            role="alert"
+            className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
             {rootError}
           </div>
         )}

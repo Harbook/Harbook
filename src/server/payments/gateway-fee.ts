@@ -54,7 +54,8 @@ export function calcGatewayFee(
   let fixedSkipped = false;
   if (usesFixed) {
     const sameCurrency =
-      !config.feeCurrencyCode || config.feeCurrencyCode.toUpperCase() === currencyCode.toUpperCase();
+      !config.feeCurrencyCode ||
+      config.feeCurrencyCode.toUpperCase() === currencyCode.toUpperCase();
     if (sameCurrency) {
       fixedCents = Math.max(0, Math.round(config.feeFixedCents));
     } else {

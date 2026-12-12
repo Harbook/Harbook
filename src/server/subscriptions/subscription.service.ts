@@ -128,7 +128,9 @@ function periodEndFor(interval: "MONTH" | "YEAR", from: Date): Date {
   return new Date(from.getTime() + (interval === "MONTH" ? 30 : 365) * 86_400_000);
 }
 
-export async function getCurrentSubscription(userId: string): Promise<CurrentSubscriptionView | null> {
+export async function getCurrentSubscription(
+  userId: string,
+): Promise<CurrentSubscriptionView | null> {
   const row = await prisma.subscription.findFirst({
     where: {
       userId,
@@ -196,13 +198,17 @@ export async function subscribe(
   userId: string,
   input: SubscribeInput,
 ): Promise<CheckoutForSubscription> {
-  const plan = await prisma.plan.findUnique({ where: { id: input.planId }, include: { prices: true } });
+  const plan = await prisma.plan.findUnique({
+    where: { id: input.planId },
+    include: { prices: true },
+  });
   if (!plan || !plan.isActive) throw notFound("Plan not found");
 
   const price = plan.prices.find(
     (p) => p.currencyCode === input.currencyCode && p.interval === input.interval && p.isActive,
   );
-  if (!price) throw badRequest("No price found for this plan/interval/currency", { field: "planId" });
+  if (!price)
+    throw badRequest("No price found for this plan/interval/currency", { field: "planId" });
 
   const buyer = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } });
   if (!buyer) throw notFound("User not found");
@@ -264,7 +270,13 @@ export async function subscribe(
     });
 
     logger.info(
-      { subscriptionId: subscription.id, planKey: plan.key, interval: input.interval, trialDays, recurring },
+      {
+        subscriptionId: subscription.id,
+        planKey: plan.key,
+        interval: input.interval,
+        trialDays,
+        recurring,
+      },
       "Subscription checkout initiated",
     );
 
@@ -293,7 +305,10 @@ export async function cancelSubscription(
   userId: string,
   immediately = false,
 ): Promise<SubscriptionView> {
-  const row = await prisma.subscription.findUnique({ where: { id: subscriptionId }, select: SUB_SELECT });
+  const row = await prisma.subscription.findUnique({
+    where: { id: subscriptionId },
+    select: SUB_SELECT,
+  });
   if (!row) throw notFound("Subscription not found");
   if (row.userId !== userId) throw forbidden();
 
@@ -382,7 +397,9 @@ export async function activateSubscriptionFromPayment(
     where: { id: sub.id },
     data: {
       status: trialing ? "TRIALING" : "ACTIVE",
-      ...(input.providerSubscriptionId ? { stripeSubscriptionId: input.providerSubscriptionId } : {}),
+      ...(input.providerSubscriptionId
+        ? { stripeSubscriptionId: input.providerSubscriptionId }
+        : {}),
       currentPeriodStart: now,
       currentPeriodEnd: end,
       cancelAtPeriodEnd: input.cancelAtPeriodEnd ?? false,
@@ -409,7 +426,12 @@ export async function activateSubscriptionFromPayment(
     userId: sub.userId,
     stripePaymentIntentId: reference,
     description: `Subscription ${sub.id} (${sub.interval})`,
-  }).catch((error) => logger.warn({ err: error, subscriptionId: sub.id }, "Could not record subscription transaction"));
+  }).catch((error) =>
+    logger.warn(
+      { err: error, subscriptionId: sub.id },
+      "Could not record subscription transaction",
+    ),
+  );
 
   logger.info(
     { subscriptionId: sub.id, trialing, periodEnd: end.toISOString() },

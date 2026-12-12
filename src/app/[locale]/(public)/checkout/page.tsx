@@ -64,7 +64,10 @@ function CheckoutInner() {
       }),
     onSuccess: (result) => window.location.assign(result.session.redirectUrl),
     onError: (error) =>
-      toast.error(tMarket("purchaseFailed"), error instanceof ApiClientError ? error.message : undefined),
+      toast.error(
+        tMarket("purchaseFailed"),
+        error instanceof ApiClientError ? error.message : undefined,
+      ),
   });
 
   if (!targetType || !targetId) {
@@ -90,7 +93,7 @@ function CheckoutInner() {
     return (
       <Card>
         <CardContent className="space-y-4 p-10 text-center">
-          <Lock className="mx-auto h-8 w-8 amber-text" aria-hidden="true" />
+          <Lock className="amber-text mx-auto h-8 w-8" aria-hidden="true" />
           <p className="text-sm text-muted-foreground">{tErrors("unauthorized")}</p>
           <Link
             href={`/login?next=${encodeURIComponent(next)}`}
@@ -108,13 +111,14 @@ function CheckoutInner() {
   }
 
   const { product, owned, isAuthor } = lookup.data;
-  const contentHref = product.type === "BOOK" ? `/books/${product.slug}` : `/articles/${product.slug}`;
+  const contentHref =
+    product.type === "BOOK" ? `/books/${product.slug}` : `/articles/${product.slug}`;
 
   if (owned || isAuthor) {
     return (
       <Card>
         <CardContent className="space-y-4 p-10 text-center">
-          <ShieldCheck className="mx-auto h-8 w-8 teal-text" aria-hidden="true" />
+          <ShieldCheck className="teal-text mx-auto h-8 w-8" aria-hidden="true" />
           <p className="text-sm text-muted-foreground">{tMarket("alreadyOwned")}</p>
           <Link
             href={contentHref}
@@ -152,7 +156,9 @@ function CheckoutInner() {
               size="md"
             />
             <div className="min-w-0">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">{tCommon("by")}</p>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                {tCommon("by")}
+              </p>
               <p className="truncate text-sm font-semibold">
                 {product.seller.name ?? product.seller.username}
               </p>
@@ -192,7 +198,7 @@ function CheckoutInner() {
           </Button>
 
           <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
-            <ShieldCheck className="h-3.5 w-3.5 teal-text" aria-hidden="true" />
+            <ShieldCheck className="teal-text h-3.5 w-3.5" aria-hidden="true" />
             {tMarket("secureCheckout")}
           </p>
         </CardContent>
