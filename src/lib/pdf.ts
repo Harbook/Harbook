@@ -16,7 +16,9 @@ export async function probePdf(url: string): Promise<PdfProbe> {
   const buffer = await response.arrayBuffer();
   const bytes = buffer.byteLength;
   const head = new TextDecoder("latin1").decode(new Uint8Array(buffer.slice(0, 5)));
-  const tail = new TextDecoder("latin1").decode(new Uint8Array(buffer.slice(Math.max(0, bytes - 2048))));
+  const tail = new TextDecoder("latin1").decode(
+    new Uint8Array(buffer.slice(Math.max(0, bytes - 2048))),
+  );
 
   const pageMatches = tail.match(/\/Count\s+(\d+)/);
   return {

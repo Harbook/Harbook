@@ -63,7 +63,10 @@ export async function rotateSession(
   if (!existing) throw unauthorized("Invalid refresh token");
 
   if (existing.revokedAt) {
-    logger.warn({ userId: existing.userId }, "Refresh token reuse detected — revoking all sessions");
+    logger.warn(
+      { userId: existing.userId },
+      "Refresh token reuse detected — revoking all sessions",
+    );
     await revokeAllUserSessions(existing.userId);
     throw unauthorized("Session revoked");
   }
@@ -100,7 +103,12 @@ export async function revokeAllUserSessions(userId: string): Promise<number> {
 /** Used by the cleanup cron later. */
 export async function cleanupExpiredSessions(): Promise<number> {
   const result = await prisma.session.deleteMany({
-    where: { OR: [{ expiresAt: { lt: new Date() } }, { revokedAt: { lt: new Date(Date.now() - 30 * 86_400_000) } }] },
+    where: {
+      OR: [
+        { expiresAt: { lt: new Date() } },
+        { revokedAt: { lt: new Date(Date.now() - 30 * 86_400_000) } },
+      ],
+    },
   });
   return result.count;
 }
