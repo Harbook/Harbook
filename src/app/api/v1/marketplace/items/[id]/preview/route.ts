@@ -64,9 +64,9 @@ export const GET = withApi<Params>(async (req: NextRequest, { auth, params }) =>
     : false;
 
   const previewText = product.article
-    ? product.article.excerpt ?? truncate(product.article.contentText, 420)
-    : product.book?.description ??
-      (product.book?.chapters[0] ? truncate(product.book.chapters[0].contentText, 420) : null);
+    ? (product.article.excerpt ?? truncate(product.article.contentText, 420))
+    : (product.book?.description ??
+      (product.book?.chapters[0] ? truncate(product.book.chapters[0].contentText, 420) : null));
 
   return ok({
     preview: {

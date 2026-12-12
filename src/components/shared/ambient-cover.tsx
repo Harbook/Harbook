@@ -173,9 +173,7 @@ export function AmbientCover({
 
   // Higher opacity so the cover art is clearly visible through the backdrop.
   const imageOpacity =
-    intensity === "strong"
-      ? "opacity-90 dark:opacity-80"
-      : "opacity-70 dark:opacity-60";
+    intensity === "strong" ? "opacity-90 dark:opacity-80" : "opacity-70 dark:opacity-60";
 
   // Light scrim: just enough to soften the image, not to hide it.
   const scrim =

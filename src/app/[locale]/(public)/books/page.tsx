@@ -72,7 +72,15 @@ export default async function BooksPage({
   ]);
 
   const buildHref = (overrides: Record<string, string | undefined>) => {
-    const merged = { q, category: categorySlug, authorId, access, sort, page: String(page), ...overrides };
+    const merged = {
+      q,
+      category: categorySlug,
+      authorId,
+      access,
+      sort,
+      page: String(page),
+      ...overrides,
+    };
     const next = new URLSearchParams();
     for (const [key, value] of Object.entries(merged)) {
       if (!value) continue;
@@ -104,7 +112,7 @@ export default async function BooksPage({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[hsl(var(--teal)/0.14)]">
-              <BookOpen className="h-5 w-5 teal-text" aria-hidden="true" />
+              <BookOpen className="teal-text h-5 w-5" aria-hidden="true" />
             </span>
             <div>
               <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("nav.books")}</h1>

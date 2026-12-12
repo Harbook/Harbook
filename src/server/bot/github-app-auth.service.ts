@@ -164,16 +164,13 @@ export async function getBotIdentity(): Promise<{ login: string; userId: number 
   const token = await getInstallationToken();
   if (!token) return null;
 
-  const response = await fetch(
-    `${API_BASE}/users/${encodeURIComponent(`${slug}[bot]`)}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": API_VERSION,
-      },
+  const response = await fetch(`${API_BASE}/users/${encodeURIComponent(`${slug}[bot]`)}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": API_VERSION,
     },
-  );
+  });
 
   if (!response.ok) return null;
 
