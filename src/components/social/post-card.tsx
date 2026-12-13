@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { Heart, MessageSquare, MoreHorizontal, Trash2 } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
 import {
   Avatar,
@@ -25,6 +25,8 @@ import { formatRelativeTime } from "@/lib/format";
 export interface PostCardData {
   id: string;
   body: string;
+  /** CHANGE (social-home): attached media (image URLs or { url } objects). */
+  media?: unknown[];
   visibility: string;
   likeCount: number;
   commentCount: number;
@@ -44,6 +46,31 @@ export interface PostCardProps {
   defaultCommentsOpen?: boolean;
 }
 
+/**
+ * CHANGE (social-home): normalise attached media into displayable image URLs.
+ * Accepts plain strings or objects exposing a `url` field, and only keeps
+ * http(s) or root-relative sources so nothing unsafe reaches the <img> tag.
+ */
+function mediaUrls(media: unknown[] | undefined, limit = 4): string[] {
+  if (!Array.isArray(media)) return [];
+  const urls: string[] = [];
+  for (const item of media) {
+    const raw =
+      typeof item === "string"
+        ? item
+        : item && typeof item === "object" && "url" in item
+          ? (item as { url?: unknown }).url
+          : null;
+    if (typeof raw !== "string") continue;
+    const value = raw.trim();
+    if (!value) continue;
+    if (!/^(https?:\/\/|\/)/i.test(value)) continue;
+    urls.push(value);
+    if (urls.length >= limit) break;
+  }
+  return urls;
+}
+
 export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }: PostCardProps) {
   const t = useTranslations("social");
   const tCommon = useTranslations("common");
@@ -52,6 +79,8 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
   const toast = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [showComments, setShowComments] = useState(defaultCommentsOpen);
@@ -59,11 +88,11 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
   const [localLikeCount, setLocalLikeCount] = useState(post.likeCount);
   const [localShareCount, setLocalShareCount] = useState(post.shareCount);
 
+  const images = mediaUrls(post.media);
+
   const likeMutation = useMutation({
     mutationFn: () =>
-      localLiked
-        ? api.del(`/posts/${post.id}/like`)
-        : api.post(`/posts/${post.id}/like`, {}),
+      localLiked ? api.del(`/posts/${post.id}/like`) : api.post(`/posts/${post.id}/like`, {}),
     onMutate: () => {
       setLocalLiked((value) => !value);
       setLocalLikeCount((count) => (localLiked ? Math.max(0, count - 1) : count + 1));
@@ -117,6 +146,16 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
     setShowComments((value) => !value);
   };
 
+  // CHANGE (social-home): guests are routed to login instead of hitting a
+  // dead disabled button, and they return to this exact page afterwards.
+  const handleLike = () => {
+    if (!user) {
+      router.push(`/login?next=${encodeURIComponent(pathname)}`);
+      return;
+    }
+    likeMutation.mutate();
+  };
+
   return (
     <>
       <article className="ink-card space-y-3 p-5">
@@ -130,7 +169,6 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
               <p className="text-xs text-muted-foreground">@{post.author.username}</p>
             </div>
           </Link>
-
           <div className="flex items-center gap-1">
             {post.visibility !== "PUBLIC" && (
               <Badge variant="secondary" className="text-[10px]">
@@ -145,10 +183,7 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem
-                    className="text-destructive"
-                    onClick={() => setDeleteOpen(true)}
-                  >
+                  <DropdownMenuItem className="text-destructive" onClick={() => setDeleteOpen(true)}>
                     <Trash2 className="me-2 h-4 w-4" aria-hidden="true" />
                     {t("deletePost")}
                   </DropdownMenuItem>
@@ -158,7 +193,40 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
           </div>
         </header>
 
-        <p className="whitespace-pre-wrap text-sm leading-7">{post.body}</p>
+        {post.body && <p className="whitespace-pre-wrap text-sm leading-7">{post.body}</p>}
+
+        {/* CHANGE (social-home): attached images grid. */}
+        {images.length > 0 && (
+          <div
+            className={
+              images.length === 1
+                ? "overflow-hidden rounded-lg border"
+                : "grid grid-cols-2 gap-1.5 overflow-hidden rounded-lg"
+            }
+          >
+            {images.map((src, index) => (
+              <a
+                key={`${src}-${index}`}
+                href={src}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block bg-muted/40"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={src}
+                  alt=""
+                  loading="lazy"
+                  className={
+                    images.length === 1
+                      ? "max-h-[520px] w-full object-cover"
+                      : "h-40 w-full object-cover sm:h-52"
+                  }
+                />
+              </a>
+            ))}
+          </div>
+        )}
 
         {contentHref && contentTitle && (
           <Link
@@ -172,18 +240,15 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
           </Link>
         )}
 
-        <Link
-          href={permalink}
-          className="block text-xs text-muted-foreground hover:text-primary"
-        >
+        <Link href={permalink} className="block text-xs text-muted-foreground hover:text-primary">
           {formatRelativeTime(post.publishedAt, locale)}
         </Link>
 
         <div className="flex items-center gap-4 border-t pt-3 text-sm">
           <button
             type="button"
-            onClick={() => likeMutation.mutate()}
-            disabled={likeMutation.isPending || !user}
+            onClick={handleLike}
+            disabled={likeMutation.isPending}
             aria-pressed={localLiked}
             className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-destructive disabled:opacity-50"
           >
@@ -223,11 +288,7 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
 
         {showComments && (
           <div className="border-t pt-4">
-            <CommentList
-              targetType="POST"
-              targetId={post.id}
-              targetLabel={post.body.slice(0, 80)}
-            />
+            <CommentList targetType="POST" targetId={post.id} targetLabel={post.body.slice(0, 80)} />
           </div>
         )}
       </article>

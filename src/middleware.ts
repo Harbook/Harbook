@@ -91,6 +91,18 @@ export default async function middleware(req: NextRequest): Promise<NextResponse
     return NextResponse.redirect(new URL(`/${locale}/dashboard`, req.url));
   }
 
+  // CHANGE (social-home): signed-in users land on the social timeline instead
+  // of the marketing page. Guests keep the marketing landing page.
+  if (session && bare === "/") {
+    const cookieLocale = req.cookies.get("NEXT_LOCALE")?.value;
+    const homeLocale = localePattern.test(pathname)
+      ? locale
+      : cookieLocale && (routing.locales as readonly string[]).includes(cookieLocale)
+        ? cookieLocale
+        : routing.defaultLocale;
+    return NextResponse.redirect(new URL(`/${homeLocale}/posts`, req.url));
+  }
+
   if (isProtected(bare)) {
     if (!session) {
       const target = `${pathname}${search}`;

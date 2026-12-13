@@ -902,7 +902,11 @@
     "noFollowers": "No followers yet",
     "noFollowersDesc": "When people follow this author, they will appear here.",
     "noFollowing": "Not following anyone",
-    "noFollowingDesc": "When this author follows others, they will appear here."
+    "noFollowingDesc": "When this author follows others, they will appear here.",
+    "loadMore": "Load more",
+    "trending": "Trending",
+    "whoToFollow": "Who to follow",
+    "guestHint": "Sign in to share ideas, comment and interact with writers."
 
   },
   "comments": {

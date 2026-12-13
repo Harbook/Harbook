@@ -292,3 +292,55 @@ export async function recordPostShare(
 
   return { shareCount: updated.shareCount };
 }
+
+/**
+ * CHANGE (social-home): public timeline used by the new /posts page.
+ * Returns every PUBLIC, non-deleted post with pagination, optional text
+ * search and sort, plus the viewer's like state. Guests are supported.
+ */
+export interface PublicPostsQuery extends PaginationQuery {
+  sort?: "recent" | "popular";
+  q?: string;
+}
+
+export async function listPublicPosts(
+  viewerId: string | null,
+  query: PublicPostsQuery,
+): Promise<Paginated<PostView>> {
+  const { page, pageSize, skip, take } = getPagination(query);
+  const q = query.q?.trim();
+
+  const where: Prisma.PostWhereInput = {
+    visibility: PostVisibility.PUBLIC,
+    deletedAt: null,
+    ...(q ? { body: { contains: q, mode: "insensitive" } } : {}),
+  };
+
+  const orderBy: Prisma.PostOrderByWithRelationInput[] =
+    query.sort === "popular"
+      ? [{ likeCount: "desc" }, { commentCount: "desc" }, { publishedAt: "desc" }]
+      : [{ publishedAt: "desc" }];
+
+  const [rows, total] = await Promise.all([
+    prisma.post.findMany({ where, skip, take, orderBy, include: POST_INCLUDE }),
+    prisma.post.count({ where }),
+  ]);
+
+  // Resolve viewer likes through the polymorphic Like table.
+  const postIds = rows.map((row) => row.id);
+  const likes =
+    viewerId && postIds.length
+      ? await prisma.like.findMany({
+          where: { userId: viewerId, targetType: "POST", targetId: { in: postIds } },
+          select: { targetId: true },
+        })
+      : [];
+  const likedIds = new Set(likes.map((like) => like.targetId));
+
+  return paginatedResult(
+    rows.map((row) => mapPost(row, likedIds.has(row.id))),
+    total,
+    page,
+    pageSize,
+  );
+}
