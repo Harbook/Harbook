@@ -27,7 +27,9 @@ export function SettingsSection({
       </CardHeader>
       <CardContent className="space-y-4">{children}</CardContent>
       {footer && (
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t px-6 py-4">{footer}</div>
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t px-6 py-4">
+          {footer}
+        </div>
       )}
     </Card>
   );

@@ -101,7 +101,14 @@ export async function listPayoutProviders(): Promise<PayoutProvider[]> {
   const rows = await prisma.paymentGateway.findMany({
     where: { isEnabled: true, supportsPayouts: true },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    select: { key: true, name: true, logoUrl: true, mode: true, adapter: true, credentialsEncrypted: true },
+    select: {
+      key: true,
+      name: true,
+      logoUrl: true,
+      mode: true,
+      adapter: true,
+      credentialsEncrypted: true,
+    },
   });
 
   return rows
@@ -216,7 +223,10 @@ export async function refreshConnectStatus(userId: string): Promise<ConnectStatu
   if (!gateway?.adapter.getPayoutAccount) return getConnectStatus(userId);
 
   try {
-    const remote = await gateway.adapter.getPayoutAccount(gateway.credentials, account.stripeAccountId);
+    const remote = await gateway.adapter.getPayoutAccount(
+      gateway.credentials,
+      account.stripeAccountId,
+    );
 
     const updated = await prisma.sellerAccount.update({
       where: { userId },
@@ -246,7 +256,10 @@ export async function refreshConnectStatus(userId: string): Promise<ConnectStatu
       selectedGatewayKey: updated.payoutGatewayKey,
     };
   } catch (error) {
-    logger.warn({ err: error, userId, gateway: gateway.key }, "Could not refresh payout account status");
+    logger.warn(
+      { err: error, userId, gateway: gateway.key },
+      "Could not refresh payout account status",
+    );
     return getConnectStatus(userId);
   }
 }
@@ -278,7 +291,7 @@ export async function startConnectOnboarding(
   // Only reuse an account that belongs to the resolved provider.
   const current = await prisma.sellerAccount.findUnique({ where: { userId } });
   const reusable =
-    current?.payoutGatewayKey === gateway.key ? current.stripeAccountId ?? null : null;
+    current?.payoutGatewayKey === gateway.key ? (current.stripeAccountId ?? null) : null;
 
   const buyer = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } });
   const locale = input.locale ?? "en";

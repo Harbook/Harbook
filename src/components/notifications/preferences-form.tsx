@@ -42,7 +42,9 @@ export function NotificationPreferencesForm() {
   const { data, isLoading } = useQuery({
     queryKey: ["notifications", "preferences"],
     queryFn: () =>
-      api.get<{ preferences: NotificationPreferences }>("/notifications/preferences").then((d) => d.preferences),
+      api
+        .get<{ preferences: NotificationPreferences }>("/notifications/preferences")
+        .then((d) => d.preferences),
   });
 
   const mutation = useMutation({

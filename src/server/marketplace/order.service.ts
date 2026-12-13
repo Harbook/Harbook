@@ -3,7 +3,10 @@ import { prisma } from "@/server/database/prisma";
 import { badRequest, forbidden, notFound, serviceUnavailable } from "@/server/core/errors";
 import { getPagination, paginatedResult } from "@/server/core/pagination";
 import { hasPermission } from "@/config/permissions";
-import { marketplaceRepository, type OrderRecord } from "@/server/marketplace/marketplace.repository";
+import {
+  marketplaceRepository,
+  type OrderRecord,
+} from "@/server/marketplace/marketplace.repository";
 import { revokeOrderEntitlements } from "@/server/content/entitlement.service";
 import { getPlatformSettings } from "@/server/payments/settings.service";
 import { decryptCredentials } from "@/server/payments/credentials.crypto";
@@ -26,8 +29,20 @@ export interface OrderCard {
   paidAt: string | null;
   refundedAt: string | null;
   createdAt: string;
-  buyer: { id: string; username: string; name: string | null; avatarUrl: string | null; email: string };
-  seller: { id: string; username: string; name: string | null; avatarUrl: string | null; email: string };
+  buyer: {
+    id: string;
+    username: string;
+    name: string | null;
+    avatarUrl: string | null;
+    email: string;
+  };
+  seller: {
+    id: string;
+    username: string;
+    name: string | null;
+    avatarUrl: string | null;
+    email: string;
+  };
   product: { id: string; title: string; slug: string };
 }
 
@@ -62,7 +77,11 @@ export async function listOrders(
   const role = query.role ?? "buyer";
 
   const where: Prisma.OrderWhereInput = {
-    ...(isAdmin ? {} : role === "seller" ? { sellerId: viewer.userId } : { buyerId: viewer.userId }),
+    ...(isAdmin
+      ? {}
+      : role === "seller"
+        ? { sellerId: viewer.userId }
+        : { buyerId: viewer.userId }),
     ...(query.status ? { status: query.status } : {}),
   };
 
@@ -74,7 +93,10 @@ export async function listOrders(
   return paginatedResult(rows.map(mapOrder), total, page, pageSize);
 }
 
-export async function getOrder(id: string, viewer: { userId: string; permissions: string[] }): Promise<OrderCard> {
+export async function getOrder(
+  id: string,
+  viewer: { userId: string; permissions: string[] },
+): Promise<OrderCard> {
   const order = await marketplaceRepository.findOrderById(id);
   if (!order) throw notFound("Order not found");
 
@@ -91,7 +113,12 @@ export async function getOrder(id: string, viewer: { userId: string; permissions
  */
 async function findStripeForRefund() {
   const gateway = await prisma.paymentGateway.findFirst({
-    where: { adapter: "stripe", isEnabled: true, supportsPayments: true, credentialsEncrypted: { not: null } },
+    where: {
+      adapter: "stripe",
+      isEnabled: true,
+      supportsPayments: true,
+      credentialsEncrypted: { not: null },
+    },
     orderBy: { sortOrder: "asc" },
   });
   if (!gateway?.credentialsEncrypted) return null;
@@ -136,7 +163,9 @@ export async function refundOrder(
   }
 
   if (!order.stripePaymentIntentId) {
-    throw badRequest("This order has no associated payment to refund programmatically. An admin can mark it refunded manually.");
+    throw badRequest(
+      "This order has no associated payment to refund programmatically. An admin can mark it refunded manually.",
+    );
   }
 
   const stripe = await findStripeForRefund();
@@ -161,7 +190,10 @@ export async function refundOrder(
     await revokeOrderEntitlements(id);
   }
 
-  logger.info({ orderId: id, refundId: refund.refundId, amountCents: refund.amountCents, fullyRefunded }, "Order refunded");
+  logger.info(
+    { orderId: id, refundId: refund.refundId, amountCents: refund.amountCents, fullyRefunded },
+    "Order refunded",
+  );
   return mapOrder(updated);
 }
 

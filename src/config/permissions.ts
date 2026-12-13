@@ -21,7 +21,11 @@ export const PERMISSIONS = [
   { key: "admin:users", group: "admin", description: "Manage users and roles" },
   { key: "admin:content", group: "admin", description: "Manage all content" },
   { key: "admin:marketplace", group: "admin", description: "Manage products and orders" },
-  { key: "admin:finance", group: "admin", description: "Manage transactions, payouts, plans, currencies, gateways" },
+  {
+    key: "admin:finance",
+    group: "admin",
+    description: "Manage transactions, payouts, plans, currencies, gateways",
+  },
   { key: "admin:moderation", group: "admin", description: "Moderate content and users" },
   { key: "admin:reports", group: "admin", description: "Handle abuse reports" },
   { key: "admin:dmca", group: "admin", description: "Handle DMCA cases" },
