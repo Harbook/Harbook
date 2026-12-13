@@ -7,14 +7,24 @@ import { Library, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { publicNav } from "@/config/navigation";
-// import { Avatar, Button } from "@/components/ui";
 import { Logo } from "@/components/shared/logo";
+import { UserMenu } from "@/components/navigation/user-menu";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
-import { Avatar } from "../ui/avatar";
 
-const IMPLEMENTED = new Set(["/explore", "/articles", "/books"]);
+const IMPLEMENTED = new Set(["/explore", "/articles", "/books", "/posts"]);
+
+/**
+ * CHANGE (social-home): the header only needs href + labelKey. Mapping to a
+ * minimal local shape keeps us independent from the richer `publicNav` item
+ * type (icons, permissions, ...) so we can safely append the timeline entry.
+ */
+interface HeaderLink {
+  href: string;
+  labelKey: string;
+}
 
 export function Header() {
   const t = useTranslations();
@@ -42,8 +52,26 @@ export function Header() {
     };
   }, [open]);
 
-  const links = publicNav.filter((item) => IMPLEMENTED.has(item.href));
+  const links: HeaderLink[] = publicNav
+    .filter((item) => IMPLEMENTED.has(item.href))
+    .map((item) => ({ href: item.href, labelKey: item.labelKey }));
+
+  // CHANGE (social-home): guarantee the public timeline is reachable from the
+  // header even when `publicNav` has not been updated with "/posts" yet.
+  if (!links.some((link) => link.href === "/posts")) {
+    links.push({ href: "/posts", labelKey: "nav.feed" });
+  }
+
+  // CHANGE (social-home): quick member surfaces inside the mobile panel.
+  const memberLinks: HeaderLink[] = [
+    { href: "/dashboard", labelKey: "nav.dashboard" },
+    { href: "/library", labelKey: "nav.library" },
+    { href: "/notifications", labelKey: "nav.notifications" },
+    { href: "/profile", labelKey: "nav.profile" },
+  ];
+
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const isAuthenticated = status === "authenticated" && Boolean(user);
 
   return (
     <header
@@ -55,8 +83,9 @@ export function Header() {
       )}
     >
       <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-6">
+        {/* CHANGE (social-home): members go to the timeline, guests to landing. */}
         <Link
-          href="/"
+          href={user ? "/posts" : "/"}
           className="flex h-16 shrink-0 items-center"
           aria-label={t("nav.home")}
         >
@@ -119,16 +148,13 @@ export function Header() {
             )}
           </Button>
 
-          {status === "authenticated" && user ? (
-            <Link
-              href="/dashboard"
-              className="inline-flex h-9 items-center gap-2 rounded-full border bg-card/70 pe-3 ps-1 transition-colors hover:border-[hsl(var(--ink)/0.45)]"
-            >
-              <Avatar src={user.avatarUrl} name={user.name ?? user.username} size="sm" className="h-7 w-7" />
-              <span className="hidden max-w-[110px] truncate text-xs font-medium sm:block">
-                {user.name ?? user.username}
-              </span>
-            </Link>
+          {/* CHANGE (social-home): live unread badge for members. */}
+          {isAuthenticated && <NotificationBell />}
+
+          {isAuthenticated ? (
+            // CHANGE (account-drawer): the chip now opens the full account
+            // side menu instead of being a plain link to the dashboard.
+            <UserMenu />
           ) : (
             <>
               <Link
@@ -151,7 +177,8 @@ export function Header() {
             variant="ghost"
             size="icon"
             className="h-9 w-9 lg:hidden"
-            aria-label={t("nav.home")}
+            // CHANGE (a11y): this toggles the menu, it is not a "home" action.
+            aria-label={t("nav.menu")}
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
           >
@@ -178,6 +205,27 @@ export function Header() {
               </Link>
             ))}
 
+            {/* CHANGE (social-home): member shortcuts on small screens. */}
+            {isAuthenticated && (
+              <div className="mt-2 border-t pt-3">
+                <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  {t("command.account")}
+                </p>
+                {memberLinks.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      "block rounded-md px-3 py-2.5 text-sm font-medium",
+                      isActive(item.href) ? "bg-primary/10 text-primary" : "text-muted-foreground",
+                    )}
+                  >
+                    {t(item.labelKey)}
+                  </Link>
+                ))}
+              </div>
+            )}
+
             <div className="mt-2 flex items-center gap-2 border-t pt-3">
               {routing.locales.map((locale) => (
                 <Link
@@ -189,7 +237,7 @@ export function Header() {
                   {t(`locales.${locale}`)}
                 </Link>
               ))}
-              {status !== "authenticated" && (
+              {!isAuthenticated && (
                 <Link
                   href="/login"
                   className="ms-auto rounded-md px-3 py-1.5 text-sm font-medium text-primary"
