@@ -46,9 +46,20 @@ interface PayoutRow {
   provider: { key: string; name: string; logoUrl: string | null; mode: string } | null;
 }
 
-const STATUSES = [undefined, "REQUESTED", "APPROVED", "PROCESSING", "PAID", "REJECTED", "FAILED"] as const;
+const STATUSES = [
+  undefined,
+  "REQUESTED",
+  "APPROVED",
+  "PROCESSING",
+  "PAID",
+  "REJECTED",
+  "FAILED",
+] as const;
 
-const STATUS_VARIANT: Record<string, "default" | "secondary" | "warning" | "success" | "destructive"> = {
+const STATUS_VARIANT: Record<
+  string,
+  "default" | "secondary" | "warning" | "success" | "destructive"
+> = {
   REQUESTED: "warning",
   APPROVED: "default",
   PROCESSING: "secondary",
@@ -76,7 +87,8 @@ export default function AdminPayoutsPage() {
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin", "payouts", page, status],
-    queryFn: () => api.getPage<PayoutRow>("/admin/payouts", { query: { page, pageSize: 20, status } }),
+    queryFn: () =>
+      api.getPage<PayoutRow>("/admin/payouts", { query: { page, pageSize: 20, status } }),
   });
 
   const action = useMutation({
@@ -219,7 +231,11 @@ export default function AdminPayoutsPage() {
                     <div className="flex flex-wrap justify-end gap-2">
                       {payout.status === "REQUESTED" && (
                         <>
-                          <Button size="sm" variant="outline" onClick={() => openAction(payout, "reject")}>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => openAction(payout, "reject")}
+                          >
                             {t("reject")}
                           </Button>
                           <Button size="sm" onClick={() => openAction(payout, "approve")}>
@@ -229,7 +245,11 @@ export default function AdminPayoutsPage() {
                       )}
                       {/* Manual settlement for providers without a payout API. */}
                       {(payout.status === "APPROVED" || payout.status === "PROCESSING") && (
-                        <Button size="sm" variant="outline" onClick={() => openAction(payout, "mark-paid")}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openAction(payout, "mark-paid")}
+                        >
                           {t("markPaid")}
                         </Button>
                       )}

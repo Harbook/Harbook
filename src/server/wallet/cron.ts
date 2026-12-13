@@ -103,7 +103,10 @@ export async function releasePendingFunds(): Promise<{ released: number; skipped
     }
   }
 
-  logger.info({ released, skipped, cutoff: cutoff.toISOString() }, "Pending funds release finished");
+  logger.info(
+    { released, skipped, cutoff: cutoff.toISOString() },
+    "Pending funds release finished",
+  );
   return { released, skipped };
 }
 
@@ -223,7 +226,10 @@ export async function processApprovedPayouts(): Promise<{
     } catch (error) {
       const message = error instanceof Error ? error.message.slice(0, 500) : String(error);
       await markPayoutFailed(payout.id, message);
-      logger.warn({ err: error, payoutId: payout.id, gateway: gateway.key }, "Payout transfer failed");
+      logger.warn(
+        { err: error, payoutId: payout.id, gateway: gateway.key },
+        "Payout transfer failed",
+      );
       failed += 1;
     }
   }

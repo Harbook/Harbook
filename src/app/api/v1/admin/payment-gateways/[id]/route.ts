@@ -40,7 +40,11 @@ export const PATCH = withApi<Params>(
     const input = await parseBody(req, updateSchema);
     return ok({ gateway: await updateGateway(id, input) });
   },
-  { auth: true, permissions: ["admin:finance"], rateLimit: { limit: 60, windowSeconds: 60, name: "admin:gateways:update" } },
+  {
+    auth: true,
+    permissions: ["admin:finance"],
+    rateLimit: { limit: 60, windowSeconds: 60, name: "admin:gateways:update" },
+  },
 );
 
 export const DELETE = withApi<Params>(

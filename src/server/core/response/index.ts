@@ -23,10 +23,7 @@ export function noContent(): NextResponse {
 }
 
 /** 200 OK with pagination meta. */
-export function paginated<T>(
-  items: T[],
-  meta: PaginatedMeta,
-): NextResponse<ApiSuccess<T[]>> {
+export function paginated<T>(items: T[], meta: PaginatedMeta): NextResponse<ApiSuccess<T[]>> {
   return NextResponse.json({ success: true, data: items, meta });
 }
 
@@ -38,10 +35,7 @@ export function handleApiError(error: unknown, requestId?: string): NextResponse
   const appError = normalizeError(error);
 
   if (appError.status >= 500) {
-    logger.error(
-      { err: error, code: appError.code, requestId },
-      appError.message,
-    );
+    logger.error({ err: error, code: appError.code, requestId }, appError.message);
   } else {
     logger.debug({ code: appError.code, requestId }, appError.message);
   }
