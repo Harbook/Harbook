@@ -38,9 +38,8 @@ export function useReadingProgress({
       if (!user) return;
       if (!force && secondsRef.current < 3) return;
 
-      const percent = totalChapters > 0
-        ? Math.round(((currentChapterIndex + 1) / totalChapters) * 100)
-        : 0;
+      const percent =
+        totalChapters > 0 ? Math.round(((currentChapterIndex + 1) / totalChapters) * 100) : 0;
 
       if (!force && Math.abs(percent - lastPercentRef.current) < percentDelta) {
         return;

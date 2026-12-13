@@ -6,7 +6,9 @@ import { paginationQuerySchema, parseQuery, z } from "@/server/core/validation";
 import { getPagination, paginatedResult } from "@/server/core/pagination";
 
 const querySchema = paginationQuerySchema.extend({
-  status: z.enum(["REQUESTED", "APPROVED", "PROCESSING", "PAID", "REJECTED", "FAILED", "CANCELED"]).optional(),
+  status: z
+    .enum(["REQUESTED", "APPROVED", "PROCESSING", "PAID", "REJECTED", "FAILED", "CANCELED"])
+    .optional(),
   mine: z.coerce.boolean().optional(),
 });
 
