@@ -33,5 +33,9 @@ export const POST = withApi<Params>(
       return ok({ retried: false, error: error instanceof Error ? error.message : String(error) });
     }
   },
-  { auth: true, permissions: ["admin:finance"], rateLimit: { limit: 10, windowSeconds: 60, name: "admin:webhooks:retry" } },
+  {
+    auth: true,
+    permissions: ["admin:finance"],
+    rateLimit: { limit: 10, windowSeconds: 60, name: "admin:webhooks:retry" },
+  },
 );

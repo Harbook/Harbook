@@ -17,7 +17,10 @@ function assertTarget(value: string): LikeTarget {
   return value as LikeTarget;
 }
 
-async function resolveOwner(targetType: LikeTarget, targetId: string): Promise<{ ownerId: string; slug?: string; title?: string } | null> {
+async function resolveOwner(
+  targetType: LikeTarget,
+  targetId: string,
+): Promise<{ ownerId: string; slug?: string; title?: string } | null> {
   switch (targetType) {
     case "ARTICLE": {
       const row = await prisma.article.findUnique({
@@ -50,7 +53,11 @@ async function resolveOwner(targetType: LikeTarget, targetId: string): Promise<{
   }
 }
 
-async function adjustCounter(targetType: LikeTarget, targetId: string, delta: 1 | -1): Promise<void> {
+async function adjustCounter(
+  targetType: LikeTarget,
+  targetId: string,
+  delta: 1 | -1,
+): Promise<void> {
   const data = { likeCount: delta === 1 ? { increment: 1 } : { decrement: 1 } };
   switch (targetType) {
     case "ARTICLE":
@@ -68,7 +75,11 @@ async function adjustCounter(targetType: LikeTarget, targetId: string, delta: 1 
   }
 }
 
-export async function isLiked(userId: string, targetType: LikeTarget, targetId: string): Promise<boolean> {
+export async function isLiked(
+  userId: string,
+  targetType: LikeTarget,
+  targetId: string,
+): Promise<boolean> {
   const row = await prisma.like.findUnique({
     where: { userId_targetType_targetId: { userId, targetType, targetId } },
     select: { id: true },
@@ -106,7 +117,8 @@ export async function like(
         title: `${actor.name ?? actor.username} liked your ${targetType.toLowerCase()}`,
         body: target.title ?? null,
         data: {
-          contentType: targetType === "BOOK" ? "BOOK" : targetType === "ARTICLE" ? "ARTICLE" : targetType,
+          contentType:
+            targetType === "BOOK" ? "BOOK" : targetType === "ARTICLE" ? "ARTICLE" : targetType,
           contentSlug: target.slug ?? null,
           targetId,
           targetType,
@@ -147,7 +159,10 @@ export async function likeStatus(
         ? await prisma.book.findUnique({ where: { id: targetId }, select: { likeCount: true } })
         : targetType === "POST"
           ? await prisma.post.findUnique({ where: { id: targetId }, select: { likeCount: true } })
-          : await prisma.comment.findUnique({ where: { id: targetId }, select: { likeCount: true } });
+          : await prisma.comment.findUnique({
+              where: { id: targetId },
+              select: { likeCount: true },
+            });
 
   if (!row) throw notFound("Target not found");
 

@@ -12,7 +12,11 @@ import { getPagination, paginatedResult } from "@/server/core/pagination";
 import { generateSlug } from "@/lib/utils";
 import type { Paginated } from "@/types/api.types";
 
-async function uniqueChapterSlug(bookId: string, base: string, excludeId?: string): Promise<string> {
+async function uniqueChapterSlug(
+  bookId: string,
+  base: string,
+  excludeId?: string,
+): Promise<string> {
   const root = generateSlug(base) || generateSlug("chapter", true);
   if (!(await contentRepository.chapterSlugTaken(bookId, root, excludeId))) return root;
   for (let attempt = 0; attempt < 6; attempt++) {
@@ -96,7 +100,12 @@ export async function updateChapter(
       : existing.slug;
 
   if (input.orderIndex !== undefined && input.orderIndex !== existing.orderIndex) {
-    const clash = await contentRepository.listChapters(existing.bookId, { orderIndex: input.orderIndex }, 0, 1);
+    const clash = await contentRepository.listChapters(
+      existing.bookId,
+      { orderIndex: input.orderIndex },
+      0,
+      1,
+    );
     if (clash.length > 0 && clash[0]!.id !== id) {
       throw badRequest("Another chapter already uses this position", { field: "orderIndex" });
     }

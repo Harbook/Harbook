@@ -36,7 +36,10 @@ export async function buyProduct(
  * The webhook is the source of truth; this endpoint just redirects the buyer
  * to their library while Stripe finishes its async confirmation.
  */
-export async function confirmOrderForBuyer(orderId: string, buyerId: string): Promise<{ status: string }> {
+export async function confirmOrderForBuyer(
+  orderId: string,
+  buyerId: string,
+): Promise<{ status: string }> {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
     select: { buyerId: true, status: true },
