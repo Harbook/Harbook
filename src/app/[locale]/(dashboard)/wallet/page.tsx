@@ -23,7 +23,12 @@ export default function WalletPage() {
   const t = useTranslations("wallet");
   const locale = useLocale();
 
-  const { data: walletsData, isLoading, isError, refetch } = useQuery({
+  const {
+    data: walletsData,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["wallet", "list"],
     queryFn: () => api.get<{ wallets: WalletData[] }>("/wallet").then((d) => d.wallets),
   });
@@ -36,7 +41,8 @@ export default function WalletPage() {
 
   const { data: settings } = useQuery({
     queryKey: ["platform", "settings"],
-    queryFn: () => api.get<{ settings: PlatformSettings }>("/admin/settings").then((d) => d.settings),
+    queryFn: () =>
+      api.get<{ settings: PlatformSettings }>("/admin/settings").then((d) => d.settings),
     retry: false,
     staleTime: 60_000,
   });
@@ -85,12 +91,18 @@ export default function WalletPage() {
             <CardContent className="p-0">
               <div className="flex items-center justify-between border-b px-6 py-4">
                 <h3 className="font-semibold">{t("ledger")}</h3>
-                <Link href="/wallet/ledger" className="text-xs font-medium text-primary hover:underline">
+                <Link
+                  href="/wallet/ledger"
+                  className="text-xs font-medium text-primary hover:underline"
+                >
                   {t("viewLedger")} →
                 </Link>
               </div>
               <div className="p-0">
-                <LedgerTable entries={ledgerData?.items ?? []} currencyCode={activeWallet.currencyCode} />
+                <LedgerTable
+                  entries={ledgerData?.items ?? []}
+                  currencyCode={activeWallet.currencyCode}
+                />
               </div>
             </CardContent>
           </Card>

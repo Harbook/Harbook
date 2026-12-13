@@ -40,10 +40,38 @@ export function ProfileStats({ profile, locale, basePath }: ProfileStatsProps) {
   const { stats } = profile;
 
   const cards = [
-    { key: "articles", label: tNav("articles"), value: stats.articles, icon: FileText, tone: "ink", href: tabBase },
-    { key: "books", label: tNav("books"), value: stats.books, icon: BookOpen, tone: "teal", href: `${tabBase}?tab=books` },
-    { key: "posts", label: t("posts"), value: stats.posts, icon: MessageSquare, tone: "violet", href: `${tabBase}?tab=posts` },
-    { key: "followers", label: tCommon("followers"), value: stats.followers, icon: Users, tone: "amber", href: `${publicPath}/followers` },
+    {
+      key: "articles",
+      label: tNav("articles"),
+      value: stats.articles,
+      icon: FileText,
+      tone: "ink",
+      href: tabBase,
+    },
+    {
+      key: "books",
+      label: tNav("books"),
+      value: stats.books,
+      icon: BookOpen,
+      tone: "teal",
+      href: `${tabBase}?tab=books`,
+    },
+    {
+      key: "posts",
+      label: t("posts"),
+      value: stats.posts,
+      icon: MessageSquare,
+      tone: "violet",
+      href: `${tabBase}?tab=posts`,
+    },
+    {
+      key: "followers",
+      label: tCommon("followers"),
+      value: stats.followers,
+      icon: Users,
+      tone: "amber",
+      href: `${publicPath}/followers`,
+    },
   ];
 
   const reach = [
@@ -87,7 +115,9 @@ export function ProfileStats({ profile, locale, basePath }: ProfileStatsProps) {
           return (
             <span key={item.key} className="inline-flex items-center gap-1.5">
               <Icon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-              <span className="font-semibold tabular-nums">{formatCompact(item.value, locale)}</span>
+              <span className="font-semibold tabular-nums">
+                {formatCompact(item.value, locale)}
+              </span>
               <span className="text-muted-foreground">{item.label}</span>
             </span>
           );

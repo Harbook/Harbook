@@ -45,9 +45,13 @@ export function endSpan(
   result: { success?: boolean; status?: number; error?: string } = {},
 ): { durationMs: number } {
   const durationMs = Date.now() - ctx.startedAt;
-  const success = result.success ?? (result.error === undefined);
+  const success = result.success ?? result.error === undefined;
 
-  metrics.observe("trace_span_duration_ms", durationMs, "Duration of a telemetry span in milliseconds.");
+  metrics.observe(
+    "trace_span_duration_ms",
+    durationMs,
+    "Duration of a telemetry span in milliseconds.",
+  );
   metrics.inc(
     success ? "trace_spans_success_total" : "trace_spans_error_total",
     1,

@@ -88,10 +88,19 @@ function splitIntoChunks(text: string, maxLength = 220): string[] {
 }
 
 function localeTag(lang: string): string {
-  return lang.toLowerCase().startsWith("ar") ? "ar" : lang.toLowerCase().startsWith("en") ? "en" : lang;
+  return lang.toLowerCase().startsWith("ar")
+    ? "ar"
+    : lang.toLowerCase().startsWith("en")
+      ? "en"
+      : lang;
 }
 
-export function useSpeech({ text, lang, initialRate = 1, onEnd }: UseSpeechOptions): UseSpeechResult {
+export function useSpeech({
+  text,
+  lang,
+  initialRate = 1,
+  onEnd,
+}: UseSpeechOptions): UseSpeechResult {
   const [supported, setSupported] = useState(false);
   const [status, setStatus] = useState<SpeechStatus>("idle");
   const [voices, setVoices] = useState<SpeechVoiceOption[]>([]);
