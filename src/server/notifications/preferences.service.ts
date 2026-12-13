@@ -22,7 +22,9 @@ const DEFAULT_CHANNELS: Record<string, NotificationChannelPrefs> = {
 };
 
 function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
 }
 
 export async function getPreferences(userId: string): Promise<NotificationPreferences> {
@@ -37,8 +39,8 @@ export async function getPreferences(userId: string): Promise<NotificationPrefer
     if (value && typeof value === "object") {
       const v = value as { email?: boolean; inApp?: boolean };
       channels[key] = {
-        email: typeof v.email === "boolean" ? v.email : DEFAULT_CHANNELS[key]?.email ?? false,
-        inApp: typeof v.inApp === "boolean" ? v.inApp : DEFAULT_CHANNELS[key]?.inApp ?? true,
+        email: typeof v.email === "boolean" ? v.email : (DEFAULT_CHANNELS[key]?.email ?? false),
+        inApp: typeof v.inApp === "boolean" ? v.inApp : (DEFAULT_CHANNELS[key]?.inApp ?? true),
       };
     }
   }
@@ -57,8 +59,12 @@ export async function updatePreferences(
     for (const [key, value] of Object.entries(input.channels)) {
       if (value && typeof value === "object") {
         channels[key] = {
-          email: typeof value.email === "boolean" ? value.email : current.channels[key]?.email ?? false,
-          inApp: typeof value.inApp === "boolean" ? value.inApp : current.channels[key]?.inApp ?? true,
+          email:
+            typeof value.email === "boolean"
+              ? value.email
+              : (current.channels[key]?.email ?? false),
+          inApp:
+            typeof value.inApp === "boolean" ? value.inApp : (current.channels[key]?.inApp ?? true),
         };
       }
     }

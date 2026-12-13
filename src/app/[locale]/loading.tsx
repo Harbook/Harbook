@@ -13,7 +13,7 @@ export default function RootLoading() {
       aria-live="polite"
     >
       <div className="flex flex-col items-center gap-3 text-muted-foreground">
-        <Loader2 className="h-8 w-8 animate-spin ink-text" aria-hidden="true" />
+        <Loader2 className="ink-text h-8 w-8 animate-spin" aria-hidden="true" />
         <p className="text-sm">{tCommon("loading")}</p>
       </div>
     </div>
