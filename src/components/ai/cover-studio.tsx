@@ -5,22 +5,12 @@ import { useTranslations } from "next-intl";
 import { useMutation } from "@tanstack/react-query";
 import { Check, Dices, Download, Loader2, RotateCcw, Sparkles, Wand2 } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api-client";
-// import {
-//   Badge,
-//   Button,
-//   Card,
-//   CardContent,
-//   Select,
-//   SelectContent,
-//   SelectItem,
-//   SelectTrigger,
-//   SelectValue,
-//   Textarea,
-// } from "@/components/ui";
 import { QuotaBar } from "./quota-bar";
 import { useQuota } from "@/hooks/use-quota";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+// CHANGE (security/dom-xss): central URL sanitizer.
+import { sanitizeImageUrl } from "@/lib/url";
 import { Card, CardContent } from "../ui/card";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
@@ -211,7 +201,9 @@ export function CoverStudio({ title, excerpt, category, currentCoverUrl, onApply
 
   /** Bakes the live filters into a real file so download matches the screen. */
   const download = useCallback(async () => {
-    if (!imageUrl) return;
+    // CHANGE (security/dom-xss): refuse to load an unsafe URL into Image().
+    const safeUrl = sanitizeImageUrl(imageUrl);
+    if (!safeUrl) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -221,7 +213,7 @@ export function CoverStudio({ title, excerpt, category, currentCoverUrl, onApply
       await new Promise<void>((resolve, reject) => {
         image.onload = () => resolve();
         image.onerror = () => reject(new Error("load"));
-        image.src = imageUrl;
+        image.src = safeUrl;
       });
 
       canvas.width = image.naturalWidth;
@@ -277,6 +269,9 @@ export function CoverStudio({ title, excerpt, category, currentCoverUrl, onApply
 
   const disabled = quota ? !quota.enabled || quota.requestsRemaining <= 0 : false;
 
+  // CHANGE (security/dom-xss): sanitize the preview URL once per render.
+  const safePreview = sanitizeImageUrl(imageUrl);
+
   return (
     <Card className={cn("ink-card grain overflow-hidden", className)}>
       <div className="h-1 bg-gradient-to-r from-[hsl(var(--amber))] via-[hsl(var(--vermillion))] to-[hsl(var(--violet))]" />
@@ -298,11 +293,11 @@ export function CoverStudio({ title, excerpt, category, currentCoverUrl, onApply
             className="relative mx-auto w-full max-w-sm overflow-hidden rounded-xl border bg-secondary shadow-xl"
             style={{ aspectRatio: ASPECTS[aspect].css }}
           >
-            {imageUrl ? (
+            {safePreview ? (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={imageUrl}
+                  src={safePreview}
                   alt=""
                   className="h-full w-full object-cover transition-[filter] duration-200"
                   style={{ filter }}
@@ -380,7 +375,6 @@ export function CoverStudio({ title, excerpt, category, currentCoverUrl, onApply
           )}
         </div>
 
-        {/* Permanently visible control region */}
         <div className="space-y-3 rounded-xl border bg-muted/30 p-4">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             {t("controls")}

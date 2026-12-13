@@ -126,5 +126,5 @@ export default async function middleware(req: NextRequest): Promise<NextResponse
 }
 
 export const config = {
-  matcher: ["/((?!api|_next|_vercel|monitoring|.*\\..*).*)"],
+  matcher: ["/((?!api|_next|_vercel|sentry-tunnel|monitoring|.*\\..*).*)"],
 };

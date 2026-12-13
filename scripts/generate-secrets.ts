@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 /**
@@ -27,6 +27,21 @@ function shouldReplace(current: string | undefined, force: boolean): boolean {
   return value.length === 0 || value.startsWith("dev-only");
 }
 
+/**
+ * CHANGE (security/race): read the file unconditionally and treat ENOENT as an
+ * empty string. The previous `existsSync()` + `readFileSync()` sequence was
+ * racy: another process could delete the file between the two calls and cause
+ * `readFileSync` to throw.
+ */
+function readEnvFile(path: string): string {
+  try {
+    return readFileSync(path, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return "";
+    throw error;
+  }
+}
+
 function main(): void {
   const args = process.argv.slice(2);
   const write = args.includes("--write");
@@ -45,7 +60,7 @@ function main(): void {
   }
 
   const envPath = resolve(process.cwd(), ".env");
-  let content = existsSync(envPath) ? readFileSync(envPath, "utf8") : "";
+  let content = readEnvFile(envPath);
   let changed = 0;
 
   for (const { key, value } of generated) {

@@ -9,6 +9,8 @@ import { useUpload, type UploadedAsset } from "@/hooks/use-upload";
 import { useToast } from "@/hooks/use-toast";
 import { formatBytes } from "@/lib/format";
 import { cn } from "@/lib/utils";
+// CHANGE (security/dom-xss): central URL sanitizer for every rendered <img>.
+import { sanitizeImageUrl } from "@/lib/url";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Badge } from "../ui/badge";
@@ -51,8 +53,6 @@ export function MediaPicker({
     enabled: tab === "library",
   });
 
-  // Never read `items` through a non-null assertion: the list must stay
-  // iterable while loading, on error, and if the payload shape changes.
   const items = assets.data?.items ?? [];
 
   const removeAsset = useMutation({
@@ -89,7 +89,8 @@ export function MediaPicker({
 
   const applyUrl = () => {
     const trimmed = urlDraft.trim();
-    if (!/^https?:\/\/.+/.test(trimmed)) {
+    // CHANGE (security/dom-xss): reject dangerous schemes before applying.
+    if (!sanitizeImageUrl(trimmed)) {
       toast.error(t("invalidUrl"));
       return;
     }
@@ -97,6 +98,9 @@ export function MediaPicker({
     setUrlDraft("");
     toast.success(t("applied"));
   };
+
+  // CHANGE (security/dom-xss): sanitize the preview URL once per render.
+  const safeValue = sanitizeImageUrl(value);
 
   return (
     <div className={cn("space-y-3", className)}>
@@ -123,10 +127,10 @@ export function MediaPicker({
         className="relative overflow-hidden rounded-xl border bg-secondary"
         style={{ aspectRatio: aspect }}
       >
-        {value ? (
+        {safeValue ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={value} alt="" className="h-full w-full object-cover" />
+            <img src={safeValue} alt="" className="h-full w-full object-cover" />
             <div className="absolute inset-x-0 bottom-0 flex justify-end gap-1.5 bg-gradient-to-t from-[hsl(var(--scrim)/0.7)] to-transparent p-2">
               <Button
                 size="sm"
@@ -216,6 +220,8 @@ export function MediaPicker({
             <div className="grid max-h-56 grid-cols-3 gap-2 overflow-y-auto pe-1">
               {items.map((asset) => {
                 const selected = asset.url === value;
+                // CHANGE (security/dom-xss): sanitize the thumbnail URL.
+                const safeThumb = sanitizeImageUrl(asset.url);
                 return (
                   <div key={asset.id} className="group relative">
                     <button
@@ -230,8 +236,14 @@ export function MediaPicker({
                       )}
                       style={{ aspectRatio: aspect }}
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={asset.url} alt="" className="h-full w-full object-cover" />
+                      {safeThumb ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={safeThumb} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-muted text-[10px] text-muted-foreground">
+                          Invalid
+                        </div>
+                      )}
                       {selected && (
                         <span className="absolute end-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[hsl(var(--teal))]">
                           <Check className="h-3 w-3 text-white" aria-hidden="true" />
@@ -241,8 +253,6 @@ export function MediaPicker({
                     <button
                       type="button"
                       onClick={() => {
-                        // Clear the selection first so the draft never keeps a
-                        // dangling URL pointing at a deleted asset.
                         if (asset.url === value) onChange(null);
                         removeAsset.mutate(asset.id);
                       }}

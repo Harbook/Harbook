@@ -8,6 +8,7 @@ import {
 import {
   appApiRequest,
   isAppAuthConfigured,
+  repoPath,
 } from "@/server/bot/github-app-auth.service";
 
 /**
@@ -58,7 +59,12 @@ async function processDelivery(
   if (!sha || !owner || !repo || !isAppAuthConfigured()) return;
 
   try {
-    await appApiRequest(`/repos/${owner}/${repo}/check-runs`, {
+    // CHANGE (security/ssrf): use repoPath() to safely build the API path.
+    // This encodes owner/repo and validates the path shape before concatenation,
+    // preventing path traversal or host redirection via malicious payload values.
+    const checkRunsPath = repoPath(owner, repo, "/check-runs");
+    
+    await appApiRequest(checkRunsPath, {
       method: "POST",
       body: JSON.stringify({
         name: "Harbook Bot · Platform",

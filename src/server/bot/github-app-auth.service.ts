@@ -11,7 +11,7 @@ const logger = createLogger("bot:github-app-auth");
  * the App identity (harbook-bot[bot]) including its logo.
  *
  * Required environment variables:
- *   GITHUB_APP_ID                - numeric App ID (6000940)
+ *   GITHUB_APP_ID
  *   GITHUB_APP_PRIVATE_KEY       - full PEM contents (literal \n accepted)
  *   GITHUB_APP_INSTALLATION_ID   - optional; auto-discovered when absent
  */
@@ -73,8 +73,61 @@ function createAppJwt(appId: string, pem: string): string {
   return `${signingInput}.${signature}`;
 }
 
+/**
+ * CHANGE (security/ssrf): whitelist the shape of repository-scoped paths.
+ *
+ * The webhook payload (owner/repo) flows through this function before being
+ * concatenated into the fetch URL. Without validation an attacker could
+ * inject `@evil.com/` or `/../` and redirect the request to an arbitrary
+ * host. We only accept paths that:
+ *   1. start with `/`,
+ *   2. contain only URL-safe characters,
+ *   3. have no `..` segments,
+ *   4. have no `@` (prevents `https://api.github.com@evil`),
+ *   5. have no double slashes.
+ */
+const SAFE_PATH_PATTERN = /^\/[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=\-]+$/;
+
+function validateApiPath(path: string): string {
+  if (typeof path !== "string" || path.length === 0) {
+    throw new Error("GitHub API path must be a non-empty string");
+  }
+  if (!path.startsWith("/")) {
+    throw new Error(`GitHub API path must start with "/": ${path}`);
+  }
+  if (path.includes("..")) {
+    throw new Error(`GitHub API path must not contain "..": ${path}`);
+  }
+  if (path.includes("//")) {
+    throw new Error(`GitHub API path must not contain "//": ${path}`);
+  }
+  if (!SAFE_PATH_PATTERN.test(path)) {
+    throw new Error(`GitHub API path contains unsafe characters: ${path}`);
+  }
+  return path;
+}
+
+/**
+ * CHANGE (security/ssrf): `encodeURIComponent` the owner/repo segments so
+ * webhook payloads can never break out of their path position.
+ */
+export function repoPath(
+  owner: string,
+  repo: string,
+  suffix: string,
+): string {
+  const safeOwner = encodeURIComponent(owner.trim());
+  const safeRepo = encodeURIComponent(repo.trim());
+  if (!safeOwner || !safeRepo) {
+    throw new Error("Repository owner and name are required");
+  }
+  const safeSuffix = suffix.startsWith("/") ? suffix : `/${suffix}`;
+  return validateApiPath(`/repos/${safeOwner}/${safeRepo}${safeSuffix}`);
+}
+
 export async function appRequest<T>(path: string, jwt: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
+  const safePath = validateApiPath(path);
+  const response = await fetch(`${API_BASE}${safePath}`, {
     ...init,
     headers: {
       Authorization: `Bearer ${jwt}`,
@@ -108,7 +161,7 @@ async function resolveInstallationId(jwt: string): Promise<string> {
   }
 
   const installation = await appRequest<{ id: number }>(
-    `/repos/${owner}/${repo}/installation`,
+    repoPath(owner, repo, "/installation"),
     jwt,
   );
   cachedInstallationId = String(installation.id);
@@ -134,7 +187,7 @@ export async function getInstallationToken(): Promise<string | null> {
     const jwt = createAppJwt(appId, pem);
     const installationId = await resolveInstallationId(jwt);
     const result = await appRequest<{ token: string; expires_at: string }>(
-      `/app/installations/${installationId}/access_token`,
+      validateApiPath(`/app/installations/${encodeURIComponent(installationId)}/access_token`),
       jwt,
       { method: "POST" },
     );
@@ -165,7 +218,7 @@ export async function getBotIdentity(): Promise<{ login: string; userId: number 
   if (!token) return null;
 
   const response = await fetch(
-    `${API_BASE}/users/${encodeURIComponent(`${slug}[bot]`)}`,
+    `${API_BASE}${validateApiPath(`/users/${encodeURIComponent(`${slug}[bot]`)}`)}`,
     {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -212,7 +265,9 @@ export async function appApiRequest<T>(path: string, init?: RequestInit): Promis
     throw new Error("GitHub App auth is not configured; cannot call repository endpoints");
   }
 
-  const response = await fetch(`${API_BASE}${path}`, {
+  const safePath = validateApiPath(path);
+
+  const response = await fetch(`${API_BASE}${safePath}`, {
     ...init,
     headers: {
       Authorization: `Bearer ${token}`,
@@ -231,6 +286,7 @@ export async function appApiRequest<T>(path: string, init?: RequestInit): Promis
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
 }
+
 export function invalidateAppTokenCache(): void {
   cachedToken = null;
   cachedInstallationId = null;

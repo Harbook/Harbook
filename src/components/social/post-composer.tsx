@@ -9,6 +9,8 @@ import { Button, Textarea } from "@/components/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MediaPicker } from "@/components/shared/media-picker";
 import { useToast } from "@/hooks/use-toast";
+// CHANGE (security/dom-xss): central URL sanitizer.
+import { sanitizeImageUrl } from "@/lib/url";
 
 export interface PostComposerProps {
   onPosted?(): void;
@@ -41,7 +43,6 @@ export function PostComposer({ onPosted }: PostComposerProps) {
       setMedia([]);
       setPickerOpen(false);
       void queryClient.invalidateQueries({ queryKey: ["feed"] });
-      // CHANGE (social-home): refresh the public timeline too.
       void queryClient.invalidateQueries({ queryKey: ["posts"] });
       onPosted?.();
     },
@@ -65,20 +66,30 @@ export function PostComposer({ onPosted }: PostComposerProps) {
       {/* Attached images preview. */}
       {media.length > 0 && (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {media.map((url, index) => (
-            <div key={`${url}-${index}`} className="relative overflow-hidden rounded-md border">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt="" className="h-24 w-full object-cover" />
-              <button
-                type="button"
-                onClick={() => setMedia((prev) => prev.filter((_, i) => i !== index))}
-                aria-label={tUploads("remove")}
-                className="absolute end-1 top-1 rounded-full bg-black/60 p-1 text-white transition-colors hover:bg-black/80"
-              >
-                <X className="h-3 w-3" aria-hidden="true" />
-              </button>
-            </div>
-          ))}
+          {media.map((url, index) => {
+            // CHANGE (security/dom-xss): only render safe URLs.
+            const safeUrl = sanitizeImageUrl(url);
+            return (
+              <div key={`${url}-${index}`} className="relative overflow-hidden rounded-md border">
+                {safeUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={safeUrl} alt="" className="h-24 w-full object-cover" />
+                ) : (
+                  <div className="flex h-24 w-full items-center justify-center bg-muted text-[10px] text-muted-foreground">
+                    Invalid image
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setMedia((prev) => prev.filter((_, i) => i !== index))}
+                  aria-label={tUploads("remove")}
+                  className="absolute end-1 top-1 rounded-full bg-black/60 p-1 text-white transition-colors hover:bg-black/80"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              </div>
+            );
+          })}
         </div>
       )}
 

@@ -74,12 +74,22 @@ export async function printPdf(url: string): Promise<void> {
   }
 }
 
+/**
+ * CHANGE (security/regex): trim dashes with an explicit loop instead of
+ * a regex with alternation. `/^-+|-+$/g` can exhibit polynomial backtracking
+ * on inputs containing many `-` characters, which CodeQL flags as a
+ * potential ReDoS vector when the input is not bounded.
+ */
+function trimDashes(input: string): string {
+  let start = 0;
+  let end = input.length;
+  while (start < end && input.charCodeAt(start) === 45 /* "-" */) start++;
+  while (end > start && input.charCodeAt(end - 1) === 45 /* "-" */) end--;
+  return input.slice(start, end);
+}
+
 export function exportFilename(title: string, format: string): string {
   const slug =
-    title
-      .trim()
-      .replace(/[^\p{L}\p{N}]+/gu, "-")
-      .replace(/^-+|-+$/g, "")
-      .toLowerCase() || "document";
+    trimDashes(title.trim().replace(/[^\p{L}\p{N}]+/gu, "-")).toLowerCase() || "document";
   return `${slug}.${format.toLowerCase()}`;
 }
