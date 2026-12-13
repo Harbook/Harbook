@@ -63,7 +63,7 @@ export async function runNotificationDispatch() {
       } catch (error) {
         logger.error(
           { notificationId: notification.id, error },
-          "Failed to send notification email"
+          "Failed to send notification email",
         );
       }
     }

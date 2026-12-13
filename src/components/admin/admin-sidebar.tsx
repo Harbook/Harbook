@@ -98,10 +98,7 @@ export function AdminSidebar() {
       {/* Mobile drawer */}
       {open && (
         <div className="fixed inset-0 z-50 md:hidden">
-          <div
-            className="absolute inset-0 bg-black/60"
-            onClick={() => setOpen(false)}
-          />
+          <div className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 start-0 flex w-64 flex-col bg-background shadow-xl">
             <div className="flex items-center justify-end px-2 pt-2">
               <Button

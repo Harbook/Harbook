@@ -65,11 +65,7 @@ export function ProfileHeader({ profile, isOwner = false }: ProfileHeaderProps) 
                 </Link>
               </Button>
             ) : (
-              <FollowButton
-                userId={profile.id}
-                initialFollowing={profile.isFollowing}
-                size="md"
-              />
+              <FollowButton userId={profile.id} initialFollowing={profile.isFollowing} size="md" />
             )}
             <ShareMenu
               title={displayName}
