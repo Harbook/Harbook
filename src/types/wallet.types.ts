@@ -1,20 +1,8 @@
 export type LedgerType =
-  | "SALE"
-  | "FEE"
-  | "REFUND"
-  | "PAYOUT_HOLD"
-  | "PAYOUT_RELEASE"
-  | "PAYOUT"
-  | "ADJUSTMENT";
+  "SALE" | "FEE" | "REFUND" | "PAYOUT_HOLD" | "PAYOUT_RELEASE" | "PAYOUT" | "ADJUSTMENT";
 
 export type PayoutStatus =
-  | "REQUESTED"
-  | "APPROVED"
-  | "PROCESSING"
-  | "PAID"
-  | "REJECTED"
-  | "FAILED"
-  | "CANCELED";
+  "REQUESTED" | "APPROVED" | "PROCESSING" | "PAID" | "REJECTED" | "FAILED" | "CANCELED";
 
 export interface WalletSummary {
   walletId: string;

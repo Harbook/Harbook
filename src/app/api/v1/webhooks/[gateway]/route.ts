@@ -20,10 +20,7 @@ export const dynamic = "force-dynamic";
  * Configure this URL in the gateway dashboard and store its signing secret in
  * Admin -> Payment gateways -> Credentials.
  */
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ gateway: string }> },
-) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ gateway: string }> }) {
   const { gateway } = await params;
   const rawBody = await req.text();
 

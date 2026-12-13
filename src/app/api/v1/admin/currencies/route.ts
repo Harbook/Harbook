@@ -58,7 +58,11 @@ export const POST = withApi(
     const currency = await prisma.currency.create({ data: input });
     return created({ currency });
   },
-  { auth: true, permissions: ["admin:finance"], rateLimit: { limit: 20, windowSeconds: 60, name: "admin:currencies:create" } },
+  {
+    auth: true,
+    permissions: ["admin:finance"],
+    rateLimit: { limit: 20, windowSeconds: 60, name: "admin:currencies:create" },
+  },
 );
 
 export const PATCH = withApi(
@@ -83,7 +87,11 @@ export const PATCH = withApi(
     const updated = await prisma.currency.update({ where: { code }, data });
     return ok({ currency: updated });
   },
-  { auth: true, permissions: ["admin:finance"], rateLimit: { limit: 60, windowSeconds: 60, name: "admin:currencies:update" } },
+  {
+    auth: true,
+    permissions: ["admin:finance"],
+    rateLimit: { limit: 60, windowSeconds: 60, name: "admin:currencies:update" },
+  },
 );
 
 export const DELETE = withApi(

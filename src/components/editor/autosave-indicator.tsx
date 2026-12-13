@@ -30,7 +30,10 @@ export function AutosaveIndicator({
 
   if (status === "conflict") {
     return (
-      <div className={cn("flex flex-wrap items-center gap-2 text-xs text-warning", className)} role="alert">
+      <div
+        className={cn("flex flex-wrap items-center gap-2 text-xs text-warning", className)}
+        role="alert"
+      >
         <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
         <span>{t("autosaveConflict")}</span>
         <span className="hidden text-muted-foreground sm:inline">{t("conflictHint")}</span>
@@ -44,7 +47,10 @@ export function AutosaveIndicator({
 
   if (status === "error") {
     return (
-      <div className={cn("flex flex-wrap items-center gap-2 text-xs text-destructive", className)} role="alert">
+      <div
+        className={cn("flex flex-wrap items-center gap-2 text-xs text-destructive", className)}
+        role="alert"
+      >
         <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
         <span>{t("autosaveError")}</span>
         {error && <span className="hidden text-muted-foreground sm:inline">{error}</span>}
@@ -57,7 +63,10 @@ export function AutosaveIndicator({
 
   if (status === "saving" || status === "pending") {
     return (
-      <div className={cn("flex items-center gap-2 text-xs text-muted-foreground", className)} aria-live="polite">
+      <div
+        className={cn("flex items-center gap-2 text-xs text-muted-foreground", className)}
+        aria-live="polite"
+      >
         <Spinner size="sm" />
         <span>{t("autosaveSaving")}</span>
       </div>
@@ -66,7 +75,10 @@ export function AutosaveIndicator({
 
   if (status === "saved" && lastSavedAt) {
     return (
-      <div className={cn("flex items-center gap-2 text-xs text-muted-foreground", className)} aria-live="polite">
+      <div
+        className={cn("flex items-center gap-2 text-xs text-muted-foreground", className)}
+        aria-live="polite"
+      >
         <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
         <span>{t("autosaveSaved", { time: formatRelativeTime(lastSavedAt, locale) })}</span>
       </div>
