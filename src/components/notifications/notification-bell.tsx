@@ -159,7 +159,8 @@ function NotificationItem({
   notification: NotificationRecord;
   onMarkRead(): void;
 }) {
-  const t = useTranslations();
+  // CHANGE (lint-fix): removed the unused `t = useTranslations()` that used to
+  // live here — only `tCommon` is actually needed by this item.
   const tCommon = useTranslations("common");
   const unread = !notification.readAt;
   const href = notificationHref(notification);
@@ -208,8 +209,20 @@ function NotificationItem({
   return <li>{content}</li>;
 }
 
+/**
+ * CHANGE (social-home): likes/comments on POSTS carry no `contentSlug`, so the
+ * old slug-based branch returned null and the notification was not clickable.
+ * We now resolve POST notifications through the polymorphic `targetType` +
+ * `targetId` pair written by like.service / comment.service.
+ */
 function notificationHref(notification: NotificationRecord): string | null {
   const data = notification.data ?? {};
+  const targetId = typeof data.targetId === "string" ? data.targetId : null;
+  const targetType = typeof data.targetType === "string" ? data.targetType : null;
+
+  // Post likes/comments/replies link straight to the post permalink.
+  if (targetType === "POST" && targetId) return `/posts/${targetId}`;
+
   switch (notification.type) {
     case "follow":
       return typeof data.followerUsername === "string" ? `/authors/${data.followerUsername}` : null;

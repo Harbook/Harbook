@@ -88,7 +88,7 @@ export function NotificationList({ notifications, onMarkRead, emptyMessage }: No
                 className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
                 aria-label={tCommon("markRead")}
               >
-                <Check className="h-4 w-4" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -110,8 +110,21 @@ export function NotificationList({ notifications, onMarkRead, emptyMessage }: No
   );
 }
 
+/**
+ * CHANGE (social-home): likes/comments on POSTS carry no `contentSlug`, so the
+ * old slug-based branch returned null and the notification was not clickable.
+ * We now resolve POST notifications through the polymorphic `targetType` +
+ * `targetId` pair written by like.service / comment.service.
+ * Kept identical to the resolver in notification-bell.tsx on purpose.
+ */
 function notificationHref(notification: NotificationRecord): string | null {
   const data = notification.data ?? {};
+  const targetId = typeof data.targetId === "string" ? data.targetId : null;
+  const targetType = typeof data.targetType === "string" ? data.targetType : null;
+
+  // Post likes/comments/replies link straight to the post permalink.
+  if (targetType === "POST" && targetId) return `/posts/${targetId}`;
+
   switch (notification.type) {
     case "follow":
       return typeof data.followerUsername === "string" ? `/authors/${data.followerUsername}` : null;
