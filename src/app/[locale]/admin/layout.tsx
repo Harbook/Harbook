@@ -1,9 +1,11 @@
+// src/app/[locale]/admin/layout.tsx
+
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "@/i18n/navigation";
 import { ACCESS_TOKEN_COOKIE } from "@/config/constants";
 import { verifyAccessToken } from "@/server/auth/jwt.service";
-import { hasPermission } from "@/config/permissions";
+import { ROLE_PERMISSIONS, hasPermission } from "@/config/permissions";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { AdminHeader } from "@/components/admin/admin-header";
 
@@ -31,7 +33,13 @@ export default async function AdminLayout({
     return null;
   }
 
-  if (!hasPermission([payload.role], "admin:access")) {
+  // FIX: Get actual permissions from the role, not the role name itself.
+  // payload.role is "ADMIN" | "MODERATOR" | "AUTHOR" | "READER"
+  // We need to look up the permissions array for that role.
+  const roleKey = payload.role as keyof typeof ROLE_PERMISSIONS;
+  const permissions = ROLE_PERMISSIONS[roleKey] ?? [];
+  
+  if (!hasPermission(permissions, "admin:access")) {
     redirect({ href: "/dashboard", locale });
     return null;
   }
