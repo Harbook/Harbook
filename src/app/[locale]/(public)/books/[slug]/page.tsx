@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { BookOpen, ChevronLeft, ChevronRight, Layers, Lock, Star } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Layers, Lock, Sparkles, Star } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
 import { ArticleContent } from "@/components/articles/article-content";
@@ -49,6 +49,11 @@ interface BookResponse {
   }>;
   locked: boolean;
   accessReason: string;
+  /** CHANGE (access-control): the service now returns these for the banner. */
+  previewChapterCount: number;
+  lockedChapterCount: number;
+  priceCents: number;
+  currencyCode: string;
 }
 
 interface ChapterResponse {
@@ -254,7 +259,42 @@ export default function BookReaderPage() {
             </div>
           </aside>
 
-          <section className="min-w-0">
+          <section className="min-w-0 space-y-6">
+            {/* CHANGE (access-control): a persistent paywall banner. Before this
+                the only purchase CTA lived inside the locked-chapter branch, so
+                a reader enjoying the free preview saw no way to buy — and a
+                book whose preview flag was stale saw no lock screen at all. */}
+            {book.locked && book.lockedChapterCount > 0 && (
+              <div className="glass-panel-strong flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--amber)/0.16)]">
+                    <Sparkles className="h-5 w-5 amber-text" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold">
+                      {t("access.previewBanner", {
+                        preview: book.previewChapterCount,
+                        locked: book.lockedChapterCount,
+                      })}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {t("access.previewHint", {
+                        price: formatCurrency(book.priceCents, book.currencyCode, locale),
+                      })}
+                    </p>
+                  </div>
+                </div>
+                <BuyButton
+                  targetType="BOOK"
+                  targetId={meta.id}
+                  targetSlug={meta.slug}
+                  priceCents={book.priceCents}
+                  currencyCode={book.currencyCode}
+                  access={meta.access as "FREE" | "PAID" | "SUBSCRIBERS"}
+                />
+              </div>
+            )}
+
             {chapters.length === 0 ? (
               <Card>
                 <CardContent className="flex flex-col items-center gap-3 p-14 text-center">
@@ -292,14 +332,17 @@ export default function BookReaderPage() {
                     <p className="text-sm font-semibold">
                       {chapter.accessReason === "subscription_required"
                         ? t("common.subscribersOnly")
-                        : formatCurrency(meta.priceCents, meta.currencyCode, locale)}
+                        : formatCurrency(book.priceCents, book.currencyCode, locale)}
                     </p>
+                    {chapter.accessReason === "free_preview" && (
+                      <p className="text-xs text-muted-foreground">{t("access.freePreviewHint")}</p>
+                    )}
                     <BuyButton
                       targetType="BOOK"
                       targetId={meta.id}
                       targetSlug={meta.slug}
-                      priceCents={meta.priceCents}
-                      currencyCode={meta.currencyCode}
+                      priceCents={book.priceCents}
+                      currencyCode={book.currencyCode}
                       access={meta.access as "FREE" | "PAID" | "SUBSCRIBERS"}
                       className="mx-auto"
                     />

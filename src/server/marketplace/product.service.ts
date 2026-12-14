@@ -64,6 +64,20 @@ export async function listProducts(
     // Public users see only ACTIVE products; sellers see their own; admins see everything.
     ...(mine && viewer.userId ? { sellerId: viewer.userId } : {}),
     ...(!mine && !isAdmin ? { status: "ACTIVE" } : {}),
+    /**
+     * CHANGE (access-control): a Product can outlive its content. Archiving or
+     * unpublishing the book/article left the listing ACTIVE, so /marketplace
+     * kept advertising a work whose page now 404s or shows a lock screen with
+     * no purchasable target. Public browse must join the content status.
+     */
+    ...(!mine && !isAdmin
+      ? {
+          OR: [
+            { article: { status: "PUBLISHED" } },
+            { book: { status: "PUBLISHED" } },
+          ],
+        }
+      : {}),
     ...(query.sellerId && (isAdmin || mine) ? { sellerId: query.sellerId } : {}),
     ...(query.status && (isAdmin || mine) ? { status: query.status } : {}),
     ...(query.q

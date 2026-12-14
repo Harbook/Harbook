@@ -35,7 +35,6 @@ const createSchema = z.object({
  * If the author never created a listing, one is derived from the price the
  * author already set on the content — no buyer-supplied pricing is accepted.
  */
-
 async function resolveProductForTarget(
   targetType: "ARTICLE" | "BOOK",
   targetId: string,
@@ -91,42 +90,56 @@ async function resolveProductForTarget(
       ? (target as ArticleRecord).excerpt
       : (target as BookRecord).description;
 
-  const product = await prisma.product.create({
-    data: {
-      sellerId: target.authorId,
-      type: targetType,
-      ...(targetType === "ARTICLE"
-        ? { articleId: targetId }
-        : { bookId: targetId }),
-      slug: target.slug,
-      title: target.title,
-      description,
-      coverImageUrl: target.coverImageUrl,
-      priceCents: target.priceCents,
-      currencyCode: target.currencyCode,
-      status: "ACTIVE",
-      publishedAt: target.publishedAt ?? new Date(),
-    },
-    include: {
-      seller: {
-        select: {
-          id: true,
-          username: true,
-          name: true,
-          avatarUrl: true,
-        },
+  /**
+   * CHANGE (race-safety): two concurrent first clicks on the same BuyButton
+   * used to both pass the `existing` check above and both call create, hitting
+   * the @@unique([articleId]) / @@unique([bookId]) constraint and surfacing a
+   * 500 to the buyer. Re-check inside a transaction and fall back to the
+   * winner's row on a unique violation.
+   */
+  const sellerInclude = {
+    seller: { select: { id: true, username: true, name: true, avatarUrl: true } },
+  } as const;
+
+  const product = await prisma.$transaction(async (tx) => {
+    const again = await tx.product.findFirst({
+      where: targetType === "ARTICLE" ? { articleId: targetId } : { bookId: targetId },
+      include: sellerInclude,
+    });
+    if (again) return again;
+
+    return tx.product.create({
+      data: {
+        sellerId: target.authorId,
+        type: targetType,
+        ...(targetType === "ARTICLE" ? { articleId: targetId } : { bookId: targetId }),
+        slug: target.slug,
+        title: target.title,
+        description,
+        coverImageUrl: target.coverImageUrl,
+        priceCents: target.priceCents,
+        currencyCode: target.currencyCode,
+        status: "ACTIVE",
+        publishedAt: target.publishedAt ?? new Date(),
       },
-    },
+      include: sellerInclude,
+    });
   });
 
   logger.info(
     { productId: product.id, targetType, targetId },
-    "Product auto-derived from published content",
+    "Product resolved for paid content",
   );
 
   return product;
 }
 
+/**
+ * CHANGE (access-control): public read. The BuyButton on a content page is
+ * rendered for guests too; without an explicit `auth: false` the route
+ * inherits withApi's default and a guest gets 401 → lookup.isError →
+ * "notAvailable" instead of the purchase CTA.
+ */
 export const GET = withApi(async (req: NextRequest, { auth }) => {
   const query = parseQuery(req, listQuerySchema);
 
@@ -159,7 +172,7 @@ export const GET = withApi(async (req: NextRequest, { auth }) => {
     permissions: auth?.permissions ?? [],
   });
   return paginated(result.items, result.meta);
-});
+}, { auth: false });
 
 export const POST = withApi(
   async (req: NextRequest, { auth }) => {

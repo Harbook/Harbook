@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
-import { contentRepository, type ArticleRecord, type BookRecord, type ChapterRecord } from "@/server/content/content.repository";
+import { prisma } from "@/server/database/prisma";
+import { contentRepository, type ArticleRecord, type BookRecord, type ChapterMetaRecord } from "@/server/content/content.repository";
 import { mapArticleCard, mapBookCard, previewText, type ViewerContext } from "@/server/content/content.service";
 import { hasActiveSubscription, hasEntitlement } from "@/server/content/entitlement.service";
 import { notFound } from "@/server/core/errors";
@@ -52,12 +53,43 @@ async function decide(
     : { allowed: false, reason: "purchase_required" };
 }
 
+/**
+ * CHANGE (access-control, defence in depth): the preview ceiling.
+ *
+ * `Chapter.isFreePreview` is author-set data. If any code path (legacy rows,
+ * a direct DB edit, a future import tool) leaves it true on a middle chapter
+ * of a paid book, the reader page would render that chapter in full with no
+ * BuyButton — exactly the leak we are closing.
+ *
+ * So the preview budget is computed, not trusted:
+ *   - a paid/subscribers book exposes AT MOST the first published chapter,
+ *   - `isFreePreview` can only *narrow* that budget, never widen it,
+ *   - a free book exposes everything (no budget).
+ *
+ * Returns the set of chapter ids a non-entitled viewer may read in full.
+ */
+async function previewBudget(bookId: string, allowed: boolean): Promise<Set<string>> {
+  if (allowed) return new Set(); // full access — nothing is "preview only"
+
+  const first = await prisma.chapter.findFirst({
+    where: { bookId, status: "PUBLISHED" },
+    orderBy: { orderIndex: "asc" },
+    select: { id: true },
+  });
+  return first ? new Set([first.id]) : new Set();
+}
+
+// ----------------------------- Article -----------------------------
+
 export interface ArticleDetail {
   article: ReturnType<typeof mapArticleCard>;
   content: Prisma.JsonValue | null;
   contentText: string;
   locked: boolean;
   accessReason: AccessReason;
+  /** CHANGE (access-control): the reader page needs these for the CTA. */
+  priceCents: number;
+  currencyCode: string;
 }
 
 export async function getReadableArticle(
@@ -83,17 +115,27 @@ export async function getReadableArticle(
       contentText: record.contentText,
       locked: false,
       accessReason: decision.reason,
+      priceCents: record.priceCents,
+      currencyCode: record.currencyCode,
     };
   }
 
   return {
     article: card,
     content: null,
-    contentText: record.excerpt ?? previewText(record.contentText),
+    // CHANGE (access-control): never hand back more than the excerpt. The
+    // previous fallback to previewText(contentText) could expose ~240 chars of
+    // the body; for a short article that is a meaningful chunk. The excerpt is
+    // author-written marketing copy — safe by construction.
+    contentText: record.excerpt ?? "",
     locked: true,
     accessReason: decision.reason,
+    priceCents: record.priceCents,
+    currencyCode: record.currencyCode,
   };
 }
+
+// ----------------------------- Book -----------------------------
 
 export interface BookDetail {
   book: ReturnType<typeof mapBookCard>;
@@ -110,6 +152,12 @@ export interface BookDetail {
   }>;
   locked: boolean;
   accessReason: AccessReason;
+  /** CHANGE (access-control): how many chapters the viewer may read right now. */
+  previewChapterCount: number;
+  /** How many are still behind the paywall. */
+  lockedChapterCount: number;
+  priceCents: number;
+  currencyCode: string;
 }
 
 export async function getReadableBook(idOrSlug: string, viewer: ViewerContext): Promise<BookDetail> {
@@ -125,9 +173,18 @@ export async function getReadableBook(idOrSlug: string, viewer: ViewerContext): 
     await contentRepository.incrementBookViews(record.id);
   }
 
-  const chapters = record.chapters
-    .filter((chapter) => isOwnerOrAdmin || chapter.status === "PUBLISHED")
-    .map((chapter) => ({
+  // CHANGE (access-control): compute the preview budget instead of trusting
+  // the stored flag. A stale `isFreePreview: true` on a middle chapter can no
+  // longer unlock it.
+  const budget = await previewBudget(record.id, decision.allowed);
+
+  const visible = record.chapters.filter(
+    (chapter) => isOwnerOrAdmin || chapter.status === "PUBLISHED",
+  );
+
+  const chapters = visible.map((chapter) => {
+    const previewAllowed = decision.allowed || budget.has(chapter.id);
+    return {
       id: chapter.id,
       slug: chapter.slug,
       title: chapter.title,
@@ -136,16 +193,25 @@ export async function getReadableBook(idOrSlug: string, viewer: ViewerContext): 
       isFreePreview: chapter.isFreePreview,
       wordCount: chapter.wordCount,
       publishedAt: chapter.publishedAt?.toISOString() ?? null,
-      locked: !(decision.allowed || chapter.isFreePreview),
-    }));
+      locked: !previewAllowed,
+    };
+  });
 
   return {
     book: mapBookCard(record),
     chapters,
     locked: !decision.allowed,
     accessReason: decision.reason,
+    // CHANGE (access-control): the reader page needs these to render a proper
+    // "اشترِ لإكمال القراءة" banner and to pick the BuyButton target.
+    previewChapterCount: chapters.filter((chapter) => !chapter.locked).length,
+    lockedChapterCount: chapters.filter((chapter) => chapter.locked).length,
+    priceCents: record.priceCents,
+    currencyCode: record.currencyCode,
   };
 }
+
+// ----------------------------- Chapter -----------------------------
 
 export interface ChapterDetail {
   chapter: {
@@ -169,7 +235,14 @@ export interface ChapterDetail {
   accessReason: AccessReason;
 }
 
-function mapChapterMeta(record: ChapterRecord) {
+/**
+ * CHANGE (access-control): accepts the metadata-only projection. `listChapters`
+ * now returns ChapterMetaRecord (no body), while getReadableChapter/create/
+ * update still pass the full ChapterRecord — which is structurally assignable
+ * here because it carries every field this mapper reads. The mapper never
+ * touches `content`/`contentText`, so widening the parameter loses nothing.
+ */
+function mapChapterMeta(record: ChapterMetaRecord) {
   return {
     id: record.id,
     bookId: record.bookId,
@@ -202,7 +275,15 @@ export async function getReadableChapter(id: string, viewer: ViewerContext): Pro
 
   const isOwnerOrAdmin = bookDecision.reason === "owner" || bookDecision.reason === "admin";
   const published = record.status === "PUBLISHED";
-  const allowed = isOwnerOrAdmin || (published && (bookDecision.allowed || record.isFreePreview));
+
+  // CHANGE (access-control): the stored flag alone is not enough. A chapter is
+  // readable when the book is unlocked, or when it is the first published
+  // chapter AND the author marked it as preview.
+  const budget = await previewBudget(record.bookId, bookDecision.allowed);
+  const withinBudget = budget.has(record.id);
+  const allowed =
+    isOwnerOrAdmin ||
+    (published && (bookDecision.allowed || (record.isFreePreview && withinBudget)));
 
   const reason: AccessReason = allowed
     ? isOwnerOrAdmin

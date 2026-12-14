@@ -8,14 +8,23 @@ import { getReadableBook } from "@/server/content/content-access.service";
 
 type Params = { id: string };
 
-export const GET = withApi<Params>(async (_req: NextRequest, { auth, params }) => {
-  const { id } = parseParams(params, idParamSchema);
-  const result = await getReadableBook(id, {
-    userId: auth?.userId ?? null,
-    permissions: auth?.permissions ?? [],
-  });
-  return ok(result);
-});
+/**
+ * CHANGE (access-control): public read. The paywall is enforced inside
+ * getReadableBook, not by requiring a session. Without an explicit
+ * `auth: false` the route inherits withApi's default, and a guest either
+ * gets 401 (no BuyButton at all) or relies on undocumented behaviour.
+ */
+export const GET = withApi<Params>(
+  async (_req: NextRequest, { auth, params }) => {
+    const { id } = parseParams(params, idParamSchema);
+    const result = await getReadableBook(id, {
+      userId: auth?.userId ?? null,
+      permissions: auth?.permissions ?? [],
+    });
+    return ok(result);
+  },
+  { auth: false },
+);
 
 export const PATCH = withApi<Params>(
   async (req: NextRequest, { auth, params }) => {

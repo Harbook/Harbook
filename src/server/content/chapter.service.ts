@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { contentRepository, type ChapterRecord } from "@/server/content/content.repository";
+import { contentRepository, type ChapterRecord, type ChapterMetaRecord } from "@/server/content/content.repository";
 import { canManage, countWords, type ViewerContext } from "@/server/content/content.service";
 import { mapChapterMeta } from "@/server/content/content-access.service";
 import type {
@@ -85,6 +85,10 @@ export async function updateChapter(
   input: UpdateChapterInput,
   viewer: ViewerContext,
 ): Promise<ReturnType<typeof mapChapterMeta>> {
+  // CHANGE (access-control): unlike list/delete, an update genuinely needs the
+  // stored body — `input.contentText ?? existing.contentText` keeps the current
+  // text when the author edits only the title or the preview flag. So this one
+  // path uses the full lookup; list queries stay on chapterSafeSelect.
   const existing = await contentRepository.findChapterById(id);
   if (!existing) throw notFound("Chapter not found");
   await requireBook(existing.bookId, viewer);
@@ -116,7 +120,9 @@ export async function updateChapter(
 }
 
 export async function deleteChapter(id: string, viewer: ViewerContext): Promise<void> {
-  const existing = await contentRepository.findChapterById(id);
+  // CHANGE (access-control): metadata-only lookup — deletion needs `bookId` to
+  // re-sync the word count and close the order gap; the body is never read.
+  const existing = await contentRepository.findChapterMeta(id);
   if (!existing) throw notFound("Chapter not found");
   await requireBook(existing.bookId, viewer);
 
@@ -143,4 +149,4 @@ export async function reorderChapters(
   return rows.map(mapChapterMeta);
 }
 
-export type { ChapterRecord };
+export type { ChapterRecord, ChapterMetaRecord };

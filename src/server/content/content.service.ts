@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { prisma } from "@/server/database/prisma";
 import { contentRepository, type ArticleRecord, type BookRecord } from "@/server/content/content.repository";
 import type {
   CreateArticleInput,
@@ -161,6 +162,52 @@ function assertPricing(access: string, priceCents: number): void {
   }
 }
 
+/**
+ * CHANGE (access-control): the leak this fixes.
+ *
+ * `Chapter.isFreePreview` is a stored flag the author sets in the editor. When
+ * a book moves from FREE to PAID (or SUBSCRIBERS), every chapter that was a
+ * free preview stays a free preview — so `getReadableBook` computes
+ * `locked: !(allowed || isFreePreview)` as `false`, the reader page takes the
+ * unlocked branch, and the full text renders with no BuyButton at all.
+ *
+ * The rule we enforce: at most ONE preview chapter survives a move to paid,
+ * and it must be the first published chapter. Everything after it is locked.
+ * Moving back to FREE clears the flags so the whole work opens up again.
+ */
+async function syncPreviewChapters(
+  bookId: string,
+  previousAccess: string,
+  nextAccess: string,
+): Promise<void> {
+  if (previousAccess === nextAccess) return;
+
+  const wasFree = previousAccess === "FREE";
+  const nowFree = nextAccess === "FREE";
+
+  if (wasFree && !nowFree) {
+    // FREE → PAID/SUBSCRIBERS: keep only the first published chapter as preview.
+    const first = await prisma.chapter.findFirst({
+      where: { bookId, status: "PUBLISHED" },
+      orderBy: { orderIndex: "asc" },
+      select: { id: true },
+    });
+    await prisma.chapter.updateMany({
+      where: { bookId, isFreePreview: true, ...(first ? { NOT: { id: first.id } } : {}) },
+      data: { isFreePreview: false },
+    });
+    return;
+  }
+
+  if (!wasFree && nowFree) {
+    // PAID/SUBSCRIBERS → FREE: nothing is locked anymore, so clear the flags.
+    await prisma.chapter.updateMany({
+      where: { bookId, isFreePreview: true },
+      data: { isFreePreview: false },
+    });
+  }
+}
+
 async function uniqueSlug(
   base: string,
   taken: (slug: string) => Promise<boolean>,
@@ -292,6 +339,10 @@ export async function updateArticle(
   const currencyCode =
     input.currencyCode !== undefined ? await resolveCurrency(input.currencyCode) : existing.currencyCode;
 
+  // CHANGE (access-control): articles have no chapters, so there is nothing to
+  // sync. The access decision is recomputed per request from `access`, which
+  // means a tier flip takes effect immediately without any stored-flag repair.
+  // This comment guards against a future chapter-like model being added here.
   const contentText = input.contentText ?? existing.contentText;
   const wordCount = input.contentText !== undefined ? countWords(contentText) : existing.wordCount;
 
@@ -437,6 +488,10 @@ export async function updateBook(
     priceCents: access === "PAID" ? priceCents : 0,
     currencyCode,
   });
+
+  // CHANGE (access-control): a tier change must not leave stale preview flags
+  // behind, or the whole book renders unlocked with no BuyButton.
+  await syncPreviewChapters(id, existing.access, access);
 
   if (input.tags !== undefined) {
     const tagIds = await contentRepository.resolveTagIds(input.tags, generateSlug);

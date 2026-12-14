@@ -50,6 +50,28 @@ const chapterBookSelect = {
   currencyCode: true,
 } as const;
 
+/**
+ * CHANGE (access-control + performance): list queries must never pull the body.
+ * `include` fetched every Chapter column, including the full Tiptap `content`
+ * JSON and `contentText`, for chapters whose metadata is all the caller needs.
+ * A safe select removes the leak surface and cuts the payload dramatically.
+ */
+export const chapterSafeSelect = {
+  id: true,
+  bookId: true,
+  orderIndex: true,
+  title: true,
+  slug: true,
+  status: true,
+  isFreePreview: true,
+  wordCount: true,
+  publishedAt: true,
+  createdAt: true,
+  updatedAt: true,
+  book: { select: chapterBookSelect },
+} satisfies Prisma.ChapterSelect;
+
+/** Full row — ONLY for getReadableChapter, which decides what to return. */
 export const chapterInclude = {
   book: { select: chapterBookSelect },
 } satisfies Prisma.ChapterInclude;
@@ -57,6 +79,7 @@ export const chapterInclude = {
 export type ArticleRecord = Prisma.ArticleGetPayload<{ include: typeof articleInclude }>;
 export type BookRecord = Prisma.BookGetPayload<{ include: typeof bookInclude }>;
 export type ChapterRecord = Prisma.ChapterGetPayload<{ include: typeof chapterInclude }>;
+export type ChapterMetaRecord = Prisma.ChapterGetPayload<{ select: typeof chapterSafeSelect }>;
 
 export const contentRepository = {
   // ----------------------------- Articles -----------------------------
@@ -174,8 +197,18 @@ export const contentRepository = {
 
   // ----------------------------- Chapters -----------------------------
 
+  /**
+   * CHANGE (access-control): full row on purpose — getReadableChapter needs the
+   * body to decide whether to hand it back. Callers that only want metadata
+   * must use listChapters / findChapterMeta instead.
+   */
   findChapterById(id: string): Promise<ChapterRecord | null> {
     return prisma.chapter.findUnique({ where: { id }, include: chapterInclude });
+  },
+
+  /** Metadata-only lookup for list/update paths. */
+  findChapterMeta(id: string) {
+    return prisma.chapter.findUnique({ where: { id }, select: chapterSafeSelect });
   },
 
   findChapterBySlug(bookId: string, slug: string): Promise<ChapterRecord | null> {
@@ -191,7 +224,7 @@ export const contentRepository = {
       skip,
       take,
       orderBy: { orderIndex: "asc" },
-      include: chapterInclude,
+      select: chapterSafeSelect,
     });
   },
 

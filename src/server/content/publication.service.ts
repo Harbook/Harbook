@@ -11,6 +11,7 @@ import {
 import { mapChapterMeta } from "@/server/content/content-access.service";
 import type { PublishDraftInput } from "@/server/content/content.schema";
 import { badRequest, forbidden, notFound } from "@/server/core/errors";
+import { ensureProduct } from "@/server/marketplace/product.service";
 import { createLogger } from "@/server/core/logger";
 import { readingTimeMinutes } from "@/lib/format";
 import { generateSlug } from "@/lib/utils";
@@ -57,6 +58,41 @@ async function resolveCurrencyCode(code?: string): Promise<string> {
   return currency.code;
 }
 
+/**
+ * CHANGE (access-control): auto-list paid content at publish time.
+ *
+ * Before this, a paid book/article had no Product row until the very first
+ * BuyButton click, where /marketplace/items lazily created one with no
+ * transaction. Two consequences:
+ *   1. the marketplace browse page showed nothing for freshly published paid
+ *      works (it only lists Product rows),
+ *   2. concurrent first clicks raced on prisma.product.create.
+ *
+ * Listing at publish makes the work discoverable immediately and moves the
+ * creation into a single, awaited call. A failure here must never block
+ * publishing — the lazy path in /marketplace/items stays as a fallback.
+ */
+async function autoListIfPaid(
+  targetType: "ARTICLE" | "BOOK",
+  targetId: string,
+  priceCents: number,
+  currencyCode: string,
+  viewer: ViewerContext,
+): Promise<void> {
+  if (priceCents <= 0) return;
+  try {
+    await ensureProduct(
+      { targetType, targetId, priceCents, currencyCode },
+      { userId: viewer.userId!, permissions: viewer.permissions },
+    );
+  } catch (error) {
+    logger.warn(
+      { err: error, targetType, targetId },
+      "Auto-list at publish failed; /marketplace/items will retry lazily",
+    );
+  }
+}
+
 export async function publishArticle(id: string, viewer: ViewerContext) {
   const article = await contentRepository.findArticleById(id);
   if (!article) throw notFound("Article not found");
@@ -71,7 +107,12 @@ export async function publishArticle(id: string, viewer: ViewerContext) {
     readingMinutes: readingTimeMinutes(article.wordCount),
   });
 
-  logger.info({ articleId: id }, "Article published");
+  // CHANGE (access-control): paid articles become buyable the moment they go live.
+  if (updated.access === "PAID") {
+    await autoListIfPaid("ARTICLE", id, updated.priceCents, updated.currencyCode, viewer);
+  }
+
+  logger.info({ articleId: id, access: updated.access }, "Article published");
   return mapArticleCard(updated);
 }
 
@@ -103,7 +144,12 @@ export async function publishBook(id: string, viewer: ViewerContext) {
     wordCount,
   });
 
-  logger.info({ bookId: id }, "Book published");
+  // CHANGE (access-control): paid books become buyable the moment they go live.
+  if (updated.access === "PAID") {
+    await autoListIfPaid("BOOK", id, updated.priceCents, updated.currencyCode, viewer);
+  }
+
+  logger.info({ bookId: id, access: updated.access }, "Book published");
   return mapBookCard(updated);
 }
 
@@ -213,7 +259,12 @@ export async function publishDraft(input: PublishDraftOverrides, viewer: ViewerC
     await contentRepository.setArticleTags(article.id, tagIds);
     await prisma.draft.update({ where: { id: draft.id }, data: { publishedAt: now } });
 
-    logger.info({ draftId: draft.id, articleId: article.id }, "Draft published as article");
+    // CHANGE (access-control): auto-list when the draft shipped as paid.
+    if (access === "PAID" && priceCents > 0) {
+      await autoListIfPaid("ARTICLE", article.id, priceCents, currencyCode, viewer);
+    }
+
+    logger.info({ draftId: draft.id, articleId: article.id, access }, "Draft published as article");
     return {
       targetType: "ARTICLE" as const,
       content: mapArticleCard((await contentRepository.findArticleById(article.id))!),
@@ -267,7 +318,11 @@ export async function publishDraft(input: PublishDraftOverrides, viewer: ViewerC
       wordCount,
       status: "PUBLISHED",
       publishedAt: now,
-      isFreePreview: access === "FREE",
+      // CHANGE (access-control): the first chapter is always the preview, even
+      // for paid works — that is the whole point of a preview. Marking it only
+      // when the work is free left paid books with no preview chapter at all,
+      // and (combined with a later tier flip) with a stale one.
+      isFreePreview: true,
     });
   } else if (existingId) {
     // CHANGE (published-editing): republish must write the draft content back
@@ -295,7 +350,12 @@ export async function publishDraft(input: PublishDraftOverrides, viewer: ViewerC
   });
   await prisma.draft.update({ where: { id: draft.id }, data: { publishedAt: now } });
 
-  logger.info({ draftId: draft.id, bookId: book.id }, "Draft published as book");
+  // CHANGE (access-control): auto-list when the draft shipped as paid.
+  if (access === "PAID" && priceCents > 0) {
+    await autoListIfPaid("BOOK", book.id, priceCents, currencyCode, viewer);
+  }
+
+  logger.info({ draftId: draft.id, bookId: book.id, access }, "Draft published as book");
   return {
     targetType: "BOOK" as const,
     content: mapBookCard((await contentRepository.findBookById(published.id))!),

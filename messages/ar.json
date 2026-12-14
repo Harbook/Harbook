@@ -40,7 +40,6 @@
     "system": "النظام",
     "actions": "إجراءات",
     "status": "الحالة",
-    "words": "{count} كلمة",
     "minRead": "قراءة {minutes} دقيقة",
     "by": "بقلم",
     "orders": "الطلبات",
@@ -94,7 +93,9 @@
     "similarArticles": "مقالات مشابهة",
     "similarArticlesDesc": "المزيد من القصص التي قد تعجبك",
     "similarBooks": "كتب مشابهة",
-    "similarBooksDesc": "اكتشف قراءتك الرائعة التالية"
+    "similarBooksDesc": "اكتشف قراءتك الرائعة التالية",
+    "words": "{count, plural, =0 {لا كلمات} one {كلمة واحدة} two {كلمتان} few {# كلمات} many {# كلمة} other {# كلمة}}",
+    "refresh": "تحديث"
   },
   "nav": {
     "home": "الرئيسية",
@@ -386,7 +387,9 @@
     "editorDescription": "حدث خطأ أثناء عرض المحرر. المحتوى المحفوظ لديك آمن.",
     "tryAgain": "إعادة المحاولة",
     "backToDrafts": "العودة إلى المسودات",
-    "errorDetails": "تفاصيل تقنية"
+    "errorDetails": "تفاصيل تقنية",
+    "notFound": "العنصر غير موجود",
+    "forbidden": "غير مصرّح لك بهذا الإجراء"
 
   },
   "footer": {
@@ -1800,5 +1803,25 @@
     "empty": "لا توجد كتب",
     "emptyDesc": "جرّب كلمة بحث أو تصنيفًا مختلفًا.",
     "noChapters": "لا توجد فصول منشورة في هذا الكتاب بعد."
+  },
+  "access": {
+    "previewBanner": "معاينة مجانية: {preview} من {locked} فصل متاح الآن",
+    "previewHint": "اشترِ النسخة الكاملة بـ {price} لفتح كل الفصول",
+    "freePreviewHint": "هذا الفصل متاح مجانًا للمعاينة",
+    "paidTitle": "هذا العمل مدفوع",
+    "paidDesc": "اشترِ النسخة الكاملة لقراءة كل الفصول. المقتطف المجاني متاح لك الآن.",
+    "subscriberTitle": "متاح للمشتركين فقط",
+    "subscriberDesc": "اشترك في إحدى الخطط للوصول إلى هذا العمل وكل أعمال المشتركين.",
+    "notPublishedTitle": "لم يُنشر بعد",
+    "notPublishedDesc": "هذا العمل مسودة أو مؤرشف. تحقق لاحقًا.",
+    "ownedButLocked": "تملك هذا العمل لكن هذا الفصل لم يُنشر بعد.",
+    "buyNow": "اشترِ الآن",
+    "readPreview": "اقرأ المقتطف",
+    "viewPlans": "عرض الخطط",
+    "secureHint": "دفع آمن. ستُوجَّه إلى مزوّد الدفع.",
+    "book": "كتاب",
+    "article": "مقال",
+    "chapter": "فصل",
+    "lockedBanner": "الفصل مقفل — اشترِ أو اشترك لإكمال القراءة"
   }
 }

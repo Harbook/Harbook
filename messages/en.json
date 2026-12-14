@@ -43,7 +43,6 @@
     "actions": "Actions",
     "settings": "Settings",
     "status": "Status",
-    "words": "{count} words",
     "minRead": "{minutes} min read",
     "by": "by",
     "follow": "Follow",
@@ -94,7 +93,9 @@
     "similarArticles": "Similar Articles",
     "similarArticlesDesc": "More stories you might enjoy",
     "similarBooks": "Similar Books",
-    "similarBooksDesc": "Discover your next great read"
+    "similarBooksDesc": "Discover your next great read",
+    "words": "{count, plural, =0 {no words} one {1 word} other {# words}}",
+    "refresh": "Refresh"
   },
   "nav": {
     "home": "Home",
@@ -386,7 +387,9 @@
     "editorDescription": "Something went wrong while rendering the editor. Your saved content is safe.",
     "tryAgain": "Try again",
     "backToDrafts": "Back to drafts",
-    "errorDetails": "Technical details"
+    "errorDetails": "Technical details",
+    "notFound": "Item not found",
+    "forbidden": "You are not allowed to perform this action"
 
   },
   "footer": {
@@ -1801,5 +1804,25 @@
   "articles": {
     "empty": "No articles found",
     "emptyDesc": "Try a different search term or category."
+  },
+  "access": {
+    "previewBanner": "Free preview: {preview} of {locked} chapters available now",
+    "previewHint": "Buy the full version for {price} to unlock every chapter",
+    "freePreviewHint": "This chapter is free to preview",
+    "paidTitle": "This work is paid",
+    "paidDesc": "Buy the full version to read every chapter. The free preview is available now.",
+    "subscriberTitle": "Subscribers only",
+    "subscriberDesc": "Subscribe to a plan to reach this work and every subscriber title.",
+    "notPublishedTitle": "Not published yet",
+    "notPublishedDesc": "This work is a draft or archived. Check back later.",
+    "ownedButLocked": "You own this work but this chapter is not published yet.",
+    "buyNow": "Buy now",
+    "readPreview": "Read preview",
+    "viewPlans": "View plans",
+    "secureHint": "Secure checkout. You will be redirected to the payment provider.",
+    "book": "Book",
+    "article": "Article",
+    "chapter": "Chapter",
+    "lockedBanner": "Chapter locked — buy or subscribe to keep reading"
   }
 }

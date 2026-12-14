@@ -8,14 +8,21 @@ import { getReadableChapter } from "@/server/content/content-access.service";
 
 type Params = { id: string };
 
-export const GET = withApi<Params>(async (_req: NextRequest, { auth, params }) => {
-  const { id } = parseParams(params, idParamSchema);
-  const result = await getReadableChapter(id, {
-    userId: auth?.userId ?? null,
-    permissions: auth?.permissions ?? [],
-  });
-  return ok(result);
-});
+/**
+ * CHANGE (access-control): public read. The paywall is enforced inside
+ * getReadableChapter, not by requiring a session.
+ */
+export const GET = withApi<Params>(
+  async (_req: NextRequest, { auth, params }) => {
+    const { id } = parseParams(params, idParamSchema);
+    const result = await getReadableChapter(id, {
+      userId: auth?.userId ?? null,
+      permissions: auth?.permissions ?? [],
+    });
+    return ok(result);
+  },
+  { auth: false },
+);
 
 export const PATCH = withApi<Params>(
   async (req: NextRequest, { auth, params }) => {

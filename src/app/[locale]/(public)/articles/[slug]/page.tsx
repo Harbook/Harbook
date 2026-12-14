@@ -74,7 +74,9 @@ export default async function ArticleDetailPage({
     throw error;
   }
 
-  const { article, content, contentText, locked, accessReason } = data;
+  // CHANGE (access-control): priceCents/currencyCode now come from the service
+  // response instead of the card, so the CTA always reflects the live record.
+  const { article, content, contentText, locked, accessReason, priceCents, currencyCode } = data;
   const requiresSubscription = accessReason === "subscription_required";
   const authorHref = `/authors/${article.author.username}`;
   const authorName = article.author.name ?? article.author.username;
@@ -99,7 +101,7 @@ export default async function ArticleDetailPage({
                 <Badge className="gap-1 bg-[hsl(var(--amber))] text-[hsl(var(--warning-foreground))]">
                   <Lock className="h-3 w-3" aria-hidden="true" />
                   {article.access === "PAID"
-                    ? formatCurrency(article.priceCents, article.currencyCode, locale)
+                    ? formatCurrency(priceCents, currencyCode, locale)
                     : t("common.subscribersOnly")}
                 </Badge>
               )}
@@ -165,18 +167,29 @@ export default async function ArticleDetailPage({
                 </h2>
                 <p className="mx-auto max-w-md text-sm leading-7 text-muted-foreground">
                   {article.access === "PAID"
-                    ? formatCurrency(article.priceCents, article.currencyCode, locale)
+                    ? formatCurrency(priceCents, currencyCode, locale)
                     : t("planFeatures.subscriberContent")}
                 </p>
                 <BuyButton
                   targetType="ARTICLE"
                   targetId={article.id}
                   targetSlug={article.slug}
-                  priceCents={article.priceCents}
-                  currencyCode={article.currencyCode}
+                  priceCents={priceCents}
+                  currencyCode={currencyCode}
                   access={article.access as "FREE" | "PAID" | "SUBSCRIBERS"}
                   className="mx-auto"
                 />
+                {/* CHANGE (access-control): give the reader a way back to the
+                    catalogue instead of a dead end behind the paywall. */}
+                <div className="flex justify-center gap-2">
+                  <Link href="/marketplace" className="text-xs font-medium text-primary hover:underline">
+                    {t("marketplace.title")}
+                  </Link>
+                  <span className="text-xs text-muted-foreground">·</span>
+                  <Link href="/pricing" className="text-xs font-medium text-primary hover:underline">
+                    {t("common.subscribersOnly")}
+                  </Link>
+                </div>
               </div>
             </div>
           ) : (
