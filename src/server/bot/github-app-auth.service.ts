@@ -111,11 +111,7 @@ function validateApiPath(path: string): string {
  * CHANGE (security/ssrf): `encodeURIComponent` the owner/repo segments so
  * webhook payloads can never break out of their path position.
  */
-export function repoPath(
-  owner: string,
-  repo: string,
-  suffix: string,
-): string {
+export function repoPath(owner: string, repo: string, suffix: string): string {
   const safeOwner = encodeURIComponent(owner.trim());
   const safeRepo = encodeURIComponent(repo.trim());
   if (!safeOwner || !safeRepo) {

@@ -55,6 +55,7 @@ Harbook is a multilingual publishing platform where independent authors can writ
 ### Subscriptions
 
 Subscribe to unlock subscriber-only content from your favorite authors. Plans are managed by the platform and may include:
+
 - AI writing suggestions
 - Premium export formats
 - Priority support
@@ -115,6 +116,7 @@ Subscribe to unlock subscriber-only content from your favorite authors. Plans ar
 ### Dashboard Overview
 
 The admin dashboard provides real-time platform metrics:
+
 - Total users, authors, publications, and orders
 - Revenue and platform fees (last 7 days and custom ranges)
 - Pending payouts and open reports
@@ -191,6 +193,7 @@ Any user can report content using the built-in report button. Reports are review
 ### Enforcement Actions
 
 Depending on severity, actions may include:
+
 - Content removal or hiding
 - Account suspension (temporary)
 - Account ban (permanent)
@@ -219,6 +222,7 @@ All enforcement actions are logged and subject to appeal.
 ### Accessibility
 
 The platform is designed to be accessible:
+
 - Keyboard navigation throughout
 - Screen reader compatible
 - High contrast mode support
@@ -227,5 +231,5 @@ The platform is designed to be accessible:
 
 ---
 
-*Last updated: 2026*
-*This document is maintained by the Harbook team.*
+_Last updated: 2026_
+_This document is maintained by the Harbook team._

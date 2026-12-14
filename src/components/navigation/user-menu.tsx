@@ -34,13 +34,7 @@ import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 /** Roles that have a translation key under `rbac.roles.*`. */
 const KNOWN_ROLES = new Set(["ADMIN", "MODERATOR", "AUTHOR", "READER"]);
@@ -85,13 +79,13 @@ export function UserMenu({ side = "right" }: UserMenuProps) {
 
   const close = () => setOpen(false);
   const displayName = user.name ?? user.username;
-  const roleLabel = KNOWN_ROLES.has(user.roleKey)
-    ? t(`rbac.roles.${user.roleKey}`)
-    : user.roleKey;
+  const roleLabel = KNOWN_ROLES.has(user.roleKey) ? t(`rbac.roles.${user.roleKey}`) : user.roleKey;
   const isAdmin = user.roleKey === "ADMIN" || user.roleKey === "MODERATOR";
 
   const isActive = (link: MenuLink) =>
-    link.exact ? pathname === link.href : pathname === link.href || pathname.startsWith(`${link.href}/`);
+    link.exact
+      ? pathname === link.href
+      : pathname === link.href || pathname.startsWith(`${link.href}/`);
 
   const sections: Array<{ titleKey: string; items: MenuLink[] }> = [
     {
@@ -175,7 +169,10 @@ export function UserMenu({ side = "right" }: UserMenuProps) {
           <span className="hidden max-w-[110px] truncate text-xs font-medium sm:block">
             {displayName}
           </span>
-          <ChevronDown className="hidden h-3.5 w-3.5 text-muted-foreground sm:block" aria-hidden="true" />
+          <ChevronDown
+            className="hidden h-3.5 w-3.5 text-muted-foreground sm:block"
+            aria-hidden="true"
+          />
         </button>
       </SheetTrigger>
 
@@ -268,7 +265,9 @@ export function UserMenu({ side = "right" }: UserMenuProps) {
           </div>
 
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-muted-foreground">{t("common.language")}</span>
+            <span className="text-xs font-medium text-muted-foreground">
+              {t("common.language")}
+            </span>
             <div className="flex items-center rounded-full border bg-card/70 p-0.5">
               {routing.locales.map((locale) => (
                 <Link
