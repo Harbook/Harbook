@@ -29,22 +29,40 @@ export function BotStatusCard() {
 
   return (
     <Link href="/admin/settings/bot">
-      <Card className={cn("ink-card-hover h-full", data.enabled ? "border-[hsl(var(--teal)/0.4)]" : "opacity-60")}>
+      <Card
+        className={cn(
+          "ink-card-hover h-full",
+          data.enabled ? "border-[hsl(var(--teal)/0.4)]" : "opacity-60",
+        )}
+      >
         <CardContent className="flex items-center gap-4 p-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={data.avatarUrl} alt="" className="h-12 w-12 rounded-full ring-2 ring-border" />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <Bot className="h-4 w-4 ink-text" aria-hidden="true" />
+              <Bot className="ink-text h-4 w-4" aria-hidden="true" />
               <p className="truncate font-semibold">{data.name}</p>
             </div>
             <div className="mt-1 flex items-center gap-3 text-xs">
-              <span className={cn("inline-flex items-center gap-1", data.enabled ? "teal-text" : "text-muted-foreground")}>
-                {data.enabled ? <CheckCircle2 className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1",
+                  data.enabled ? "teal-text" : "text-muted-foreground",
+                )}
+              >
+                {data.enabled ? (
+                  <CheckCircle2 className="h-3 w-3" />
+                ) : (
+                  <XCircle className="h-3 w-3" />
+                )}
                 {data.enabled ? t("active") : t("inactive")}
               </span>
-              {data.autoReview && <span className="text-muted-foreground">• {t("autoReviewShort")}</span>}
-              {data.autoMerge && <span className="text-muted-foreground">• {t("autoMergeShort")}</span>}
+              {data.autoReview && (
+                <span className="text-muted-foreground">• {t("autoReviewShort")}</span>
+              )}
+              {data.autoMerge && (
+                <span className="text-muted-foreground">• {t("autoMergeShort")}</span>
+              )}
             </div>
           </div>
         </CardContent>

@@ -31,9 +31,7 @@ export function PublishSuccessCard({ publication }: { publication: PublicationSu
   const toast = useToast();
 
   const publicUrl =
-    publication.type === "ARTICLE"
-      ? `/articles/${publication.slug}`
-      : `/books/${publication.slug}`;
+    publication.type === "ARTICLE" ? `/articles/${publication.slug}` : `/books/${publication.slug}`;
 
   const Icon = publication.type === "BOOK" ? BookOpen : FileText;
 
@@ -59,17 +57,18 @@ export function PublishSuccessCard({ publication }: { publication: PublicationSu
       <CardContent className="space-y-5 p-6">
         <div className="flex items-start gap-3">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--teal)/0.14)]">
-            <Check className="h-6 w-6 teal-text" aria-hidden="true" />
+            <Check className="teal-text h-6 w-6" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase tracking-wider teal-text">
+            <p className="teal-text text-xs font-semibold uppercase tracking-wider">
               {t("published")}
             </p>
             <h2 className="mt-1 line-clamp-2 text-xl font-bold tracking-tight">
               {publication.title}
             </h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              {formatDate(publication.publishedAt, locale)} · {formatCompact(publication.wordCount, locale)} {t("words")}
+              {formatDate(publication.publishedAt, locale)} ·{" "}
+              {formatCompact(publication.wordCount, locale)} {t("words")}
             </p>
           </div>
           <Badge variant="success">{accessLabel}</Badge>
@@ -78,11 +77,7 @@ export function PublishSuccessCard({ publication }: { publication: PublicationSu
         {publication.coverImageUrl && (
           <div className="overflow-hidden rounded-lg">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={publication.coverImageUrl}
-              alt=""
-              className="h-48 w-full object-cover"
-            />
+            <img src={publication.coverImageUrl} alt="" className="h-48 w-full object-cover" />
           </div>
         )}
 
