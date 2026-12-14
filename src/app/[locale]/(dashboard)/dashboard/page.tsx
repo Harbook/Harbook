@@ -19,6 +19,7 @@ import { RecentActivity } from "@/components/dashboard/recent-activity";
 import { QuickActions } from "@/components/dashboard/quick-actions";
 // import { Badge } from "@/components/ui";
 // import { StatsCards, QuickActions, RecentActivity } from "@/components/dashboard";
+import { TwoFactorNudge } from "@/components/shared/two-factor-nudge";
 
 export async function generateMetadata({
   params,
@@ -91,6 +92,9 @@ export default async function DashboardPage({
         currencyCode={revenue.currencyCode}
         locale={locale}
       />
+
+      {/* Nudge appears here only if 2FA is disabled */}
+      <TwoFactorNudge />
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold tracking-tight">{t("quickActions")}</h2>

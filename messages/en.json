@@ -94,7 +94,7 @@
     "similarArticlesDesc": "More stories you might enjoy",
     "similarBooks": "Similar Books",
     "similarBooksDesc": "Discover your next great read",
-    "words": "{count, plural, =0 {no words} one {1 word} other {# words}}",
+    "words": "{count} words",
     "refresh": "Refresh"
   },
   "nav": {
@@ -230,7 +230,11 @@
     "useAuthenticatorApp": "Use authenticator app instead",
     "backupCodeSubtitle": "Enter one of your backup codes",
     "bitbucket": "Bitbucket",
-    "salesforce": "Salesforce"
+    "salesforce": "Salesforce",
+    "emailCodeHint": "No access to your authenticator app? We can email you a one-time code instead.",
+    "sendEmailCode": "Email me a one-time code",
+    "emailCodeSent": "We sent a 6-digit code to {email}. It expires in 10 minutes.",
+    "resendIn": "You can request another code in {seconds}s"
   },
   "profile": {
     "title": "Profile",
@@ -298,8 +302,9 @@
     "dangerZone": "Danger zone",
     "deleteAccount": "Delete account",
     "deleteAccountDesc": "Permanently delete your account and content.",
-    "noActiveSubscription": "You don't have an active subscription yet."
-
+    "noActiveSubscription": "You don't have an active subscription yet.",
+    "enableSessionsNote": "Enabling two-factor authentication signs out all your other devices.",
+    "twoFactorNudgeText": "Secure your account by enabling Two-Factor Authentication."
   },
   "editor": {
     "drafts": "Drafts",

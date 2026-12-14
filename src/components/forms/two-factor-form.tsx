@@ -1,18 +1,24 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { ShieldCheck, KeyRound } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { KeyRound, Mail, ShieldCheck } from "lucide-react";
 import { z } from "zod";
-import { useRouter } from "@/i18n/navigation";
-import { authErrorKey, normalizeNextPath, TWO_FACTOR_STORAGE_KEY, useAuth } from "@/hooks/use-auth";
+import { Link, useRouter } from "@/i18n/navigation";
+import {
+  authErrorKey,
+  normalizeNextPath,
+  TWO_FACTOR_STORAGE_KEY,
+  useAuth,
+} from "@/hooks/use-auth";
 import { ApiClientError } from "@/lib/api-client";
+import { EMAIL_CODE_RESEND_COOLDOWN_SECONDS } from "@/config/constants";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
-import { Link } from "@/i18n/navigation";
 
 interface FormValues {
   code: string;
@@ -23,29 +29,56 @@ interface ChallengeData {
   next: string;
 }
 
+/**
+ * Handles both challenge transports:
+ *  - password login  → challengeToken stored in sessionStorage by LoginForm
+ *  - OAuth login     → ?oauth=1, challenge lives in an httpOnly cookie and
+ *                      the server reads it directly (no token in JS memory)
+ */
 export function TwoFactorForm() {
   const t = useTranslations("auth");
   const tRoot = useTranslations();
   const router = useRouter();
-  const { completeTwoFactor } = useAuth();
+  const searchParams = useSearchParams();
+  const isOAuthChallenge = searchParams.get("oauth") === "1";
+  const { completeTwoFactor, requestEmailCode } = useAuth();
 
   const [challenge, setChallenge] = useState<ChallengeData | null>(null);
+  const [ready, setReady] = useState(false);
   const [rootError, setRootError] = useState<string | null>(null);
   const [usingBackup, setUsingBackup] = useState(false);
+  const [emailSentTo, setEmailSentTo] = useState<string | null>(null);
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
 
   useEffect(() => {
     const raw = sessionStorage.getItem(TWO_FACTOR_STORAGE_KEY);
-    if (!raw) {
+    if (raw) {
+      try {
+        setChallenge(JSON.parse(raw) as ChallengeData);
+      } catch {
+        sessionStorage.removeItem(TWO_FACTOR_STORAGE_KEY);
+        if (!isOAuthChallenge) {
+          router.replace("/login");
+          return;
+        }
+      }
+    } else if (!isOAuthChallenge) {
       router.replace("/login");
       return;
     }
-    try {
-      setChallenge(JSON.parse(raw) as ChallengeData);
-    } catch {
-      sessionStorage.removeItem(TWO_FACTOR_STORAGE_KEY);
-      router.replace("/login");
-    }
-  }, [router]);
+    setReady(true);
+  }, [router, isOAuthChallenge]);
+
+  // Resend cooldown ticker.
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setTimeout(() => setCooldown((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
+
+  // Undefined in OAuth mode → the server falls back to the httpOnly cookie.
+  const challengeToken = challenge?.challengeToken;
 
   const schema = useMemo(
     () =>
@@ -69,12 +102,11 @@ export function TwoFactorForm() {
   });
 
   const onSubmit = handleSubmit(async (values) => {
-    if (!challenge) return;
     setRootError(null);
     try {
-      await completeTwoFactor(challenge.challengeToken, values.code);
+      await completeTwoFactor(challengeToken, values.code);
       sessionStorage.removeItem(TWO_FACTOR_STORAGE_KEY);
-      router.push(normalizeNextPath(challenge.next));
+      router.push(normalizeNextPath(challenge?.next));
     } catch (error) {
       if (error instanceof ApiClientError && error.code === "UNAUTHORIZED") {
         setRootError(t("invalidCode"));
@@ -84,7 +116,21 @@ export function TwoFactorForm() {
     }
   });
 
-  if (!challenge) {
+  const sendEmailCode = useCallback(async () => {
+    setRootError(null);
+    setSendingEmail(true);
+    try {
+      const result = await requestEmailCode(challengeToken);
+      setEmailSentTo(result.maskedEmail);
+      setCooldown(EMAIL_CODE_RESEND_COOLDOWN_SECONDS);
+    } catch (error) {
+      setRootError(tRoot(authErrorKey(error)));
+    } finally {
+      setSendingEmail(false);
+    }
+  }, [challengeToken, requestEmailCode, tRoot]);
+
+  if (!ready) {
     return null;
   }
 
@@ -128,6 +174,24 @@ export function TwoFactorForm() {
           </Button>
         </form>
 
+        {/* Alternative second factor: one-time code by email */}
+        <div className="space-y-2 rounded-md border px-3 py-3">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {emailSentTo ? t("emailCodeSent", { email: emailSentTo }) : t("emailCodeHint")}
+          </div>
+          <button
+            type="button"
+            onClick={() => void sendEmailCode()}
+            disabled={sendingEmail || cooldown > 0}
+            className="text-sm font-medium text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {cooldown > 0
+              ? t("resendIn", { seconds: cooldown })
+              : t("sendEmailCode")}
+          </button>
+        </div>
+
         <div className="text-center text-sm">
           <button
             type="button"
@@ -137,7 +201,6 @@ export function TwoFactorForm() {
             {usingBackup ? t("useAuthenticatorApp") : t("useBackupCodeInstead")}
           </button>
         </div>
-
         <div className="text-center text-sm">
           <Link href="/login" className="text-muted-foreground hover:text-foreground">
             {t("backToLogin")}

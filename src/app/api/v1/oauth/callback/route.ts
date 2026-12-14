@@ -4,7 +4,7 @@ import { safeEqual } from "@/lib/crypto";
 import { routing } from "@/i18n/routing";
 import { isAppError } from "@/server/core/errors";
 import { createLogger } from "@/server/core/logger";
-import { setAuthCookies } from "@/server/auth/session.service";
+import { setAuthCookies, setTwoFactorChallengeCookie } from "@/server/auth/session.service";
 import {
   OAUTH_STATE_COOKIE,
   completeOAuthLogin,
@@ -16,7 +16,11 @@ import {
 
 const logger = createLogger("oauth-callback");
 
-/** Shared Google/GitHub callback. Provider is resolved from the state cookie. */
+/**
+ * Shared OAuth callback handler.
+ * Resolves the provider from the state cookie, exchanges the code for a profile,
+ * and either starts a session or redirects to the 2FA challenge page.
+ */
 export async function GET(req: NextRequest): Promise<Response> {
   const parsed = parseOAuthState(req.cookies.get(OAUTH_STATE_COOKIE)?.value);
   const locale = parsed?.locale ?? routing.defaultLocale;
@@ -38,14 +42,27 @@ export async function GET(req: NextRequest): Promise<Response> {
   try {
     const profile = await exchangeCodeForProfile(parsed.provider, code);
     const user = await findOrCreateOAuthUser(profile, parsed.locale);
-    const { tokens } = await completeOAuthLogin(user, {
+    
+    // completeOAuthLogin now returns an outcome object (session or twoFactor challenge)
+    const outcome = await completeOAuthLogin(user, {
       ipAddress: req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown",
       userAgent: req.headers.get("user-agent") ?? "unknown",
     });
 
+    // SECURITY FIX: If 2FA is enabled, OAuth never bypasses it.
+    // Redirect to the 2FA page and store the challenge in an HttpOnly cookie.
+    if (outcome.kind === "twoFactor") {
+      const target = `/${parsed.locale}/two-factor?oauth=1`;
+      const response = NextResponse.redirect(new URL(target, req.url));
+      setTwoFactorChallengeCookie(response, outcome.challengeToken);
+      response.cookies.set(OAUTH_STATE_COOKIE, "", { path: "/", maxAge: 0 });
+      return response;
+    }
+
+    // Normal session flow (2FA is disabled)
     const target = `/${parsed.locale}${normalizeOAuthNext(parsed.next)}`;
     const response = NextResponse.redirect(new URL(target, req.url));
-    setAuthCookies(response, tokens, true);
+    setAuthCookies(response, outcome.tokens, true);
     response.cookies.set(OAUTH_STATE_COOKIE, "", { path: "/", maxAge: 0 });
     return response;
   } catch (error) {

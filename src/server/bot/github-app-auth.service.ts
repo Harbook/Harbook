@@ -242,9 +242,9 @@ export async function getBotIdentity(): Promise<{ login: string; userId: number 
  */
 export async function getBotCommitIdentity(): Promise<{ name: string; email: string }> {
   const identity = await getBotIdentity();
-  const name = process.env.GITHUB_APP_SLUG?.trim() || "harbook-bot";
 
   if (!identity) {
+    // Fallback when the bot identity cannot be resolved.
     return { name: "Harbook Bot", email: "harbook-bot@users.noreply.github.com" };
   }
 

@@ -3,15 +3,10 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Download, ShieldCheck, ShieldOff } from "lucide-react";
-// import {
-//   Badge,
-//   Button,
-//   Input,
-//   Spinner,
-// } from "@/components/ui";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
+import { useBranding } from "@/components/providers/branding-provider";
 import { ApiClientError, api } from "@/lib/api-client";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
@@ -26,6 +21,7 @@ interface SetupResponse {
 
 interface EnableResponse {
   backupCodes: string[];
+  revokedSessions: number;
 }
 
 export function TwoFactorManager() {
@@ -34,6 +30,7 @@ export function TwoFactorManager() {
   const tCommon = useTranslations("common");
   const tRoot = useTranslations();
   const { user, refreshUser } = useAuth();
+  const { branding } = useBranding();
   const toast = useToast();
 
   const [setup, setSetup] = useState<SetupResponse | null>(null);
@@ -91,13 +88,30 @@ export function TwoFactorManager() {
     }
   };
 
+  /**
+   * FIX: recognizable, branded filename so users can find the file later.
+   * Format: "<AppName>-backup-codes-<username>-<YYYY-MM-DD>.txt".
+   * The file also carries a small header identifying the account and date.
+   */
   const downloadCodes = () => {
     if (!backupCodes) return;
-    const blob = new Blob([backupCodes.join("\n")], { type: "text/plain;charset=utf-8" });
+    const appName = (branding.appName || "Harbook").replace(/[^\w.-]+/g, "-") || "Harbook";
+    const day = new Date().toISOString().slice(0, 10);
+    const username = user?.username ?? "account";
+    const header = [
+      `# ${branding.appName || "Harbook"} two-factor backup codes`,
+      `# Account: ${username}`,
+      `# Generated: ${day}`,
+      `# Each code works exactly once. Store this file somewhere safe.`,
+      "",
+    ].join("\n");
+    const blob = new Blob([header + backupCodes.join("\n") + "\n"], {
+      type: "text/plain;charset=utf-8",
+    });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "backup-codes.txt";
+    link.download = `${appName}-backup-codes-${username}-${day}.txt`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -160,7 +174,8 @@ export function TwoFactorManager() {
             />
             <code className="break-all rounded bg-muted px-3 py-2 font-mono text-xs">{setup.secret}</code>
           </div>
-
+          {/* Users must know enabling signs out their other devices. */}
+          <p className="text-xs text-muted-foreground">{t("enableSessionsNote")}</p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="flex-1">
               <Input
