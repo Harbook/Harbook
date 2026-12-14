@@ -70,9 +70,7 @@ export function PricingCard({
 
   const price = plan.prices.find(
     (item) =>
-      item.currencyCode === currencyCode &&
-      item.interval === interval &&
-      item.isActive !== false,
+      item.currencyCode === currencyCode && item.interval === interval && item.isActive !== false,
   );
 
   const yearlySaving = (() => {
@@ -135,7 +133,7 @@ export function PricingCard({
             <div className="text-2xl font-semibold text-muted-foreground">—</div>
           )}
           {interval === "YEAR" && yearlySaving !== null && (
-            <p className="mt-1 text-xs font-medium teal-text">
+            <p className="teal-text mt-1 text-xs font-medium">
               {t("yearlySaving", { percent: yearlySaving })}
             </p>
           )}
@@ -148,21 +146,21 @@ export function PricingCard({
 
         <ul className="space-y-2 text-sm">
           <li className="flex items-start gap-2">
-            <Check className="mt-0.5 h-4 w-4 shrink-0 teal-text" aria-hidden="true" />
+            <Check className="teal-text mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               {tLimits("aiMonthlyRequests")}:{" "}
               <span className="font-semibold tabular-nums">{plan.aiMonthlyRequests}</span>
             </span>
           </li>
           <li className="flex items-start gap-2">
-            <Check className="mt-0.5 h-4 w-4 shrink-0 teal-text" aria-hidden="true" />
+            <Check className="teal-text mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               {tLimits("maxBooks")}:{" "}
               <span className="font-semibold tabular-nums">{plan.maxBooks}</span>
             </span>
           </li>
           <li className="flex items-start gap-2">
-            <Check className="mt-0.5 h-4 w-4 shrink-0 teal-text" aria-hidden="true" />
+            <Check className="teal-text mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               {tLimits("platformFeeBps")}:{" "}
               <span className="font-semibold tabular-nums">
@@ -174,7 +172,7 @@ export function PricingCard({
             const labelKey = FEATURE_LABELS.get(feature);
             return (
               <li key={feature} className="flex items-start gap-2">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 ink-text" aria-hidden="true" />
+                <Check className="ink-text mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{labelKey ? tRoot(labelKey) : feature}</span>
               </li>
             );

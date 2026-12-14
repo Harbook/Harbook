@@ -76,7 +76,10 @@ function VerifyEmailInner() {
           </span>
           <h2 className="text-lg font-semibold">{t("verifyEmailTitle")}</h2>
           <p className="text-sm text-muted-foreground">{t("emailVerifiedSuccess")}</p>
-          <Link href={user ? "/dashboard" : "/login"} className="mt-2 text-sm font-medium text-primary hover:underline">
+          <Link
+            href={user ? "/dashboard" : "/login"}
+            className="mt-2 text-sm font-medium text-primary hover:underline"
+          >
             {user ? tCommon("next") : t("backToLogin")}
           </Link>
         </CardContent>
@@ -92,14 +95,19 @@ function VerifyEmailInner() {
       </CardHeader>
       <CardContent className="space-y-4">
         {state === "error" && (
-          <div role="alert" className="flex items-start gap-2 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
             <MailWarning className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{message ?? tCommon("retry")}</span>
           </div>
         )}
 
         {resent ? (
-          <p className="rounded-md bg-success/10 px-3 py-2 text-sm text-success">{t("verificationResent")}</p>
+          <p className="rounded-md bg-success/10 px-3 py-2 text-sm text-success">
+            {t("verificationResent")}
+          </p>
         ) : (
           <div className="space-y-3">
             <Input
@@ -109,14 +117,22 @@ function VerifyEmailInner() {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
             />
-            <Button className="w-full" onClick={() => void resend()} loading={resending} disabled={!email}>
+            <Button
+              className="w-full"
+              onClick={() => void resend()}
+              loading={resending}
+              disabled={!email}
+            >
               {t("resendVerification")}
             </Button>
           </div>
         )}
 
         <p className="text-center text-sm">
-          <Link href={user ? "/dashboard" : "/login"} className="font-medium text-primary hover:underline">
+          <Link
+            href={user ? "/dashboard" : "/login"}
+            className="font-medium text-primary hover:underline"
+          >
             {user ? tCommon("back") : t("backToLogin")}
           </Link>
         </p>

@@ -70,7 +70,9 @@ export function ogCard({
         fontFamily: "sans-serif",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 48 }}>
+      <div
+        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 48 }}
+      >
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
           <div
             style={{
@@ -86,7 +88,15 @@ export function ogCard({
             {kind.toUpperCase()}
           </div>
 
-          <div style={{ display: "flex", fontSize: 64, fontWeight: 700, marginTop: 28, letterSpacing: -1 }}>
+          <div
+            style={{
+              display: "flex",
+              fontSize: 64,
+              fontWeight: 700,
+              marginTop: 28,
+              letterSpacing: -1,
+            }}
+          >
             {headline}
           </div>
 
