@@ -19,13 +19,7 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Avatar } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/use-auth";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -74,7 +68,9 @@ export function NavMenu() {
       ];
 
   const isActive = (link: NavLink) =>
-    link.exact ? pathname === link.href : pathname === link.href || pathname.startsWith(`${link.href}/`);
+    link.exact
+      ? pathname === link.href
+      : pathname === link.href || pathname.startsWith(`${link.href}/`);
 
   const renderLink = (link: NavLink) => {
     const active = isActive(link);
@@ -87,7 +83,9 @@ export function NavMenu() {
         aria-current={active ? "page" : undefined}
         className={cn(
           "flex items-center gap-2.5 rounded-lg px-4 py-3 text-sm font-medium transition-colors",
-          active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+          active
+            ? "bg-primary/10 text-primary"
+            : "text-muted-foreground hover:bg-accent hover:text-foreground",
         )}
       >
         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
