@@ -2,7 +2,6 @@ import { Prisma, type TokenPurpose } from "@prisma/client";
 import { prisma } from "@/server/database/prisma";
 
 /** Data access for the auth domain (users + auth tokens). */
-
 export type AuthUser = Prisma.UserGetPayload<{
   include: { role: { select: { key: true } } };
 }>;
@@ -97,7 +96,18 @@ export const authRepository = {
   // ----------------------------- Auth tokens -----------------------------
 
   findAuthToken(tokenHash: string, purpose: TokenPurpose) {
-    return prisma.authToken.findUnique({ where: { tokenHash } });
+    return prisma.authToken.findUnique({ where: { tokenHash, purpose } });
+  },
+
+  /**
+   * Newest unconsumed, unexpired token for an identifier + purpose.
+   * Used for resend cooldowns (email OTP) without leaking raw values.
+   */
+  findActiveAuthToken(identifier: string, purpose: TokenPurpose) {
+    return prisma.authToken.findFirst({
+      where: { identifier, purpose, consumedAt: null, expiresAt: { gt: new Date() } },
+      orderBy: { createdAt: "desc" },
+    });
   },
 
   createAuthToken(data: {

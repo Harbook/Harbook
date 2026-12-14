@@ -15,6 +15,7 @@ import { conflict, forbidden, serviceUnavailable, unauthorized } from "@/server/
 import { createLogger } from "@/server/core/logger";
 import type { RoleKey } from "@/config/permissions";
 import type { SessionUser, TokenPair } from "@/types/auth.types";
+import { signTwoFactorChallenge } from "@/server/auth/two-factor.service";
 
 /**
  * OAuth (Google + GitHub + GitLab + Bitbucket + Salesforce) — confidential-client code flow with a state cookie.
@@ -479,12 +480,27 @@ export async function findOrCreateOAuthUser(profile: NormalizedProfile, locale: 
   return (await authRepository.findById(created.id))!;
 }
 
+export type OAuthLoginOutcome =
+  | { kind: "session"; user: SessionUser; tokens: TokenPair }
+  | { kind: "twoFactor"; challengeToken: string };
+
+/**
+ * SECURITY FIX: OAuth logins are now subject to the exact same 2FA gate as
+ * password logins. Before this change, any linked OAuth provider bypassed
+ * two-factor authentication entirely.
+ */
 export async function completeOAuthLogin(
   user: AuthUser,
   meta: SessionMeta,
-): Promise<{ user: SessionUser; tokens: TokenPair }> {
+): Promise<OAuthLoginOutcome> {
   if (user.status === "BANNED" || user.status === "SUSPENDED") throw forbidden();
   if (user.status === "DELETED") throw unauthorized();
+
+  // 2FA enabled → issue a challenge instead of a session.
+  if (user.twoFactorEnabled) {
+    const challengeToken = await signTwoFactorChallenge(user.id, true);
+    return { kind: "twoFactor", challengeToken };
+  }
 
   await authRepository.touchLastLogin(user.id);
   const session = await createSession(user.id, { ...meta, rememberMe: true });
@@ -493,9 +509,13 @@ export async function completeOAuthLogin(
     roleKey: user.role.key as RoleKey,
     sessionId: session.sessionId,
   });
-
   return {
+    kind: "session",
     user: toSessionUser(user),
-    tokens: { accessToken, refreshToken: session.refreshToken, expiresIn: env.ACCESS_TOKEN_TTL_SECONDS },
+    tokens: {
+      accessToken,
+      refreshToken: session.refreshToken,
+      expiresIn: env.ACCESS_TOKEN_TTL_SECONDS,
+    },
   };
 }

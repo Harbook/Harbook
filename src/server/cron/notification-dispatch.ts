@@ -4,6 +4,16 @@ import { sendEmail } from "@/server/notifications/email.service";
 
 const logger = createLogger("cron:notification-dispatch");
 
+/** Shape of the channels JSON stored in NotificationPreference. */
+interface ChannelPrefs {
+  email: boolean;
+  inApp: boolean;
+}
+
+interface NotificationChannels {
+  [type: string]: ChannelPrefs | undefined;
+}
+
 export async function runNotificationDispatch() {
   const startTime = Date.now();
 
@@ -35,10 +45,13 @@ export async function runNotificationDispatch() {
     let skippedCount = 0;
 
     for (const notification of notifications) {
-      const prefs = notification.user.notificationPreferences as any;
+      // Properly type the preferences instead of casting to `any`.
+      const prefs = notification.user.notificationPreferences;
+      const channels = (prefs?.channels ?? {}) as NotificationChannels;
 
-      // Check if user wants email notifications for this type
-      if (!prefs?.email?.[notification.type]) {
+      // FIX: the correct path is channels[type].email, not prefs.email[type].
+      const channelPrefs = channels[notification.type];
+      if (!channelPrefs?.email) {
         skippedCount++;
         await prisma.notification.update({
           where: { id: notification.id },
@@ -51,7 +64,7 @@ export async function runNotificationDispatch() {
         await sendEmail({
           to: notification.user.email,
           subject: notification.title,
-          html: `<p>${notification.body}</p>`,
+          html: `<p>${notification.body ?? ""}</p>`,
         });
 
         await prisma.notification.update({
@@ -63,7 +76,7 @@ export async function runNotificationDispatch() {
       } catch (error) {
         logger.error(
           { notificationId: notification.id, error },
-          "Failed to send notification email"
+          "Failed to send notification email",
         );
       }
     }

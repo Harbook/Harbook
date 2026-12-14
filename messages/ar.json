@@ -94,7 +94,7 @@
     "similarArticlesDesc": "المزيد من القصص التي قد تعجبك",
     "similarBooks": "كتب مشابهة",
     "similarBooksDesc": "اكتشف قراءتك الرائعة التالية",
-    "words": "{count, plural, =0 {لا كلمات} one {كلمة واحدة} two {كلمتان} few {# كلمات} many {# كلمة} other {# كلمة}}",
+    "words": "{count} كلمة",
     "refresh": "تحديث"
   },
   "nav": {
@@ -230,7 +230,11 @@
     "oauthFailed": "فشل تسجيل الدخول الاجتماعي. حاول مرة أخرى.",
     "oauthNotConfigured": "طريقة الدخول هذه غير مهيأة بعد.",
     "oauthDenied": "تم إلغاء تسجيل الدخول.",
-    "oauthEmailTaken": "هذا البريد مسجّل بالفعل. سجّل الدخول بكلمة المرور أولاً."
+    "oauthEmailTaken": "هذا البريد مسجّل بالفعل. سجّل الدخول بكلمة المرور أولاً.",
+    "emailCodeHint": "مش قادر توصل لتطبيق المصادقة؟ نقدر نبعتلك رمز مرة واحدة على الإيميل.",
+    "sendEmailCode": "ابعتلي رمز على الإيميل",
+    "emailCodeSent": "بعتنا رمز مكوّن من 6 أرقام على {email}. الرمز بيفضل صالح 10 دقايق.",
+    "resendIn": "تقدر تطلب رمز تاني بعد {seconds} ثانية"
   },
   "profile": {
     "title": "الملف الشخصي",
@@ -298,8 +302,9 @@
     "dangerZone": "منطقة الخطر",
     "deleteAccount": "حذف الحساب",
     "deleteAccountDesc": "حذف حسابك ومحتواك نهائياً.",
-    "noActiveSubscription": "لا يوجد لديك اشتراك نشط بعد."
-
+    "noActiveSubscription": "لا يوجد لديك اشتراك نشط بعد.",
+    "enableSessionsNote": "تفعيل التحقق الثنائي هيسجّل الخروج من كل أجهزتك التانية.",
+    "twoFactorNudgeText": "امّن حسابك بتفعيل التحقق الثنائي (2FA)."
   },
   "editor": {
     "drafts": "المسودات",

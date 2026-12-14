@@ -27,6 +27,8 @@ enum UserStatus {
 enum TokenPurpose {
   EMAIL_VERIFICATION
   PASSWORD_RESET
+  LOGIN_OTP             // NEW: For email one-time codes
+  TWO_FACTOR_CHALLENGE  // NEW: For single-use login challenges
 }
 
 enum ConnectStatus {

@@ -19,7 +19,10 @@ interface AuthContextValue {
   status: AuthStatus;
   login(input: LoginPayload): Promise<LoginResult>;
   register(input: RegisterPayload): Promise<SessionUser>;
-  completeTwoFactor(challengeToken: string, code: string): Promise<SessionUser>;
+  /** challengeToken is optional: OAuth challenges live in an httpOnly cookie. */
+  completeTwoFactor(challengeToken: string | undefined, code: string): Promise<SessionUser>;
+  /** Ask the server to email a one-time code for the pending 2FA challenge. */
+  requestEmailCode(challengeToken?: string): Promise<{ sent: boolean; maskedEmail: string }>;
   logout(): Promise<void>;
   logoutAll(): Promise<void>;
   refreshUser(): Promise<void>;
@@ -81,10 +84,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const completeTwoFactor = useCallback(
-    async (challengeToken: string, code: string): Promise<SessionUser> => {
+    async (challengeToken: string | undefined, code: string): Promise<SessionUser> => {
       const data = await api.post<{ user: SessionUser; tokens: TokenPair }>(
         "/auth/two-factor",
-        { challengeToken, code },
+        { ...(challengeToken ? { challengeToken } : {}), code },
       );
       setUser(data.user);
       setStatus("authenticated");
@@ -92,6 +95,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return data.user;
     },
     [router],
+  );
+
+  const requestEmailCode = useCallback(
+    async (challengeToken?: string): Promise<{ sent: boolean; maskedEmail: string }> => {
+      const data = await api.post<{ sent: boolean; maskedEmail: string }>(
+        "/auth/two-factor",
+        { ...(challengeToken ? { challengeToken } : {}), sendEmailCode: true },
+      );
+      return { sent: true, maskedEmail: data.maskedEmail };
+    },
+    [],
   );
 
   const logout = useCallback(async () => {
@@ -115,8 +129,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [router]);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, status, login, register, completeTwoFactor, logout, logoutAll, refreshUser }),
-    [user, status, login, register, completeTwoFactor, logout, logoutAll, refreshUser],
+    () => ({
+      user,
+      status,
+      login,
+      register,
+      completeTwoFactor,
+      requestEmailCode,
+      logout,
+      logoutAll,
+      refreshUser,
+    }),
+    [user, status, login, register, completeTwoFactor, requestEmailCode, logout, logoutAll, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

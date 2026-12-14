@@ -13,7 +13,7 @@ import { Logo } from "@/components/shared/logo";
 import { useAuth, useRequireAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
-import { Avatar } from "@/components/ui/avatar";
+import { AvatarWithShield } from "@/components/shared/avatar-with-shield";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -95,7 +95,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="hidden min-w-0 items-center gap-2 md:flex">
-            <Avatar src={user.avatarUrl} name={user.name ?? user.username} size="sm" />
+            <AvatarWithShield 
+                src={user.avatarUrl} 
+                name={user.name ?? user.username} 
+                size="sm" 
+                isSecure={user.twoFactorEnabled} 
+            />
             <span className="truncate text-sm font-medium">{user.name ?? user.username}</span>
           </div>
 
