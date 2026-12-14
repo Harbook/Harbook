@@ -55,12 +55,17 @@ export interface CreateNotificationInput {
  * Returns the created record if inApp is enabled, null otherwise.
  * Email sending is delegated to email.service (next batch).
  */
-export async function createNotification(input: CreateNotificationInput): Promise<NotificationRecord | null> {
+export async function createNotification(
+  input: CreateNotificationInput,
+): Promise<NotificationRecord | null> {
   const prefs = await getNotificationPreferences(input.userId);
   const channel = prefs.channels[input.type];
 
   if (!channel?.inApp) {
-    logger.debug({ userId: input.userId, type: input.type }, "Notification skipped (inApp disabled)");
+    logger.debug(
+      { userId: input.userId, type: input.type },
+      "Notification skipped (inApp disabled)",
+    );
     return null;
   }
 
@@ -79,7 +84,10 @@ export async function createNotification(input: CreateNotificationInput): Promis
 }
 
 /** Convenience helpers for common notification types. */
-export async function notifyFollow(follower: { username: string; name: string | null }, targetUserId: string): Promise<void> {
+export async function notifyFollow(
+  follower: { username: string; name: string | null },
+  targetUserId: string,
+): Promise<void> {
   await createNotification({
     userId: targetUserId,
     type: "follow",
@@ -89,7 +97,12 @@ export async function notifyFollow(follower: { username: string; name: string | 
   });
 }
 
-export async function notifySale(orderNumber: string, amountCents: number, currencyCode: string, sellerId: string): Promise<void> {
+export async function notifySale(
+  orderNumber: string,
+  amountCents: number,
+  currencyCode: string,
+  sellerId: string,
+): Promise<void> {
   await createNotification({
     userId: sellerId,
     type: "sale",
@@ -99,7 +112,12 @@ export async function notifySale(orderNumber: string, amountCents: number, curre
   });
 }
 
-export async function notifyPayoutApproved(payoutId: string, amountCents: number, currencyCode: string, userId: string): Promise<void> {
+export async function notifyPayoutApproved(
+  payoutId: string,
+  amountCents: number,
+  currencyCode: string,
+  userId: string,
+): Promise<void> {
   await createNotification({
     userId,
     type: "payout_approved",
@@ -109,7 +127,11 @@ export async function notifyPayoutApproved(payoutId: string, amountCents: number
   });
 }
 
-export async function notifyPayoutRejected(payoutId: string, reason: string | null, userId: string): Promise<void> {
+export async function notifyPayoutRejected(
+  payoutId: string,
+  reason: string | null,
+  userId: string,
+): Promise<void> {
   await createNotification({
     userId,
     type: "payout_rejected",
@@ -206,8 +228,8 @@ export async function getNotificationPreferences(userId: string): Promise<Notifi
     if (value && typeof value === "object") {
       const v = value as { email?: boolean; inApp?: boolean };
       channels[key] = {
-        email: typeof v.email === "boolean" ? v.email : DEFAULT_CHANNELS[key]?.email ?? false,
-        inApp: typeof v.inApp === "boolean" ? v.inApp : DEFAULT_CHANNELS[key]?.inApp ?? true,
+        email: typeof v.email === "boolean" ? v.email : (DEFAULT_CHANNELS[key]?.email ?? false),
+        inApp: typeof v.inApp === "boolean" ? v.inApp : (DEFAULT_CHANNELS[key]?.inApp ?? true),
       };
     }
   }
@@ -225,8 +247,12 @@ export async function updateNotificationPreferences(
     for (const [key, value] of Object.entries(input.channels)) {
       if (value && typeof value === "object") {
         channels[key] = {
-          email: typeof value.email === "boolean" ? value.email : current.channels[key]?.email ?? false,
-          inApp: typeof value.inApp === "boolean" ? value.inApp : current.channels[key]?.inApp ?? true,
+          email:
+            typeof value.email === "boolean"
+              ? value.email
+              : (current.channels[key]?.email ?? false),
+          inApp:
+            typeof value.inApp === "boolean" ? value.inApp : (current.channels[key]?.inApp ?? true),
         };
       }
     }

@@ -72,7 +72,9 @@ export function email(message = "Enter a valid email address."): Validator<strin
   };
 }
 
-export function username(message = "Username must be 3–30 lowercase letters, numbers or underscores."): Validator<string> {
+export function username(
+  message = "Username must be 3–30 lowercase letters, numbers or underscores.",
+): Validator<string> {
   return (value) => {
     if (typeof value !== "string") return null;
     if (!usernameRegex.test(value)) return message;
@@ -88,7 +90,9 @@ export function url(message = "Enter a full URL starting with http(s)://"): Vali
   };
 }
 
-export function password(message = "At least 8 characters, including a letter and a number."): Validator<string> {
+export function password(
+  message = "At least 8 characters, including a letter and a number.",
+): Validator<string> {
   return (value) => {
     if (typeof value !== "string") return null;
     if (value.length < 8) return message;

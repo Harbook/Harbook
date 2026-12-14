@@ -34,7 +34,11 @@ describe("processDocument", () => {
         {
           type: "paragraph",
           content: [
-            { type: "text", text: "click", marks: [{ type: "link", attrs: { href: "javascript:alert(1)" } }] },
+            {
+              type: "text",
+              text: "click",
+              marks: [{ type: "link", attrs: { href: "javascript:alert(1)" } }],
+            },
           ],
         },
       ],

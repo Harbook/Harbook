@@ -122,20 +122,33 @@ export default function AdminAuthorsPage() {
               {data!.items.map((author) => (
                 <TableRow key={author.id}>
                   <TableCell>
-                    <Link href={`/admin/authors/${author.id}`} className="flex items-center gap-2.5 transition-colors hover:text-primary">
-                      <Avatar src={author.avatarUrl} name={author.name ?? author.username} size="md" />
+                    <Link
+                      href={`/admin/authors/${author.id}`}
+                      className="flex items-center gap-2.5 transition-colors hover:text-primary"
+                    >
+                      <Avatar
+                        src={author.avatarUrl}
+                        name={author.name ?? author.username}
+                        size="md"
+                      />
                       <div className="min-w-0">
                         <p className="truncate font-medium">{author.name ?? author.username}</p>
                         <p className="truncate text-xs text-muted-foreground">@{author.username}</p>
-                        <p className="text-[11px] text-muted-foreground">{formatDate(author.joinedAt, locale)}</p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {formatDate(author.joinedAt, locale)}
+                        </p>
                       </div>
                     </Link>
                   </TableCell>
                   <TableCell className="text-end tabular-nums">{author.articleCount}</TableCell>
                   <TableCell className="text-end tabular-nums">{author.bookCount}</TableCell>
-                  <TableCell className="text-end tabular-nums">{formatCompact(author.followerCount, locale)}</TableCell>
-                  <TableCell className="text-end tabular-nums">{formatCompact(author.totalViews, locale)}</TableCell>
-                  <TableCell className="text-end font-semibold tabular-nums teal-text">
+                  <TableCell className="text-end tabular-nums">
+                    {formatCompact(author.followerCount, locale)}
+                  </TableCell>
+                  <TableCell className="text-end tabular-nums">
+                    {formatCompact(author.totalViews, locale)}
+                  </TableCell>
+                  <TableCell className="teal-text text-end font-semibold tabular-nums">
                     {formatCurrency(author.totalRevenueCents, "USD", locale)}
                   </TableCell>
                   <TableCell>
@@ -173,7 +186,11 @@ export default function AdminAuthorsPage() {
           </Table>
 
           {data!.meta.totalPages > 1 && (
-            <Pagination page={data!.meta.page} totalPages={data!.meta.totalPages} onPageChange={setPage} />
+            <Pagination
+              page={data!.meta.page}
+              totalPages={data!.meta.totalPages}
+              onPageChange={setPage}
+            />
           )}
         </>
       )}
