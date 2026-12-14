@@ -29,7 +29,10 @@ export async function getMyPreferences(userId: string): Promise<PreferencesResul
   return {
     locale: user.locale,
     timezone: user.timezone,
-    preferences: { ...DEFAULT_PREFERENCES, ...(asRecord(user.preferences) as Partial<UserPreferences>) },
+    preferences: {
+      ...DEFAULT_PREFERENCES,
+      ...(asRecord(user.preferences) as Partial<UserPreferences>),
+    },
   };
 }
 
