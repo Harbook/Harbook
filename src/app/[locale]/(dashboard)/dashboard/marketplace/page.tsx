@@ -5,10 +5,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api-client";
-// import {
-//   Button,
-//   Pagination,
-// } from "@/components/ui";
 import { PageHeader } from "@/components/shared/page-header";
 import { ErrorState } from "@/components/shared/error-state";
 import { ItemGrid, PreviewModal, type MarketItem } from "@/components/marketplace";
@@ -46,6 +42,13 @@ export default function SellerMarketplacePage() {
       toast.error(tErrors("generic"), error instanceof ApiClientError ? error.message : undefined),
   });
 
+  const handleToggleStatus = (item: MarketItem) => {
+    pauseMutation.mutate({
+      id: item.id,
+      status: item.status === "ACTIVE" ? "PAUSED" : "ACTIVE",
+    });
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -63,7 +66,13 @@ export default function SellerMarketplacePage() {
         <ErrorState onRetry={() => void refetch()} />
       ) : (
         <>
-          <ItemGrid items={data?.items ?? []} loading={isLoading} onPreview={setPreview} />
+          <ItemGrid
+            items={data?.items ?? []}
+            loading={isLoading}
+            onPreview={setPreview}
+            onToggleStatus={handleToggleStatus}
+            togglingId={pauseMutation.isPending ? pauseMutation.variables?.id ?? null : null}
+          />
           {data?.meta && data.meta.totalPages > 1 && (
             <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPageChange={setPage} />
           )}

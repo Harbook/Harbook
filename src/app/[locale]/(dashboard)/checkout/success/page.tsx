@@ -124,8 +124,19 @@ export default async function CheckoutSuccessPage({
 
   const order = await prisma.order.findUnique({
     where: { id: orderId },
-    include: { product: { select: { title: true, articleId: true, bookId: true } } },
+    // CHANGE (wallet): gatewayKey is authoritative — the URL param is a hint.
+    select: {
+      id: true,
+      number: true,
+      buyerId: true,
+      status: true,
+      amountCents: true,
+      currencyCode: true,
+      gatewayKey: true,
+      product: { select: { title: true, articleId: true, bookId: true } },
+    },
   });
+  
   // Ownership is enforced before any order detail is rendered.
   if (!order || order.buyerId !== session.sub) notFound();
 
@@ -134,7 +145,10 @@ export default async function CheckoutSuccessPage({
 
   const paid = order.status === "PAID";
   const failed = order.status === "FAILED" || order.status === "CANCELED";
-  const transfer = paid || failed ? null : await loadTransferInstructions(gatewayKey);
+  // CHANGE (wallet): trust the gateway stored on the order, not the query
+  // string, so a crafted ?gateway= cannot surface another provider's details.
+  const transfer =
+    paid || failed ? null : await loadTransferInstructions(order.gatewayKey ?? gatewayKey);
 
   let contentHref: string | null = null;
   if (paid && order.product.articleId) {

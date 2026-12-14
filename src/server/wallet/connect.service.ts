@@ -19,6 +19,9 @@ export interface PayoutProvider {
 
 export interface ConnectStatus {
   connected: boolean;
+  /** CHANGE (dynamic-gateways): provider-agnostic alias of the legacy column. */
+  providerAccountId: string | null;
+  /** Legacy column name — kept for existing clients. */
   accountId: string | null;
   status: string;
   payoutsEnabled: boolean;
@@ -49,7 +52,9 @@ interface GatewayRow {
  * gateway that declares payout support and whose adapter can onboard accounts.
  * No provider is ever selected by name in code.
  *
- * NOTE: SellerAccount.stripeAccountId is the generic provider account id column.
+ * CHANGE (dynamic-gateways): SellerAccount.stripeAccountId is the generic
+ * provider account id column — it holds whatever reference the configured
+ * adapter returned, not necessarily a Stripe id.
  */
 async function resolvePayoutGateway(preferredKey?: string | null) {
   const settings = await getPlatformSettings();
@@ -184,6 +189,7 @@ export async function getConnectStatus(userId: string): Promise<ConnectStatus> {
   if (!account) {
     return {
       connected: false,
+      providerAccountId: null,
       accountId: null,
       status: "NOT_CONNECTED",
       payoutsEnabled: false,
@@ -197,6 +203,7 @@ export async function getConnectStatus(userId: string): Promise<ConnectStatus> {
 
   return {
     connected: Boolean(account.stripeAccountId),
+    providerAccountId: account.stripeAccountId,
     accountId: account.stripeAccountId,
     status: account.connectStatus,
     payoutsEnabled: account.payoutsEnabled,
@@ -229,6 +236,7 @@ export async function refreshConnectStatus(userId: string): Promise<ConnectStatu
 
     return {
       connected: true,
+      providerAccountId: updated.stripeAccountId,
       accountId: updated.stripeAccountId,
       status: updated.connectStatus,
       payoutsEnabled: updated.payoutsEnabled,

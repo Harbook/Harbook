@@ -3,10 +3,10 @@
  *
  * Two distinct layers:
  *   - Adapters (this folder + gateway-registry) are *integration strategies*:
- *     universal REST, custom webhook, manual, and optional vendor SDKs. They
- *     contain no keys and are never selected by name in business logic.
- *   - Providers (Paymob, Tap, Fawry, Stripe EU, ...) are PaymentGateway rows an
- *     admin creates from the dashboard, pointing at one of these strategies and
+ *     universal REST, custom webhook, and manual. They contain no keys and
+ *     are never selected by name in business logic.
+ *   - Providers (any PSP, wallet or bank) are PaymentGateway rows an admin
+ *     creates from the dashboard, pointing at one of these strategies and
  *     carrying encrypted credentials plus payload mappings.
  *
  * Every capability beyond checkout/refund/webhook is optional: a gateway that
@@ -114,7 +114,7 @@ export interface WebhookContext {
 }
 
 export interface WebhookResult {
-  /** Provider event id (Stripe event.id, PayPal resource.id, ...). */
+  /** Provider event id (the provider's own unique id for this delivery). */
   eventId: string;
   /** Provider event type (e.g. "checkout.session.completed"). */
   type: string;
@@ -165,6 +165,15 @@ export interface AdapterCapabilities {
     label: string;
     hint?: string;
   }>;
+  /**
+   * CHANGE (dynamic-gateways): optional event suggestions for the admin UI.
+   * A vendor-specific adapter can declare the event types it understands so
+   * the wizard can offer them as chips. Generic strategies (rest-api,
+   * custom-webhook, manual) leave this undefined — the events depend on the
+   * provider the admin configures, so they type them by hand. A gateway's own
+   * persisted `webhookEvents` list always overrides these suggestions.
+   */
+  webhookEvents?: string[];
 }
 
 export interface PaymentGatewayAdapter<Credentials = unknown> {

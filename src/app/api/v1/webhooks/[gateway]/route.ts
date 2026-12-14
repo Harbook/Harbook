@@ -17,8 +17,10 @@ export const dynamic = "force-dynamic";
  * - there is no session, CSRF origin or JSON content-type guarantee,
  * - provider retries must not be rate limited per user.
  *
- * Configure this URL in the gateway dashboard and store its signing secret in
- * Admin -> Payment gateways -> Credentials.
+ * CHANGE (dynamic-gateways): the route no longer knows any provider's header
+ * names. It forwards every header and the service resolves the signature from
+ * the gateway's own `signatureHeader` credential, with a generic signature/hmac
+ * fallback. A gateway added from the dashboard works without touching this file.
  */
 export async function POST(
   req: NextRequest,
@@ -32,15 +34,13 @@ export async function POST(
     headers[key.toLowerCase()] = value;
   });
 
-  const signature =
-    headers["stripe-signature"] ??
-    headers["x-signature"] ??
-    headers["x-hub-signature-256"] ??
-    headers["x-webhook-signature"] ??
-    null;
-
   try {
-    const result = await handleGatewayWebhook(gateway, { rawBody, signature, headers });
+    const result = await handleGatewayWebhook(gateway, {
+      rawBody,
+      // Resolved by the service from the gateway's configuration.
+      signature: null,
+      headers,
+    });
     return NextResponse.json({ received: true, ...result }, { status: 200 });
   } catch (error) {
     const status = isAppError(error) ? error.status : 500;

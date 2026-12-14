@@ -9,12 +9,21 @@ export interface TransactionRecord {
   status: TransactionStatus;
   amountCents: number;
   currencyCode: string;
+  /**
+   * CHANGE (dynamic-gateways): provider-agnostic aliases of the legacy columns.
+   * The columns keep their historical names (they are part of the Prisma schema
+   * and renaming them is a destructive migration), but every consumer should
+   * read/write through these fields instead.
+   */
+  providerReference: string | null;
+  providerRefundReference: string | null;
+  /** Legacy column names — kept for existing callers. */
   stripePaymentIntentId: string | null;
   stripeRefundId: string | null;
   description: string | null;
-  createdAt: string;
-  userId: string | null;
   orderId: string | null;
+  userId: string | null;
+  createdAt: string;
 }
 
 function mapTransaction(row: Prisma.TransactionGetPayload<Record<string, never>>): TransactionRecord {
@@ -24,31 +33,26 @@ function mapTransaction(row: Prisma.TransactionGetPayload<Record<string, never>>
     status: row.status,
     amountCents: row.amountCents,
     currencyCode: row.currencyCode,
+    providerReference: row.stripePaymentIntentId,
+    providerRefundReference: row.stripeRefundId,
     stripePaymentIntentId: row.stripePaymentIntentId,
     stripeRefundId: row.stripeRefundId,
     description: row.description,
-    createdAt: row.createdAt.toISOString(),
-    userId: row.userId,
     orderId: row.orderId,
+    userId: row.userId,
+    createdAt: row.createdAt.toISOString(),
   };
 }
 
 export const paymentRepository = {
-  async listTransactions(
-    query: PaginationQuery & {
-      type?: TransactionType;
-      status?: TransactionStatus;
-      userId?: string;
-      orderId?: string;
-    },
+  async list(
+    query: PaginationQuery & { type?: TransactionType; status?: TransactionStatus; userId?: string },
   ): Promise<Paginated<TransactionRecord>> {
     const { page, pageSize, skip, take } = getPagination(query);
-
     const where: Prisma.TransactionWhereInput = {
       ...(query.type ? { type: query.type } : {}),
       ...(query.status ? { status: query.status } : {}),
       ...(query.userId ? { userId: query.userId } : {}),
-      ...(query.orderId ? { orderId: query.orderId } : {}),
     };
 
     const [rows, total] = await Promise.all([
@@ -59,13 +63,16 @@ export const paymentRepository = {
     return paginatedResult(rows.map(mapTransaction), total, page, pageSize);
   },
 
-  async createTransaction(data: {
+  async create(data: {
     type: TransactionType;
     status: TransactionStatus;
     amountCents: number;
     currencyCode: string;
     userId?: string | null;
     orderId?: string | null;
+    /** CHANGE (dynamic-gateways): accepts either name. */
+    providerReference?: string | null;
+    providerRefundReference?: string | null;
     stripePaymentIntentId?: string | null;
     stripeRefundId?: string | null;
     description?: string | null;
@@ -78,18 +85,28 @@ export const paymentRepository = {
         currencyCode: data.currencyCode,
         userId: data.userId ?? null,
         orderId: data.orderId ?? null,
-        stripePaymentIntentId: data.stripePaymentIntentId ?? null,
-        stripeRefundId: data.stripeRefundId ?? null,
+        // Legacy columns store whatever reference the configured adapter returned.
+        stripePaymentIntentId: data.stripePaymentIntentId ?? data.providerReference ?? null,
+        stripeRefundId: data.stripeRefundId ?? data.providerRefundReference ?? null,
         description: data.description ?? null,
       },
     });
     return mapTransaction(row);
   },
 
-  async findByPaymentIntent(paymentIntentId: string): Promise<TransactionRecord | null> {
+  /**
+   * CHANGE (dynamic-gateways): renamed intent → provider reference. The old
+   * name stays as a thin wrapper so existing call sites keep compiling.
+   */
+  async findByProviderReference(reference: string): Promise<TransactionRecord | null> {
     const row = await prisma.transaction.findFirst({
-      where: { stripePaymentIntentId: paymentIntentId },
+      where: { stripePaymentIntentId: reference },
     });
     return row ? mapTransaction(row) : null;
+  },
+
+  /** @deprecated use findByProviderReference */
+  async findByPaymentIntent(paymentIntentId: string): Promise<TransactionRecord | null> {
+    return this.findByProviderReference(paymentIntentId);
   },
 };

@@ -6,9 +6,9 @@ import { useMutation } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
-// import { Button, Card, CardContent } from "@/components/ui";
 import { PricingCard, type PricingPlan } from "@/components/pricing/pricing-card";
 import { useToast } from "@/hooks/use-toast";
+import { hasPermission } from "@/config/permissions";
 import type { CurrentSubscriptionView } from "@/server/subscriptions/subscription.service";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -17,6 +17,7 @@ export interface PricingClientProps {
   currentSubscription: CurrentSubscriptionView | null;
   currencies: string[];
   isAuthenticated: boolean;
+  viewer: { userId: string | null; permissions: string[] };
   title: string;
   subtitle: string;
 }
@@ -26,6 +27,7 @@ export function PricingClient({
   currentSubscription,
   currencies,
   isAuthenticated,
+  viewer,
   title,
   subtitle,
 }: PricingClientProps) {
@@ -36,6 +38,9 @@ export function PricingClient({
 
   const [currencyCode, setCurrencyCode] = useState(currencies[0] ?? "USD");
   const [interval, setInterval] = useState<"MONTH" | "YEAR">("MONTH");
+
+  const canSell = hasPermission(viewer.permissions, "marketplace:sell");
+  const hasSubscription = currentSubscription !== null;
 
   const subscribeMutation = useMutation({
     mutationFn: (planId: string) =>
@@ -76,6 +81,11 @@ export function PricingClient({
           <p className="stage-in stage-2 mt-5 text-pretty text-lg leading-8 text-muted-foreground">
             {subtitle}
           </p>
+          {isAuthenticated && hasSubscription && (
+            <p className="stage-in stage-2 mt-4 text-sm text-muted-foreground">
+              {canSell ? t("authorMemberNote") : t("currentMemberNote")}
+            </p>
+          )}
         </header>
 
         <div className="stage-in stage-3 mx-auto mt-10 flex max-w-md flex-wrap items-center justify-center gap-3">

@@ -1,9 +1,8 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { BookOpen, FileText, ShoppingBag } from "lucide-react";
+import { BookOpen, FileText, Pause, Play, ShoppingBag } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-// import { Avatar, Badge, Card, CardContent } from "@/components/ui";
 import { PriceTag } from "./price-tag";
 import { formatCompact } from "@/lib/format";
 import { cn, truncate } from "@/lib/utils";
@@ -31,16 +30,25 @@ export interface MarketItem {
 export interface ItemCardProps {
   item: MarketItem;
   onPreview?(item: MarketItem): void;
+  onToggleStatus?(item: MarketItem): void;
+  isTogglingStatus?: boolean;
   className?: string;
 }
 
-export function ItemCard({ item, onPreview, className }: ItemCardProps) {
+export function ItemCard({
+  item,
+  onPreview,
+  onToggleStatus,
+  isTogglingStatus = false,
+  className,
+}: ItemCardProps) {
   const t = useTranslations("marketplace");
   const tCommon = useTranslations("common");
   const locale = useLocale();
 
   const contentHref = item.type === "BOOK" ? `/books/${item.targetSlug}` : `/articles/${item.targetSlug}`;
   const Icon = item.type === "BOOK" ? BookOpen : FileText;
+  const isActive = item.status === "ACTIVE";
 
   return (
     <Card className={cn("ink-card ink-card-hover grain group flex h-full flex-col", className)}>
@@ -114,6 +122,26 @@ export function ItemCard({ item, onPreview, className }: ItemCardProps) {
                 className="flex-1 rounded-md border px-3 py-2 text-xs font-medium transition-colors hover:bg-accent"
               >
                 {tCommon("preview")}
+              </button>
+            )}
+            {onToggleStatus && (
+              <button
+                type="button"
+                onClick={() => onToggleStatus(item)}
+                disabled={isTogglingStatus}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isActive ? (
+                  <>
+                    <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t("pauseListing")}
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t("resumeListing")}
+                  </>
+                )}
               </button>
             )}
             <Link

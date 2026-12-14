@@ -870,7 +870,7 @@ model PaymentGateway {
   id                    String         @id @default(cuid())
   key                   String         @unique
   slug                  String         @unique
-  adapter               String         @default("NONE") // STRIPE | PAYPAL | MANUAL | NONE
+  adapter               String         @default("NONE") // stripe | rest-api | custom-webhook | manual
   name                  String
   logoUrl               String?
   description           String?
@@ -882,13 +882,25 @@ model PaymentGateway {
   supportsPayouts       Boolean        @default(false)
   supportsSubscriptions Boolean        @default(false)
   credentialsEncrypted  String?
-  publicConfig          Json           @default("{}") // safe-to-expose config (publishable keys, etc.)
+  publicConfig          Json           @default("{}")
   feeType               GatewayFeeType @default(FREE)
   feeFixedCents         Int            @default(0)
   feePercentBps         Int            @default(0)
   feeCurrencyCode       String?
   supportedCurrencies   Json           @default("[]")
   sortOrder             Int            @default(0)
+
+  // CHANGE (gateway-console): admin-managed webhook subscription + charge
+  // limits + last configuration-probe result. All optional/defaulted so the
+  // migration is additive and existing gateways keep working unchanged.
+  webhookEnabled        Boolean        @default(true)
+  webhookEvents         Json           @default("[]")
+  minAmountCents        Int?
+  maxAmountCents        Int?
+  lastTestedAt          DateTime?
+  lastTestStatus        String? // "ok" | "failed"
+  lastTestMessage       String?
+
   createdAt             DateTime       @default(now())
   updatedAt             DateTime       @updatedAt
 

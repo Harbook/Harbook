@@ -43,6 +43,7 @@ export default async function PricingPage({
       currentSubscription={currentSubscription}
       currencies={currencies.map((c) => c.code)}
       isAuthenticated={!!session}
+      viewer={viewer}
       title={t("title")}
       subtitle={t("subtitle")}
     />

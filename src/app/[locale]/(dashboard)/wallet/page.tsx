@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api-client";
-// import { Card, CardContent, Skeleton } from "@/components/ui";
 import { PageHeader } from "@/components/shared/page-header";
 import { ErrorState } from "@/components/shared/error-state";
 import { WalletSummary, type WalletData } from "@/components/wallet/wallet-summary";
@@ -15,13 +14,15 @@ import type { LedgerEntry } from "@/components/wallet/ledger-table";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-interface PlatformSettings {
+interface WalletSettings {
   payoutMinimumCents: number;
+  payoutsEnabled: boolean;
+  sellerOnboardingEnabled: boolean;
+  refundWindowDays: number;
 }
 
 export default function WalletPage() {
   const t = useTranslations("wallet");
-  const locale = useLocale();
 
   const { data: walletsData, isLoading, isError, refetch } = useQuery({
     queryKey: ["wallet", "list"],
@@ -34,10 +35,14 @@ export default function WalletPage() {
     enabled: (walletsData?.length ?? 0) > 0,
   });
 
+  /**
+   * CHANGE (wallet): read the seller-accessible route instead of
+   * `/admin/settings`. Authors do not hold `admin:finance`, so the old call
+   * returned 403 and the payout dialog never rendered.
+   */
   const { data: settings } = useQuery({
-    queryKey: ["platform", "settings"],
-    queryFn: () => api.get<{ settings: PlatformSettings }>("/admin/settings").then((d) => d.settings),
-    retry: false,
+    queryKey: ["wallet", "settings"],
+    queryFn: () => api.get<{ settings: WalletSettings }>("/wallet/settings").then((d) => d.settings),
     staleTime: 60_000,
   });
 
@@ -78,14 +83,24 @@ export default function WalletPage() {
           <WalletSummary
             wallet={activeWallet}
             onRequestPayout={() => setPayoutOpen(true)}
-            canRequestPayout={activeWallet.availableCents > 0}
+            canRequestPayout={activeWallet.availableCents > 0 && (settings?.payoutsEnabled ?? true)}
           />
+
+          {/* CHANGE (wallet): explain a platform-wide payout freeze. */}
+          {settings && !settings.payoutsEnabled && (
+            <div className="rounded-lg border border-[hsl(var(--amber)/0.4)] bg-[hsl(var(--amber)/0.08)] p-4 text-sm">
+              {t("connect.payoutsFrozen")}
+            </div>
+          )}
 
           <Card>
             <CardContent className="p-0">
               <div className="flex items-center justify-between border-b px-6 py-4">
                 <h3 className="font-semibold">{t("ledger")}</h3>
-                <Link href="/wallet/ledger" className="text-xs font-medium text-primary hover:underline">
+                <Link
+                  href={`/wallet/ledger?walletId=${activeWallet.walletId}`}
+                  className="text-xs font-medium text-primary hover:underline"
+                >
                   {t("viewLedger")} →
                 </Link>
               </div>

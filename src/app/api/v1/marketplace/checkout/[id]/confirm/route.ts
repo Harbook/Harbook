@@ -7,9 +7,17 @@ import { notFound, forbidden } from "@/server/core/errors";
 
 type Params = { id: string };
 
+/** Checkout sessions expire after 30 minutes — matches the adapter window. */
+const SESSION_TTL_MS = 30 * 60_000;
+
 /**
- * GET /api/v1/marketplace/checkout/[id]
+ * GET /api/v1/marketplace/checkout/[id]/confirm
  * Returns checkout session details for the buyer to confirm before payment.
+ *
+ * CHANGE (dynamic-gateways): the response carries the resolved gateway's
+ * presentation fields and provider-agnostic references, so the buyer UI never
+ * needs to know which provider is configured. Legacy `stripe*` keys are kept
+ * for older clients.
  */
 export const GET = withApi<Params>(
   async (_req: NextRequest, { auth, params }) => {
@@ -38,6 +46,22 @@ export const GET = withApi<Params>(
     const target = order.product.article ?? order.product.book;
     const targetType = order.product.articleId ? "ARTICLE" : "BOOK";
 
+    // CHANGE (dynamic-gateways): resolve the provider from the order itself.
+    const gateway = order.gatewayKey
+      ? await prisma.paymentGateway.findUnique({
+          where: { key: order.gatewayKey },
+          select: {
+            key: true,
+            name: true,
+            logoUrl: true,
+            mode: true,
+            adapter: true,
+            isEnabled: true,
+            credentialsEncrypted: true,
+          },
+        })
+      : null;
+
     return ok({
       checkout: {
         id: order.id,
@@ -45,8 +69,12 @@ export const GET = withApi<Params>(
         amountCents: order.amountCents,
         platformFeeCents: order.platformFeeCents,
         sellerNetCents: order.sellerNetCents,
+        gatewayFeeCents: order.gatewayFeeCents,
         currencyCode: order.currencyCode,
         targetType,
+        // CHANGE: lets a generic payment button re-initiate without extra lookups.
+        productId: order.productId,
+        targetId: order.product.articleId ?? order.product.bookId,
         target: {
           id: target?.id,
           title: target?.title,
@@ -64,10 +92,26 @@ export const GET = withApi<Params>(
           username: order.buyer.username,
           email: order.buyer.email,
         },
+        // Provider-agnostic references.
+        sessionId: order.stripeCheckoutSessionId,
+        providerReference: order.stripePaymentIntentId,
+        // Legacy keys — kept so existing clients keep working.
         stripeCheckoutSessionId: order.stripeCheckoutSessionId,
         stripePaymentIntentId: order.stripePaymentIntentId,
+        gatewayKey: order.gatewayKey,
+        gateway: gateway
+          ? {
+              key: gateway.key,
+              name: gateway.name,
+              logoUrl: gateway.logoUrl,
+              mode: gateway.mode,
+              adapter: gateway.adapter,
+              isEnabled: gateway.isEnabled,
+              isReady: gateway.credentialsEncrypted !== null,
+            }
+          : null,
         createdAt: order.createdAt.toISOString(),
-        expiresAt: new Date(order.createdAt.getTime() + 30 * 60_000).toISOString(),
+        expiresAt: new Date(order.createdAt.getTime() + SESSION_TTL_MS).toISOString(),
       },
     });
   },

@@ -10,7 +10,6 @@ import { decryptCredentials } from "@/server/payments/credentials.crypto";
 import { getAdapter } from "@/server/payments/gateway-registry";
 import { createLogger } from "@/server/core/logger";
 import type { Paginated, PaginationQuery } from "@/types/api.types";
-import type { StripeCredentials } from "@/server/payments/adapters/stripe.adapter";
 
 const logger = createLogger("marketplace:orders");
 
@@ -86,25 +85,56 @@ export async function getOrder(id: string, viewer: { userId: string; permissions
 }
 
 /**
- * Find a Stripe gateway that can process a refund for this order.
- * Returns null when no gateway is available (manual-only platform).
+ * Resolve the gateway that should process a refund for this order.
+ *
+ * Preference order: the order's own gateway → platform default → any enabled
+ * payment-capable gateway. The adapter is never hardcoded — whatever the admin
+ * configured in the dashboard is what runs.
  */
-async function findStripeForRefund() {
-  const gateway = await prisma.paymentGateway.findFirst({
-    where: { adapter: "stripe", isEnabled: true, supportsPayments: true, credentialsEncrypted: { not: null } },
+async function resolveRefundGateway(orderGatewayKey?: string | null) {
+  const settings = await getPlatformSettings();
+
+  const gatewayKeys = [orderGatewayKey, settings.defaultGatewayKey].filter(
+    (key): key is string => typeof key === "string" && key.length > 0,
+  );
+
+  for (const key of gatewayKeys) {
+    const gateway = await prisma.paymentGateway.findUnique({ where: { key } });
+    if (!gateway?.isEnabled || !gateway.credentialsEncrypted) continue;
+
+    const adapter = getAdapter(gateway.adapter);
+    if (!adapter?.refund) continue;
+
+    return {
+      key: gateway.key,
+      adapter,
+      credentials: decryptCredentials<Record<string, unknown>>(gateway.credentialsEncrypted),
+    };
+  }
+
+  const candidates = await prisma.paymentGateway.findMany({
+    where: { isEnabled: true, supportsPayments: true, credentialsEncrypted: { not: null } },
     orderBy: { sortOrder: "asc" },
   });
-  if (!gateway?.credentialsEncrypted) return null;
-  const credentials = decryptCredentials<StripeCredentials>(gateway.credentialsEncrypted);
-  const adapter = getAdapter("stripe");
-  if (!adapter) return null;
-  return { credentials, adapter };
+
+  for (const gateway of candidates) {
+    const adapter = getAdapter(gateway.adapter);
+    if (!adapter?.refund || !gateway.credentialsEncrypted) continue;
+
+    return {
+      key: gateway.key,
+      adapter,
+      credentials: decryptCredentials<Record<string, unknown>>(gateway.credentialsEncrypted),
+    };
+  }
+
+  return null;
 }
 
 /**
  * Refund a paid order.
  * - Buyer (within refund window) OR admin can trigger.
- * - Uses the configured Stripe gateway dynamically (no hardcoded env).
+ * - Uses the order's own gateway first, then the platform default.
  * - Manual gateways: admin marks the order refunded via admin panel instead.
  */
 export async function refundOrder(
@@ -139,12 +169,12 @@ export async function refundOrder(
     throw badRequest("This order has no associated payment to refund programmatically. An admin can mark it refunded manually.");
   }
 
-  const stripe = await findStripeForRefund();
-  if (!stripe) {
-    throw serviceUnavailable("No Stripe gateway is configured to process this refund.");
+  const gateway = await resolveRefundGateway(order.gatewayKey);
+  if (!gateway) {
+    throw serviceUnavailable("No payment gateway is available to process this refund.");
   }
 
-  const refund = await stripe.adapter.refund(stripe.credentials, {
+  const refund = await gateway.adapter.refund!(gateway.credentials, {
     providerReference: order.stripePaymentIntentId,
     amountCents: amount,
     reason: "requested_by_customer",
@@ -161,7 +191,10 @@ export async function refundOrder(
     await revokeOrderEntitlements(id);
   }
 
-  logger.info({ orderId: id, refundId: refund.refundId, amountCents: refund.amountCents, fullyRefunded }, "Order refunded");
+  logger.info(
+    { orderId: id, gateway: gateway.key, refundId: refund.refundId, amountCents: refund.amountCents, fullyRefunded },
+    "Order refunded",
+  );
   return mapOrder(updated);
 }
 

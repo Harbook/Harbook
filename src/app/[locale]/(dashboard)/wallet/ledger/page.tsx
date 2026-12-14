@@ -5,16 +5,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api-client";
-// import {
-//   Badge,
-//   Pagination,
-//   Table,
-//   TableBody,
-//   TableCell,
-//   TableHead,
-//   TableHeader,
-//   TableRow,
-// } from "@/components/ui";
 import { PageHeader } from "@/components/shared/page-header";
 import { LoadingState } from "@/components/shared/loading-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -34,6 +24,11 @@ interface LedgerEntry {
   createdAt: string;
 }
 
+interface WalletRow {
+  walletId: string;
+  currencyCode: string;
+}
+
 export default function WalletLedgerPage() {
   const t = useTranslations("wallet");
   const locale = useLocale();
@@ -48,6 +43,23 @@ export default function WalletLedgerPage() {
         query: { page, pageSize: 25, walletId },
       }),
   });
+
+  /**
+   * CHANGE (wallet): resolve the real wallet currency.
+   * The amounts used to be formatted with a hardcoded "USD", so an EGP or EUR
+   * wallet displayed the wrong symbol and the wrong scale. Shares the cache
+   * key with the wallet page, so this adds no extra round trip in practice.
+   */
+  const wallets = useQuery({
+    queryKey: ["wallet", "list"],
+    queryFn: () => api.get<{ wallets: WalletRow[] }>("/wallet").then((d) => d.wallets),
+    staleTime: 60_000,
+  });
+
+  const currencyCode =
+    wallets.data?.find((wallet) => wallet.walletId === walletId)?.currencyCode ??
+    wallets.data?.[0]?.currencyCode ??
+    "USD";
 
   return (
     <div className="space-y-6">
@@ -79,21 +91,28 @@ export default function WalletLedgerPage() {
                     <Badge variant={entry.amountCents >= 0 ? "success" : "destructive"}>{entry.type}</Badge>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
-                    {entry.referenceType ? `${entry.referenceType}${entry.referenceId ? ` #${entry.referenceId.slice(0, 8)}` : ""}` : "—"}
+                    {entry.referenceType
+                      ? `${entry.referenceType}${entry.referenceId ? ` #${entry.referenceId.slice(0, 8)}` : ""}`
+                      : "—"}
                     {entry.description && <p className="mt-0.5 text-xs">{entry.description}</p>}
                   </TableCell>
-                  <TableCell className={`text-end tabular-nums ${entry.amountCents >= 0 ? "teal-text" : "vermillion-text"}`}>
+                  <TableCell
+                    className={`text-end tabular-nums ${entry.amountCents >= 0 ? "teal-text" : "vermillion-text"}`}
+                  >
                     {entry.amountCents >= 0 ? "+" : ""}
-                    {formatCurrency(Math.abs(entry.amountCents), "USD", locale)}
+                    {formatCurrency(Math.abs(entry.amountCents), currencyCode, locale)}
                   </TableCell>
                   <TableCell className="text-end tabular-nums">
-                    {formatCurrency(entry.balanceAfterCents, "USD", locale)}
+                    {formatCurrency(entry.balanceAfterCents, currencyCode, locale)}
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
-          {data?.meta && <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPageChange={setPage} />}
+
+          {data?.meta && data.meta.totalPages > 1 && (
+            <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPageChange={setPage} />
+          )}
         </>
       )}
     </div>

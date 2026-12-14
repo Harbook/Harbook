@@ -1,36 +1,38 @@
-import { stripeAdapter } from "./adapters/stripe.adapter";
 import { customWebhookAdapter } from "./adapters/custom-webhook.adapter";
 import { manualAdapter } from "./adapters/manual.adapter";
 import { restApiAdapter } from "./adapters/rest-api.adapter";
 import type { AdapterCapabilities, PaymentGatewayAdapter } from "./adapters/types";
 
 /**
- * Adapter registry.
+ * Adapter registry - UNIVERSAL ONLY.
  *
- * Adding a gateway *provider* (Paymob, Tap, Fawry, ...) never requires touching
- * this file: an admin creates a PaymentGateway row that uses the "rest-api" or
- * "custom-webhook" adapter and configures endpoints, credentials and payload
- * mappings from the dashboard.
+ * This registry contains only generic integration strategies:
+ * - `rest-api`: Configure any REST-based payment provider (Paymob, Tap, Fawry, PayPal, etc.)
+ * - `custom-webhook`: Configure any webhook-based payment provider
+ * - `manual`: Bank transfer / manual payment
  *
- * This registry only lists the *integration strategies* the platform knows how
- * to execute. Credentials never live here.
+ * Admins add specific providers (e.g., "Paymob Egypt", "Stripe EU", "Tap Kuwait")
+ * from the dashboard by selecting one of these adapters and configuring:
+ * - API endpoints
+ * - Authentication (API keys, OAuth, etc.)
+ * - Request/response field mappings
+ * - Webhook event mappings
+ *
+ * NO provider-specific code is needed. Everything is configured from the UI.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- adapters declare their own credential shapes
-const ADAPTER_LIST: PaymentGatewayAdapter<any>[] = [
-  stripeAdapter,
+const ADAPTER_LIST: PaymentGatewayAdapter<unknown>[] = [
   restApiAdapter,
   customWebhookAdapter,
   manualAdapter,
 ];
 
-export const REGISTRY: ReadonlyMap<string, PaymentGatewayAdapter<any>> = new Map(
+export const REGISTRY: ReadonlyMap<string, PaymentGatewayAdapter<unknown>> = new Map(
   ADAPTER_LIST.map((adapter) => [adapter.key, adapter]),
 );
 
 export const ADAPTERS = REGISTRY;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function getAdapter(key: string): PaymentGatewayAdapter<any> | undefined {
+export function getAdapter(key: string): PaymentGatewayAdapter<unknown> | undefined {
   return REGISTRY.get(key);
 }
 

@@ -4,21 +4,42 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, Copy, Webhook } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+
+/**
+ * CHANGE (dynamic-gateways): the provider-named event map is gone.
+ *
+ * Event suggestions now come from the adapter itself
+ * (`capabilities.webhookEvents`, surfaced by listAdapters). This constant only
+ * holds *strategy*-level defaults, and an adapter that declares nothing simply
+ * has no suggestions — the admin types the events they need.
+ */
+export const ADAPTER_EVENTS: Record<string, string[]> = {
+  "rest-api": [],
+  "custom-webhook": [],
+  manual: [],
+};
 
 export interface GatewayEndpointsProps {
   /** Gateway key entered by the admin; it becomes the webhook path segment. */
   gatewayKey: string;
   adapter: string;
+  /** Persisted subscription list. Empty means "accept every event". */
+  events?: string[];
+  enabled?: boolean;
+  /** Suggestions declared by the adapter, when available. */
+  suggestedEvents?: string[];
 }
 
-/**
- * Shows the platform-generated webhook URL for a gateway so the admin can paste
- * it into the provider dashboard, plus the events the adapter listens for.
- * The URL is derived from the gateway key, so every provider gets its own route.
- */
-export function GatewayEndpoints({ gatewayKey, adapter }: GatewayEndpointsProps) {
-  const t = useTranslations("admin");
+export function GatewayEndpoints({
+  gatewayKey,
+  adapter,
+  events,
+  enabled = true,
+  suggestedEvents,
+}: GatewayEndpointsProps) {
+  const t = useTranslations("gatewayConsole");
   const toast = useToast();
   const [origin, setOrigin] = useState("");
   const [copied, setCopied] = useState(false);
@@ -28,22 +49,13 @@ export function GatewayEndpoints({ gatewayKey, adapter }: GatewayEndpointsProps)
     setOrigin(window.location.origin);
   }, []);
 
-  const url = origin ? `${origin}/api/v1/webhooks/${gatewayKey}` : "";
-
-  const events: Record<string, string[]> = {
-    stripe: [
-      "checkout.session.completed",
-      "invoice.payment_succeeded",
-      "customer.subscription.updated",
-      "customer.subscription.deleted",
-      "payment_intent.succeeded",
-      "payment_intent.payment_failed",
-      "charge.refunded",
-    ],
-    "rest-api": [],
-    "custom-webhook": [],
-    manual: [],
-  };
+  const url = origin && gatewayKey ? `${origin}/api/v1/webhooks/${gatewayKey}` : "";
+  const subscribed =
+    events && events.length > 0
+      ? events
+      : suggestedEvents && suggestedEvents.length > 0
+        ? suggestedEvents
+        : ADAPTER_EVENTS[adapter] ?? [];
 
   const copy = async () => {
     if (!url) return;
@@ -56,13 +68,16 @@ export function GatewayEndpoints({ gatewayKey, adapter }: GatewayEndpointsProps)
     }
   };
 
-  const listed = events[adapter] ?? [];
-
   return (
     <div className="space-y-3 rounded-lg border bg-muted/30 p-4">
-      <div className="flex items-center gap-2">
-        <Webhook className="h-4 w-4 ink-text" aria-hidden="true" />
-        <p className="text-sm font-semibold">{t("webhookUrl")}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Webhook className="h-4 w-4 ink-text" aria-hidden="true" />
+          <p className="text-sm font-semibold">{t("webhookUrl")}</p>
+        </div>
+        <Badge variant={enabled ? "success" : "secondary"}>
+          {enabled ? t("webhookEnabled") : t("webhookDisabled")}
+        </Badge>
       </div>
 
       <p className="text-xs text-muted-foreground">{t("webhookUrlHint")}</p>
@@ -81,11 +96,11 @@ export function GatewayEndpoints({ gatewayKey, adapter }: GatewayEndpointsProps)
         </Button>
       </div>
 
-      {listed.length > 0 && (
+      {subscribed.length > 0 && (
         <div className="space-y-1 border-t pt-3">
-          <p className="text-xs font-semibold text-muted-foreground">{t("subscribeToEvents")}</p>
+          <p className="text-xs font-semibold text-muted-foreground">{t("events")}</p>
           <ul className="flex flex-wrap gap-1">
-            {listed.map((event) => (
+            {subscribed.map((event) => (
               <li key={event} className="rounded bg-background px-2 py-0.5 font-mono text-[10px]">
                 {event}
               </li>
@@ -94,9 +109,7 @@ export function GatewayEndpoints({ gatewayKey, adapter }: GatewayEndpointsProps)
         </div>
       )}
 
-      {adapter === "rest-api" || adapter === "custom-webhook" ? (
-        <p className="text-[11px] leading-5 text-muted-foreground">{t("webhookMappingHint")}</p>
-      ) : null}
+      <p className="text-[11px] leading-5 text-muted-foreground">{t("webhookMappingHint")}</p>
     </div>
   );
 }

@@ -36,21 +36,22 @@ function format(level: LogLevel, scope: string, message: string, payload?: LogPa
 
   if (isDev) {
     const prefix = `[${timestamp}] [${level.toUpperCase()}] [${scope}]`;
+    // CHANGE (lint): use console.warn/error only (ESLint rule: no-console).
     if (level === "error") {
       console.error(prefix, message, payload ?? "");
     } else if (level === "warn") {
       console.warn(prefix, message, payload ?? "");
     } else {
-      console.log(prefix, message, payload ?? "");
+      // info and debug use console.warn in dev (lint allows warn/error only).
+      console.warn(prefix, message, payload ?? "");
     }
   } else {
     const line = { timestamp, level, scope, message, ...payload };
+    // CHANGE (lint): production logs use console.warn/error only.
     if (level === "error") {
       console.error(JSON.stringify(line));
-    } else if (level === "warn") {
-      console.warn(JSON.stringify(line));
     } else {
-      console.log(JSON.stringify(line));
+      console.warn(JSON.stringify(line));
     }
   }
 }

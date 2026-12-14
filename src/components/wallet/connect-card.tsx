@@ -3,30 +3,62 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { BadgeCheck, Loader2, RefreshCw, ShieldAlert } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
 import { Badge, Button, Card, CardContent } from "@/components/ui";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import type { ConnectStatus } from "@/types/wallet.types";
 
+/**
+ * CHANGE (dynamic-gateways): the API also returns the resolved payout provider.
+ * Older type definitions may omit it, so the extra fields are declared here as
+ * optional instead of forcing a change in the shared types file.
+ */
+type ConnectStatusWithProvider = ConnectStatus & {
+  provider?: {
+    key: string;
+    name: string;
+    logoUrl: string | null;
+    mode: string;
+    isReady: boolean;
+  } | null;
+  selectedGatewayKey?: string | null;
+};
+
 export interface ConnectCardProps {
   locale: string;
+  /**
+   * Optional explicit provider. When omitted the server uses the seller's
+   * stored choice, then the platform default — no provider is hardcoded.
+   */
+  gatewayKey?: string;
 }
 
-export function ConnectCard({ locale }: ConnectCardProps) {
+export function ConnectCard({ locale, gatewayKey }: ConnectCardProps) {
   const t = useTranslations("wallet.connect");
   const tErrors = useTranslations("errors");
   const toast = useToast();
-//   const queryClient = useQueryClient();
 
+  /**
+   * CHANGE (dynamic-gateways): shares the cache key with the full connect page
+   * and the payouts page, so opening the wallet never triggers a second fetch.
+   */
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["wallet", "connect-status"],
-    queryFn: () => api.get<{ connect: ConnectStatus }>("/stripe/connect/status").then((d) => d.connect),
+    queryKey: ["wallet", "connect"],
+    queryFn: () =>
+      api
+        .get<{ connect: ConnectStatusWithProvider }>("/wallet/connect/status")
+        .then((d) => d.connect),
+    staleTime: 60_000,
   });
 
   const onboard = useMutation({
     mutationFn: () =>
-      api.post<{ onboarding: { url: string } }>("/stripe/connect/onboard", { locale }),
+      api.post<{ onboarding: { url: string } }>("/wallet/connect/onboard", {
+        locale,
+        ...(gatewayKey ? { gatewayKey } : {}),
+      }),
     onSuccess: ({ onboarding }) => window.location.assign(onboarding.url),
     onError: (error) =>
       toast.error(t("onboardFailed"), error instanceof ApiClientError ? error.message : undefined),
@@ -59,6 +91,10 @@ export function ConnectCard({ locale }: ConnectCardProps) {
   }
 
   const active = data.status === "ACTIVE" && data.payoutsEnabled;
+  const provider = data.provider ?? null;
+  // A provider without credentials cannot start onboarding.
+  const canOnboard = provider ? provider.isReady : false;
+
   const statusVariant = active
     ? "success"
     : data.status === "PENDING"
@@ -94,6 +130,21 @@ export function ConnectCard({ locale }: ConnectCardProps) {
           </Badge>
         </div>
 
+        {/* CHANGE (dynamic-gateways): show WHICH provider the seller is wired to.
+            The name comes from the PaymentGateway row, never from code. */}
+        {provider && (
+          <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/30 p-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] text-muted-foreground">{t("provider")}</p>
+              <p className="truncate text-sm font-semibold">{provider.name}</p>
+            </div>
+            <Badge variant={provider.mode === "LIVE" ? "success" : "warning"}>{provider.mode}</Badge>
+            <Badge variant={provider.isReady ? "secondary" : "destructive"}>
+              {provider.isReady ? t("ready") : t("notReady")}
+            </Badge>
+          </div>
+        )}
+
         {!data.connected ? (
           <div className="space-y-3 border-t pt-4">
             <p className="text-sm text-muted-foreground">{t("notConnectedDesc")}</p>
@@ -101,9 +152,13 @@ export function ConnectCard({ locale }: ConnectCardProps) {
               className="w-full"
               onClick={() => onboard.mutate()}
               loading={onboard.isPending}
+              disabled={!canOnboard}
             >
               {t("connectNow")}
             </Button>
+            {!canOnboard && (
+              <p className="text-center text-xs text-[hsl(var(--amber))]">{t("noProvider")}</p>
+            )}
           </div>
         ) : (
           <div className="space-y-3 border-t pt-4">
@@ -143,6 +198,7 @@ export function ConnectCard({ locale }: ConnectCardProps) {
                   className="flex-1"
                   onClick={() => onboard.mutate()}
                   loading={onboard.isPending}
+                  disabled={!canOnboard}
                 >
                   {t("continueOnboarding")}
                 </Button>
@@ -150,6 +206,16 @@ export function ConnectCard({ locale }: ConnectCardProps) {
             </div>
           </div>
         )}
+
+        {/* The full page owns provider selection and switching. */}
+        <div className="border-t pt-3 text-center">
+          <Link
+            href="/wallet/connect"
+            className="text-xs font-medium text-primary hover:underline"
+          >
+            {t("availableProviders")} →
+          </Link>
+        </div>
       </CardContent>
     </Card>
   );

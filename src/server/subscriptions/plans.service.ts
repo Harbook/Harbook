@@ -12,6 +12,9 @@ export interface PlanPriceView {
   currencyCode: string;
   interval: "MONTH" | "YEAR";
   amountCents: number;
+  /** CHANGE (dynamic-gateways): provider-agnostic alias of the legacy column. */
+  providerPriceId: string | null;
+  /** Legacy column name — kept for existing clients. */
   stripePriceId: string | null;
   isActive: boolean;
 }
@@ -94,6 +97,7 @@ function mapPlan(
       currencyCode: p.currencyCode,
       interval: p.interval,
       amountCents: p.amountCents,
+      providerPriceId: p.stripePriceId,
       stripePriceId: p.stripePriceId,
       isActive: p.isActive,
     })),
@@ -310,6 +314,7 @@ export async function addPlanPrice(
     currencyCode: created.currencyCode,
     interval: created.interval,
     amountCents: created.amountCents,
+    providerPriceId: created.stripePriceId,
     stripePriceId: created.stripePriceId,
     isActive: created.isActive,
   };

@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { Store } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
-// import { Skeleton } from "@/components/ui";
 import { ItemCard, type MarketItem } from "./item-card";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "../ui/skeleton";
@@ -12,10 +11,19 @@ export interface ItemGridProps {
   items: MarketItem[];
   loading?: boolean;
   onPreview?(item: MarketItem): void;
+  onToggleStatus?(item: MarketItem): void;
+  togglingId?: string | null;
   className?: string;
 }
 
-export function ItemGrid({ items, loading = false, onPreview, className }: ItemGridProps) {
+export function ItemGrid({
+  items,
+  loading = false,
+  onPreview,
+  onToggleStatus,
+  togglingId,
+  className,
+}: ItemGridProps) {
   const t = useTranslations("marketplace");
 
   if (loading) {
@@ -40,7 +48,13 @@ export function ItemGrid({ items, loading = false, onPreview, className }: ItemG
   return (
     <div className={cn("grid gap-5 sm:grid-cols-2 xl:grid-cols-3", className)}>
       {items.map((item) => (
-        <ItemCard key={item.id} item={item} onPreview={onPreview} />
+        <ItemCard
+          key={item.id}
+          item={item}
+          onPreview={onPreview}
+          onToggleStatus={onToggleStatus}
+          isTogglingStatus={togglingId === item.id}
+        />
       ))}
     </div>
   );

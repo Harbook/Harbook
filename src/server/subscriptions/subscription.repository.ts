@@ -17,6 +17,9 @@ export interface SubscriptionRow {
   cancelAtPeriodEnd: boolean;
   canceledAt: string | null;
   trialEndsAt: string | null;
+  /** CHANGE (dynamic-gateways): provider-agnostic alias of the legacy column. */
+  providerSubscriptionId: string | null;
+  /** Legacy column name — kept for existing clients. */
   stripeSubscriptionId: string | null;
   createdAt: string;
   updatedAt: string;
@@ -39,6 +42,7 @@ function mapRow(row: Prisma.SubscriptionGetPayload<{ include: typeof INCLUDE_PLA
     cancelAtPeriodEnd: row.cancelAtPeriodEnd,
     canceledAt: row.canceledAt?.toISOString() ?? null,
     trialEndsAt: row.trialEndsAt?.toISOString() ?? null,
+    providerSubscriptionId: row.stripeSubscriptionId,
     stripeSubscriptionId: row.stripeSubscriptionId,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -103,6 +107,7 @@ export const subscriptionRepository = {
     currentPeriodStart?: Date;
     currentPeriodEnd?: Date;
     trialEndsAt?: Date | null;
+    providerSubscriptionId?: string | null;
     stripeSubscriptionId?: string | null;
   }): Promise<SubscriptionRow> {
     const row = await prisma.subscription.create({
@@ -115,7 +120,8 @@ export const subscriptionRepository = {
         currentPeriodStart: data.currentPeriodStart,
         currentPeriodEnd: data.currentPeriodEnd,
         trialEndsAt: data.trialEndsAt ?? null,
-        stripeSubscriptionId: data.stripeSubscriptionId ?? null,
+        // CHANGE (dynamic-gateways): accepts either name.
+        stripeSubscriptionId: data.stripeSubscriptionId ?? data.providerSubscriptionId ?? null,
       },
       include: INCLUDE_PLAN,
     });

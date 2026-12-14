@@ -21,7 +21,17 @@ import {
 import { PageHeader } from "@/components/shared/page-header";
 import { LoadingState } from "@/components/shared/loading-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { useToast } from "@/hooks/use-toast";
+
+/** Provider that can charge in a currency, resolved from the gateway rows. */
+interface SupportingProvider {
+  key: string;
+  name: string;
+  logoUrl: string | null;
+  mode: string;
+  isReady: boolean;
+}
 
 interface CurrencyRow {
   code: string;
@@ -30,41 +40,54 @@ interface CurrencyRow {
   decimals: number;
   isActive: boolean;
   isDefault: boolean;
+  /** Legacy column — displayed only as a hint, never as the source of truth. */
   stripeSupported: boolean;
+  sortOrder: number;
+  /** CHANGE (dynamic-gateways): computed from PaymentGateway.supportedCurrencies. */
+  supportedBy: SupportingProvider[];
+  readyCount: number;
+  isChargeable: boolean;
 }
 
 export default function AdminCurrenciesPage() {
   const t = useTranslations("admin");
+  const tGateway = useTranslations("gatewayConsole");
   const tRoot = useTranslations();
   const toast = useToast();
   const queryClient = useQueryClient();
 
   const [createOpen, setCreateOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<CurrencyRow | null>(null);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin", "currencies"],
     queryFn: () => api.get<{ currencies: CurrencyRow[] }>("/admin/currencies").then((d) => d.currencies),
   });
 
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["admin", "currencies"] });
+  const onError = (error: unknown) =>
+    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+
   const deleteMutation = useMutation({
     mutationFn: (code: string) => api.del("/admin/currencies", { body: { code } } as never),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["admin", "currencies"] });
+      setDeleteTarget(null);
+      void invalidate();
     },
-    onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
-    },
+    onError,
   });
 
   const toggleActiveMutation = useMutation({
     mutationFn: ({ code, isActive }: { code: string; isActive: boolean }) =>
       api.patch("/admin/currencies", { code, isActive }),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["admin", "currencies"] }),
+    onSuccess: invalidate,
+    onError,
   });
 
   const makeDefaultMutation = useMutation({
     mutationFn: (code: string) => api.patch("/admin/currencies", { code, isDefault: true }),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["admin", "currencies"] }),
+    onSuccess: invalidate,
+    onError,
   });
 
   return (
@@ -115,9 +138,36 @@ export default function AdminCurrenciesPage() {
                     <p className="font-semibold tabular-nums">{c.decimals}</p>
                   </div>
                   <div>
-                    <p className="text-muted-foreground">{t("stripeSupported")}</p>
-                    <p className="font-semibold">{c.stripeSupported ? "✓" : "—"}</p>
+                    <p className="text-muted-foreground">{t("sortOrder")}</p>
+                    <p className="font-semibold tabular-nums">{c.sortOrder}</p>
                   </div>
+                </div>
+
+                {/* CHANGE (dynamic-gateways): real provider support instead of a
+                    hardcoded "Supported in Stripe" tick. */}
+                <div className="space-y-1.5 border-t pt-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs text-muted-foreground">{tGateway("supportedBy")}</p>
+                    <Badge variant={c.isChargeable ? "success" : "warning"}>
+                      {c.readyCount}
+                    </Badge>
+                  </div>
+                  {c.supportedBy.length === 0 ? (
+                    <p className="text-[11px] text-[hsl(var(--amber))]">{tGateway("noGateways")}</p>
+                  ) : (
+                    <div className="flex flex-wrap gap-1">
+                      {c.supportedBy.map((provider) => (
+                        <Badge
+                          key={provider.key}
+                          variant={provider.isReady ? "outline" : "secondary"}
+                          className="text-[10px]"
+                        >
+                          {provider.name}
+                          {!provider.isReady && ` · ${tGateway("notReady")}`}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex gap-2">
@@ -129,9 +179,7 @@ export default function AdminCurrenciesPage() {
                   <Button
                     size="sm"
                     variant="destructive"
-                    onClick={() => {
-                      if (confirm(t("confirmDelete"))) deleteMutation.mutate(c.code);
-                    }}
+                    onClick={() => setDeleteTarget(c)}
                     disabled={c.isDefault}
                   >
                     <Trash2 className="me-1 h-3 w-3" aria-hidden="true" />
@@ -145,6 +193,19 @@ export default function AdminCurrenciesPage() {
       )}
 
       {createOpen && <CurrencyFormDialog onClose={() => setCreateOpen(false)} />}
+
+      {/* CHANGE: replaces the native confirm() with the shared dialog. */}
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        title={tRoot("common.delete")}
+        description={deleteTarget ? `${deleteTarget.code} — ${deleteTarget.name}` : undefined}
+        confirmLabel={tRoot("common.delete")}
+        destructive
+        onConfirm={async () => {
+          if (deleteTarget) await deleteMutation.mutateAsync(deleteTarget.code);
+        }}
+      />
     </div>
   );
 }
@@ -162,7 +223,9 @@ function CurrencyFormDialog({ onClose }: { onClose: () => void }) {
     decimals: 2,
     isActive: true,
     isDefault: false,
+    // Kept for backward compatibility with the existing column.
     stripeSupported: true,
+    sortOrder: 0,
   });
 
   const mutation = useMutation({
@@ -206,18 +269,26 @@ function CurrencyFormDialog({ onClose }: { onClose: () => void }) {
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             placeholder="US Dollar"
           />
-          <Input
-            label={t("decimals")}
-            type="number"
-            min={0}
-            max={4}
-            value={form.decimals}
-            onChange={(e) => setForm({ ...form, decimals: Number(e.target.value) })}
-          />
-          <div className="flex gap-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Input
+              label={t("decimals")}
+              type="number"
+              min={0}
+              max={4}
+              value={form.decimals}
+              onChange={(e) => setForm({ ...form, decimals: Number(e.target.value) })}
+            />
+            <Input
+              label={t("sortOrder")}
+              type="number"
+              min={0}
+              value={form.sortOrder}
+              onChange={(e) => setForm({ ...form, sortOrder: Number(e.target.value) })}
+            />
+          </div>
+          <div className="flex flex-wrap gap-4">
             <Switch label={t("isActive")} checked={form.isActive} onCheckedChange={(v) => setForm({ ...form, isActive: v })} />
             <Switch label={t("isDefault")} checked={form.isDefault} onCheckedChange={(v) => setForm({ ...form, isDefault: v })} />
-            <Switch label={t("stripeSupported")} checked={form.stripeSupported} onCheckedChange={(v) => setForm({ ...form, stripeSupported: v })} />
           </div>
         </div>
         <DialogFooter>

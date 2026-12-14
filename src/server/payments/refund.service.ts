@@ -18,29 +18,32 @@ export interface RefundResult {
 /**
  * Resolve the gateway that should process a refund.
  *
- * Preference order: the platform default gateway, then any enabled gateway with
- * stored credentials. The adapter is never hardcoded — whatever the admin
- * configured in the dashboard is what runs.
+ * CHANGE (dynamic-gateways): Now uses the order's own gatewayKey first,
+ * then falls back to platform default. No provider is hardcoded.
  */
-async function resolveRefundGateway() {
+async function resolveRefundGateway(orderGatewayKey?: string | null) {
   const settings = await getPlatformSettings();
 
-  if (settings.defaultGatewayKey) {
-    const preferred = await prisma.paymentGateway.findUnique({
-      where: { key: settings.defaultGatewayKey },
-    });
-    if (preferred?.isEnabled && preferred.credentialsEncrypted) {
-      const adapter = getAdapter(preferred.adapter);
-      if (adapter) {
-        return {
-          key: preferred.key,
-          adapter,
-          credentials: decryptCredentials<Record<string, unknown>>(preferred.credentialsEncrypted),
-        };
-      }
-    }
+  // Try order's gateway first
+  const gatewayKeys = [orderGatewayKey, settings.defaultGatewayKey].filter(
+    (key): key is string => typeof key === "string" && key.length > 0,
+  );
+
+  for (const key of gatewayKeys) {
+    const gateway = await prisma.paymentGateway.findUnique({ where: { key } });
+    if (!gateway?.isEnabled || !gateway.credentialsEncrypted) continue;
+
+    const adapter = getAdapter(gateway.adapter);
+    if (!adapter?.refund) continue;
+
+    return {
+      key: gateway.key,
+      adapter,
+      credentials: decryptCredentials<Record<string, unknown>>(gateway.credentialsEncrypted),
+    };
   }
 
+  // Fallback: any enabled gateway with refund capability
   const candidates = await prisma.paymentGateway.findMany({
     where: { isEnabled: true, supportsPayments: true, credentialsEncrypted: { not: null } },
     orderBy: { sortOrder: "asc" },
@@ -48,7 +51,8 @@ async function resolveRefundGateway() {
 
   for (const gateway of candidates) {
     const adapter = getAdapter(gateway.adapter);
-    if (!adapter || !gateway.credentialsEncrypted) continue;
+    if (!adapter?.refund || !gateway.credentialsEncrypted) continue;
+
     return {
       key: gateway.key,
       adapter,
@@ -68,19 +72,23 @@ export async function processRefund(orderId: string, amountCents?: number): Prom
     where: { id: orderId },
     include: { product: true },
   });
+
   if (!order) throw notFound("Order not found");
   if (order.status !== "PAID") throw badRequest(`Cannot refund order in status ${order.status}`);
+
   if (!order.stripePaymentIntentId) {
     throw badRequest("No provider reference is stored for this order.");
   }
 
   const refundable = order.amountCents - order.refundAmountCents;
   const amount = amountCents ?? refundable;
+
   if (amount <= 0 || amount > refundable) {
     throw badRequest("Invalid refund amount.", { field: "amountCents" });
   }
 
-  const gateway = await resolveRefundGateway();
+  // Use the order's gateway first
+  const gateway = await resolveRefundGateway(order.gatewayKey);
   if (!gateway) {
     throw serviceUnavailable("No payment gateway is available to process this refund.");
   }

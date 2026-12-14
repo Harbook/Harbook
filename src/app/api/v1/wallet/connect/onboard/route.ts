@@ -5,10 +5,19 @@ import { parseBody, z } from "@/server/core/validation";
 import { startConnectOnboarding } from "@/server/wallet/connect.service";
 
 const schema = z.object({
-  country: z.string().trim().length(2).optional(),
+  /** Normalised here so adapters never have to guess the casing. */
+  country: z.string().trim().toUpperCase().length(2).optional(),
   locale: z.string().trim().max(12).optional(),
-  /** Optional provider choice; validated against enabled payout gateways. */
-  gatewayKey: z.string().trim().min(2).max(40).optional(),
+  /**
+   * Optional provider choice; validated against enabled payout gateways.
+   *
+   * CHANGE (key-matching): gateway keys are lowercase by contract
+   * (see KEY_PATTERN in gateway.service). `selectPayoutProvider` looks the key
+   * up with an exact match, so "Paymob" used to 404 even though "paymob"
+   * exists. Normalising here makes the picker forgiving without loosening
+   * the stored contract.
+   */
+  gatewayKey: z.string().trim().toLowerCase().min(2).max(40).optional(),
 });
 
 export const POST = withApi(

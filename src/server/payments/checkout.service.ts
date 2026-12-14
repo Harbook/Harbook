@@ -51,6 +51,11 @@ interface VerifiableAdapter {
   ): Promise<{ paid: boolean; reference?: string }>;
 }
 
+/** CHANGE (gateway-console): normalise the admin-managed currency list. */
+function asStringArray(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+}
+
 async function loadPricedTarget(input: InitiateCheckoutInput) {
   const target =
     input.targetType === "ARTICLE"
@@ -62,6 +67,43 @@ async function loadPricedTarget(input: InitiateCheckoutInput) {
   if (target.access !== "PAID") throw badRequest("Content is not paid");
   if (target.priceCents <= 0) throw paymentRequired("Content price is not set");
   return target;
+}
+
+/**
+ * CHANGE (gateway-console): every constraint below is read from the gateway
+ * row the admin configured — capabilities, currency list and charge window.
+ * Nothing about a specific provider is baked into this service.
+ */
+function assertGatewayAcceptsCharge(
+  gateway: {
+    key: string;
+    supportsPayments: boolean;
+    supportedCurrencies: unknown;
+    minAmountCents: number | null;
+    maxAmountCents: number | null;
+  },
+  amountCents: number,
+  currencyCode: string,
+): void {
+  if (!gateway.supportsPayments) {
+    throw badRequest("The default payment gateway does not accept payments", {
+      field: "defaultGatewayKey",
+    });
+  }
+
+  const supported = asStringArray(gateway.supportedCurrencies).map((code) => code.toUpperCase());
+  if (supported.length > 0 && !supported.includes(currencyCode.toUpperCase())) {
+    throw badRequest(`The default payment gateway does not support ${currencyCode}`, {
+      field: "currencyCode",
+    });
+  }
+
+  if (gateway.minAmountCents !== null && amountCents < gateway.minAmountCents) {
+    throw badRequest("This amount is below the payment gateway minimum", { field: "priceCents" });
+  }
+  if (gateway.maxAmountCents !== null && amountCents > gateway.maxAmountCents) {
+    throw badRequest("This amount exceeds the payment gateway maximum", { field: "priceCents" });
+  }
 }
 
 export async function initiateCheckout(
@@ -101,6 +143,10 @@ export async function initiateCheckout(
   // Resolve the gateway BEFORE writing an order: a disabled checkout or a
   // misconfigured provider must not leave orphan PENDING rows behind.
   const { gateway, credentials, adapter } = await resolveActiveGateway();
+
+  // CHANGE (gateway-console): reject early when the configured gateway cannot
+  // serve this charge, instead of letting the provider fail mid-checkout.
+  assertGatewayAcceptsCharge(gateway, product.priceCents, product.currencyCode);
 
   const platformFeeCents = calcPlatformFee(product.priceCents, settings.platformFeeBps);
   const sellerNetCents = calcSellerNet(product.priceCents, settings.platformFeeBps);
@@ -240,12 +286,16 @@ export async function completeCheckout(
 }
 
 /**
- * Ask whichever gateway owns this order whether the charge settled.
- * Gateways without a status API return false and the webhook remains the
- * source of truth.
+ * Ask the gateway that owns this order whether the charge settled.
+ *
+ * CHANGE (gateway-console): the order stores `gatewayKey`, so we probe that
+ * gateway first instead of blindly trying every enabled provider with a
+ * reference it has never seen. The default gateway and the remaining enabled
+ * ones stay as fallbacks for orders created before gateway tracking.
  */
 async function verifyWithProvider(order: {
   id: string;
+  gatewayKey: string | null;
   stripeCheckoutSessionId: string | null;
   stripePaymentIntentId: string | null;
 }): Promise<boolean> {
@@ -253,18 +303,18 @@ async function verifyWithProvider(order: {
   if (!reference) return false;
 
   const settings = await getPlatformSettings();
-  const candidates = settings.defaultGatewayKey
-    ? await prisma.paymentGateway.findMany({
-        where: { isEnabled: true, credentialsEncrypted: { not: null } },
-        orderBy: [{ sortOrder: "asc" }],
-      })
-    : [];
+  const candidates = await prisma.paymentGateway.findMany({
+    where: { isEnabled: true, supportsPayments: true, credentialsEncrypted: { not: null } },
+    orderBy: [{ sortOrder: "asc" }],
+  });
   if (candidates.length === 0) return false;
 
-  const ordered = [
-    ...candidates.filter((row) => row.key === settings.defaultGatewayKey),
-    ...candidates.filter((row) => row.key !== settings.defaultGatewayKey),
-  ];
+  const rank = (key: string): number => {
+    if (order.gatewayKey && key === order.gatewayKey) return 0;
+    if (settings.defaultGatewayKey && key === settings.defaultGatewayKey) return 1;
+    return 2;
+  };
+  const ordered = [...candidates].sort((a, b) => rank(a.key) - rank(b.key));
 
   const { getAdapter } = await import("@/server/payments/gateway-registry");
   const { decryptCredentials } = await import("@/server/payments/credentials.crypto");
@@ -305,6 +355,8 @@ export async function confirmCheckoutForBuyer(
       id: true,
       buyerId: true,
       status: true,
+      // CHANGE (gateway-console): needed to probe the owning gateway first.
+      gatewayKey: true,
       stripeCheckoutSessionId: true,
       stripePaymentIntentId: true,
     },

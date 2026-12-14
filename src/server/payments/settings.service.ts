@@ -132,17 +132,49 @@ export async function updatePlatformSettings(
     assertPositiveInt(input.payoutMinimumCents, "payoutMinimumCents");
     next.payoutMinimumCents = input.payoutMinimumCents;
   }
-  if (input.defaultGatewayKey !== undefined) next.defaultGatewayKey = input.defaultGatewayKey;
+    // CHANGE (gateway-console): validate the key against the database so an
+  // admin cannot point checkout at a gateway that does not exist.
+  if (input.defaultGatewayKey !== undefined) {
+    if (input.defaultGatewayKey !== null) {
+      const exists = await prisma.paymentGateway.findUnique({
+        where: { key: input.defaultGatewayKey },
+        select: { key: true, supportsPayments: true },
+      });
+      if (!exists) {
+        throw badRequest("Payment gateway not found", { field: "defaultGatewayKey" });
+      }
+      if (!exists.supportsPayments) {
+        throw badRequest("This gateway does not accept payments", { field: "defaultGatewayKey" });
+      }
+    }
+    next.defaultGatewayKey = input.defaultGatewayKey;
+  }
   if (input.checkoutEnabled !== undefined) next.checkoutEnabled = input.checkoutEnabled;
   if (input.payoutsEnabled !== undefined) next.payoutsEnabled = input.payoutsEnabled;
   if (input.checkoutDisabledMessage !== undefined) next.checkoutDisabledMessage = input.checkoutDisabledMessage;
   if (input.sellerOnboardingEnabled !== undefined) next.sellerOnboardingEnabled = input.sellerOnboardingEnabled;
 
-  // If checkout is being enabled, a default gateway must exist.
-  if (next.checkoutEnabled && !next.defaultGatewayKey) {
-    throw badRequest("Enable a default payment gateway before turning checkout on", {
-      field: "defaultGatewayKey",
+  // CHANGE (gateway-console): enabling checkout requires a gateway that is
+  // actually ready — enabled, payment-capable and holding credentials.
+  if (next.checkoutEnabled) {
+    if (!next.defaultGatewayKey) {
+      throw badRequest("Enable a default payment gateway before turning checkout on", {
+        field: "defaultGatewayKey",
+      });
+    }
+    const gateway = await prisma.paymentGateway.findUnique({
+      where: { key: next.defaultGatewayKey },
+      select: { isEnabled: true, supportsPayments: true, credentialsEncrypted: true },
     });
+    if (!gateway?.isEnabled) {
+      throw badRequest("The default payment gateway is disabled", { field: "defaultGatewayKey" });
+    }
+    if (!gateway.supportsPayments) {
+      throw badRequest("The default payment gateway does not accept payments", { field: "defaultGatewayKey" });
+    }
+    if (!gateway.credentialsEncrypted) {
+      throw badRequest("The default payment gateway has no credentials configured", { field: "defaultGatewayKey" });
+    }
   }
 
   next.updatedAt = new Date().toISOString();

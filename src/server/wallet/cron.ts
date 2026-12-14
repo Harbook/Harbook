@@ -108,13 +108,14 @@ export async function releasePendingFunds(): Promise<{ released: number; skipped
 }
 
 /**
- * Resolve the gateway that pays sellers.
+ * Resolve the gateway that pays a specific seller.
  *
- * Preference: the platform default gateway, then any enabled gateway that
- * declares payout support and has credentials. The adapter is never hardcoded —
- * whatever the admin configured in the dashboard is what runs.
+ * CHANGE (wallet): the seller's own connected provider now wins over the
+ * platform default. A transfer must target the provider that actually holds
+ * the seller's account id — sending an account created at provider A through
+ * provider B always fails. The adapter is still never hardcoded.
  */
-async function resolvePayoutGateway() {
+async function resolvePayoutGateway(preferredKey?: string | null) {
   const settings = await getPlatformSettings();
 
   const consider = (row: {
@@ -134,14 +135,14 @@ async function resolvePayoutGateway() {
     };
   };
 
-  if (settings.defaultGatewayKey) {
-    const preferred = await prisma.paymentGateway.findUnique({
-      where: { key: settings.defaultGatewayKey },
-    });
-    if (preferred) {
-      const resolved = consider(preferred);
-      if (resolved) return resolved;
-    }
+  const orderedKeys = [preferredKey, settings.defaultGatewayKey].filter(
+    (key): key is string => Boolean(key),
+  );
+  for (const key of orderedKeys) {
+    const row = await prisma.paymentGateway.findUnique({ where: { key } });
+    if (!row) continue;
+    const resolved = consider(row);
+    if (resolved) return resolved;
   }
 
   const candidates = await prisma.paymentGateway.findMany({
@@ -152,7 +153,6 @@ async function resolvePayoutGateway() {
     const resolved = consider(candidate);
     if (resolved) return resolved;
   }
-
   return null;
 }
 
@@ -160,8 +160,8 @@ async function resolvePayoutGateway() {
  * Processes approved payouts through the configured gateway.
  *
  * A payout is only marked PAID after a real provider transfer succeeds. When no
- * gateway can automate transfers, the payout is left for a finance admin to
- * settle offline and mark paid — funds are never silently debited.
+ * gateway can automate transfers, the payout is left APPROVED for a finance
+ * admin to settle offline and mark paid — funds are never silently debited.
  */
 export async function processApprovedPayouts(): Promise<{
   processed: number;
@@ -181,17 +181,9 @@ export async function processApprovedPayouts(): Promise<{
   });
   if (payouts.length === 0) return { processed: 0, failed: 0, skipped: 0 };
 
-  const gateway = await resolvePayoutGateway();
-  if (!gateway) {
-    logger.warn(
-      { pending: payouts.length },
-      "No payout-capable gateway configured; approved payouts await manual settlement",
-    );
-    return { processed: 0, failed: 0, skipped: payouts.length };
-  }
-
   let processed = 0;
   let failed = 0;
+  let skipped = 0;
 
   for (const payout of payouts) {
     const seller = await prisma.sellerAccount.findUnique({ where: { userId: payout.userId } });
@@ -201,7 +193,19 @@ export async function processApprovedPayouts(): Promise<{
       continue;
     }
 
+    // CHANGE (wallet): resolve per payout, using the seller's own provider.
+    const gateway = await resolvePayoutGateway(seller.payoutGatewayKey);
+    if (!gateway) {
+      logger.warn(
+        { payoutId: payout.id, sellerGateway: seller.payoutGatewayKey },
+        "No payout-capable gateway for this seller; awaiting manual settlement",
+      );
+      skipped += 1;
+      continue;
+    }
+
     await markPayoutProcessing(payout.id);
+
     try {
       // The payout id is the provider idempotency key: a retry cannot double-pay.
       const transfer = await gateway.adapter.createPayout!(gateway.credentials, {
@@ -228,6 +232,6 @@ export async function processApprovedPayouts(): Promise<{
     }
   }
 
-  logger.info({ processed, failed, gateway: gateway.key }, "Approved payouts processed");
-  return { processed, failed, skipped: 0 };
+  logger.info({ processed, failed, skipped }, "Approved payouts processed");
+  return { processed, failed, skipped };
 }

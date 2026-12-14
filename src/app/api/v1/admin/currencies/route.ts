@@ -5,6 +5,7 @@ import { created, ok } from "@/server/core/response";
 import { parseBody, z } from "@/server/core/validation";
 import { badRequest, notFound } from "@/server/core/errors";
 import { assertSupportedDecimals } from "@/config/pricing";
+import { invalidateCurrencySupportCache } from "@/server/marketplace/pricing.service";
 
 const CODE_PATTERN = /^[A-Z]{3}$/;
 
@@ -15,6 +16,11 @@ const createSchema = z.object({
   decimals: z.coerce.number().int().min(0).max(4),
   isActive: z.boolean().default(false),
   isDefault: z.boolean().default(false),
+  /**
+   * CHANGE (dynamic-gateways): legacy column, kept so existing rows and callers
+   * keep working. It is NO LONGER the source of truth for "can we charge in
+   * this currency" — that is computed from PaymentGateway.supportedCurrencies.
+   */
   stripeSupported: z.boolean().default(true),
   sortOrder: z.coerce.number().int().min(0).default(0),
 });
@@ -29,12 +35,66 @@ const updateSchema = z.object({
   sortOrder: z.coerce.number().int().min(0).optional(),
 });
 
+/** Normalises a Json column into an uppercase currency list. */
+function currencyList(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((v): v is string => typeof v === "string").map((v) => v.toUpperCase())
+    : [];
+}
+
 export const GET = withApi(
   async () => {
-    const rows = await prisma.currency.findMany({
-      orderBy: [{ isDefault: "desc" }, { sortOrder: "asc" }, { code: "asc" }],
+    const [rows, gateways] = await Promise.all([
+      prisma.currency.findMany({
+        orderBy: [{ isDefault: "desc" }, { sortOrder: "asc" }, { code: "asc" }],
+      }),
+      // CHANGE (dynamic-gateways): support is derived from the gateways the
+      // admin actually configured, never from a provider-named column.
+      prisma.paymentGateway.findMany({
+        where: { isEnabled: true, supportsPayments: true },
+        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+        select: {
+          key: true,
+          name: true,
+          logoUrl: true,
+          mode: true,
+          supportedCurrencies: true,
+          credentialsEncrypted: true,
+        },
+      }),
+    ]);
+
+    const providers = gateways.map((gateway) => ({
+      key: gateway.key,
+      name: gateway.name,
+      logoUrl: gateway.logoUrl,
+      mode: gateway.mode,
+      isReady: gateway.credentialsEncrypted !== null,
+      currencies: currencyList(gateway.supportedCurrencies),
+    }));
+
+    const currencies = rows.map((row) => {
+      // An empty list means "every enabled currency" — same rule checkout uses.
+      const supporting = providers.filter(
+        (provider) => provider.currencies.length === 0 || provider.currencies.includes(row.code),
+      );
+      return {
+        ...row,
+        /** Providers that can actually charge in this currency right now. */
+        supportedBy: supporting.map((provider) => ({
+          key: provider.key,
+          name: provider.name,
+          logoUrl: provider.logoUrl,
+          mode: provider.mode,
+          isReady: provider.isReady,
+        })),
+        readyCount: supporting.filter((provider) => provider.isReady).length,
+        /** True when at least one configured provider accepts this currency. */
+        isChargeable: supporting.some((provider) => provider.isReady),
+      };
     });
-    return ok({ currencies: rows });
+
+    return ok({ currencies, providers });
   },
   { auth: true, permissions: ["admin:finance"] },
 );
@@ -56,6 +116,9 @@ export const POST = withApi(
     }
 
     const currency = await prisma.currency.create({ data: input });
+    // CHANGE (dynamic-gateways): a newly active currency enters the set the
+    // pricing census answers about; a new default changes labels everywhere.
+    invalidateCurrencySupportCache();
     return created({ currency });
   },
   { auth: true, permissions: ["admin:finance"], rateLimit: { limit: 20, windowSeconds: 60, name: "admin:currencies:create" } },
@@ -81,6 +144,9 @@ export const PATCH = withApi(
 
     const { code, ...data } = input;
     const updated = await prisma.currency.update({ where: { code }, data });
+    // CHANGE (dynamic-gateways): toggling isActive or isDefault changes which
+    // currencies requireActiveCurrency accepts and which one is the fallback.
+    invalidateCurrencySupportCache();
     return ok({ currency: updated });
   },
   { auth: true, permissions: ["admin:finance"], rateLimit: { limit: 60, windowSeconds: 60, name: "admin:currencies:update" } },
@@ -109,6 +175,7 @@ export const DELETE = withApi(
       throw badRequest("Cannot delete a currency that is in use. Deactivate it instead.");
     }
     await prisma.currency.delete({ where: { code } });
+    invalidateCurrencySupportCache();
     return ok({ deleted: true });
   },
   { auth: true, permissions: ["admin:finance"] },

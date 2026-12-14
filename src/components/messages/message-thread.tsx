@@ -98,7 +98,10 @@ export function MessageThread({ conversationId, viewerId, onBack }: MessageThrea
     return <ErrorState onRetry={() => void refetch()} />;
   }
 
-  const other = data.conversation.other;
+  const other =
+    data.conversation.other ??
+    data.conversation.participants.find((p) => p.id !== viewerId) ??
+    null;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -138,6 +141,7 @@ export function MessageThread({ conversationId, viewerId, onBack }: MessageThrea
             const showDate =
               !previous ||
               new Date(previous.createdAt).toDateString() !== new Date(message.createdAt).toDateString();
+            const isMine = message.mine || message.sender.id === viewerId;
 
             return (
               <div key={message.id}>
@@ -150,8 +154,8 @@ export function MessageThread({ conversationId, viewerId, onBack }: MessageThrea
                     <span className="h-px flex-1 bg-border" />
                   </div>
                 )}
-                <div className={cn("group flex items-end gap-2", message.mine ? "justify-end" : "justify-start")}>
-                  {!message.mine && (
+                <div className={cn("group flex items-end gap-2", isMine ? "justify-end" : "justify-start")}>
+                  {!isMine && (
                     <Avatar
                       src={message.sender.avatarUrl}
                       name={message.sender.name ?? message.sender.username}
@@ -162,7 +166,7 @@ export function MessageThread({ conversationId, viewerId, onBack }: MessageThrea
                   <div
                     className={cn(
                       "max-w-[78%] rounded-2xl px-3.5 py-2 text-sm leading-6",
-                      message.mine
+                      isMine
                         ? "bg-primary text-primary-foreground"
                         : "bg-secondary text-secondary-foreground",
                     )}
@@ -171,13 +175,13 @@ export function MessageThread({ conversationId, viewerId, onBack }: MessageThrea
                     <p
                       className={cn(
                         "mt-1 text-[10px]",
-                        message.mine ? "text-primary-foreground/70" : "text-muted-foreground",
+                        isMine ? "text-primary-foreground/70" : "text-muted-foreground",
                       )}
                     >
                       {formatRelativeTime(message.createdAt, locale)}
                     </p>
                   </div>
-                  {message.mine && (
+                  {isMine && (
                     <button
                       type="button"
                       onClick={() => deleteMutation.mutate(message.id)}

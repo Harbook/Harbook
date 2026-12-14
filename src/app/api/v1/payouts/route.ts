@@ -1,52 +1,36 @@
 import type { NextRequest } from "next/server";
-import { prisma } from "@/server/database/prisma";
 import { withApi } from "@/server/core/middleware";
 import { paginated } from "@/server/core/response";
 import { paginationQuerySchema, parseQuery, z } from "@/server/core/validation";
-import { getPagination, paginatedResult } from "@/server/core/pagination";
+import { listPayouts } from "@/server/wallet/payout.service";
 
 const querySchema = paginationQuerySchema.extend({
   status: z.enum(["REQUESTED", "APPROVED", "PROCESSING", "PAID", "REJECTED", "FAILED", "CANCELED"]).optional(),
   mine: z.coerce.boolean().optional(),
+  userId: z.string().min(1).max(64).optional(),
 });
 
+/**
+ * CHANGE (privacy + dynamic-gateways): delegates to listPayouts so this legacy
+ * path and /wallet/payouts share one scoping rule. The inline `where` only
+ * filtered by user when `mine=true`, leaking every seller's payouts otherwise.
+ *
+ * `providerReference` is the provider-agnostic alias of the legacy transfer id.
+ */
 export const GET = withApi(
   async (req: NextRequest, { auth }) => {
     const query = parseQuery(req, querySchema);
-    const { page, pageSize, skip, take } = getPagination(query);
+    const result = await listPayouts(query, {
+      userId: auth!.userId,
+      permissions: auth!.permissions,
+    });
 
-    const isAdmin = auth?.permissions.includes("admin:finance") === true;
-    const where = {
-      ...(query.mine && !isAdmin ? { userId: auth!.userId } : {}),
-      ...(query.status ? { status: query.status } : {}),
-    };
-
-    const [rows, total] = await Promise.all([
-      prisma.payout.findMany({
-        where,
-        skip,
-        take,
-        orderBy: { requestedAt: "desc" },
-      }),
-      prisma.payout.count({ where }),
-    ]);
-
-    const items = rows.map((row) => ({
-      id: row.id,
-      walletId: row.walletId,
-      userId: row.userId,
-      amountCents: row.amountCents,
-      currencyCode: row.currencyCode,
-      status: row.status,
-      stripeTransferId: row.stripeTransferId,
-      failureReason: row.failureReason,
-      adminNote: row.adminNote,
-      reviewedById: row.reviewedById,
-      requestedAt: row.requestedAt.toISOString(),
-      processedAt: row.processedAt?.toISOString() ?? null,
+    const items = result.items.map((payout) => ({
+      ...payout,
+      providerReference: payout.stripeTransferId,
     }));
 
-    return paginated(items, paginatedResult(items, total, page, pageSize).meta);
+    return paginated(items, result.meta);
   },
   { auth: true },
 );

@@ -32,6 +32,25 @@ export function formatDate(
   return new Intl.DateTimeFormat(locale, options).format(d);
 }
 
+/**
+ * CHANGE (admin): admin tables (transactions, payouts, webhooks) need the
+ * exact moment a charge settled, not just the day. `formatDate` truncates to
+ * the calendar date, so a finance admin reviewing two charges minutes apart
+ * could not tell them apart. This keeps the same Intl pipeline as formatDate
+ * and adds hour + minute in the locale's own convention (12h for ar/en-US,
+ * 24h for de/fr), so no manual padding or am/pm handling is needed.
+ */
+export function formatDateTime(date: Date | string, locale = "en"): string {
+  const d = typeof date === "string" ? new Date(date) : date;
+  return new Intl.DateTimeFormat(locale, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(d);
+}
+
 /** Localized relative time, e.g. "3 hours ago" / "منذ ٣ ساعات". */
 export function formatRelativeTime(date: Date | string, locale = "en"): string {
   const d = typeof date === "string" ? new Date(date) : date;

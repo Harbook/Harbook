@@ -152,7 +152,7 @@ export default function WalletPayoutsPage() {
                   </TableCell>
                   <TableCell>
                     <Badge variant={STATUS_VARIANT[payout.status] ?? "secondary"}>
-                      {payout.status}
+                      {t(`statuss.${payout.status}`)}
                     </Badge>
                     {payout.processedAt && (
                       <p className="mt-1 text-xs text-muted-foreground">

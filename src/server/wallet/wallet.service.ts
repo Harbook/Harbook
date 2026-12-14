@@ -63,7 +63,18 @@ export async function creditPendingFromOrder(orderId: string): Promise<void> {
     logger.warn({ orderId, status: order.status }, "Attempted to credit pending for non-paid order");
     return;
   }
-
+  /**
+   * CHANGE (money-safety): the sale ledger key is the idempotency guard.
+   * A webhook retry or an overlapping cron run must never credit pending twice.
+   */
+  const alreadyCredited = await prisma.ledgerEntry.findUnique({
+    where: { idempotencyKey: `sale-${orderId}` },
+    select: { id: true },
+  });
+  if (alreadyCredited) {
+    logger.debug({ orderId }, "Order already credited; skipping");
+    return;
+  }
   const wallet = await getOrCreateWallet(order.sellerId, order.currencyCode);
 
   // Credit the net amount (after platform fee) as pending.

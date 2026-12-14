@@ -3,7 +3,6 @@ import { prisma } from "@/server/database/prisma";
 import { withApi } from "@/server/core/middleware";
 import { ok } from "@/server/core/response";
 import { idParamSchema, parseParams } from "@/server/core/validation";
-import { listAdminAuthors } from "@/server/admin/authors.service";
 import { notFound } from "@/server/core/errors";
 
 type Params = { id: string };
@@ -11,7 +10,7 @@ type Params = { id: string };
 export const GET = withApi<Params>(
   async (_req: NextRequest, { params }) => {
     const { id } = parseParams(params, idParamSchema);
-    const result = await listAdminAuthors({ page: 1, pageSize: 1, q: undefined, hasPublished: undefined });
+
     const author = await prisma.user.findUnique({
       where: { id },
       select: {
