@@ -142,9 +142,9 @@ export function Header() {
             onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
           >
             {resolvedTheme === "dark" ? (
-              <Sun className="h-4 w-4 amber-text" aria-hidden="true" />
+              <Sun className="amber-text h-4 w-4" aria-hidden="true" />
             ) : (
-              <Moon className="h-4 w-4 ink-text" aria-hidden="true" />
+              <Moon className="ink-text h-4 w-4" aria-hidden="true" />
             )}
           </Button>
 
@@ -187,7 +187,7 @@ export function Header() {
         </div>
       </div>
 
-      <div className="h-px w-full rule-line opacity-70" />
+      <div className="rule-line h-px w-full opacity-70" />
 
       {open && (
         <div className="border-b bg-[hsl(var(--background)/0.97)] backdrop-blur-xl lg:hidden">

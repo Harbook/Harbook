@@ -82,7 +82,9 @@ export function getOAuthLocale(req: NextRequest): string {
     req.nextUrl.searchParams.get("locale") ??
     req.cookies.get(LOCALE_COOKIE)?.value ??
     routing.defaultLocale;
-  return (routing.locales as readonly string[]).includes(candidate) ? candidate : routing.defaultLocale;
+  return (routing.locales as readonly string[]).includes(candidate)
+    ? candidate
+    : routing.defaultLocale;
 }
 
 /** Local-only, locale-stripped redirect target. */
@@ -207,7 +209,10 @@ async function exchangeCode(provider: OAuthProvider, code: string): Promise<stri
     body,
     signal: AbortSignal.timeout(FETCH_TIMEOUT),
   });
-  const data = (await res.json().catch(() => null)) as { access_token?: string; error?: string } | null;
+  const data = (await res.json().catch(() => null)) as {
+    access_token?: string;
+    error?: string;
+  } | null;
   if (!res.ok || !data?.access_token) {
     logger.warn({ provider, status: res.status, error: data?.error }, "OAuth code exchange failed");
     throw serviceUnavailable("OAuth provider rejected the code");
@@ -215,7 +220,10 @@ async function exchangeCode(provider: OAuthProvider, code: string): Promise<stri
   return data.access_token;
 }
 
-async function fetchProfile(provider: OAuthProvider, accessToken: string): Promise<NormalizedProfile> {
+async function fetchProfile(
+  provider: OAuthProvider,
+  accessToken: string,
+): Promise<NormalizedProfile> {
   const headers = { authorization: `Bearer ${accessToken}`, accept: "application/json" };
 
   if (provider === "google") {
@@ -296,8 +304,9 @@ async function fetchProfile(provider: OAuthProvider, accessToken: string): Promi
       const emailsData = (await emailsRes.json()) as {
         values?: Array<{ email: string; is_primary: boolean; is_confirmed: boolean }>;
       };
-      const primary = emailsData.values?.find((e) => e.is_primary && e.is_confirmed) 
-                   ?? emailsData.values?.find((e) => e.is_confirmed);
+      const primary =
+        emailsData.values?.find((e) => e.is_primary && e.is_confirmed) ??
+        emailsData.values?.find((e) => e.is_confirmed);
       if (primary) {
         email = primary.email.trim().toLowerCase();
         verified = true;
@@ -370,7 +379,11 @@ async function fetchProfile(provider: OAuthProvider, accessToken: string): Promi
       signal: AbortSignal.timeout(FETCH_TIMEOUT),
     });
     if (emailsRes.ok) {
-      const emails = (await emailsRes.json()) as Array<{ email: string; primary: boolean; verified: boolean }>;
+      const emails = (await emailsRes.json()) as Array<{
+        email: string;
+        primary: boolean;
+        verified: boolean;
+      }>;
       const primary = emails.find((e) => e.primary && e.verified) ?? emails.find((e) => e.verified);
       if (primary) {
         email = primary.email.trim().toLowerCase();
@@ -391,7 +404,10 @@ async function fetchProfile(provider: OAuthProvider, accessToken: string): Promi
   };
 }
 
-export async function exchangeCodeForProfile(provider: OAuthProvider, code: string): Promise<NormalizedProfile> {
+export async function exchangeCodeForProfile(
+  provider: OAuthProvider,
+  code: string,
+): Promise<NormalizedProfile> {
   const accessToken = await exchangeCode(provider, code);
   return fetchProfile(provider, accessToken);
 }
@@ -410,9 +426,17 @@ async function generateUniqueUsername(hint: string, email: string): Promise<stri
   return `user_${suffix()}${suffix()}`;
 }
 
-export async function findOrCreateOAuthUser(profile: NormalizedProfile, locale: string): Promise<AuthUser> {
+export async function findOrCreateOAuthUser(
+  profile: NormalizedProfile,
+  locale: string,
+): Promise<AuthUser> {
   const existingAccount = await prisma.oAuthAccount.findUnique({
-    where: { provider_providerAccountId: { provider: profile.provider, providerAccountId: profile.providerAccountId } },
+    where: {
+      provider_providerAccountId: {
+        provider: profile.provider,
+        providerAccountId: profile.providerAccountId,
+      },
+    },
   });
   if (existingAccount) {
     const user = await authRepository.findById(existingAccount.userId);
@@ -432,7 +456,11 @@ export async function findOrCreateOAuthUser(profile: NormalizedProfile, locale: 
           provider: profile.provider,
           providerAccountId: profile.providerAccountId,
           userId: existingUser.id,
-          profile: { email: profile.email, name: profile.name, avatarUrl: profile.avatarUrl } as Prisma.InputJsonValue,
+          profile: {
+            email: profile.email,
+            name: profile.name,
+            avatarUrl: profile.avatarUrl,
+          } as Prisma.InputJsonValue,
         },
       }),
       ...(existingUser.emailVerifiedAt
@@ -470,7 +498,11 @@ export async function findOrCreateOAuthUser(profile: NormalizedProfile, locale: 
         provider: profile.provider,
         providerAccountId: profile.providerAccountId,
         userId: user.id,
-        profile: { email: profile.email, name: profile.name, avatarUrl: profile.avatarUrl } as Prisma.InputJsonValue,
+        profile: {
+          email: profile.email,
+          name: profile.name,
+          avatarUrl: profile.avatarUrl,
+        } as Prisma.InputJsonValue,
       },
     });
     return user;
