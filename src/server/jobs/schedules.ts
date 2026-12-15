@@ -32,7 +32,9 @@ const handlerModules: Record<string, () => Promise<HandlerModule>> = {
   "feed.fanout": () =>
     import("@/server/feed/fanout.service").then((m) => ({ handler: adapt(m.fanoutHandler) })),
   "notifications.email": () =>
-    import("@/server/notifications/email.service").then((m) => ({ handler: adapt(m.emailNotificationHandler) })),
+    import("@/server/notifications/email.service").then((m) => ({
+      handler: adapt(m.emailNotificationHandler),
+    })),
   "checkout.completed": () =>
     import("@/server/payments/webhook.service").then((m) => {
       // The webhook module may export the handler under a different name.

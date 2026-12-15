@@ -49,7 +49,12 @@ export function MobileNav() {
           <div className="absolute inset-y-0 start-0 w-64 bg-background shadow-xl">
             <div className="flex items-center justify-between border-b p-4">
               <Logo />
-              <Button variant="ghost" size="icon" onClick={() => setOpen(false)} aria-label="Close menu">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setOpen(false)}
+                aria-label="Close menu"
+              >
                 <X className="h-5 w-5" />
               </Button>
             </div>
@@ -68,7 +73,9 @@ export function MobileNav() {
                     </p>
                     <ul className="space-y-0.5">
                       {items.map((item) => {
-                        const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+                        const active = item.exact
+                          ? pathname === item.href
+                          : pathname.startsWith(item.href);
                         const Icon = item.icon;
                         return (
                           <li key={item.href}>

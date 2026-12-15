@@ -91,7 +91,7 @@ export default async function MarketplacePage({
             variant="outline"
             className="gap-1.5 border-[hsl(var(--ink)/0.35)] bg-card/70 backdrop-blur"
           >
-            <Sparkles className="h-3 w-3 amber-text" aria-hidden="true" />
+            <Sparkles className="amber-text h-3 w-3" aria-hidden="true" />
             {t("marketplace.title")}
           </Badge>
           <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl">

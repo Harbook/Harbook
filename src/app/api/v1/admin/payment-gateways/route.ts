@@ -2,7 +2,11 @@ import type { NextRequest } from "next/server";
 import { withApi } from "@/server/core/middleware";
 import { created, ok } from "@/server/core/response";
 import { parseBody, parseQuery, z, paginationQuerySchema } from "@/server/core/validation";
-import { createGateway, listGateways, listGatewaysPaginated } from "@/server/payments/gateway.service";
+import {
+  createGateway,
+  listGateways,
+  listGatewaysPaginated,
+} from "@/server/payments/gateway.service";
 import { invalidateCurrencySupportCache } from "@/server/marketplace/pricing.service";
 import { listAdapters } from "@/server/payments/gateway-registry";
 
@@ -28,7 +32,10 @@ const createSchema = z
       .string()
       .trim()
       .toLowerCase()
-      .regex(GATEWAY_KEY_PATTERN, "Must be lowercase letters, digits, dashes or underscores (3–40 chars)"),
+      .regex(
+        GATEWAY_KEY_PATTERN,
+        "Must be lowercase letters, digits, dashes or underscores (3–40 chars)",
+      ),
     /**
      * CHANGE (wizard ergonomics): optional. When omitted the handler reuses the
      * key, so the admin only types one identifier for most gateways.
@@ -54,12 +61,7 @@ const createSchema = z
     feeFixedCents: z.coerce.number().int().min(0).default(0),
     feePercentBps: z.coerce.number().int().min(0).max(10_000).default(0),
     /** CHANGE: normalised to uppercase so it matches Currency.code comparisons. */
-    feeCurrencyCode: z
-      .string()
-      .trim()
-      .toUpperCase()
-      .max(6)
-      .nullish(),
+    feeCurrencyCode: z.string().trim().toUpperCase().max(6).nullish(),
     /**
      * CHANGE (money-safety): uppercased and de-duplicated. checkout.service
      * compares `supportedCurrencies` against the product currency in uppercase,
@@ -154,10 +156,7 @@ export const POST = withApi(
     // We read it explicitly so a missing/empty slug never leaks an `unknown`
     // type into createGateway().
     const rawSlug = input.slug;
-    const slug =
-      typeof rawSlug === "string" && rawSlug.trim() !== ""
-        ? rawSlug.trim()
-        : input.key;
+    const slug = typeof rawSlug === "string" && rawSlug.trim() !== "" ? rawSlug.trim() : input.key;
 
     const gateway = await createGateway({
       ...input,

@@ -12,11 +12,21 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { PageHeader } from "@/components/shared/page-header";
 import { ErrorState } from "@/components/shared/error-state";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { GatewayWizard, type AdapterInfo, type GatewayRecord } from "@/components/admin/gateway-wizard";
+import {
+  GatewayWizard,
+  type AdapterInfo,
+  type GatewayRecord,
+} from "@/components/admin/gateway-wizard";
 import { useToast } from "@/hooks/use-toast";
 import { formatCurrency } from "@/lib/format";
 
@@ -46,7 +56,10 @@ export default function AdminGatewaysPage() {
 
   const detail = useQuery({
     queryKey: ["admin", "gateways", editingId],
-    queryFn: () => api.get<{ gateway: GatewayRecord }>(`/admin/payment-gateways/${editingId}`).then((d) => d.gateway),
+    queryFn: () =>
+      api
+        .get<{ gateway: GatewayRecord }>(`/admin/payment-gateways/${editingId}`)
+        .then((d) => d.gateway),
     enabled: Boolean(editingId),
   });
 
@@ -84,7 +97,10 @@ export default function AdminGatewaysPage() {
 
   const test = useMutation({
     mutationFn: (id: string) =>
-      api.post<{ result: { ok: boolean; message: string } }>(`/admin/payment-gateways/${id}/test`, {}),
+      api.post<{ result: { ok: boolean; message: string } }>(
+        `/admin/payment-gateways/${id}/test`,
+        {},
+      ),
     onSuccess: ({ result }) => {
       if (result.ok) toast.success(t("testOk"), result.message);
       else toast.error(t("testFailed"), result.message);
@@ -178,7 +194,10 @@ export default function AdminGatewaysPage() {
       {/* Filters */}
       <div className="flex flex-wrap gap-2">
         <div className="relative min-w-[200px] flex-1">
-          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Search
+            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -237,14 +256,21 @@ export default function AdminGatewaysPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {filtered.map((gateway) => (
-            <Card key={gateway.id} className={gateway.isDefault ? "border-[hsl(var(--ink)/0.5)]" : ""}>
+            <Card
+              key={gateway.id}
+              className={gateway.isDefault ? "border-[hsl(var(--ink)/0.5)]" : ""}
+            >
               <CardContent className="space-y-3 p-6">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       {gateway.logoUrl && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={gateway.logoUrl} alt="" className="h-6 w-6 rounded object-contain" />
+                        <img
+                          src={gateway.logoUrl}
+                          alt=""
+                          className="h-6 w-6 rounded object-contain"
+                        />
                       )}
                       <h3 className="font-semibold">{gateway.name}</h3>
                       {gateway.isDefault && (
@@ -255,7 +281,8 @@ export default function AdminGatewaysPage() {
                       )}
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      {gateway.key} · {gateway.adapter} · {gateway.mode === "LIVE" ? t("live") : t("sandbox")}
+                      {gateway.key} · {gateway.adapter} ·{" "}
+                      {gateway.mode === "LIVE" ? t("live") : t("sandbox")}
                     </p>
                   </div>
                   <Switch
@@ -264,12 +291,16 @@ export default function AdminGatewaysPage() {
                   />
                 </div>
 
-                {gateway.description && <p className="text-sm text-muted-foreground">{gateway.description}</p>}
+                {gateway.description && (
+                  <p className="text-sm text-muted-foreground">{gateway.description}</p>
+                )}
 
                 <div className="flex flex-wrap gap-1">
                   {gateway.supportsPayments && <Badge variant="outline">{t("payments")}</Badge>}
                   {gateway.supportsPayouts && <Badge variant="outline">{t("payouts")}</Badge>}
-                  {gateway.supportsSubscriptions && <Badge variant="outline">{t("subscriptions")}</Badge>}
+                  {gateway.supportsSubscriptions && (
+                    <Badge variant="outline">{t("subscriptions")}</Badge>
+                  )}
                   <Badge variant={gateway.hasCredentials ? "success" : "warning"}>
                     {gateway.hasCredentials ? t("credentialsSet") : t("noCredentials")}
                   </Badge>
@@ -280,7 +311,7 @@ export default function AdminGatewaysPage() {
                   )}
                 </div>
 
-                <p className="text-xs text-muted-foreground tabular-nums">
+                <p className="text-xs tabular-nums text-muted-foreground">
                   {t("feeType")}: {gateway.feeType}
                   {gateway.feePercentBps > 0 && ` · ${(gateway.feePercentBps / 100).toFixed(2)}%`}
                   {gateway.feeFixedCents > 0 &&
@@ -301,11 +332,21 @@ export default function AdminGatewaysPage() {
                     {t("test")}
                   </Button>
                   {!gateway.isDefault && gateway.hasCredentials && gateway.isEnabled && (
-                    <Button size="sm" variant="outline" onClick={() => makeDefault.mutate(gateway.key)} loading={makeDefault.isPending}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => makeDefault.mutate(gateway.key)}
+                      loading={makeDefault.isPending}
+                    >
                       {t("makeDefault")}
                     </Button>
                   )}
-                  <Button size="sm" variant="destructive" onClick={() => setDeleteTarget(gateway)} disabled={gateway.isDefault}>
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => setDeleteTarget(gateway)}
+                    disabled={gateway.isDefault}
+                  >
                     <Trash2 className="me-1 h-3 w-3" aria-hidden="true" />
                     {tCommon("delete")}
                   </Button>
@@ -327,7 +368,7 @@ export default function AdminGatewaysPage() {
           ) : (
             <GatewayWizard
               adapters={adapters}
-              gateway={editingId ? detail.data ?? null : null}
+              gateway={editingId ? (detail.data ?? null) : null}
               onSaved={() => {
                 closeWizard();
                 void invalidate();
