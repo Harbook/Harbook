@@ -103,7 +103,10 @@ export async function releasePendingFunds(): Promise<{ released: number; skipped
     }
   }
 
-  logger.info({ released, skipped, cutoff: cutoff.toISOString() }, "Pending funds release finished");
+  logger.info(
+    { released, skipped, cutoff: cutoff.toISOString() },
+    "Pending funds release finished",
+  );
   return { released, skipped };
 }
 
@@ -135,8 +138,8 @@ async function resolvePayoutGateway(preferredKey?: string | null) {
     };
   };
 
-  const orderedKeys = [preferredKey, settings.defaultGatewayKey].filter(
-    (key): key is string => Boolean(key),
+  const orderedKeys = [preferredKey, settings.defaultGatewayKey].filter((key): key is string =>
+    Boolean(key),
   );
   for (const key of orderedKeys) {
     const row = await prisma.paymentGateway.findUnique({ where: { key } });
@@ -227,7 +230,10 @@ export async function processApprovedPayouts(): Promise<{
     } catch (error) {
       const message = error instanceof Error ? error.message.slice(0, 500) : String(error);
       await markPayoutFailed(payout.id, message);
-      logger.warn({ err: error, payoutId: payout.id, gateway: gateway.key }, "Payout transfer failed");
+      logger.warn(
+        { err: error, payoutId: payout.id, gateway: gateway.key },
+        "Payout transfer failed",
+      );
       failed += 1;
     }
   }

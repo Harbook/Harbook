@@ -14,10 +14,7 @@ export interface RevenueTimeSeries {
   orders: number;
 }
 
-export async function getRevenueSummary(
-  sellerId: string,
-  days = 30,
-): Promise<RevenueSummary> {
+export async function getRevenueSummary(sellerId: string, days = 30): Promise<RevenueSummary> {
   const since = new Date(Date.now() - days * 86_400_000);
 
   const [orders, refunds] = await Promise.all([

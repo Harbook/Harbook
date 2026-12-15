@@ -12,9 +12,9 @@ export default async function ForbiddenPage() {
       <Card className="ink-card grain max-w-md">
         <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[hsl(var(--amber)/0.16)]">
-            <ShieldAlert className="h-7 w-7 amber-text" aria-hidden="true" />
+            <ShieldAlert className="amber-text h-7 w-7" aria-hidden="true" />
           </span>
-          <p className="text-5xl font-bold tabular-nums amber-text">403</p>
+          <p className="amber-text text-5xl font-bold tabular-nums">403</p>
           <h1 className="text-balance text-2xl font-bold tracking-tight">{t("forbiddenTitle")}</h1>
           <p className="text-pretty text-sm leading-7 text-muted-foreground">
             {t("forbiddenDesc")}
