@@ -1002,7 +1002,21 @@
     "emptyDesc": "Purchase content to see it here.",
     "chapters": "chapters",
     "continueReading": "Continue reading",
-    "startReading": "Start reading"
+    "startReading": "Start reading",
+    "purchasedOn": "Purchased",
+    "download": "Download",
+    "downloading": "Downloading…",
+    "processing": "Processing…",
+    "downloaded": "Downloaded",
+    "downloadFailed": "Download failed. Please try again.",
+    "retryDownload": "Retry",
+    "readOnline": "Read online",
+    "completed": "Completed",
+    "added": "Added",
+    "viaPlan": "via {plan} plan",
+    "queueing": "Queueing…",
+    "downloadFormat": "File format",
+    "ownedHint": "You have full access to this title. Save an offline copy:"
   },
   "social": {
     "feed": "Feed",

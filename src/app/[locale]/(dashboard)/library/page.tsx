@@ -19,11 +19,16 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
+import { LibraryDownloadButton } from "@/components/library/library-download-button";
 
 
 interface LibraryItem {
   id: string;
   type: "ARTICLE" | "BOOK";
+  targetType: "ARTICLE" | "BOOK";
+  targetId: string;
+  downloadable?: boolean;
+  downloadFormats?: string[];
   title: string;
   slug: string;
   coverImageUrl: string | null;
@@ -224,14 +229,25 @@ export default function LibraryPage() {
                       {t("added")} {formatDate(item.grantedAt, locale)}
                     </p>
 
-                    <Link href={href} className="block">
-                      <Button size="sm" variant="outline" className="w-full gap-1.5">
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                        {item.progress && item.progress.percent > 0
-                          ? t("continueReading")
-                          : t("startReading")}
-                      </Button>
-                    </Link>
+                    <div className="space-y-2">
+                      <Link href={href} className="block">
+                        <Button size="sm" variant="outline" className="w-full gap-1.5">
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          {item.progress && item.progress.percent > 0
+                            ? t("continueReading")
+                            : t("startReading")}
+                        </Button>
+                      </Link>
+
+                      {item.downloadable && (
+                        <LibraryDownloadButton
+                          targetType={item.targetType}
+                          targetId={item.targetId}
+                          formats={item.downloadFormats}
+                          className="w-full"
+                        />
+                      )}
+                    </div>
                   </CardContent>
                 </Card>
               );

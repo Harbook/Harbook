@@ -21,6 +21,8 @@ import { CommentList } from "@/components/social/comment-list";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { RecommendationsSection } from "@/components/shared/recommendations-section";
+import { LibraryDownloadButton } from "@/components/library/library-download-button";
+import { CoverWithLock } from "@/components/shared/cover-with-lock";
 
 /** Metadata reads directly: getReadableArticle increments view counters. */
 export async function generateMetadata({
@@ -159,9 +161,14 @@ export default async function ArticleDetailPage({
             <div className="space-y-8">
               <p className="text-pretty text-lg leading-8 text-foreground/80">{contentText}</p>
               <div className="glass-panel-strong space-y-5 rounded-2xl border p-8 text-center">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[hsl(var(--amber)/0.18)]">
-                  <Lock className="h-5 w-5 amber-text" aria-hidden="true" />
-                </span>
+                <CoverWithLock 
+                    coverUrl={article.coverImageUrl} 
+                    title={article.title} 
+                    type="ARTICLE" 
+                    locked 
+                    size="sm" 
+                    className="mx-auto" 
+                />
                 <h2 className="text-xl font-semibold tracking-tight">
                   {requiresSubscription ? t("common.subscribersOnly") : t("common.paid")}
                 </h2>
@@ -203,6 +210,14 @@ export default async function ArticleDetailPage({
                 />
                 <ArticleContent content={content} dropCap />
               </div>
+
+              {/* Signed-in readers only: guests cannot queue an export job. */}
+              {session && (
+                <div className="glass-panel mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4">
+                  <p className="text-sm font-medium">{t("library.ownedHint")}</p>
+                  <LibraryDownloadButton targetType="ARTICLE" targetId={article.id} />
+                </div>
+              )}
 
               <div className="mt-8 border-t ambient-rule pt-6">
                 <EngagementBar

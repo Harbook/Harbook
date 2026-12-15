@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as AvatarPrimitive from "@radix-ui/react-avatar";
@@ -10,11 +9,12 @@ export interface AvatarProps {
   alt?: string;
   name?: string | null;
   fallback?: string | null;
-  size?: "sm" | "md" | "lg" | "xl";
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
   className?: string;
 }
 
 const sizeClasses = {
+  xs: "h-5 w-5 text-[10px]",
   sm: "h-8 w-8 text-xs",
   md: "h-10 w-10 text-sm",
   lg: "h-14 w-14 text-base",

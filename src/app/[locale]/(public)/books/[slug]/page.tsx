@@ -18,6 +18,9 @@ import { cn } from "@/lib/utils";
 import { CommentList } from "@/components/social/comment-list";
 import { Card, CardContent } from "@/components/ui/card";
 import { RecommendationsSection } from "@/components/shared/recommendations-section";
+import { CoverWithLock } from "@/components/shared/cover-with-lock";
+import { LibraryDownloadButton } from "@/components/library/library-download-button";
+import { useAuth } from "@/hooks/use-auth";
 
 interface BookResponse {
   book: {
@@ -68,6 +71,7 @@ export default function BookReaderPage() {
   const { slug } = useParams<{ slug: string }>();
   const locale = useLocale();
   const t = useTranslations();
+  const { user } = useAuth();
 
   const [book, setBook] = useState<BookResponse | null>(null);
   const [bookError, setBookError] = useState(false);
@@ -295,6 +299,14 @@ export default function BookReaderPage() {
               </div>
             )}
 
+            {/* Signed-in readers only: guests cannot queue an export job. */}
+            {!book.locked && user && (
+              <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4">
+                <p className="text-sm font-medium">{t("library.ownedHint")}</p>
+                <LibraryDownloadButton targetType="BOOK" targetId={meta.id} />
+              </div>
+            )}
+
             {chapters.length === 0 ? (
               <Card>
                 <CardContent className="flex flex-col items-center gap-3 p-14 text-center">
@@ -323,9 +335,14 @@ export default function BookReaderPage() {
 
                 {chapter.locked ? (
                   <div className="space-y-5 py-6 text-center">
-                    <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[hsl(var(--amber)/0.18)]">
-                      <Lock className="h-5 w-5 amber-text" aria-hidden="true" />
-                    </span>
+                    <CoverWithLock 
+                        coverUrl={meta.coverImageUrl} 
+                        title={meta.title} 
+                        type="BOOK" 
+                        locked 
+                        size="lg" 
+                        className="mx-auto" 
+                    />
                     <p className="text-pretty leading-8 text-muted-foreground">
                       {chapter.contentText}
                     </p>

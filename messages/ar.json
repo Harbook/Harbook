@@ -1001,7 +1001,21 @@
     "emptyDesc": "اشترِ محتوى ليظهر هنا.",
     "chapters": "فصل",
     "continueReading": "متابعة القراءة",
-    "startReading": "ابدأ القراءة"
+    "startReading": "ابدأ القراءة",
+    "purchasedOn": "اشتُري في",
+    "download": "تحميل",
+    "downloading": "جارٍ التحميل…",
+    "processing": "جارٍ التجهيز…",
+    "downloaded": "تم التحميل",
+    "downloadFailed": "فشل التحميل. حاول مرة أخرى.",
+    "retryDownload": "إعادة المحاولة",
+    "readOnline": "اقرأ أونلاين",
+    "added": "أُضيف في",
+    "viaPlan": "عبر خطة {plan}",
+    "queueing": "في قائمة الانتظار…",
+    "downloadFormat": "صيغة الملف",
+    "ownedHint": "لديك صلاحية وصول كاملة لهذا المحتوى. احفظ نسخة للاستخدام دون اتصال بالإنترنت:"
+
   },
   "social": {
     "feed": "الخلاصة",

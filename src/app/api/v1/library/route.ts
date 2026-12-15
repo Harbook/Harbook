@@ -1,4 +1,3 @@
-
 import type { NextRequest } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/server/database/prisma";
@@ -211,6 +210,10 @@ export const GET = withApi(
           return {
             id: row.id,
             type: row.targetType,
+            targetType: row.targetType,
+            targetId: row.targetId,
+            downloadable: true,
+            downloadFormats: ["PDF", "EPUB", "DOCX"],
             title: article.title,
             slug: article.slug,
             coverImageUrl: article.coverImageUrl,
@@ -248,6 +251,10 @@ export const GET = withApi(
           return {
             id: row.id,
             type: row.targetType,
+            targetType: row.targetType,
+            targetId: row.targetId,
+            downloadable: true,
+            downloadFormats: ["PDF", "EPUB", "DOCX"],
             title: book.title,
             slug: book.slug,
             coverImageUrl: book.coverImageUrl,
