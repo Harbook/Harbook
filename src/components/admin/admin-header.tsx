@@ -44,9 +44,7 @@ export function AdminHeader() {
           {(user.name ?? user.username).slice(0, 1).toUpperCase()}
         </div>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">
-            {user.name ?? user.username}
-          </p>
+          <p className="truncate text-sm font-semibold">{user.name ?? user.username}</p>
           <p className="truncate text-[11px] text-muted-foreground">
             {t(`rbac.roles.${user.roleKey}`)}
           </p>
@@ -84,9 +82,9 @@ export function AdminHeader() {
           onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
         >
           {resolvedTheme === "dark" ? (
-            <Sun className="h-4 w-4 amber-text" aria-hidden="true" />
+            <Sun className="amber-text h-4 w-4" aria-hidden="true" />
           ) : (
-            <Moon className="h-4 w-4 ink-text" aria-hidden="true" />
+            <Moon className="ink-text h-4 w-4" aria-hidden="true" />
           )}
         </Button>
 

@@ -41,9 +41,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           {...props}
         />
         {error ? (
-          <p id={errorId} className="text-xs text-destructive">{error}</p>
+          <p id={errorId} className="text-xs text-destructive">
+            {error}
+          </p>
         ) : hint ? (
-          <p id={hintId} className="text-xs text-muted-foreground">{hint}</p>
+          <p id={hintId} className="text-xs text-muted-foreground">
+            {hint}
+          </p>
         ) : null}
       </div>
     );

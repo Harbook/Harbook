@@ -12,7 +12,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 
 type Topic = "general" | "support" | "billing" | "copyright" | "press";
@@ -32,7 +38,12 @@ export default function ContactPage() {
 
   const submit = useMutation({
     mutationFn: () =>
-      api.post("/contact", { name: name.trim(), email: email.trim(), topic, message: message.trim() }),
+      api.post("/contact", {
+        name: name.trim(),
+        email: email.trim(),
+        topic,
+        message: message.trim(),
+      }),
     onSuccess: () => {
       setSent(true);
       setName("");
@@ -73,7 +84,7 @@ export default function ContactPage() {
       <header className="max-w-2xl space-y-4">
         <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl">{t("title")}</h1>
         <p className="text-pretty leading-8 text-muted-foreground">{t("subtitle")}</p>
-        <div className="h-px w-full rule-line" />
+        <div className="rule-line h-px w-full" />
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -82,10 +93,12 @@ export default function ContactPage() {
             {sent ? (
               <div className="space-y-4 py-8 text-center">
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[hsl(var(--teal)/0.16)]">
-                  <MessageSquare className="h-7 w-7 teal-text" aria-hidden="true" />
+                  <MessageSquare className="teal-text h-7 w-7" aria-hidden="true" />
                 </span>
                 <h2 className="text-xl font-semibold">{t("sentTitle")}</h2>
-                <p className="mx-auto max-w-md text-sm leading-7 text-muted-foreground">{t("sentBody")}</p>
+                <p className="mx-auto max-w-md text-sm leading-7 text-muted-foreground">
+                  {t("sentBody")}
+                </p>
                 <Button variant="outline" onClick={() => setSent(false)}>
                   {t("sendAnother")}
                 </Button>
@@ -93,8 +106,21 @@ export default function ContactPage() {
             ) : (
               <>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Input label={t("name")} value={name} error={errors.name} onChange={(event) => setName(event.target.value)} autoComplete="name" />
-                  <Input label={t("email")} type="email" value={email} error={errors.email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" />
+                  <Input
+                    label={t("name")}
+                    value={name}
+                    error={errors.name}
+                    onChange={(event) => setName(event.target.value)}
+                    autoComplete="name"
+                  />
+                  <Input
+                    label={t("email")}
+                    type="email"
+                    value={email}
+                    error={errors.email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    autoComplete="email"
+                  />
                 </div>
 
                 <Select value={topic} onValueChange={(value) => setTopic(value as Topic)}>
@@ -102,11 +128,13 @@ export default function ContactPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {(["general", "support", "billing", "copyright", "press"] as Topic[]).map((value) => (
-                      <SelectItem key={value} value={value}>
-                        {t(`topics.${value}`)}
-                      </SelectItem>
-                    ))}
+                    {(["general", "support", "billing", "copyright", "press"] as Topic[]).map(
+                      (value) => (
+                        <SelectItem key={value} value={value}>
+                          {t(`topics.${value}`)}
+                        </SelectItem>
+                      ),
+                    )}
                   </SelectContent>
                 </Select>
 
@@ -141,12 +169,18 @@ export default function ContactPage() {
             <Card key={key} className="ink-card-hover">
               <CardContent className="flex items-start gap-3 p-5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary">
-                  <Icon className="h-4 w-4 ink-text" aria-hidden="true" />
+                  <Icon className="ink-text h-4 w-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 space-y-1">
                   <p className="text-sm font-semibold">{t(`channels.${key}.title`)}</p>
-                  <p className="text-xs leading-6 text-muted-foreground">{t(`channels.${key}.body`)}</p>
-                  <button type="button" onClick={() => setTopic(value)} className="text-xs font-medium text-primary hover:underline">
+                  <p className="text-xs leading-6 text-muted-foreground">
+                    {t(`channels.${key}.body`)}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setTopic(value)}
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
                     {t("useTopic")}
                   </button>
                 </div>

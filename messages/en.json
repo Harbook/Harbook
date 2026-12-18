@@ -396,7 +396,6 @@
     "errorDetails": "Technical details",
     "notFound": "Item not found",
     "forbidden": "You are not allowed to perform this action"
-
   },
   "footer": {
     "rights": "© {year} {appName}. All rights reserved.",
@@ -735,125 +734,125 @@
       "noLogsDesc": "Bot logs will appear here once the bot starts processing PRs."
     },
     "gatewayConsole": {
-     "title": "Payment gateways",
-     "subtitle": "Add and manage payment gateways entirely from the dashboard — no code changes.",
-     "add": "Add gateway",
-     "edit": "Edit gateway",
-     "refresh": "Refresh",
-     "searchPlaceholder": "Search by name or key…",
-     "allAdapters": "All adapters",
-     "allModes": "All modes",
-     "statTotal": "Total",
-     "statEnabled": "Enabled",
-     "statDefault": "Default",
-     "statMissing": "No credentials",
-     "empty": "No matching gateways",
-     "emptyDesc": "Add a new gateway or clear the filters.",
-     "default": "Default",
-     "sandbox": "Sandbox",
-     "live": "Live",
-     "enabled": "Enabled",
-     "enabledHint": "Disabled gateways are hidden from buyers.",
-     "featured": "Featured",
-     "featuredHint": "Highlight this gateway in selection screens.",
-     "sortOrder": "Sort order",
-     "key": "Gateway key",
-     "keyHint": "Lowercase letters, numbers and dashes — used in the webhook path.",
-     "slug": "Slug",
-     "slugHint": "Leave empty to reuse the key.",
-     "name": "Display name",
-     "adapter": "Adapter",
-     "adapterHint": "Integration strategy. Cannot be changed after creation.",
-     "description": "Description",
-     "logoUrl": "Logo URL",
-     "namePlaceholder": "Paymob Egypt",
-     "docsUrl": "Documentation URL",
-     "mode": "Mode",
-     "basicHint": "Core details shown to buyers and to the console.",
-     "stepBasic": "Basics",
-     "stepCapabilities": "Capabilities",
-     "stepFees": "Fees",
-     "stepCredentials": "Credentials",
-     "stepPublic": "Public config",
-     "stepWebhook": "Webhook",
-     "stepReview": "Review",
-     "capabilitiesHint": "What this gateway actually supports, plus currencies and amount window.",
-     "payments": "Payments",
-     "paymentsHint": "Accept one-time purchases.",
-     "payouts": "Payouts",
-     "payoutsHint": "Transfer earnings to seller accounts.",
-     "subscriptions": "Subscriptions",
-     "subscriptionsHint": "Recurring billing.",
-     "notSupported": "Not supported by this adapter.",
-     "currencies": "Supported currencies",
-     "currenciesHint": "Leave empty to allow every enabled currency.",
-     "minAmount": "Minimum amount (cents)",
-     "maxAmount": "Maximum amount (cents)",
-     "amountHint": "Leave empty for no limit.",
-     "feesHint": "What the provider charges per transaction — recorded for margin analysis, never changes the buyer's price.",
-     "feeType": "Fee type",
-     "feeFree": "No fees",
-     "feeFixed": "Fixed amount",
-     "feePercent": "Percentage",
-     "feeMixed": "Fixed + percentage",
-     "fixedCents": "Fixed amount (cents)",
-     "percentRate": "Rate (%)",
-     "feeCurrency": "Fixed-fee currency",
-     "feePreview": "Fee preview",
-     "previewAmount": "Test amount (cents)",
-     "providerCost": "Provider cost",
-     "fixedSkipped": "The fixed fee is in a different currency than the order — it will be skipped.",
-     "credentialsTitle": "Secret credentials",
-     "credentialsHint": "Encrypted with AES-256-GCM before storage and never shown again.",
-     "keepExisting": "Leave a field empty to keep its stored value.",
-     "invalidJson": "Invalid JSON syntax.",
-     "invalidJsonObject": "Must be a JSON object.",
-     "publicTitle": "Public configuration",
-     "publicHint": "Safe-to-expose values such as publishable keys and checkout URLs.",
-     "webhookTitle": "Webhook settings",
-     "webhookHint": "Control which provider events this gateway accepts.",
-     "webhookEnabled": "Accept webhooks",
-     "webhookEnabledHint": "When disabled, every incoming event is ignored.",
-     "webhookDisabled": "Disabled",
-     "events": "Subscribed events",
-     "eventsHint": "Leave empty to accept every event.",
-     "eventPlaceholder": "payment.succeeded",
-     "addEvent": "Add",
-     "webhookUrl": "Webhook URL",
-     "webhookUrlHint": "Copy this URL into your payment provider dashboard.",
-     "webhookMappingHint": "Map provider payload fields using the field mappings in the credentials step.",
-     "copy": "Copy",
-     "copied": "Copied",
-     "copyFailed": "Copy failed",
-     "reviewTitle": "Final review",
-     "reviewCreate": "The gateway will be created with the settings below.",
-     "reviewUpdate": "The gateway will be updated with the settings below.",
-     "test": "Validate configuration",
-     "testOk": "Configuration valid",
-     "testFailed": "Configuration incomplete",
-     "makeDefault": "Make default",
-     "deleteTitle": "Delete gateway?",
-     "created": "Gateway created.",
-     "updated": "Gateway updated.",
-     "deleted": "Gateway deleted.",
-     "saved": "Saved.",
-     "credentialsSet": "Credentials set",
-     "noCredentials": "No credentials",
-     "errKey": "Key must be lowercase letters, numbers and dashes (2–40 chars).",
-     "errName": "Name is required.",
-     "errAdapter": "Select an adapter.",
-     "errAmounts": "Maximum amount must be greater than or equal to the minimum.",
-     "errSave": "Could not save.",
-     "next": "Next",
-     "back": "Back",
-     "create": "Create",
-     "update": "Update",
-     "cancel": "Cancel",
-     "noValue": "None",
-     "supportedBy": "Supported by",
-    "noGateways": "No enabled gateway supports this currency.",
-    "notReady": "needs setup"
-    }    
+      "title": "Payment gateways",
+      "subtitle": "Add and manage payment gateways entirely from the dashboard — no code changes.",
+      "add": "Add gateway",
+      "edit": "Edit gateway",
+      "refresh": "Refresh",
+      "searchPlaceholder": "Search by name or key…",
+      "allAdapters": "All adapters",
+      "allModes": "All modes",
+      "statTotal": "Total",
+      "statEnabled": "Enabled",
+      "statDefault": "Default",
+      "statMissing": "No credentials",
+      "empty": "No matching gateways",
+      "emptyDesc": "Add a new gateway or clear the filters.",
+      "default": "Default",
+      "sandbox": "Sandbox",
+      "live": "Live",
+      "enabled": "Enabled",
+      "enabledHint": "Disabled gateways are hidden from buyers.",
+      "featured": "Featured",
+      "featuredHint": "Highlight this gateway in selection screens.",
+      "sortOrder": "Sort order",
+      "key": "Gateway key",
+      "keyHint": "Lowercase letters, numbers and dashes — used in the webhook path.",
+      "slug": "Slug",
+      "slugHint": "Leave empty to reuse the key.",
+      "name": "Display name",
+      "adapter": "Adapter",
+      "adapterHint": "Integration strategy. Cannot be changed after creation.",
+      "description": "Description",
+      "logoUrl": "Logo URL",
+      "namePlaceholder": "Paymob Egypt",
+      "docsUrl": "Documentation URL",
+      "mode": "Mode",
+      "basicHint": "Core details shown to buyers and to the console.",
+      "stepBasic": "Basics",
+      "stepCapabilities": "Capabilities",
+      "stepFees": "Fees",
+      "stepCredentials": "Credentials",
+      "stepPublic": "Public config",
+      "stepWebhook": "Webhook",
+      "stepReview": "Review",
+      "capabilitiesHint": "What this gateway actually supports, plus currencies and amount window.",
+      "payments": "Payments",
+      "paymentsHint": "Accept one-time purchases.",
+      "payouts": "Payouts",
+      "payoutsHint": "Transfer earnings to seller accounts.",
+      "subscriptions": "Subscriptions",
+      "subscriptionsHint": "Recurring billing.",
+      "notSupported": "Not supported by this adapter.",
+      "currencies": "Supported currencies",
+      "currenciesHint": "Leave empty to allow every enabled currency.",
+      "minAmount": "Minimum amount (cents)",
+      "maxAmount": "Maximum amount (cents)",
+      "amountHint": "Leave empty for no limit.",
+      "feesHint": "What the provider charges per transaction — recorded for margin analysis, never changes the buyer's price.",
+      "feeType": "Fee type",
+      "feeFree": "No fees",
+      "feeFixed": "Fixed amount",
+      "feePercent": "Percentage",
+      "feeMixed": "Fixed + percentage",
+      "fixedCents": "Fixed amount (cents)",
+      "percentRate": "Rate (%)",
+      "feeCurrency": "Fixed-fee currency",
+      "feePreview": "Fee preview",
+      "previewAmount": "Test amount (cents)",
+      "providerCost": "Provider cost",
+      "fixedSkipped": "The fixed fee is in a different currency than the order — it will be skipped.",
+      "credentialsTitle": "Secret credentials",
+      "credentialsHint": "Encrypted with AES-256-GCM before storage and never shown again.",
+      "keepExisting": "Leave a field empty to keep its stored value.",
+      "invalidJson": "Invalid JSON syntax.",
+      "invalidJsonObject": "Must be a JSON object.",
+      "publicTitle": "Public configuration",
+      "publicHint": "Safe-to-expose values such as publishable keys and checkout URLs.",
+      "webhookTitle": "Webhook settings",
+      "webhookHint": "Control which provider events this gateway accepts.",
+      "webhookEnabled": "Accept webhooks",
+      "webhookEnabledHint": "When disabled, every incoming event is ignored.",
+      "webhookDisabled": "Disabled",
+      "events": "Subscribed events",
+      "eventsHint": "Leave empty to accept every event.",
+      "eventPlaceholder": "payment.succeeded",
+      "addEvent": "Add",
+      "webhookUrl": "Webhook URL",
+      "webhookUrlHint": "Copy this URL into your payment provider dashboard.",
+      "webhookMappingHint": "Map provider payload fields using the field mappings in the credentials step.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Copy failed",
+      "reviewTitle": "Final review",
+      "reviewCreate": "The gateway will be created with the settings below.",
+      "reviewUpdate": "The gateway will be updated with the settings below.",
+      "test": "Validate configuration",
+      "testOk": "Configuration valid",
+      "testFailed": "Configuration incomplete",
+      "makeDefault": "Make default",
+      "deleteTitle": "Delete gateway?",
+      "created": "Gateway created.",
+      "updated": "Gateway updated.",
+      "deleted": "Gateway deleted.",
+      "saved": "Saved.",
+      "credentialsSet": "Credentials set",
+      "noCredentials": "No credentials",
+      "errKey": "Key must be lowercase letters, numbers and dashes (2–40 chars).",
+      "errName": "Name is required.",
+      "errAdapter": "Select an adapter.",
+      "errAmounts": "Maximum amount must be greater than or equal to the minimum.",
+      "errSave": "Could not save.",
+      "next": "Next",
+      "back": "Back",
+      "create": "Create",
+      "update": "Update",
+      "cancel": "Cancel",
+      "noValue": "None",
+      "supportedBy": "Supported by",
+      "noGateways": "No enabled gateway supports this currency.",
+      "notReady": "needs setup"
+    }
   },
   "wallet": {
     "wallet": "Wallet",
@@ -923,16 +922,15 @@
       "refreshStatus": "Refresh status",
       "continueOnboarding": "Continue onboarding",
       "onboardFailed": "Could not start onboarding."
-
     },
     "statuss": {
-     "REQUESTED": "Requested",
-     "APPROVED": "Approved",
-     "PROCESSING": "Processing",
-     "PAID": "Paid",
-     "REJECTED": "Rejected",
-     "FAILED": "Failed",
-     "CANCELED": "Canceled"
+      "REQUESTED": "Requested",
+      "APPROVED": "Approved",
+      "PROCESSING": "Processing",
+      "PAID": "Paid",
+      "REJECTED": "Rejected",
+      "FAILED": "Failed",
+      "CANCELED": "Canceled"
     }
   },
   "checkout": {
@@ -1060,7 +1058,6 @@
     "trending": "Trending",
     "whoToFollow": "Who to follow",
     "guestHint": "Sign in to share ideas, comment and interact with writers."
-
   },
   "comments": {
     "comments": "Comments",
@@ -1285,7 +1282,7 @@
     "sortLabel": "Sort authors",
     "sortRecent": "Newest",
     "sortFollowers": "Most followed",
-    "sortName": "Name"  
+    "sortName": "Name"
   },
   "categories": {
     "desc": "Browse every subject available on the platform.",
@@ -1296,7 +1293,6 @@
     "emptyCategory": "Nothing in this category yet",
     "emptyCategoryDesc": "Be the first to publish here.",
     "subcategories": "Subcategories"
-
   },
   "dmca": {
     "title": "Copyright claim (DMCA)",
@@ -1468,7 +1464,6 @@
     "backToList": "Back to conversations",
     "composePlaceholder": "Write a message…",
     "emptyConversation": "No messages yet. Say hello!"
-
   },
   "export": {
     "title": "Export",
@@ -1583,12 +1578,30 @@
     "ctaTitle": "Start writing today",
     "ctaBody": "Free to join. Publish your first piece in minutes.",
     "pillars": {
-      "write": { "title": "A serious editor", "body": "Distraction-free writing with autosave, version history and an AI partner you control." },
-      "publish": { "title": "Real publishing", "body": "Articles, multi-chapter books, categories and tags — with print-ready PDF, EPUB and DOCX." },
-      "earn": { "title": "Transparent money", "body": "Set your price and currency. See the commission before you publish. Withdraw on your schedule." },
-      "languages": { "title": "Every language", "body": "Full right-to-left support and native-quality Arabic typesetting, not an afterthought." },
-      "safety": { "title": "Reader trust", "body": "Moderation, abuse reports and a clear refund window protect both sides of every sale." },
-      "rights": { "title": "Your rights stay yours", "body": "You own your work. We handle DMCA claims properly and never take your copyright." }
+      "write": {
+        "title": "A serious editor",
+        "body": "Distraction-free writing with autosave, version history and an AI partner you control."
+      },
+      "publish": {
+        "title": "Real publishing",
+        "body": "Articles, multi-chapter books, categories and tags — with print-ready PDF, EPUB and DOCX."
+      },
+      "earn": {
+        "title": "Transparent money",
+        "body": "Set your price and currency. See the commission before you publish. Withdraw on your schedule."
+      },
+      "languages": {
+        "title": "Every language",
+        "body": "Full right-to-left support and native-quality Arabic typesetting, not an afterthought."
+      },
+      "safety": {
+        "title": "Reader trust",
+        "body": "Moderation, abuse reports and a clear refund window protect both sides of every sale."
+      },
+      "rights": {
+        "title": "Your rights stay yours",
+        "body": "You own your work. We handle DMCA claims properly and never take your copyright."
+      }
     }
   },
   "contact": {
@@ -1616,8 +1629,14 @@
       "press": "Press & partnerships"
     },
     "channels": {
-      "support": { "title": "Technical support", "body": "Editor trouble, export failures, login problems." },
-      "billing": { "title": "Billing & payouts", "body": "Charges, refunds, commissions and withdrawal questions." },
+      "support": {
+        "title": "Technical support",
+        "body": "Editor trouble, export failures, login problems."
+      },
+      "billing": {
+        "title": "Billing & payouts",
+        "body": "Charges, refunds, commissions and withdrawal questions."
+      },
       "copyright": { "title": "Copyright", "body": "Ownership disputes and takedown requests." }
     }
   },
@@ -1630,28 +1649,88 @@
     "contactNote": "Questions about this policy? Contact our team and we will answer in plain language.",
     "relatedNote": "Related documents",
     "privacy": {
-      "collect": { "title": "What we collect", "body": "Account details (email, username, display name), the content you create, purchase and payout records, and basic technical logs needed to keep the service secure and working." },
-      "use": { "title": "How we use it", "body": "To operate your account, deliver purchases, process payouts, prevent fraud, and improve the product. We do not sell your personal data." },
-      "share": { "title": "Who we share it with", "body": "Payment processors receive what is needed to charge or pay you. Storage and email providers handle files and messages. We disclose data only when legally required." },
-      "cookies": { "title": "Cookies", "body": "We use essential cookies for authentication and a preference cookie for language and theme. No third-party advertising trackers are used." },
-      "retention": { "title": "Retention", "body": "Content stays until you delete it. Financial records are kept for the period required by accounting law, then removed." },
-      "rights": { "title": "Your rights", "body": "You can access, correct, export or delete your data from Settings. Deleting your account anonymises your identity while preserving legally required transaction records." },
-      "security": { "title": "Security", "body": "Passwords are hashed, sessions rotate, gateway credentials are encrypted at rest, and access to production data is restricted and logged." },
-      "children": { "title": "Children", "body": "The platform is not directed at children under 13. If we learn a child registered, we remove the account." },
-      "changes": { "title": "Changes", "body": "Material changes are announced in-app before they take effect. Continued use after that date means acceptance." }
+      "collect": {
+        "title": "What we collect",
+        "body": "Account details (email, username, display name), the content you create, purchase and payout records, and basic technical logs needed to keep the service secure and working."
+      },
+      "use": {
+        "title": "How we use it",
+        "body": "To operate your account, deliver purchases, process payouts, prevent fraud, and improve the product. We do not sell your personal data."
+      },
+      "share": {
+        "title": "Who we share it with",
+        "body": "Payment processors receive what is needed to charge or pay you. Storage and email providers handle files and messages. We disclose data only when legally required."
+      },
+      "cookies": {
+        "title": "Cookies",
+        "body": "We use essential cookies for authentication and a preference cookie for language and theme. No third-party advertising trackers are used."
+      },
+      "retention": {
+        "title": "Retention",
+        "body": "Content stays until you delete it. Financial records are kept for the period required by accounting law, then removed."
+      },
+      "rights": {
+        "title": "Your rights",
+        "body": "You can access, correct, export or delete your data from Settings. Deleting your account anonymises your identity while preserving legally required transaction records."
+      },
+      "security": {
+        "title": "Security",
+        "body": "Passwords are hashed, sessions rotate, gateway credentials are encrypted at rest, and access to production data is restricted and logged."
+      },
+      "children": {
+        "title": "Children",
+        "body": "The platform is not directed at children under 13. If we learn a child registered, we remove the account."
+      },
+      "changes": {
+        "title": "Changes",
+        "body": "Material changes are announced in-app before they take effect. Continued use after that date means acceptance."
+      }
     },
     "terms": {
-      "acceptance": { "title": "Acceptance", "body": "By creating an account you agree to these terms and to the Privacy Policy." },
-      "accounts": { "title": "Accounts", "body": "You are responsible for your credentials and for activity under your account. One person, one account." },
-      "content": { "title": "Your content", "body": "You retain all copyright to what you publish. You confirm you have the rights to publish it." },
-      "licence": { "title": "Licence to us", "body": "You grant us a limited licence to host, display, distribute and format your content solely to operate the service and deliver purchases." },
-      "payments": { "title": "Purchases", "body": "Prices are set by authors in their chosen currency. The platform commission is shown before publication and deducted at sale." },
-      "payouts": { "title": "Payouts", "body": "Earnings become withdrawable after the refund window. Payouts require identity verification with our payment partner and may be reviewed for fraud." },
-      "prohibited": { "title": "Prohibited use", "body": "No infringing, hateful, harassing, sexually exploitative or unlawful content. No spam, malware, or attempts to bypass access controls." },
-      "termination": { "title": "Termination", "body": "You may delete your account at any time. We may suspend accounts that break these terms, with notice where practical." },
-      "disclaimer": { "title": "Disclaimer", "body": "The service is provided as-is. We do not guarantee uninterrupted availability or specific sales outcomes." },
-      "liability": { "title": "Liability", "body": "To the extent permitted by law, our liability is limited to the amount you paid us in the twelve months before the claim." },
-      "governing": { "title": "Governing law", "body": "These terms are governed by the laws stated in your order of service; disputes are handled by the competent courts of that jurisdiction." }
+      "acceptance": {
+        "title": "Acceptance",
+        "body": "By creating an account you agree to these terms and to the Privacy Policy."
+      },
+      "accounts": {
+        "title": "Accounts",
+        "body": "You are responsible for your credentials and for activity under your account. One person, one account."
+      },
+      "content": {
+        "title": "Your content",
+        "body": "You retain all copyright to what you publish. You confirm you have the rights to publish it."
+      },
+      "licence": {
+        "title": "Licence to us",
+        "body": "You grant us a limited licence to host, display, distribute and format your content solely to operate the service and deliver purchases."
+      },
+      "payments": {
+        "title": "Purchases",
+        "body": "Prices are set by authors in their chosen currency. The platform commission is shown before publication and deducted at sale."
+      },
+      "payouts": {
+        "title": "Payouts",
+        "body": "Earnings become withdrawable after the refund window. Payouts require identity verification with our payment partner and may be reviewed for fraud."
+      },
+      "prohibited": {
+        "title": "Prohibited use",
+        "body": "No infringing, hateful, harassing, sexually exploitative or unlawful content. No spam, malware, or attempts to bypass access controls."
+      },
+      "termination": {
+        "title": "Termination",
+        "body": "You may delete your account at any time. We may suspend accounts that break these terms, with notice where practical."
+      },
+      "disclaimer": {
+        "title": "Disclaimer",
+        "body": "The service is provided as-is. We do not guarantee uninterrupted availability or specific sales outcomes."
+      },
+      "liability": {
+        "title": "Liability",
+        "body": "To the extent permitted by law, our liability is limited to the amount you paid us in the twelve months before the claim."
+      },
+      "governing": {
+        "title": "Governing law",
+        "body": "These terms are governed by the laws stated in your order of service; disputes are handled by the competent courts of that jurisdiction."
+      }
     }
   },
   "subscriptions": {
@@ -1816,8 +1895,8 @@
     "chunkProgress": "Part {current} of {total}",
     "noVoiceForLanguage": "Your device has no voice for this language. Install one in your system settings to hear it correctly."
   },
-  "books": { 
-    "empty": "No books found",  
+  "books": {
+    "empty": "No books found",
     "noChapters": "This book has no published chapters yet.",
     "emptyDesc": "Try a different search term or category."
   },
@@ -1896,8 +1975,19 @@
     "activityEmpty": "No activity yet",
     "editorComingSoon": "The collaborative chapter editor, branch drafts and Merge Requests arrive in the next milestone. Membership, roles, invitations and governance are fully active now.",
     "publishedChapters": "{published} of {total} chapters published",
-    "tabs": { "overview": "Overview", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
-    "stats": { "members": "Contributors", "pendingInvites": "Pending invites", "pendingRequests": "Join requests", "chapters": "Chapters" },
+    "tabs": {
+      "overview": "Overview",
+      "members": "Contributors",
+      "requests": "Join requests",
+      "activity": "Activity",
+      "settings": "Settings"
+    },
+    "stats": {
+      "members": "Contributors",
+      "pendingInvites": "Pending invites",
+      "pendingRequests": "Join requests",
+      "chapters": "Chapters"
+    },
     "noRequests": "No pending join requests",
     "approve": "Approve",
     "reject": "Reject",
@@ -1910,7 +2000,11 @@
     "settings": "Workspace governance",
     "settingsSaved": "Settings saved",
     "whoCanInvite": "Who can invite members?",
-    "whoCanInviteOptions": { "OWNER": "Owner only", "MANAGERS": "Owner & managers", "ALL_CONTRIBUTORS": "All contributors" },
+    "whoCanInviteOptions": {
+      "OWNER": "Owner only",
+      "MANAGERS": "Owner & managers",
+      "ALL_CONTRIBUTORS": "All contributors"
+    },
     "allowJoinRequests": "Allow public join requests",
     "allowJoinRequestsDesc": "Anyone with the workspace link can request to join.",
     "directEditing": "Direct editing of the main version",
@@ -1941,8 +2035,13 @@
       "desc": "You have been invited to join a collaborative writing project on Harbook. Accept to start contributing, or decline if this is not for you."
     },
     "roles": {
-      "OWNER": "Owner", "CO_AUTHOR": "Co-Author", "EDITOR": "Editor", "WRITER": "Writer",
-      "REVIEWER": "Reviewer", "RESEARCHER": "Researcher", "VIEWER": "Viewer"
+      "OWNER": "Owner",
+      "CO_AUTHOR": "Co-Author",
+      "EDITOR": "Editor",
+      "WRITER": "Writer",
+      "REVIEWER": "Reviewer",
+      "RESEARCHER": "Researcher",
+      "VIEWER": "Viewer"
     },
     "capabilities": {
       "workspaceSettings": "Manage workspace settings",
