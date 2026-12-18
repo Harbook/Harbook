@@ -33,16 +33,52 @@ export default function ModerationPage() {
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin", "moderation", "stats"],
-    queryFn: () => api.get<{ stats: ModerationStats }>("/admin/moderation").then((payload) => payload.stats),
+    queryFn: () =>
+      api.get<{ stats: ModerationStats }>("/admin/moderation").then((payload) => payload.stats),
     refetchInterval: 60_000,
   });
 
   const cards = [
-    { key: "reports", label: t("reports"), value: data?.openReports, href: "/admin/reports", icon: Flag, tone: "amber" },
-    { key: "review", label: t("inReview"), value: data?.inReviewReports, href: "/admin/reports", icon: ShieldAlert, tone: "violet" },
-    { key: "dmca", label: t("dmca"), value: data?.openDmcaCases, href: "/admin/dmca", icon: Scale, tone: "vermillion" },
-    { key: "suspended", label: t("suspendedUsers"), value: data?.suspendedUsers, href: "/admin/users", icon: ShieldOff, tone: "ink" },
-    { key: "banned", label: t("bannedUsers"), value: data?.bannedUsers, href: "/admin/users", icon: UserX, tone: "teal" },
+    {
+      key: "reports",
+      label: t("reports"),
+      value: data?.openReports,
+      href: "/admin/reports",
+      icon: Flag,
+      tone: "amber",
+    },
+    {
+      key: "review",
+      label: t("inReview"),
+      value: data?.inReviewReports,
+      href: "/admin/reports",
+      icon: ShieldAlert,
+      tone: "violet",
+    },
+    {
+      key: "dmca",
+      label: t("dmca"),
+      value: data?.openDmcaCases,
+      href: "/admin/dmca",
+      icon: Scale,
+      tone: "vermillion",
+    },
+    {
+      key: "suspended",
+      label: t("suspendedUsers"),
+      value: data?.suspendedUsers,
+      href: "/admin/users",
+      icon: ShieldOff,
+      tone: "ink",
+    },
+    {
+      key: "banned",
+      label: t("bannedUsers"),
+      value: data?.bannedUsers,
+      href: "/admin/users",
+      icon: UserX,
+      tone: "teal",
+    },
   ] as const;
 
   return (
@@ -59,7 +95,9 @@ export default function ModerationPage() {
             {cards.map((card) => {
               const Icon = card.icon;
               const count = card.value ?? 0;
-              const urgent = count > 0 && (card.key === "reports" || card.key === "review" || card.key === "dmca");
+              const urgent =
+                count > 0 &&
+                (card.key === "reports" || card.key === "review" || card.key === "dmca");
 
               return (
                 <Link key={card.key} href={card.href} className="group">
@@ -76,11 +114,18 @@ export default function ModerationPage() {
                         </p>
                         <p className="mt-2 text-3xl font-bold tabular-nums">{count}</p>
                         <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-primary opacity-0 transition-opacity group-hover:opacity-100">
-                          {card.key === "suspended" || card.key === "banned" ? t("view") : t("review")}
+                          {card.key === "suspended" || card.key === "banned"
+                            ? t("view")
+                            : t("review")}
                           <ArrowUpRight className="h-3 w-3 rtl:-scale-x-100" aria-hidden="true" />
                         </span>
                       </div>
-                      <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", TONE[card.tone])}>
+                      <span
+                        className={cn(
+                          "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
+                          TONE[card.tone],
+                        )}
+                      >
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </span>
                     </CardContent>
@@ -93,8 +138,10 @@ export default function ModerationPage() {
           <Card>
             <CardContent className="flex flex-wrap items-center justify-between gap-4 p-6">
               <div className="flex min-w-0 items-start gap-3">
-                <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 amber-text" aria-hidden="true" />
-                <p className="max-w-2xl text-sm leading-7 text-muted-foreground">{t("moderationNote")}</p>
+                <ShieldAlert className="amber-text mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                <p className="max-w-2xl text-sm leading-7 text-muted-foreground">
+                  {t("moderationNote")}
+                </p>
               </div>
               <Badge variant="secondary" className="shrink-0 gap-1.5 px-3 py-1.5 tabular-nums">
                 <span className="text-base font-bold">{data?.actionsLast7Days ?? 0}</span>

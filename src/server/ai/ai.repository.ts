@@ -144,7 +144,12 @@ export const aiRepository = {
     })();
   },
 
-  createFeedback(data: { userId: string; usageId: string | null; rating: number; comment: string | null }) {
+  createFeedback(data: {
+    userId: string;
+    usageId: string | null;
+    rating: number;
+    comment: string | null;
+  }) {
     return prisma.aiFeedback.create({
       data: {
         userId: data.userId,

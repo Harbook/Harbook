@@ -8,46 +8,89 @@ import type { AutosaveStatus } from "@/hooks/use-autosave";
 import type { UserRef } from "@/hooks/use-collaboration";
 
 export interface BranchRow {
-  id: string; name: string; title: string | null; status: string; wordCount: number;
-  chapterId: string | null; articleId: string | null;
+  id: string;
+  name: string;
+  title: string | null;
+  status: string;
+  wordCount: number;
+  chapterId: string | null;
+  articleId: string | null;
   document: { kind: "CHAPTER" | "ARTICLE"; id: string; title: string } | null;
-  baseUpdatedAt: string; updatedAt: string; createdAt: string;
+  baseUpdatedAt: string;
+  updatedAt: string;
+  createdAt: string;
   createdBy: UserRef;
   mergeRequest: { id: string; number: number; status: string } | null;
 }
 
 export interface BranchDetail extends BranchRow {
-  content: unknown; contentText: string; targetTitle: string; targetUpdatedAt: string;
-  targetChanged: boolean; canEdit: boolean; canSubmit: boolean; capabilities: string[];
+  content: unknown;
+  contentText: string;
+  targetTitle: string;
+  targetUpdatedAt: string;
+  targetChanged: boolean;
+  canEdit: boolean;
+  canSubmit: boolean;
+  capabilities: string[];
 }
 
 export interface MergeRequestRow {
-  id: string; number: number; title: string; description: string | null; status: string;
-  requiredApprovals: number; approvals: number; approvalsSatisfied: boolean;
-  changesRequested: number; conflictCount: number;
-  baseUpdatedAt: string; mergedAt: string | null; closedAt: string | null;
-  createdAt: string; updatedAt: string;
-  author: UserRef; mergedBy: UserRef | null;
+  id: string;
+  number: number;
+  title: string;
+  description: string | null;
+  status: string;
+  requiredApprovals: number;
+  approvals: number;
+  approvalsSatisfied: boolean;
+  changesRequested: number;
+  conflictCount: number;
+  baseUpdatedAt: string;
+  mergedAt: string | null;
+  closedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  author: UserRef;
+  mergedBy: UserRef | null;
   branch: {
-    id: string; name: string; title: string | null; status: string; wordCount: number;
+    id: string;
+    name: string;
+    title: string | null;
+    status: string;
+    wordCount: number;
     document: { kind: "CHAPTER" | "ARTICLE"; id: string; title: string } | null;
   };
   reviewers: UserRef[];
   decisions: Array<{ decision: string; note: string | null; reviewer: UserRef; updatedAt: string }>;
 }
 
-export interface DiffBlock { key: string; type: string; text: string; node: unknown }
-export interface BlockChange { op: "added" | "removed" | "modified" | "moved" | "unchanged"; blockKey: string; before?: DiffBlock; after?: DiffBlock }
+export interface DiffBlock {
+  key: string;
+  type: string;
+  text: string;
+  node: unknown;
+}
+export interface BlockChange {
+  op: "added" | "removed" | "modified" | "moved" | "unchanged";
+  blockKey: string;
+  before?: DiffBlock;
+  after?: DiffBlock;
+}
 export interface DocumentDiff {
   changes: BlockChange[];
   stats: { added: number; removed: number; modified: number; moved: number; unchanged: number };
 }
 
 export interface ConflictRow {
-  blockKey: string; baseText: string | null; oursText: string | null; theirsText: string | null;
-  oursNode: unknown; theirsNode: unknown;
+  blockKey: string;
+  baseText: string | null;
+  oursText: string | null;
+  theirsText: string | null;
+  oursNode: unknown;
+  theirsNode: unknown;
   resolution: "UNRESOLVED" | "TAKE_OURS" | "TAKE_THEIRS" | "MANUAL";
-  resolvedNode: unknown; resolvedAt: string | null;
+  resolvedNode: unknown;
+  resolvedAt: string | null;
 }
 
 export interface MergeRequestDetail {
@@ -60,13 +103,19 @@ export interface MergeRequestDetail {
   conflicts: ConflictRow[];
   clean: boolean;
   viewer: {
-    isAuthor: boolean; canReview: boolean; canMerge: boolean; canResolve: boolean;
-    canClose: boolean; canReopen: boolean; selfApprovalBlocked: boolean;
+    isAuthor: boolean;
+    canReview: boolean;
+    canMerge: boolean;
+    canResolve: boolean;
+    canClose: boolean;
+    canReopen: boolean;
+    selfApprovalBlocked: boolean;
   };
 }
 
 const branchesKey = (id: string) => ["collaboration", "branches", id] as const;
-const branchKey = (id: string, branchId: string) => ["collaboration", "branch", id, branchId] as const;
+const branchKey = (id: string, branchId: string) =>
+  ["collaboration", "branch", id, branchId] as const;
 const mrsKey = (id: string) => ["collaboration", "merge-requests", id] as const;
 const mrKey = (id: string, mrId: string) => ["collaboration", "merge-request", id, mrId] as const;
 
@@ -81,9 +130,12 @@ export function useBranches(workspaceId: string, enabled = true) {
 export function useBranch(workspaceId: string, branchId: string) {
   return useQuery({
     queryKey: branchKey(workspaceId, branchId),
-    queryFn: () => api.get<{ branch: BranchDetail }>(
-      `/collaboration/workspaces/${workspaceId}/branches/${branchId}`,
-    ).then((d) => d.branch),
+    queryFn: () =>
+      api
+        .get<{ branch: BranchDetail }>(
+          `/collaboration/workspaces/${workspaceId}/branches/${branchId}`,
+        )
+        .then((d) => d.branch),
     refetchOnMount: "always",
   });
 }
@@ -91,7 +143,8 @@ export function useBranch(workspaceId: string, branchId: string) {
 export function useMergeRequests(workspaceId: string, enabled = true) {
   return useQuery({
     queryKey: mrsKey(workspaceId),
-    queryFn: () => api.getAll<MergeRequestRow>(`/collaboration/workspaces/${workspaceId}/merge-requests`),
+    queryFn: () =>
+      api.getAll<MergeRequestRow>(`/collaboration/workspaces/${workspaceId}/merge-requests`),
     enabled,
   });
 }
@@ -99,9 +152,10 @@ export function useMergeRequests(workspaceId: string, enabled = true) {
 export function useMergeRequest(workspaceId: string, mrId: string) {
   return useQuery({
     queryKey: mrKey(workspaceId, mrId),
-    queryFn: () => api.get<MergeRequestDetail>(
-      `/collaboration/workspaces/${workspaceId}/merge-requests/${mrId}`,
-    ),
+    queryFn: () =>
+      api.get<MergeRequestDetail>(
+        `/collaboration/workspaces/${workspaceId}/merge-requests/${mrId}`,
+      ),
     refetchOnMount: "always",
   });
 }
@@ -111,7 +165,9 @@ function useInvalidate(workspaceId: string) {
   return useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: branchesKey(workspaceId) });
     void queryClient.invalidateQueries({ queryKey: mrsKey(workspaceId) });
-    void queryClient.invalidateQueries({ queryKey: ["collaboration", "merge-request", workspaceId] });
+    void queryClient.invalidateQueries({
+      queryKey: ["collaboration", "merge-request", workspaceId],
+    });
     void queryClient.invalidateQueries({ queryKey: ["collaboration", "workspace", workspaceId] });
     void queryClient.invalidateQueries({ queryKey: ["collaboration", "chapters", workspaceId] });
   }, [queryClient, workspaceId]);
@@ -121,7 +177,9 @@ export function useCreateBranch(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
     mutationFn: (input: { chapterId?: string; articleId?: string; name: string; title?: string }) =>
-      api.post<{ branch: BranchRow }>(`/collaboration/workspaces/${workspaceId}/branches`, input).then((d) => d.branch),
+      api
+        .post<{ branch: BranchRow }>(`/collaboration/workspaces/${workspaceId}/branches`, input)
+        .then((d) => d.branch),
     onSuccess: invalidate,
   });
 }
@@ -129,7 +187,8 @@ export function useCreateBranch(workspaceId: string) {
 export function useAbandonBranch(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
-    mutationFn: (branchId: string) => api.del(`/collaboration/workspaces/${workspaceId}/branches/${branchId}`),
+    mutationFn: (branchId: string) =>
+      api.del(`/collaboration/workspaces/${workspaceId}/branches/${branchId}`),
     onSuccess: invalidate,
   });
 }
@@ -137,10 +196,19 @@ export function useAbandonBranch(workspaceId: string) {
 export function useCreateMergeRequest(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
-    mutationFn: (input: { branchId: string; title: string; description?: string; reviewerIds?: string[]; draft?: boolean }) =>
-      api.post<{ mergeRequest: MergeRequestRow }>(
-        `/collaboration/workspaces/${workspaceId}/merge-requests`, input,
-      ).then((d) => d.mergeRequest),
+    mutationFn: (input: {
+      branchId: string;
+      title: string;
+      description?: string;
+      reviewerIds?: string[];
+      draft?: boolean;
+    }) =>
+      api
+        .post<{ mergeRequest: MergeRequestRow }>(
+          `/collaboration/workspaces/${workspaceId}/merge-requests`,
+          input,
+        )
+        .then((d) => d.mergeRequest),
     onSuccess: invalidate,
   });
 }
@@ -148,8 +216,10 @@ export function useCreateMergeRequest(workspaceId: string) {
 export function useReviewMergeRequest(workspaceId: string, mrId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
-    mutationFn: (input: { decision: "APPROVED" | "CHANGES_REQUESTED" | "REJECTED"; note?: string }) =>
-      api.post(`/collaboration/workspaces/${workspaceId}/merge-requests/${mrId}/review`, input),
+    mutationFn: (input: {
+      decision: "APPROVED" | "CHANGES_REQUESTED" | "REJECTED";
+      note?: string;
+    }) => api.post(`/collaboration/workspaces/${workspaceId}/merge-requests/${mrId}/review`, input),
     onSuccess: invalidate,
   });
 }
@@ -166,7 +236,11 @@ export function useUpdateMergeRequest(workspaceId: string, mrId: string) {
 export function useResolveConflict(workspaceId: string, mrId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
-    mutationFn: (input: { blockKey: string; resolution: "TAKE_OURS" | "TAKE_THEIRS" | "MANUAL"; node?: unknown }) =>
+    mutationFn: (input: {
+      blockKey: string;
+      resolution: "TAKE_OURS" | "TAKE_THEIRS" | "MANUAL";
+      node?: unknown;
+    }) =>
       api.post(`/collaboration/workspaces/${workspaceId}/merge-requests/${mrId}/conflicts`, input),
     onSuccess: invalidate,
   });
@@ -175,17 +249,23 @@ export function useResolveConflict(workspaceId: string, mrId: string) {
 export function useMergeMergeRequest(workspaceId: string, mrId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
-    mutationFn: () => api.post<{ revisionVersion: number; published: boolean }>(
-      `/collaboration/workspaces/${workspaceId}/merge-requests/${mrId}/merge`, {},
-    ),
+    mutationFn: () =>
+      api.post<{ revisionVersion: number; published: boolean }>(
+        `/collaboration/workspaces/${workspaceId}/merge-requests/${mrId}/merge`,
+        {},
+      ),
     onSuccess: invalidate,
   });
 }
 
 /** Debounced, conflict-aware autosave for a branch document. */
 export function useBranchAutosave(options: {
-  workspaceId: string; branchId: string; content: unknown; title: string;
-  updatedAt: string | null; enabled: boolean;
+  workspaceId: string;
+  branchId: string;
+  content: unknown;
+  title: string;
+  updatedAt: string | null;
+  enabled: boolean;
 }) {
   const { workspaceId, branchId, content, title, updatedAt, enabled } = options;
   const [status, setStatus] = useState<AutosaveStatus>("idle");
@@ -203,11 +283,16 @@ export function useBranchAutosave(options: {
 
   payload.current = { content, title };
   const signature = useMemo(
-    () => (content && typeof content === "object" ? JSON.stringify({ c: content, t: title.trim() }) : null),
+    () =>
+      content && typeof content === "object"
+        ? JSON.stringify({ c: content, t: title.trim() })
+        : null,
     [content, title],
   );
 
-  useEffect(() => { version.current = updatedAt; }, [updatedAt]);
+  useEffect(() => {
+    version.current = updatedAt;
+  }, [updatedAt]);
   useEffect(() => {
     if (!signature || seeded.current) return;
     seeded.current = true;
@@ -215,12 +300,19 @@ export function useBranchAutosave(options: {
   }, [signature]);
 
   const persist = useCallback(async () => {
-    if (inFlight.current) { try { await inFlight.current; } catch { /* reported */ } }
+    if (inFlight.current) {
+      try {
+        await inFlight.current;
+      } catch {
+        /* reported */
+      }
+    }
     if (conflicted.current) return;
     const current = payload.current;
-    const sig = current.content && typeof current.content === "object"
-      ? JSON.stringify({ c: current.content, t: current.title.trim() })
-      : null;
+    const sig =
+      current.content && typeof current.content === "object"
+        ? JSON.stringify({ c: current.content, t: current.title.trim() })
+        : null;
     if (!sig || sig === lastSaved.current) {
       setStatus((previous) => (previous === "pending" ? "saved" : previous));
       return;
@@ -255,7 +347,11 @@ export function useBranchAutosave(options: {
       }
     })();
     inFlight.current = task;
-    try { await task; } finally { inFlight.current = null; }
+    try {
+      await task;
+    } finally {
+      inFlight.current = null;
+    }
   }, [workspaceId, branchId]);
 
   useEffect(() => {
@@ -264,7 +360,9 @@ export function useBranchAutosave(options: {
     setStatus("pending");
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => void persist(), AUTOSAVE_DEBOUNCE_MS);
-    return () => { if (timer.current) clearTimeout(timer.current); };
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
   }, [enabled, signature, persist]);
 
   const saveNow = useCallback(async () => {

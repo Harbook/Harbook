@@ -5,7 +5,18 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { Bot, Search } from "lucide-react";
 import { api } from "@/lib/api-client";
-import { Badge, Button, Input, Pagination, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Input,
+  Pagination,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui";
 // import { Badge } from "@/components/ui/badge";
 // import { Button } from "@/components/ui/button";
 // import { Input } from "@/components/ui/input";
@@ -50,7 +61,10 @@ export function BotLogsViewer() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-[220px] flex-1">
-          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Search
+            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
           <Input placeholder={t("searchLogs")} className="ps-9" />
         </div>
         {[undefined, "PR_REVIEW", "AUTO_MERGE"].map((a) => (
@@ -107,7 +121,11 @@ export function BotLogsViewer() {
             </TableBody>
           </Table>
           {data!.meta.totalPages > 1 && (
-            <Pagination page={data!.meta.page} totalPages={data!.meta.totalPages} onPageChange={setPage} />
+            <Pagination
+              page={data!.meta.page}
+              totalPages={data!.meta.totalPages}
+              onPageChange={setPage}
+            />
           )}
         </>
       )}

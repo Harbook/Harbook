@@ -20,7 +20,10 @@ import { Avatar } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import {
-  useMergeMergeRequest, useMergeRequest, useReviewMergeRequest, useUpdateMergeRequest,
+  useMergeMergeRequest,
+  useMergeRequest,
+  useReviewMergeRequest,
+  useUpdateMergeRequest,
 } from "@/hooks/use-collaboration-merge";
 
 export default function MergeRequestPage() {
@@ -41,14 +44,19 @@ export default function MergeRequestPage() {
   const [mergeOpen, setMergeOpen] = useState(false);
 
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   if (detail.isLoading) return <LoadingState />;
   if (detail.isError || !detail.data) return <ErrorState onRetry={() => void detail.refetch()} />;
 
   const data = detail.data;
   const request = data.mergeRequest;
-  const unresolved = data.conflicts.filter((conflict) => conflict.resolution === "UNRESOLVED").length;
+  const unresolved = data.conflicts.filter(
+    (conflict) => conflict.resolution === "UNRESOLVED",
+  ).length;
 
   const decide = async (decision: "APPROVED" | "CHANGES_REQUESTED" | "REJECTED") => {
     try {
@@ -84,12 +92,23 @@ export default function MergeRequestPage() {
         <div className="h-1.5 bg-gradient-to-r from-[hsl(var(--ink))] via-[hsl(var(--amber))] to-[hsl(var(--teal))]" />
         <CardContent className="space-y-3 p-6">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline" className="tabular-nums">#{request.number}</Badge>
-            <Badge variant={request.status === "MERGED" || request.status === "APPROVED" ? "success" : "secondary"}>
+            <Badge variant="outline" className="tabular-nums">
+              #{request.number}
+            </Badge>
+            <Badge
+              variant={
+                request.status === "MERGED" || request.status === "APPROVED"
+                  ? "success"
+                  : "secondary"
+              }
+            >
               {t(`mr.status.${request.status}`)}
             </Badge>
             <Badge variant="outline" className="text-[10px] tabular-nums">
-              {t("mr.approvalsCount", { current: request.approvals, required: request.requiredApprovals })}
+              {t("mr.approvalsCount", {
+                current: request.approvals,
+                required: request.requiredApprovals,
+              })}
             </Badge>
             {data.targetChanged && (
               <Badge variant="warning" className="gap-1 text-[10px]">
@@ -104,21 +123,31 @@ export default function MergeRequestPage() {
             {formatRelativeTime(request.createdAt, locale)}
           </p>
           {request.description && (
-            <p className="whitespace-pre-wrap text-sm leading-7 text-muted-foreground">{request.description}</p>
+            <p className="whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
+              {request.description}
+            </p>
           )}
           <div className="flex flex-wrap items-center gap-3 border-t pt-3">
             <span className="inline-flex items-center gap-2 text-xs">
-              <Avatar src={request.author.avatarUrl} name={request.author.name ?? request.author.username} size="xs" />
+              <Avatar
+                src={request.author.avatarUrl}
+                name={request.author.name ?? request.author.username}
+                size="xs"
+              />
               {request.author.name ?? request.author.username}
             </span>
             {request.reviewers.map((reviewer) => (
               <Badge key={reviewer.id} variant="outline" className="gap-1 text-[10px]">
-                <Avatar src={reviewer.avatarUrl} name={reviewer.name ?? reviewer.username} size="xs" />
+                <Avatar
+                  src={reviewer.avatarUrl}
+                  name={reviewer.name ?? reviewer.username}
+                  size="xs"
+                />
                 {reviewer.name ?? reviewer.username}
               </Badge>
             ))}
             {request.mergedAt && (
-              <span className="text-xs teal-text">
+              <span className="teal-text text-xs">
                 {t("mr.mergedAt", { date: formatDate(request.mergedAt, locale) })}
               </span>
             )}
@@ -159,16 +188,33 @@ export default function MergeRequestPage() {
             <h2 className="text-sm font-semibold">{t("mr.decisions")}</h2>
             <ul className="space-y-2">
               {request.decisions.map((decision) => (
-                <li key={decision.reviewer.id} className="flex flex-wrap items-center gap-2 rounded-lg border p-3">
-                  <Avatar src={decision.reviewer.avatarUrl} name={decision.reviewer.name ?? decision.reviewer.username} size="xs" />
-                  <span className="text-xs font-medium">{decision.reviewer.name ?? decision.reviewer.username}</span>
+                <li
+                  key={decision.reviewer.id}
+                  className="flex flex-wrap items-center gap-2 rounded-lg border p-3"
+                >
+                  <Avatar
+                    src={decision.reviewer.avatarUrl}
+                    name={decision.reviewer.name ?? decision.reviewer.username}
+                    size="xs"
+                  />
+                  <span className="text-xs font-medium">
+                    {decision.reviewer.name ?? decision.reviewer.username}
+                  </span>
                   <Badge
-                    variant={decision.decision === "APPROVED" ? "success" : decision.decision === "REJECTED" ? "destructive" : "warning"}
+                    variant={
+                      decision.decision === "APPROVED"
+                        ? "success"
+                        : decision.decision === "REJECTED"
+                          ? "destructive"
+                          : "warning"
+                    }
                     className="text-[10px]"
                   >
                     {t(`mr.decision.${decision.decision}`)}
                   </Badge>
-                  {decision.note && <p className="w-full text-xs text-muted-foreground">{decision.note}</p>}
+                  {decision.note && (
+                    <p className="w-full text-xs text-muted-foreground">{decision.note}</p>
+                  )}
                 </li>
               ))}
             </ul>
@@ -192,11 +238,22 @@ export default function MergeRequestPage() {
                 <Check className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                 {t("mr.approve")}
               </Button>
-              <Button size="sm" variant="outline" onClick={() => void decide("CHANGES_REQUESTED")} disabled={review.isPending}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void decide("CHANGES_REQUESTED")}
+                disabled={review.isPending}
+              >
                 <RotateCcw className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                 {t("mr.requestChanges")}
               </Button>
-              <Button size="sm" variant="ghost" className="text-destructive" onClick={() => void decide("REJECTED")} disabled={review.isPending}>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="text-destructive"
+                onClick={() => void decide("REJECTED")}
+                disabled={review.isPending}
+              >
                 <X className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                 {t("mr.reject")}
               </Button>
@@ -207,7 +264,12 @@ export default function MergeRequestPage() {
 
       <div className="flex flex-wrap gap-2 border-t pt-4">
         {request.status === "DRAFT" && data.viewer.isAuthor && (
-          <Button size="sm" variant="outline" onClick={() => update.mutate("OPEN", { onError })} loading={update.isPending}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => update.mutate("OPEN", { onError })}
+            loading={update.isPending}
+          >
             {t("mr.open")}
           </Button>
         )}
@@ -218,17 +280,28 @@ export default function MergeRequestPage() {
           </Button>
         )}
         {data.viewer.canClose && (
-          <Button size="sm" variant="ghost" className="text-destructive" onClick={() => update.mutate("CLOSE", { onError })} disabled={update.isPending}>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="text-destructive"
+            onClick={() => update.mutate("CLOSE", { onError })}
+            disabled={update.isPending}
+          >
             {t("mr.close")}
           </Button>
         )}
         {data.viewer.canReopen && (
-          <Button size="sm" variant="outline" onClick={() => update.mutate("REOPEN", { onError })} loading={update.isPending}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => update.mutate("REOPEN", { onError })}
+            loading={update.isPending}
+          >
             {t("mr.reopen")}
           </Button>
         )}
         {unresolved > 0 && data.viewer.canMerge && (
-          <span className="text-xs amber-text">{t("mr.resolveFirst")}</span>
+          <span className="amber-text text-xs">{t("mr.resolveFirst")}</span>
         )}
       </div>
 

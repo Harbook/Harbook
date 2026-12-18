@@ -7,7 +7,10 @@ import { getThread } from "@/server/collaboration/discussion.service";
 type Params = { id: string; threadId: string };
 const paramsSchema = idParamSchema.extend({ threadId: z.string().min(1).max(64) });
 
-export const GET = withApi<Params>(async (_req: NextRequest, { auth, params }) => {
-  const { id, threadId } = parseParams(params, paramsSchema);
-  return ok(await getThread(id, auth!.userId, threadId));
-}, { auth: true });
+export const GET = withApi<Params>(
+  async (_req: NextRequest, { auth, params }) => {
+    const { id, threadId } = parseParams(params, paramsSchema);
+    return ok(await getThread(id, auth!.userId, threadId));
+  },
+  { auth: true },
+);

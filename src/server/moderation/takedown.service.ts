@@ -67,16 +67,36 @@ export async function resolveDmcaCase(input: ResolveTakedownInput): Promise<void
   });
 
   if (input.status === "RESOLVED") {
-    await notifyTargetAuthor(existing.targetType, existing.targetId, "Your content was removed following a DMCA claim.", input.adminNotes ?? null);
-    await emailClaimant(existing.claimantEmail, "DMCA claim accepted", "Your copyright claim was accepted and the content has been removed.");
+    await notifyTargetAuthor(
+      existing.targetType,
+      existing.targetId,
+      "Your content was removed following a DMCA claim.",
+      input.adminNotes ?? null,
+    );
+    await emailClaimant(
+      existing.claimantEmail,
+      "DMCA claim accepted",
+      "Your copyright claim was accepted and the content has been removed.",
+    );
   } else if (input.status === "REJECTED") {
-    await emailClaimant(existing.claimantEmail, "DMCA claim rejected", "Your copyright claim was reviewed and rejected. The content remains live.");
+    await emailClaimant(
+      existing.claimantEmail,
+      "DMCA claim rejected",
+      "Your copyright claim was reviewed and rejected. The content remains live.",
+    );
   }
 
-  logger.info({ caseId: input.caseId, status: input.status, handler: input.handledById }, "DMCA case resolved");
+  logger.info(
+    { caseId: input.caseId, status: input.status, handler: input.handledById },
+    "DMCA case resolved",
+  );
 }
 
-async function unpublishTarget(tx: Prisma.TransactionClient, targetType: TargetType, targetId: string): Promise<void> {
+async function unpublishTarget(
+  tx: Prisma.TransactionClient,
+  targetType: TargetType,
+  targetId: string,
+): Promise<void> {
   if (targetType === "ARTICLE") {
     await tx.article.update({ where: { id: targetId }, data: { status: "UNPUBLISHED" } });
   } else if (targetType === "BOOK") {
@@ -87,7 +107,10 @@ async function unpublishTarget(tx: Prisma.TransactionClient, targetType: TargetT
     await tx.post.update({ where: { id: targetId }, data: { deletedAt: new Date() } });
     await tx.feedItem.deleteMany({ where: { postId: targetId } });
   } else if (targetType === "COMMENT") {
-    await tx.comment.update({ where: { id: targetId }, data: { status: "DELETED", deletedAt: new Date() } });
+    await tx.comment.update({
+      where: { id: targetId },
+      data: { status: "DELETED", deletedAt: new Date() },
+    });
   } else if (targetType === "PRODUCT") {
     await tx.product.update({ where: { id: targetId }, data: { status: "PAUSED" } });
   } else if (targetType === "DRAFT") {
@@ -106,17 +129,29 @@ async function notifyTargetAuthor(
 ): Promise<void> {
   const userId = await resolveAuthorId(targetType, targetId);
   if (!userId) return;
-  await createNotification({ userId, type: "system", title, body, data: { kind: "dmca", targetType, targetId } });
+  await createNotification({
+    userId,
+    type: "system",
+    title,
+    body,
+    data: { kind: "dmca", targetType, targetId },
+  });
 }
 
 async function resolveAuthorId(targetType: TargetType, targetId: string): Promise<string | null> {
   if (targetType === "USER") return targetId;
   if (targetType === "ARTICLE") {
-    const row = await prisma.article.findUnique({ where: { id: targetId }, select: { authorId: true } });
+    const row = await prisma.article.findUnique({
+      where: { id: targetId },
+      select: { authorId: true },
+    });
     return row?.authorId ?? null;
   }
   if (targetType === "BOOK") {
-    const row = await prisma.book.findUnique({ where: { id: targetId }, select: { authorId: true } });
+    const row = await prisma.book.findUnique({
+      where: { id: targetId },
+      select: { authorId: true },
+    });
     return row?.authorId ?? null;
   }
   if (targetType === "CHAPTER") {
@@ -127,15 +162,24 @@ async function resolveAuthorId(targetType: TargetType, targetId: string): Promis
     return row?.book.authorId ?? null;
   }
   if (targetType === "POST") {
-    const row = await prisma.post.findUnique({ where: { id: targetId }, select: { authorId: true } });
+    const row = await prisma.post.findUnique({
+      where: { id: targetId },
+      select: { authorId: true },
+    });
     return row?.authorId ?? null;
   }
   if (targetType === "COMMENT") {
-    const row = await prisma.comment.findUnique({ where: { id: targetId }, select: { authorId: true } });
+    const row = await prisma.comment.findUnique({
+      where: { id: targetId },
+      select: { authorId: true },
+    });
     return row?.authorId ?? null;
   }
   if (targetType === "PRODUCT") {
-    const row = await prisma.product.findUnique({ where: { id: targetId }, select: { sellerId: true } });
+    const row = await prisma.product.findUnique({
+      where: { id: targetId },
+      select: { sellerId: true },
+    });
     return row?.sellerId ?? null;
   }
   return null;
