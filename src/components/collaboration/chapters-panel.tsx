@@ -18,13 +18,29 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Avatar } from "@/components/ui/avatar";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { Capability } from "@/config/collaboration";
 import { CHAPTER_WORKFLOW_STATUSES } from "@/server/collaboration/collaboration-content.schemas";
 import {
-  useArchiveChapter, useCreateChapter, useSetChapterReviewers, useUpdateChapter,
-  useWorkspaceChapters, type WorkspaceChapterRow,
+  useArchiveChapter,
+  useCreateChapter,
+  useSetChapterReviewers,
+  useUpdateChapter,
+  useWorkspaceChapters,
+  type WorkspaceChapterRow,
 } from "@/hooks/use-collaboration-content";
 import type { MemberOverview as Overview } from "@/hooks/use-collaboration";
 
@@ -60,15 +76,26 @@ export function ChaptersPanel({ workspaceId, overview }: ChaptersPanelProps) {
   const [archiveTarget, setArchiveTarget] = useState<WorkspaceChapterRow | null>(null);
 
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   const submitCreate = async () => {
     try {
-      await create.mutateAsync({ title: title.trim(), description: description.trim() || undefined, isFreePreview: freePreview });
+      await create.mutateAsync({
+        title: title.trim(),
+        description: description.trim() || undefined,
+        isFreePreview: freePreview,
+      });
       toast.success(t("chapters.created"));
       setCreateOpen(false);
-      setTitle(""); setDescription(""); setFreePreview(false);
-    } catch (error) { onError(error); }
+      setTitle("");
+      setDescription("");
+      setFreePreview(false);
+    } catch (error) {
+      onError(error);
+    }
   };
 
   const openReviewers = (chapter: WorkspaceChapterRow) => {
@@ -82,7 +109,9 @@ export function ChaptersPanel({ workspaceId, overview }: ChaptersPanelProps) {
       await setReviewers.mutateAsync({ chapterId: reviewerTarget.id, userIds: selectedReviewers });
       toast.success(t("chapters.reviewersSaved"));
       setReviewerTarget(null);
-    } catch (error) { onError(error); }
+    } catch (error) {
+      onError(error);
+    }
   };
 
   if (overview.workspace.targetType !== "BOOK") {
@@ -97,7 +126,8 @@ export function ChaptersPanel({ workspaceId, overview }: ChaptersPanelProps) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold tracking-tight">
-          {t("chapters.title")} <span className="text-sm text-muted-foreground tabular-nums">({items.length})</span>
+          {t("chapters.title")}{" "}
+          <span className="text-sm tabular-nums text-muted-foreground">({items.length})</span>
         </h2>
         {canCreate && (
           <Button size="sm" onClick={() => setCreateOpen(true)}>
@@ -112,7 +142,11 @@ export function ChaptersPanel({ workspaceId, overview }: ChaptersPanelProps) {
           icon={Layers}
           title={t("chapters.empty")}
           description={t("chapters.emptyDesc")}
-          action={canCreate ? <Button onClick={() => setCreateOpen(true)}>{t("chapters.create")}</Button> : undefined}
+          action={
+            canCreate ? (
+              <Button onClick={() => setCreateOpen(true)}>{t("chapters.create")}</Button>
+            ) : undefined
+          }
         />
       ) : (
         <ul className="space-y-2">
@@ -121,7 +155,9 @@ export function ChaptersPanel({ workspaceId, overview }: ChaptersPanelProps) {
               <Card>
                 <CardContent className="space-y-3 p-4">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="w-6 text-center text-sm font-bold tabular-nums text-muted-foreground">{index + 1}</span>
+                    <span className="w-6 text-center text-sm font-bold tabular-nums text-muted-foreground">
+                      {index + 1}
+                    </span>
                     <div className="min-w-0 flex-1">
                       <Link
                         href={`/collaboration/${workspaceId}/chapters/${chapter.id}`}
@@ -129,44 +165,75 @@ export function ChaptersPanel({ workspaceId, overview }: ChaptersPanelProps) {
                       >
                         {chapter.title}
                       </Link>
-                      <p className="text-[11px] text-muted-foreground tabular-nums">
-                        {chapter.wordCount.toLocaleString(locale)} · {formatRelativeTime(chapter.updatedAt, locale)} ·{" "}
+                      <p className="text-[11px] tabular-nums text-muted-foreground">
+                        {chapter.wordCount.toLocaleString(locale)} ·{" "}
+                        {formatRelativeTime(chapter.updatedAt, locale)} ·{" "}
                         {t("chapters.revisions", { count: chapter.revisionCount })}
                       </p>
                     </div>
-                    <Badge variant={chapter.status === "PUBLISHED" ? "success" : "secondary"}>{chapter.status}</Badge>
+                    <Badge variant={chapter.status === "PUBLISHED" ? "success" : "secondary"}>
+                      {chapter.status}
+                    </Badge>
                     {canEdit ? (
                       <Select
                         value={chapter.workflowStatus}
                         onValueChange={(value) =>
-                          update.mutate({ chapterId: chapter.id, workflowStatus: value }, { onError })
+                          update.mutate(
+                            { chapterId: chapter.id, workflowStatus: value },
+                            { onError },
+                          )
                         }
                       >
-                        <SelectTrigger aria-label={t("chapters.workflow")} className="h-9 w-[190px]">
+                        <SelectTrigger
+                          aria-label={t("chapters.workflow")}
+                          className="h-9 w-[190px]"
+                        >
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                           {CHAPTER_WORKFLOW_STATUSES.map((value) => (
-                            <SelectItem key={value} value={value}>{t(`chapters.status.${value}`)}</SelectItem>
+                            <SelectItem key={value} value={value}>
+                              {t(`chapters.status.${value}`)}
+                            </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                     ) : (
-                      <Badge variant="outline">{t(`chapters.status.${chapter.workflowStatus}`)}</Badge>
+                      <Badge variant="outline">
+                        {t(`chapters.status.${chapter.workflowStatus}`)}
+                      </Badge>
                     )}
                     <div className="flex items-center gap-1">
-                      <Button asChild variant="ghost" size="icon" className="h-8 w-8" aria-label={t("chapters.openEditor")}>
+                      <Button
+                        asChild
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        aria-label={t("chapters.openEditor")}
+                      >
                         <Link href={`/collaboration/${workspaceId}/chapters/${chapter.id}`}>
                           <PencilLine className="h-4 w-4" aria-hidden="true" />
                         </Link>
                       </Button>
                       {canAssign && (
                         <>
-                          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={t("chapters.reviewers")} onClick={() => openReviewers(chapter)}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            aria-label={t("chapters.reviewers")}
+                            onClick={() => openReviewers(chapter)}
+                          >
                             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                           </Button>
                           {chapter.status !== "PUBLISHED" && (
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" aria-label={t("chapters.archive")} onClick={() => setArchiveTarget(chapter)}>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-destructive"
+                              aria-label={t("chapters.archive")}
+                              onClick={() => setArchiveTarget(chapter)}
+                            >
                               <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </Button>
                           )}
@@ -186,7 +253,8 @@ export function ChaptersPanel({ workspaceId, overview }: ChaptersPanelProps) {
                       {chapter.assignments.map((a) => (
                         <Badge key={a.id} variant="outline" className="gap-1 text-[10px]">
                           <Users className="h-3 w-3" aria-hidden="true" />
-                          {a.assignee.name ?? a.assignee.username} · {t(`assignments.status.${a.status}`)}
+                          {a.assignee.name ?? a.assignee.username} ·{" "}
+                          {t(`assignments.status.${a.status}`)}
                         </Badge>
                       ))}
                     </div>
@@ -200,41 +268,84 @@ export function ChaptersPanel({ workspaceId, overview }: ChaptersPanelProps) {
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>{t("chapters.create")}</DialogTitle></DialogHeader>
-          <Input label={t("chapters.chapterTitle")} value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
-          <Textarea label={t("chapters.description")} hint={t("optional")} rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
-          <Switch label={t("chapters.freePreview")} checked={freePreview} onCheckedChange={setFreePreview} />
+          <DialogHeader>
+            <DialogTitle>{t("chapters.create")}</DialogTitle>
+          </DialogHeader>
+          <Input
+            label={t("chapters.chapterTitle")}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            autoFocus
+          />
+          <Textarea
+            label={t("chapters.description")}
+            hint={t("optional")}
+            rows={3}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+          <Switch
+            label={t("chapters.freePreview")}
+            checked={freePreview}
+            onCheckedChange={setFreePreview}
+          />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCreateOpen(false)}>{tCommon("cancel")}</Button>
-            <Button onClick={() => void submitCreate()} loading={create.isPending} disabled={!title.trim()}>{tCommon("create")}</Button>
+            <Button variant="outline" onClick={() => setCreateOpen(false)}>
+              {tCommon("cancel")}
+            </Button>
+            <Button
+              onClick={() => void submitCreate()}
+              loading={create.isPending}
+              disabled={!title.trim()}
+            >
+              {tCommon("create")}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      <Dialog open={reviewerTarget !== null} onOpenChange={(open) => !open && setReviewerTarget(null)}>
+      <Dialog
+        open={reviewerTarget !== null}
+        onOpenChange={(open) => !open && setReviewerTarget(null)}
+      >
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>{t("chapters.reviewers")}</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>{t("chapters.reviewers")}</DialogTitle>
+          </DialogHeader>
           <div className="max-h-[50dvh] space-y-1.5 overflow-y-auto">
             {overview.members.map((member) => (
-              <label key={member.id} className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm">
+              <label
+                key={member.id}
+                className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm"
+              >
                 <input
                   type="checkbox"
                   className="h-4 w-4 accent-[hsl(var(--primary))]"
                   checked={selectedReviewers.includes(member.user.id)}
                   onChange={() =>
                     setSelectedReviewers((prev) =>
-                      prev.includes(member.user.id) ? prev.filter((id) => id !== member.user.id) : [...prev, member.user.id],
+                      prev.includes(member.user.id)
+                        ? prev.filter((id) => id !== member.user.id)
+                        : [...prev, member.user.id],
                     )
                   }
                 />
-                <Avatar src={member.user.avatarUrl} name={member.user.name ?? member.user.username} size="xs" />
+                <Avatar
+                  src={member.user.avatarUrl}
+                  name={member.user.name ?? member.user.username}
+                  size="xs"
+                />
                 <span className="truncate">{member.user.name ?? member.user.username}</span>
               </label>
             ))}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setReviewerTarget(null)}>{tCommon("cancel")}</Button>
-            <Button onClick={() => void saveReviewers()} loading={setReviewers.isPending}>{tCommon("save")}</Button>
+            <Button variant="outline" onClick={() => setReviewerTarget(null)}>
+              {tCommon("cancel")}
+            </Button>
+            <Button onClick={() => void saveReviewers()} loading={setReviewers.isPending}>
+              {tCommon("save")}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

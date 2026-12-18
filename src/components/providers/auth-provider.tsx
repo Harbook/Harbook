@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { api, onUnauthorized } from "@/lib/api-client";
 import { useRouter } from "@/i18n/navigation";
 import type {
@@ -85,10 +93,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const completeTwoFactor = useCallback(
     async (challengeToken: string | undefined, code: string): Promise<SessionUser> => {
-      const data = await api.post<{ user: SessionUser; tokens: TokenPair }>(
-        "/auth/two-factor",
-        { ...(challengeToken ? { challengeToken } : {}), code },
-      );
+      const data = await api.post<{ user: SessionUser; tokens: TokenPair }>("/auth/two-factor", {
+        ...(challengeToken ? { challengeToken } : {}),
+        code,
+      });
       setUser(data.user);
       setStatus("authenticated");
       router.refresh();
@@ -99,10 +107,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const requestEmailCode = useCallback(
     async (challengeToken?: string): Promise<{ sent: boolean; maskedEmail: string }> => {
-      const data = await api.post<{ sent: boolean; maskedEmail: string }>(
-        "/auth/two-factor",
-        { ...(challengeToken ? { challengeToken } : {}), sendEmailCode: true },
-      );
+      const data = await api.post<{ sent: boolean; maskedEmail: string }>("/auth/two-factor", {
+        ...(challengeToken ? { challengeToken } : {}),
+        sendEmailCode: true,
+      });
       return { sent: true, maskedEmail: data.maskedEmail };
     },
     [],
@@ -140,7 +148,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logoutAll,
       refreshUser,
     }),
-    [user, status, login, register, completeTwoFactor, requestEmailCode, logout, logoutAll, refreshUser],
+    [
+      user,
+      status,
+      login,
+      register,
+      completeTwoFactor,
+      requestEmailCode,
+      logout,
+      logoutAll,
+      refreshUser,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

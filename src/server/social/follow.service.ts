@@ -22,7 +22,10 @@ export async function isFollowing(followerId: string, followingId: string): Prom
   return found !== null;
 }
 
-export async function follow(followerId: string, followingId: string): Promise<{ created: boolean }> {
+export async function follow(
+  followerId: string,
+  followingId: string,
+): Promise<{ created: boolean }> {
   if (followerId === followingId) throw badRequest("You cannot follow yourself");
 
   const target = await prisma.user.findUnique({
@@ -53,7 +56,10 @@ export async function follow(followerId: string, followingId: string): Promise<{
   return { created: true };
 }
 
-export async function unfollow(followerId: string, followingId: string): Promise<{ removed: boolean }> {
+export async function unfollow(
+  followerId: string,
+  followingId: string,
+): Promise<{ removed: boolean }> {
   await prisma.follow.deleteMany({
     where: { followerId, followingId },
   });
@@ -71,7 +77,18 @@ export async function listFollowers(
       skip,
       take,
       orderBy: { createdAt: "desc" },
-      include: { follower: { select: { id: true, username: true, name: true, avatarUrl: true, bio: true, createdAt: true } } },
+      include: {
+        follower: {
+          select: {
+            id: true,
+            username: true,
+            name: true,
+            avatarUrl: true,
+            bio: true,
+            createdAt: true,
+          },
+        },
+      },
     }),
     prisma.follow.count({ where: { followingId: userId } }),
   ]);
@@ -103,7 +120,9 @@ export async function listFollowing(
       skip,
       take,
       orderBy: { createdAt: "desc" },
-      include: { following: { select: { id: true, username: true, name: true, avatarUrl: true, bio: true } } },
+      include: {
+        following: { select: { id: true, username: true, name: true, avatarUrl: true, bio: true } },
+      },
     }),
     prisma.follow.count({ where: { followerId: userId } }),
   ]);

@@ -2,7 +2,12 @@ import type { CreditKind, Prisma } from "@prisma/client";
 import type { z } from "@/server/core/validation";
 import { prisma } from "@/server/database/prisma";
 import { badRequest, conflict, notFound } from "@/server/core/errors";
-import { getWorkspaceContext, MEMBER_USER_SELECT, recordActivity, requireCapability } from "./collaboration.core";
+import {
+  getWorkspaceContext,
+  MEMBER_USER_SELECT,
+  recordActivity,
+  requireCapability,
+} from "./collaboration.core";
 import { queueCollaborationEvent } from "./collaboration.events";
 import { assertCreditManager } from "./contribution.service";
 import { workspaceSettingsSchema } from "./collaboration.schemas";
@@ -45,7 +50,9 @@ export async function listCredits(workspaceId: string, userId: string) {
 }
 
 async function assertScope(
-  workspaceId: string, bookId: string | null, input: { userId?: string; chapterId?: string | null },
+  workspaceId: string,
+  bookId: string | null,
+  input: { userId?: string; chapterId?: string | null },
 ) {
   if (input.userId) {
     const member = await prisma.workspaceMember.findUnique({
@@ -65,7 +72,9 @@ async function assertScope(
 }
 
 export async function createCredit(
-  workspaceId: string, actorId: string, input: z.infer<typeof createCreditSchema>,
+  workspaceId: string,
+  actorId: string,
+  input: z.infer<typeof createCreditSchema>,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, actorId);
   assertCreditManager(ctx.capabilities);
@@ -99,13 +108,20 @@ export async function createCredit(
       include: CREDIT_INCLUDE,
     });
     const activity = await recordActivity(tx, {
-      workspaceId, actorId, type: "credit.added",
-      entityType: "credit", entityId: row.id,
+      workspaceId,
+      actorId,
+      type: "credit.added",
+      entityType: "credit",
+      entityId: row.id,
       payload: { kind: row.kind, userId: row.userId, displayName: row.displayName },
     });
     if (row.userId) {
       await queueCollaborationEvent(tx, activity.id, {
-        event: "credit.added", workspaceId, actorId, targets: [row.userId], data: { kind: row.kind },
+        event: "credit.added",
+        workspaceId,
+        actorId,
+        targets: [row.userId],
+        data: { kind: row.kind },
       });
     }
     return mapCredit(row);
@@ -113,11 +129,16 @@ export async function createCredit(
 }
 
 export async function updateCredit(
-  workspaceId: string, actorId: string, creditId: string, input: z.infer<typeof updateCreditSchema>,
+  workspaceId: string,
+  actorId: string,
+  creditId: string,
+  input: z.infer<typeof updateCreditSchema>,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, actorId);
   assertCreditManager(ctx.capabilities);
-  const existing = await prisma.contributorCredit.findFirst({ where: { id: creditId, workspaceId } });
+  const existing = await prisma.contributorCredit.findFirst({
+    where: { id: creditId, workspaceId },
+  });
   if (!existing) throw notFound("Credit not found");
 
   const row = await prisma.$transaction(async (tx) => {
@@ -132,8 +153,12 @@ export async function updateCredit(
       include: CREDIT_INCLUDE,
     });
     await recordActivity(tx, {
-      workspaceId, actorId, type: "credit.updated",
-      entityType: "credit", entityId: creditId, payload: { kind: updated.kind },
+      workspaceId,
+      actorId,
+      type: "credit.updated",
+      entityType: "credit",
+      entityId: creditId,
+      payload: { kind: updated.kind },
     });
     return updated;
   });
@@ -143,14 +168,20 @@ export async function updateCredit(
 export async function deleteCredit(workspaceId: string, actorId: string, creditId: string) {
   const ctx = await getWorkspaceContext(workspaceId, actorId);
   assertCreditManager(ctx.capabilities);
-  const existing = await prisma.contributorCredit.findFirst({ where: { id: creditId, workspaceId } });
+  const existing = await prisma.contributorCredit.findFirst({
+    where: { id: creditId, workspaceId },
+  });
   if (!existing) throw notFound("Credit not found");
 
   await prisma.$transaction(async (tx) => {
     await tx.contributorCredit.delete({ where: { id: creditId } });
     await recordActivity(tx, {
-      workspaceId, actorId, type: "credit.removed",
-      entityType: "credit", entityId: creditId, payload: { kind: existing.kind },
+      workspaceId,
+      actorId,
+      type: "credit.removed",
+      entityType: "credit",
+      entityId: creditId,
+      payload: { kind: existing.kind },
     });
   });
   return { id: creditId, deleted: true as const };
@@ -208,8 +239,12 @@ export async function suggestCredits(workspaceId: string, actorId: string) {
     }
     if (created > 0) {
       await recordActivity(tx, {
-        workspaceId, actorId, type: "credit.suggested",
-        entityType: "workspace", entityId: workspaceId, payload: { created },
+        workspaceId,
+        actorId,
+        type: "credit.suggested",
+        entityType: "workspace",
+        entityId: workspaceId,
+        payload: { created },
       });
     }
   });
