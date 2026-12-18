@@ -68,7 +68,8 @@ export const quotaExceeded = (m?: string, d?: unknown) => new AppError("QUOTA_EX
 export const paymentRequired = (m?: string) => new AppError("PAYMENT_REQUIRED", m);
 export const serviceUnavailable = (m?: string, cause?: unknown) =>
   new AppError("SERVICE_UNAVAILABLE", m, undefined, cause);
-export const internal = (m?: string, cause?: unknown) => new AppError("INTERNAL", m, undefined, cause);
+export const internal = (m?: string, cause?: unknown) =>
+  new AppError("INTERNAL", m, undefined, cause);
 
 export function isAppError(error: unknown): error is AppError {
   return error instanceof AppError;

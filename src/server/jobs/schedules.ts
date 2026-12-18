@@ -32,7 +32,9 @@ const handlerModules: Record<string, () => Promise<HandlerModule>> = {
   "feed.fanout": () =>
     import("@/server/feed/fanout.service").then((m) => ({ handler: adapt(m.fanoutHandler) })),
   "notifications.email": () =>
-    import("@/server/notifications/email.service").then((m) => ({ handler: adapt(m.emailNotificationHandler) })),
+    import("@/server/notifications/email.service").then((m) => ({
+      handler: adapt(m.emailNotificationHandler),
+    })),
   "checkout.completed": () =>
     import("@/server/payments/webhook.service").then((m) => {
       // The webhook module may export the handler under a different name.
@@ -61,7 +63,7 @@ const handlerModules: Record<string, () => Promise<HandlerModule>> = {
       }
       return { handler: adapt(candidate as OutboxHandler) };
     }),
-    // CHANGE (collaboration): workspace events → notifications via the outbox.
+  // CHANGE (collaboration): workspace events → notifications via the outbox.
   "collaboration.event": () =>
     import("@/server/collaboration/collaboration-notification.service").then((m) => ({
       handler: adapt(m.collaborationEventHandler),

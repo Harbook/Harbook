@@ -36,11 +36,29 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { formatCompact, formatDate } from "@/lib/format";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Pagination } from "@/components/ui/pagination";
 
@@ -95,7 +113,10 @@ export default function AdminPublicationsPage() {
       void queryClient.invalidateQueries({ queryKey: ["admin", "publications"] });
     },
     onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -107,7 +128,10 @@ export default function AdminPublicationsPage() {
       void queryClient.invalidateQueries({ queryKey: ["admin", "publications"] });
     },
     onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -179,7 +203,7 @@ export default function AdminPublicationsPage() {
                       {pub.type === "ARTICLE" ? (
                         <FileText className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                       ) : (
-                        <BookOpen className="h-4 w-4 teal-text" aria-hidden="true" />
+                        <BookOpen className="teal-text h-4 w-4" aria-hidden="true" />
                       )}
                       <div className="min-w-0">
                         <p className="truncate font-medium">{pub.title}</p>
@@ -189,10 +213,18 @@ export default function AdminPublicationsPage() {
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <Avatar src={pub.author.avatarUrl} name={pub.author.name ?? pub.author.username} size="sm" />
+                      <Avatar
+                        src={pub.author.avatarUrl}
+                        name={pub.author.name ?? pub.author.username}
+                        size="sm"
+                      />
                       <div>
-                        <p className="text-sm font-medium">{pub.author.name ?? pub.author.username}</p>
-                        <p className="text-xs text-muted-foreground">{formatDate(pub.createdAt, locale)}</p>
+                        <p className="text-sm font-medium">
+                          {pub.author.name ?? pub.author.username}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {formatDate(pub.createdAt, locale)}
+                        </p>
                       </div>
                     </div>
                   </TableCell>
@@ -218,7 +250,12 @@ export default function AdminPublicationsPage() {
                   <TableCell className="text-end">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={tRoot("common.actions")}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          aria-label={tRoot("common.actions")}
+                        >
                           <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -248,12 +285,19 @@ export default function AdminPublicationsPage() {
             </TableBody>
           </Table>
           {data?.meta && data.meta.totalPages > 1 && (
-            <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPageChange={setPage} />
+            <Pagination
+              page={data.meta.page}
+              totalPages={data.meta.totalPages}
+              onPageChange={setPage}
+            />
           )}
         </>
       )}
 
-      <Dialog open={unpublishTarget !== null} onOpenChange={(open) => !open && setUnpublishTarget(null)}>
+      <Dialog
+        open={unpublishTarget !== null}
+        onOpenChange={(open) => !open && setUnpublishTarget(null)}
+      >
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>{t("unpublish")}</DialogTitle>
@@ -267,7 +311,11 @@ export default function AdminPublicationsPage() {
             onChange={(e) => setReason(e.target.value)}
           />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setUnpublishTarget(null)} disabled={unpublishMutation.isPending}>
+            <Button
+              variant="outline"
+              onClick={() => setUnpublishTarget(null)}
+              disabled={unpublishMutation.isPending}
+            >
               {tRoot("common.cancel")}
             </Button>
             <Button

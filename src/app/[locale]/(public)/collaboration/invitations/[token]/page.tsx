@@ -51,24 +51,36 @@ export default function InvitationTokenPage() {
       <Card className="ink-card grain">
         <CardContent className="space-y-5 p-8 text-center">
           <span className="aurora mx-auto flex h-16 w-16 items-center justify-center rounded-2xl">
-            <Mail className="h-7 w-7 ink-text" aria-hidden="true" />
+            <Mail className="ink-text h-7 w-7" aria-hidden="true" />
           </span>
           <h1 className="text-xl font-bold tracking-tight">{t("invitationPage.title")}</h1>
           <p className="text-sm leading-7 text-muted-foreground">{t("invitationPage.desc")}</p>
 
           {error && (
-            <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <p
+              role="alert"
+              className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            >
               {error}
             </p>
           )}
 
           {user ? (
             <div className="flex flex-col gap-2 sm:flex-row">
-              <Button className="flex-1" onClick={() => void answer(true)} loading={respond.isPending && respond.variables?.accept === true}>
+              <Button
+                className="flex-1"
+                onClick={() => void answer(true)}
+                loading={respond.isPending && respond.variables?.accept === true}
+              >
                 <Check className="me-1.5 h-4 w-4" aria-hidden="true" />
                 {t("accept")}
               </Button>
-              <Button variant="outline" className="flex-1" onClick={() => void answer(false)} disabled={respond.isPending}>
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => void answer(false)}
+                disabled={respond.isPending}
+              >
                 <X className="me-1.5 h-4 w-4" aria-hidden="true" />
                 {t("decline")}
               </Button>
@@ -79,7 +91,9 @@ export default function InvitationTokenPage() {
                 <Link href={`/login?next=${encodeURIComponent(pathname)}`}>{tCommon("login")}</Link>
               </Button>
               <Button asChild variant="outline">
-                <Link href={`/register?next=${encodeURIComponent(pathname)}`}>{t("navRegister")}</Link>
+                <Link href={`/register?next=${encodeURIComponent(pathname)}`}>
+                  {t("navRegister")}
+                </Link>
               </Button>
             </div>
           )}

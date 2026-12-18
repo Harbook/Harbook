@@ -8,7 +8,13 @@ import { api, ApiClientError } from "@/lib/api-client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 // import {
@@ -94,7 +100,8 @@ export default function DmcaPage() {
   const validate = (): boolean => {
     const next: Partial<Record<keyof FormState, string>> = {};
     if (form.claimantName.trim().length < 2) next.claimantName = t("required");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.claimantEmail.trim())) next.claimantEmail = t("invalidEmail");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.claimantEmail.trim()))
+      next.claimantEmail = t("invalidEmail");
     if (!/^https?:\/\/.+/.test(form.originalWorkUrl.trim())) next.originalWorkUrl = t("invalidUrl");
     if (!form.targetId.trim()) next.targetId = t("required");
     if (form.description.trim().length < 20) next.description = t("descriptionMin");
@@ -111,7 +118,7 @@ export default function DmcaPage() {
         <Card className="ink-card grain">
           <CardContent className="flex flex-col items-center gap-4 p-10 text-center">
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[hsl(var(--teal)/0.16)]">
-              <ShieldCheck className="h-7 w-7 teal-text" aria-hidden="true" />
+              <ShieldCheck className="teal-text h-7 w-7" aria-hidden="true" />
             </span>
             <h1 className="text-2xl font-bold tracking-tight">{t("receivedTitle")}</h1>
             <p className="max-w-md text-sm leading-7 text-muted-foreground">{t("receivedDesc")}</p>
@@ -130,21 +137,24 @@ export default function DmcaPage() {
       <header className="space-y-4">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[hsl(var(--vermillion)/0.12)]">
-            <Scale className="h-5 w-5 vermillion-text" aria-hidden="true" />
+            <Scale className="vermillion-text h-5 w-5" aria-hidden="true" />
           </span>
           <div>
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("title")}</h1>
             <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
           </div>
         </div>
-        <div className="h-px w-full rule-line" aria-hidden="true" />
+        <div className="rule-line h-px w-full" aria-hidden="true" />
         <p className="text-pretty text-sm leading-7 text-muted-foreground">{t("intro")}</p>
       </header>
 
       <Card>
         <CardContent className="space-y-5 p-6 sm:p-8">
           {submit.isError && (
-            <div role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <div
+              role="alert"
+              className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            >
               {submit.error instanceof ApiClientError ? submit.error.message : t("submitFailed")}
             </div>
           )}
