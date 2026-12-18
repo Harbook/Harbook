@@ -186,7 +186,7 @@ export default function AdminReportsPage() {
                   </TableCell>
                   <TableCell>
                     <Badge variant="secondary">{report.targetType}</Badge>
-                    <p className="mt-1 text-xs text-muted-foreground font-mono">
+                    <p className="mt-1 font-mono text-xs text-muted-foreground">
                       {report.targetId.slice(0, 8)}
                     </p>
                   </TableCell>
@@ -212,18 +212,14 @@ export default function AdminReportsPage() {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() =>
-                            setResolveTarget({ report, action: "IN_REVIEW" })
-                          }
+                          onClick={() => setResolveTarget({ report, action: "IN_REVIEW" })}
                         >
                           {t("markInReview")}
                         </Button>
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() =>
-                            setResolveTarget({ report, action: "DISMISSED" })
-                          }
+                          onClick={() => setResolveTarget({ report, action: "DISMISSED" })}
                         >
                           {t("dismiss")}
                         </Button>

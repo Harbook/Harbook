@@ -26,7 +26,9 @@ const EVENT_TITLES: Record<string, string> = {
  * re-notify users who already received the notification (PRD §8.2).
  * The workspace activity log remains the source of truth.
  */
-export const collaborationEventHandler: OutboxHandler<CollaborationEventPayload> = async ({ payload }) => {
+export const collaborationEventHandler: OutboxHandler<CollaborationEventPayload> = async ({
+  payload,
+}) => {
   const workspace = await prisma.collaborationWorkspace.findUnique({
     where: { id: payload.workspaceId },
     select: { id: true, book: { select: { title: true } }, article: { select: { title: true } } },
@@ -41,7 +43,9 @@ export const collaborationEventHandler: OutboxHandler<CollaborationEventPayload>
 
   // Invitees manage invitations from their collaboration list (no token in notifications).
   const path =
-    payload.event === "invitation.created" ? "/collaboration" : `/collaboration/${payload.workspaceId}`;
+    payload.event === "invitation.created"
+      ? "/collaboration"
+      : `/collaboration/${payload.workspaceId}`;
 
   const title = (EVENT_TITLES[payload.event] ?? "Collaboration update on “{project}”")
     .replace("{actor}", actorName)
@@ -64,7 +68,10 @@ export const collaborationEventHandler: OutboxHandler<CollaborationEventPayload>
         },
       });
     } catch (error) {
-      logger.warn({ err: error, target, event: payload.event }, "Collaboration notification failed");
+      logger.warn(
+        { err: error, target, event: payload.event },
+        "Collaboration notification failed",
+      );
     }
   }
 };

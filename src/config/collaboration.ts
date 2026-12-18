@@ -49,23 +49,50 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
   publish: "publish",
 };
 
-export const BUILTIN_ROLES = ["OWNER", "CO_AUTHOR", "EDITOR", "WRITER", "REVIEWER", "RESEARCHER", "VIEWER"] as const;
+export const BUILTIN_ROLES = [
+  "OWNER",
+  "CO_AUTHOR",
+  "EDITOR",
+  "WRITER",
+  "REVIEWER",
+  "RESEARCHER",
+  "VIEWER",
+] as const;
 export type BuiltinRole = (typeof BUILTIN_ROLES)[number];
 
 /** OWNER is never assignable — ownership moves only via explicit transfer. */
-export const ASSIGNABLE_ROLES = ["CO_AUTHOR", "EDITOR", "WRITER", "REVIEWER", "RESEARCHER", "VIEWER"] as const;
+export const ASSIGNABLE_ROLES = [
+  "CO_AUTHOR",
+  "EDITOR",
+  "WRITER",
+  "REVIEWER",
+  "RESEARCHER",
+  "VIEWER",
+] as const;
 export type AssignableRole = (typeof ASSIGNABLE_ROLES)[number];
 
 const ROLE_CAPABILITIES: Record<BuiltinRole, readonly Capability[]> = {
   OWNER: CAPABILITIES,
   CO_AUTHOR: [
-    "content.read", "content.edit", "chapter.create", "chapter.assign",
-    "branch.create", "mr.create", "mr.review", "review.approve",
-    "discussion.participate", "members.invite",
+    "content.read",
+    "content.edit",
+    "chapter.create",
+    "chapter.assign",
+    "branch.create",
+    "mr.create",
+    "mr.review",
+    "review.approve",
+    "discussion.participate",
+    "members.invite",
   ],
   EDITOR: [
-    "content.read", "content.edit", "chapter.assign", "mr.review",
-    "review.approve", "discussion.participate", "members.invite",
+    "content.read",
+    "content.edit",
+    "chapter.assign",
+    "mr.review",
+    "review.approve",
+    "discussion.participate",
+    "members.invite",
   ],
   WRITER: ["content.read", "content.edit", "branch.create", "mr.create", "discussion.participate"],
   REVIEWER: ["content.read", "mr.review", "review.approve", "discussion.participate"],
@@ -85,8 +112,15 @@ export function resolveCapabilities(
 }
 
 export interface WorkspaceSettings {
-  membership: { whoCanInvite: "OWNER" | "MANAGERS" | "ALL_CONTRIBUTORS"; allowJoinRequests: boolean };
-  editing: { directEditingEnabled: boolean; branchesEnabled: boolean; mergeRequestsRequired: boolean };
+  membership: {
+    whoCanInvite: "OWNER" | "MANAGERS" | "ALL_CONTRIBUTORS";
+    allowJoinRequests: boolean;
+  };
+  editing: {
+    directEditingEnabled: boolean;
+    branchesEnabled: boolean;
+    mergeRequestsRequired: boolean;
+  };
   review: { approvalsRequired: number; allowSelfApproval: boolean };
   publication: { ownerApprovalRequired: boolean };
 }

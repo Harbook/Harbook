@@ -16,13 +16,33 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  useCreateWorkspace, useMyInvitations, useMyWorkspaces, useRespondInvitation, type MyInvitation,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  useCreateWorkspace,
+  useMyInvitations,
+  useMyWorkspaces,
+  useRespondInvitation,
+  type MyInvitation,
 } from "@/hooks/use-collaboration";
 
-interface ContentOption { id: string; title: string; status: string }
+interface ContentOption {
+  id: string;
+  title: string;
+  status: string;
+}
 
 export default function CollaborationPage() {
   const t = useTranslations("collaboration");
@@ -52,20 +72,31 @@ export default function CollaborationPage() {
 
   const options = useMemo(
     () => [
-      ...(myBooks.data?.items ?? []).map((book) => ({ value: `BOOK:${book.id}`, label: book.title })),
-      ...(myArticles.data?.items ?? []).map((article) => ({ value: `ARTICLE:${article.id}`, label: article.title })),
+      ...(myBooks.data?.items ?? []).map((book) => ({
+        value: `BOOK:${book.id}`,
+        label: book.title,
+      })),
+      ...(myArticles.data?.items ?? []).map((article) => ({
+        value: `ARTICLE:${article.id}`,
+        label: article.title,
+      })),
     ],
     [myBooks.data, myArticles.data],
   );
 
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   const create = async () => {
     const [type, id] = selected.split(":");
     if (!id) return;
     try {
-      const workspace = await createWorkspace.mutateAsync(type === "BOOK" ? { bookId: id } : { articleId: id });
+      const workspace = await createWorkspace.mutateAsync(
+        type === "BOOK" ? { bookId: id } : { articleId: id },
+      );
       toast.success(t("created"));
       setCreateOpen(false);
       router.push(`/collaboration/${workspace.id}`);
@@ -96,7 +127,7 @@ export default function CollaborationPage() {
       {invites.length > 0 && (
         <section className="space-y-3">
           <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-            <Mail className="h-4 w-4 teal-text" aria-hidden="true" />
+            <Mail className="teal-text h-4 w-4" aria-hidden="true" />
             {t("myInvitations")}
           </h2>
           <ul className="space-y-2">
@@ -183,8 +214,14 @@ export default function CollaborationPage() {
             </Select>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCreateOpen(false)}>{tCommon("cancel")}</Button>
-            <Button onClick={() => void create()} loading={createWorkspace.isPending} disabled={!selected}>
+            <Button variant="outline" onClick={() => setCreateOpen(false)}>
+              {tCommon("cancel")}
+            </Button>
+            <Button
+              onClick={() => void create()}
+              loading={createWorkspace.isPending}
+              disabled={!selected}
+            >
               {t("enable")}
             </Button>
           </DialogFooter>
@@ -208,7 +245,10 @@ function InvitationRow({ invitation }: { invitation: MyInvitation }) {
       toast.success(accept ? t("accepted") : t("declined"));
       if (accept) router.push(`/collaboration/${result.workspaceId}`);
     } catch (error) {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     }
   };
 
@@ -227,18 +267,30 @@ function InvitationRow({ invitation }: { invitation: MyInvitation }) {
             </p>
             <p className="text-xs text-muted-foreground">
               {t("invitedBy")} {invitation.inviter.name ?? invitation.inviter.username} ·{" "}
-              {t(`roles.${invitation.role}`)} · {t("expires")} {formatDate(invitation.expiresAt, locale)}
+              {t(`roles.${invitation.role}`)} · {t("expires")}{" "}
+              {formatDate(invitation.expiresAt, locale)}
             </p>
             {invitation.message && (
-              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">“{invitation.message}”</p>
+              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                “{invitation.message}”
+              </p>
             )}
           </div>
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => void answer(true)} loading={respond.isPending && respond.variables?.accept === true}>
+            <Button
+              size="sm"
+              onClick={() => void answer(true)}
+              loading={respond.isPending && respond.variables?.accept === true}
+            >
               <Check className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
               {t("accept")}
             </Button>
-            <Button size="sm" variant="outline" onClick={() => void answer(false)} disabled={respond.isPending}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void answer(false)}
+              disabled={respond.isPending}
+            >
               <X className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
               {t("decline")}
             </Button>

@@ -35,15 +35,9 @@ const createSchema = z.object({
  * If the author never created a listing, one is derived from the price the
  * author already set on the content — no buyer-supplied pricing is accepted.
  */
-async function resolveProductForTarget(
-  targetType: "ARTICLE" | "BOOK",
-  targetId: string,
-) {
+async function resolveProductForTarget(targetType: "ARTICLE" | "BOOK", targetId: string) {
   const existing = await prisma.product.findFirst({
-    where:
-      targetType === "ARTICLE"
-        ? { articleId: targetId }
-        : { bookId: targetId },
+    where: targetType === "ARTICLE" ? { articleId: targetId } : { bookId: targetId },
     include: {
       seller: {
         select: {
@@ -68,17 +62,11 @@ async function resolveProductForTarget(
     throw notFound("Content not found");
   }
 
-  if (
-    target.status !== "PUBLISHED" ||
-    target.access !== "PAID" ||
-    target.priceCents <= 0
-  ) {
+  if (target.status !== "PUBLISHED" || target.access !== "PAID" || target.priceCents <= 0) {
     throw notFound("This content is not for sale");
   }
 
-  const currency = await contentRepository.findActiveCurrency(
-    target.currencyCode,
-  );
+  const currency = await contentRepository.findActiveCurrency(target.currencyCode);
 
   if (!currency) {
     throw badRequest("Currency is no longer enabled for this content");
@@ -126,10 +114,7 @@ async function resolveProductForTarget(
     });
   });
 
-  logger.info(
-    { productId: product.id, targetType, targetId },
-    "Product resolved for paid content",
-  );
+  logger.info({ productId: product.id, targetType, targetId }, "Product resolved for paid content");
 
   return product;
 }
@@ -140,39 +125,42 @@ async function resolveProductForTarget(
  * inherits withApi's default and a guest gets 401 → lookup.isError →
  * "notAvailable" instead of the purchase CTA.
  */
-export const GET = withApi(async (req: NextRequest, { auth }) => {
-  const query = parseQuery(req, listQuerySchema);
+export const GET = withApi(
+  async (req: NextRequest, { auth }) => {
+    const query = parseQuery(req, listQuerySchema);
 
-  // Targeted lookup used by the Buy button on content pages.
-  if (query.targetType && query.targetId) {
-    const product = await resolveProductForTarget(query.targetType, query.targetId);
-    const isAuthor = auth?.userId === product.sellerId;
-    const owned =
-      isAuthor ||
-      (auth ? await hasEntitlement(auth.userId, query.targetType, query.targetId) : false);
+    // Targeted lookup used by the Buy button on content pages.
+    if (query.targetType && query.targetId) {
+      const product = await resolveProductForTarget(query.targetType, query.targetId);
+      const isAuthor = auth?.userId === product.sellerId;
+      const owned =
+        isAuthor ||
+        (auth ? await hasEntitlement(auth.userId, query.targetType, query.targetId) : false);
 
-    return ok({
-      product: {
-        id: product.id,
-        slug: product.slug,
-        title: product.title,
-        type: product.type,
-        priceCents: product.priceCents,
-        currencyCode: product.currencyCode,
-        status: product.status,
-        seller: product.seller,
-      },
-      owned,
-      isAuthor,
+      return ok({
+        product: {
+          id: product.id,
+          slug: product.slug,
+          title: product.title,
+          type: product.type,
+          priceCents: product.priceCents,
+          currencyCode: product.currencyCode,
+          status: product.status,
+          seller: product.seller,
+        },
+        owned,
+        isAuthor,
+      });
+    }
+
+    const result = await listProducts(query, {
+      userId: auth?.userId ?? null,
+      permissions: auth?.permissions ?? [],
     });
-  }
-
-  const result = await listProducts(query, {
-    userId: auth?.userId ?? null,
-    permissions: auth?.permissions ?? [],
-  });
-  return paginated(result.items, result.meta);
-}, { auth: false });
+    return paginated(result.items, result.meta);
+  },
+  { auth: false },
+);
 
 export const POST = withApi(
   async (req: NextRequest, { auth }) => {

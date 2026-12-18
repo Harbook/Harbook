@@ -4,7 +4,12 @@ import { forbidden, notFound } from "@/server/core/errors";
 import { resolveCapabilities, type BuiltinRole, type Capability } from "@/config/collaboration";
 import { workspaceSettingsSchema } from "./collaboration.schemas";
 
-export const MEMBER_USER_SELECT = { id: true, username: true, name: true, avatarUrl: true } as const;
+export const MEMBER_USER_SELECT = {
+  id: true,
+  username: true,
+  name: true,
+  avatarUrl: true,
+} as const;
 
 export const INVITATION_TTL_DAYS = 7;
 
@@ -28,7 +33,10 @@ export async function getWorkspaceContext(workspaceId: string, userId: string) {
   return {
     workspace,
     member,
-    capabilities: resolveCapabilities(member.builtinRole as BuiltinRole, member.customRole?.permissions),
+    capabilities: resolveCapabilities(
+      member.builtinRole as BuiltinRole,
+      member.customRole?.permissions,
+    ),
     settings: workspaceSettingsSchema.parse(workspace.settings ?? {}),
     isOwner: workspace.ownerId === userId,
   };
@@ -37,7 +45,8 @@ export async function getWorkspaceContext(workspaceId: string, userId: string) {
 export type WorkspaceContext = Awaited<ReturnType<typeof getWorkspaceContext>>;
 
 export function requireCapability(ctx: WorkspaceContext, capability: Capability): void {
-  if (!ctx.capabilities.has(capability)) throw forbidden("You do not have permission for this action");
+  if (!ctx.capabilities.has(capability))
+    throw forbidden("You do not have permission for this action");
 }
 
 /** Every collaboration mutation records an auditable activity entry (PRD §3.3). */

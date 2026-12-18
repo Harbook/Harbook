@@ -26,7 +26,13 @@ async function handle(req: NextRequest): Promise<NextResponse> {
   } catch (error) {
     logger.error({ err: error }, "Wallet payout queue crashed");
     return NextResponse.json(
-      { success: false, error: { code: "INTERNAL", message: error instanceof Error ? error.message : "Worker failed." } },
+      {
+        success: false,
+        error: {
+          code: "INTERNAL",
+          message: error instanceof Error ? error.message : "Worker failed.",
+        },
+      },
       { status: 500 },
     );
   }

@@ -11,7 +11,11 @@ import { workspaceSettingsSchema } from "./collaboration.schemas";
 import type { PaginationQuery } from "@/types/api.types";
 
 const CONTENT_SELECT = {
-  id: true, title: true, slug: true, coverImageUrl: true, status: true,
+  id: true,
+  title: true,
+  slug: true,
+  coverImageUrl: true,
+  status: true,
 } as const;
 
 /**
@@ -19,13 +23,22 @@ const CONTENT_SELECT = {
  * Only the content author can create its workspace. The content itself is
  * never modified — publishing/marketplace flows stay untouched (PRD §23).
  */
-export async function createWorkspace(userId: string, input: { bookId?: string; articleId?: string }) {
+export async function createWorkspace(
+  userId: string,
+  input: { bookId?: string; articleId?: string },
+) {
   if (input.bookId) {
-    const book = await prisma.book.findUnique({ where: { id: input.bookId }, select: { id: true, authorId: true } });
+    const book = await prisma.book.findUnique({
+      where: { id: input.bookId },
+      select: { id: true, authorId: true },
+    });
     if (!book) throw notFound("Book not found");
     if (book.authorId !== userId) throw forbidden("Only the author can enable collaboration");
   } else {
-    const article = await prisma.article.findUnique({ where: { id: input.articleId! }, select: { id: true, authorId: true } });
+    const article = await prisma.article.findUnique({
+      where: { id: input.articleId! },
+      select: { id: true, authorId: true },
+    });
     if (!article) throw notFound("Article not found");
     if (article.authorId !== userId) throw forbidden("Only the author can enable collaboration");
   }
@@ -47,7 +60,11 @@ export async function createWorkspace(userId: string, input: { bookId?: string; 
       },
       select: { id: true, targetType: true, ownerId: true, createdAt: true },
     });
-    await recordActivity(tx, { workspaceId: workspace.id, actorId: userId, type: "workspace.created" });
+    await recordActivity(tx, {
+      workspaceId: workspace.id,
+      actorId: userId,
+      type: "workspace.created",
+    });
     return workspace;
   });
 }
@@ -104,56 +121,83 @@ export async function getWorkspaceOverview(workspaceId: string, userId: string) 
   const member = workspace.members[0];
 
   const contentPromise = workspace.bookId
-    ? prisma.book.findUnique({ where: { id: workspace.bookId }, select: { ...CONTENT_SELECT, description: true } })
-    : prisma.article.findUnique({ where: { id: workspace.articleId! }, select: { ...CONTENT_SELECT, excerpt: true } });
+    ? prisma.book.findUnique({
+        where: { id: workspace.bookId },
+        select: { ...CONTENT_SELECT, description: true },
+      })
+    : prisma.article.findUnique({
+        where: { id: workspace.articleId! },
+        select: { ...CONTENT_SELECT, excerpt: true },
+      });
 
   if (!member) {
     if (!settings.membership.allowJoinRequests) throw notFound("Workspace not found");
     const [content, memberCount, pending] = await Promise.all([
       contentPromise,
       prisma.workspaceMember.count({ where: { workspaceId, status: "ACTIVE" } }),
-      prisma.workspaceJoinRequest.findFirst({ where: { workspaceId, userId, status: "PENDING" }, select: { id: true } }),
+      prisma.workspaceJoinRequest.findFirst({
+        where: { workspaceId, userId, status: "PENDING" },
+        select: { id: true },
+      }),
     ]);
     return {
       visibility: "public" as const,
       workspace: { id: workspace.id, targetType: workspace.targetType },
-      content: content
-        ? { title: content.title, coverImageUrl: content.coverImageUrl }
-        : null,
+      content: content ? { title: content.title, coverImageUrl: content.coverImageUrl } : null,
       memberCount,
       hasPendingRequest: pending !== null,
     };
   }
 
-  const capabilities = resolveCapabilities(member.builtinRole as BuiltinRole, member.customRole?.permissions);
+  const capabilities = resolveCapabilities(
+    member.builtinRole as BuiltinRole,
+    member.customRole?.permissions,
+  );
   const now = new Date();
 
-  const [content, members, pendingInvitations, pendingJoinRequests, recentActivity, chapterTotal, chapterPublished] =
-    await Promise.all([
-      contentPromise,
-      prisma.workspaceMember.findMany({
-        where: { workspaceId, status: "ACTIVE" },
-        orderBy: { joinedAt: "asc" },
-        include: { user: { select: MEMBER_USER_SELECT }, customRole: { select: { id: true, name: true } } },
-      }),
-      prisma.workspaceInvitation.count({ where: { workspaceId, status: "PENDING", expiresAt: { gt: now } } }),
-      prisma.workspaceJoinRequest.count({ where: { workspaceId, status: "PENDING" } }),
-      prisma.workspaceActivity.findMany({
-        where: { workspaceId },
-        orderBy: { createdAt: "desc" },
-        take: 8,
-        include: { actor: { select: MEMBER_USER_SELECT } },
-      }),
-      workspace.bookId ? prisma.chapter.count({ where: { bookId: workspace.bookId } }) : Promise.resolve(0),
-      workspace.bookId
-        ? prisma.chapter.count({ where: { bookId: workspace.bookId, status: "PUBLISHED" } })
-        : Promise.resolve(0),
-    ]);
+  const [
+    content,
+    members,
+    pendingInvitations,
+    pendingJoinRequests,
+    recentActivity,
+    chapterTotal,
+    chapterPublished,
+  ] = await Promise.all([
+    contentPromise,
+    prisma.workspaceMember.findMany({
+      where: { workspaceId, status: "ACTIVE" },
+      orderBy: { joinedAt: "asc" },
+      include: {
+        user: { select: MEMBER_USER_SELECT },
+        customRole: { select: { id: true, name: true } },
+      },
+    }),
+    prisma.workspaceInvitation.count({
+      where: { workspaceId, status: "PENDING", expiresAt: { gt: now } },
+    }),
+    prisma.workspaceJoinRequest.count({ where: { workspaceId, status: "PENDING" } }),
+    prisma.workspaceActivity.findMany({
+      where: { workspaceId },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+      include: { actor: { select: MEMBER_USER_SELECT } },
+    }),
+    workspace.bookId
+      ? prisma.chapter.count({ where: { bookId: workspace.bookId } })
+      : Promise.resolve(0),
+    workspace.bookId
+      ? prisma.chapter.count({ where: { bookId: workspace.bookId, status: "PUBLISHED" } })
+      : Promise.resolve(0),
+  ]);
 
   const mappedContent = content
     ? {
-        id: content.id, title: content.title, slug: content.slug,
-        coverImageUrl: content.coverImageUrl, status: content.status,
+        id: content.id,
+        title: content.title,
+        slug: content.slug,
+        coverImageUrl: content.coverImageUrl,
+        status: content.status,
         description: "description" in content ? content.description : content.excerpt,
       }
     : null;
@@ -172,7 +216,11 @@ export async function getWorkspaceOverview(workspaceId: string, userId: string) 
     settings,
     isOwner: workspace.ownerId === userId,
     capabilities: Array.from(capabilities) as Capability[],
-    customRoles: workspace.customRoles.map((r) => ({ id: r.id, name: r.name, permissions: r.permissions })),
+    customRoles: workspace.customRoles.map((r) => ({
+      id: r.id,
+      name: r.name,
+      permissions: r.permissions,
+    })),
     members: members.map((m) => ({
       id: m.id,
       user: m.user,
@@ -192,14 +240,22 @@ export async function getWorkspaceOverview(workspaceId: string, userId: string) 
 }
 
 function mapActivity(a: {
-  id: string; type: string; entityType: string | null; entityId: string | null;
-  payload: Prisma.JsonValue; createdAt: Date;
+  id: string;
+  type: string;
+  entityType: string | null;
+  entityId: string | null;
+  payload: Prisma.JsonValue;
+  createdAt: Date;
   actor: { id: string; username: string; name: string | null; avatarUrl: string | null } | null;
 }) {
   return {
-    id: a.id, type: a.type, actor: a.actor,
-    entityType: a.entityType, entityId: a.entityId,
-    payload: a.payload, createdAt: a.createdAt.toISOString(),
+    id: a.id,
+    type: a.type,
+    actor: a.actor,
+    entityType: a.entityType,
+    entityId: a.entityId,
+    payload: a.payload,
+    createdAt: a.createdAt.toISOString(),
   };
 }
 
@@ -232,7 +288,11 @@ export async function updateWorkspaceSettings(
   return parsed;
 }
 
-export async function listWorkspaceActivity(workspaceId: string, userId: string, query: PaginationQuery) {
+export async function listWorkspaceActivity(
+  workspaceId: string,
+  userId: string,
+  query: PaginationQuery,
+) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   if (!ctx.capabilities.has("content.read")) throw forbidden();
 
@@ -241,7 +301,8 @@ export async function listWorkspaceActivity(workspaceId: string, userId: string,
     prisma.workspaceActivity.findMany({
       where: { workspaceId },
       orderBy: { createdAt: "desc" },
-      skip, take,
+      skip,
+      take,
       include: { actor: { select: MEMBER_USER_SELECT } },
     }),
     prisma.workspaceActivity.count({ where: { workspaceId } }),
@@ -264,7 +325,9 @@ export async function listCustomRoles(workspaceId: string, userId: string) {
 }
 
 export async function createCustomRole(
-  workspaceId: string, userId: string, input: { name: string; permissions: Capability[] },
+  workspaceId: string,
+  userId: string,
+  input: { name: string; permissions: Capability[] },
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   if (!ctx.capabilities.has("workspace.settings")) throw forbidden();
@@ -281,8 +344,12 @@ export async function createCustomRole(
       select: { id: true, name: true, permissions: true },
     });
     await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "role.created",
-      entityType: "role", entityId: role.id, payload: { name: role.name },
+      workspaceId,
+      actorId: userId,
+      type: "role.created",
+      entityType: "role",
+      entityId: role.id,
+      payload: { name: role.name },
     });
     return role;
   });
@@ -299,8 +366,12 @@ export async function deleteCustomRole(workspaceId: string, userId: string, role
   await prisma.$transaction(async (tx) => {
     await tx.workspaceCustomRole.delete({ where: { id: roleId } });
     await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "role.deleted",
-      entityType: "role", entityId: roleId, payload: { name: role.name },
+      workspaceId,
+      actorId: userId,
+      type: "role.deleted",
+      entityType: "role",
+      entityId: roleId,
+      payload: { name: role.name },
     });
   });
   return { id: roleId, deleted: true as const };
