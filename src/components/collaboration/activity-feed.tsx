@@ -24,6 +24,20 @@ const ACTIVITY_KEYS: Record<string, string> = {
   "ownership.transferred": "ownershipTransferred",
   "role.created": "roleCreated",
   "role.deleted": "roleDeleted",
+  "chapter.created": "chapterCreated",
+  "chapter.status_changed": "chapterStatusChanged",
+  "chapter.reviewers_updated": "chapterReviewersUpdated",
+  "chapter.revision_created": "chapterRevisionCreated",
+  "chapter.revision_restored": "chapterRevisionRestored",
+  "chapter.archived": "chapterArchived",
+  "assignment.created": "assignmentCreated",
+  "assignment.updated": "assignmentUpdated",
+  "assignment.pending": "assignmentPending",
+  "assignment.in_progress": "assignmentInProgress",
+  "assignment.submitted": "assignmentSubmitted",
+  "assignment.changes_requested": "assignmentChangesRequested",
+  "assignment.completed": "assignmentCompleted",
+  "assignment.cancelled": "assignmentCancelled",
 };
 
 export function ActivityFeed({ items }: { items: ActivityItem[] }) {

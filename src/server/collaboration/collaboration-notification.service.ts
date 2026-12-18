@@ -6,7 +6,6 @@ import type { CollaborationEventPayload } from "./collaboration.events";
 
 const logger = createLogger("collaboration:notifications");
 
-/** English titles match the platform convention (moderation/follow emails). */
 const EVENT_TITLES: Record<string, string> = {
   "invitation.created": "{actor} invited you to collaborate on “{project}”",
   "member.joined": "{actor} joined “{project}”",
@@ -18,15 +17,36 @@ const EVENT_TITLES: Record<string, string> = {
   "member.removed": "You were removed from “{project}”",
   "member.left": "{actor} left “{project}”",
   "ownership.transferred": "You are now the owner of “{project}”",
+  "chapter.created": "{actor} added a new chapter to “{project}”",
+  "chapter.status_changed": "A chapter status changed in “{project}”",
+  "chapter.reviewers_updated": "You were set as a reviewer in “{project}”",
+  "chapter.revision_created": "{actor} saved a revision in “{project}”",
+  "assignment.created": "{actor} assigned you work in “{project}”",
+  "assignment.updated": "An assignment was updated in “{project}”",
+  "assignment.submitted": "{actor} submitted work for review in “{project}”",
+  "assignment.changes_requested": "Changes were requested on your work in “{project}”",
+  "assignment.completed": "Your work in “{project}” was approved",
+  "assignment.cancelled": "An assignment in “{project}” was cancelled",
+  "assignment.deadline_approaching": "A deadline is approaching in “{project}”",
 };
 
-/**
- * Outbox handler for collaboration.event.
- * Per-target failures are logged, never rethrown: a retry must not
- * re-notify users who already received the notification (PRD §8.2).
- * The workspace activity log remains the source of truth.
- */
+/** Stale scheduled reminders must not fire after the work moved on. */
+async function shouldDeliver(payload: CollaborationEventPayload): Promise<boolean> {
+  if (payload.event !== "assignment.deadline_approaching") return true;
+  const assignmentId = payload.data?.assignmentId;
+  if (typeof assignmentId !== "string") return false;
+  const assignment = await prisma.chapterAssignment.findUnique({
+    where: { id: assignmentId },
+    select: { status: true, deadline: true },
+  });
+  if (!assignment || !assignment.deadline) return false;
+  if (assignment.status !== "PENDING" && assignment.status !== "IN_PROGRESS") return false;
+  return assignment.deadline.toISOString() === payload.data?.deadline;
+}
+
 export const collaborationEventHandler: OutboxHandler<CollaborationEventPayload> = async ({ payload }) => {
+  if (!(await shouldDeliver(payload))) return;
+
   const workspace = await prisma.collaborationWorkspace.findUnique({
     where: { id: payload.workspaceId },
     select: { id: true, book: { select: { title: true } }, article: { select: { title: true } } },
@@ -39,9 +59,13 @@ export const collaborationEventHandler: OutboxHandler<CollaborationEventPayload>
   });
   const actorName = actor?.name ?? actor?.username ?? "Someone";
 
-  // Invitees manage invitations from their collaboration list (no token in notifications).
+  const chapterId = typeof payload.data?.chapterId === "string" ? payload.data.chapterId : null;
   const path =
-    payload.event === "invitation.created" ? "/collaboration" : `/collaboration/${payload.workspaceId}`;
+    payload.event === "invitation.created"
+      ? "/collaboration"
+      : chapterId
+        ? `/collaboration/${payload.workspaceId}/chapters/${chapterId}`
+        : `/collaboration/${payload.workspaceId}`;
 
   const title = (EVENT_TITLES[payload.event] ?? "Collaboration update on “{project}”")
     .replace("{actor}", actorName)

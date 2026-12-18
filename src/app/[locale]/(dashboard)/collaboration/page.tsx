@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { BookOpen, Check, FileText, Mail, Plus, Users, X } from "lucide-react";
+import { BookOpen, Check, FileText, ClipboardList, Mail, Plus, Users, X } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
 import { PageHeader } from "@/components/shared/page-header";
@@ -21,6 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import {
   useCreateWorkspace, useMyInvitations, useMyWorkspaces, useRespondInvitation, type MyInvitation,
 } from "@/hooks/use-collaboration";
+import { useMyAssignments } from "@/hooks/use-collaboration-content";
 
 interface ContentOption { id: string; title: string; status: string }
 
@@ -37,6 +38,10 @@ export default function CollaborationPage() {
 
   const workspaces = useMyWorkspaces();
   const invitations = useMyInvitations();
+  const myAssignments = useMyAssignments();
+  const openAssignments = (myAssignments.data ?? []).filter(
+  (a) => a.status !== "COMPLETED" && a.status !== "CANCELLED",
+  );
   const createWorkspace = useCreateWorkspace();
 
   const myBooks = useQuery({
@@ -92,6 +97,42 @@ export default function CollaborationPage() {
           </Button>
         }
       />
+
+      {openAssignments.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+            <ClipboardList className="h-4 w-4 amber-text" aria-hidden="true" />
+            {t("assignments.myWork")}
+          </h2>
+          <ul className="space-y-2">
+            {openAssignments.slice(0, 5).map((assignment) => (
+              <li key={assignment.id}>
+                <Link
+                  href={
+                    assignment.chapter && assignment.workspace
+                      ? `/collaboration/${assignment.workspace.id}/chapters/${assignment.chapter.id}`
+                      : `/collaboration/${assignment.workspace?.id ?? ""}`
+                  }
+                  className="block"
+                >
+                  <Card className="ink-card-hover">
+                    <CardContent className="flex flex-wrap items-center gap-3 p-4">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">{assignment.title}</p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {assignment.workspace?.projectTitle ?? ""}
+                          {assignment.deadline && ` · ${t("assignments.deadline")}: ${formatDate(assignment.deadline, locale)}`}
+                        </p>
+                      </div>
+                      <Badge variant="outline">{t(`assignments.status.${assignment.status}`)}</Badge>
+                    </CardContent>
+                  </Card>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {invites.length > 0 && (
         <section className="space-y-3">

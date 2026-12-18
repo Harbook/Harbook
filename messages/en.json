@@ -1896,7 +1896,7 @@
     "activityEmpty": "No activity yet",
     "editorComingSoon": "The collaborative chapter editor, branch drafts and Merge Requests arrive in the next milestone. Membership, roles, invitations and governance are fully active now.",
     "publishedChapters": "{published} of {total} chapters published",
-    "tabs": { "overview": "Overview", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
+    "tabs": { "overview": "Overview", "content": "Chapters", "assignments": "Assignments", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
     "stats": { "members": "Contributors", "pendingInvites": "Pending invites", "pendingRequests": "Join requests", "chapters": "Chapters" },
     "noRequests": "No pending join requests",
     "approve": "Approve",
@@ -1976,7 +1976,53 @@
       "memberLeft": "left the project",
       "ownershipTransferred": "transferred ownership",
       "roleCreated": "created a custom role",
-      "roleDeleted": "deleted a custom role"
+      "roleDeleted": "deleted a custom role",
+      "chapterCreated": "created a chapter",
+      "chapterStatusChanged": "changed a chapter status",
+      "chapterReviewersUpdated": "updated chapter reviewers",
+      "chapterRevisionCreated": "saved a chapter revision",
+      "chapterRevisionRestored": "restored a chapter revision",
+      "chapterArchived": "archived a chapter",
+      "assignmentCreated": "created an assignment",
+      "assignmentUpdated": "updated an assignment",
+      "assignmentPending": "reset an assignment",
+      "assignmentInProgress": "started an assignment",
+      "assignmentSubmitted": "submitted work for review",
+      "assignmentChangesRequested": "requested changes",
+      "assignmentCompleted": "approved an assignment",
+      "assignmentCancelled": "cancelled an assignment"
+    },
+    "mergeRequestsComingSoon": "Chapters, assignments, the collaborative editor and immutable revision history are live. Branches, Merge Requests and content comparison arrive in the next milestone.",
+    "chapters": {
+      "title": "Chapters", "create": "New chapter", "created": "Chapter created",
+      "chapterTitle": "Chapter title", "description": "Brief / description",
+      "freePreview": "Free preview chapter", "empty": "No chapters yet",
+      "emptyDesc": "Create the first chapter and assign it to a contributor.",
+      "workflow": "Editorial status", "openEditor": "Open editor", "reviewers": "Reviewers",
+      "reviewersSaved": "Reviewers updated", "archive": "Archive chapter",
+      "backToWorkspace": "Back to workspace", "manualSnapshot": "Manual snapshot",
+      "revisions": "{count} revisions", "articlesNote": "Articles use the main document. Assignments still apply.",
+      "readOnly": "You have read-only access to this chapter. Direct editing may be disabled by the workspace policy.",
+      "status": {
+        "NOT_STARTED": "Not started", "ASSIGNED": "Assigned", "DRAFT": "Draft", "IN_PROGRESS": "In progress",
+        "SUBMITTED_FOR_REVIEW": "Submitted for review", "CHANGES_REQUESTED": "Changes requested",
+        "APPROVED": "Approved", "PUBLISHED": "Published", "ARCHIVED": "Archived"
+      }
+    },
+    "assignments": {
+      "title": "Assignments", "myWork": "My assignments", "create": "New assignment",
+      "created": "Assignment created", "updated": "Assignment updated",
+      "empty": "No assignments yet", "emptyDesc": "Assign chapters to contributors with deadlines and reviewers.",
+      "assignmentTitle": "Assignment title", "chapter": "Chapter", "wholeProject": "Whole project",
+      "assignee": "Assignee", "reviewer": "Reviewer", "priorityLabel": "Priority",
+      "deadline": "Deadline", "description": "Description", "deliverables": "Expected deliverables",
+      "instructions": "Additional instructions", "start": "Start work", "submit": "Submit for review",
+      "approve": "Approve", "requestChanges": "Request changes", "cancel": "Cancel assignment",
+      "priority": { "LOW": "Low", "NORMAL": "Normal", "HIGH": "High", "URGENT": "Urgent" },
+      "status": {
+        "PENDING": "Pending", "IN_PROGRESS": "In progress", "SUBMITTED": "Submitted",
+        "CHANGES_REQUESTED": "Changes requested", "COMPLETED": "Completed", "CANCELLED": "Cancelled"
+      }
     }
   }
 }

@@ -1895,7 +1895,6 @@
     "activityEmpty": "لا يوجد نشاط بعد",
     "editorComingSoon": "محرر الفصول التعاوني ومسودات الفروع وطلبات الدمج (Merge Requests) تصل في المرحلة القادمة. العضويات والأدوار والدعوات والحوكمة تعمل بالكامل الآن.",
     "publishedChapters": "{published} من {total} فصلًا منشور",
-    "tabs": { "overview": "نظرة عامة", "members": "المساهمون", "requests": "طلبات الانضمام", "activity": "النشاط", "settings": "الإعدادات" },
     "stats": { "members": "المساهمون", "pendingInvites": "دعوات معلّقة", "pendingRequests": "طلبات انضمام", "chapters": "الفصول" },
     "noRequests": "لا توجد طلبات انضمام معلّقة",
     "approve": "قبول",
@@ -1975,7 +1974,54 @@
       "memberLeft": "غادر المشروع",
       "ownershipTransferred": "نقل الملكية",
       "roleCreated": "أنشأ دورًا مخصصًا",
-      "roleDeleted": "حذف دورًا مخصصًا"
+      "roleDeleted": "حذف دورًا مخصصًا",
+      "chapterCreated": "أنشأ فصلًا",
+      "chapterStatusChanged": "غيّر حالة فصل",
+      "chapterReviewersUpdated": "حدّث مراجعي فصل",
+      "chapterRevisionCreated": "حفظ مراجعة فصل",
+      "chapterRevisionRestored": "استرجع مراجعة فصل",
+      "chapterArchived": "أرشف فصلًا",
+      "assignmentCreated": "أنشأ إسنادًا",
+      "assignmentUpdated": "حدّث إسنادًا",
+      "assignmentPending": "أعاد ضبط إسناد",
+      "assignmentInProgress": "بدأ إسنادًا",
+      "assignmentSubmitted": "قدّم عملًا للمراجعة",
+      "assignmentChangesRequested": "طلب تعديلات",
+      "assignmentCompleted": "اعتمد إسنادًا",
+      "assignmentCancelled": "ألغى إسنادًا"
+    },
+    "mergeRequestsComingSoon": "الفصول والإسنادات والمحرر التعاوني وسجل المراجعات الدائم تعمل الآن. الفروع وطلبات الدمج ومقارنة المحتوى تصل في المرحلة القادمة.",
+    "tabs": { "overview": "نظرة عامة", "content": "الفصول", "assignments": "الإسنادات", "members": "المساهمون", "requests": "طلبات الانضمام", "activity": "النشاط", "settings": "الإعدادات" },
+    "chapters": {
+      "title": "الفصول", "create": "فصل جديد", "created": "تم إنشاء الفصل",
+      "chapterTitle": "عنوان الفصل", "description": "نبذة / وصف",
+      "freePreview": "فصل معاينة مجانية", "empty": "لا توجد فصول بعد",
+      "emptyDesc": "أنشئ الفصل الأول وأسنده إلى أحد المساهمين.",
+      "workflow": "الحالة التحريرية", "openEditor": "فتح المحرر", "reviewers": "المراجعون",
+      "reviewersSaved": "تم تحديث المراجعين", "archive": "أرشفة الفصل",
+      "backToWorkspace": "العودة لمساحة العمل", "manualSnapshot": "لقطة يدوية",
+      "revisions": "{count} مراجعة", "articlesNote": "المقالات تستخدم المستند الرئيسي. الإسنادات تنطبق عليها أيضًا.",
+      "readOnly": "لديك صلاحية قراءة فقط لهذا الفصل. قد يكون التحرير المباشر معطّلًا بسياسة المساحة.",
+      "status": {
+        "NOT_STARTED": "لم يبدأ", "ASSIGNED": "مُسند", "DRAFT": "مسودة", "IN_PROGRESS": "قيد العمل",
+        "SUBMITTED_FOR_REVIEW": "مُقدَّم للمراجعة", "CHANGES_REQUESTED": "مطلوب تعديلات",
+        "APPROVED": "معتمد", "PUBLISHED": "منشور", "ARCHIVED": "مؤرشف"
+      }
+    },
+    "assignments": {
+      "title": "الإسنادات", "myWork": "مهامّي", "create": "إسناد جديد",
+      "created": "تم إنشاء الإسناد", "updated": "تم تحديث الإسناد",
+      "empty": "لا توجد إسنادات بعد", "emptyDesc": "أسند الفصول للمساهمين مع مواعيد نهائية ومراجعين.",
+      "assignmentTitle": "عنوان الإسناد", "chapter": "الفصل", "wholeProject": "المشروع كاملًا",
+      "assignee": "المُسند إليه", "reviewer": "المراجع", "priorityLabel": "الأولوية",
+      "deadline": "الموعد النهائي", "description": "الوصف", "deliverables": "المخرجات المتوقعة",
+      "instructions": "تعليمات إضافية", "start": "بدء العمل", "submit": "تقديم للمراجعة",
+      "approve": "اعتماد", "requestChanges": "طلب تعديلات", "cancel": "إلغاء الإسناد",
+      "priority": { "LOW": "منخفضة", "NORMAL": "عادية", "HIGH": "عالية", "URGENT": "عاجلة" },
+      "status": {
+        "PENDING": "قيد الانتظار", "IN_PROGRESS": "قيد العمل", "SUBMITTED": "مُقدَّم",
+        "CHANGES_REQUESTED": "مطلوب تعديلات", "COMPLETED": "مكتمل", "CANCELLED": "ملغي"
+      }
     }
   }
 }

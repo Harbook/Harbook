@@ -65,3 +65,32 @@ export async function recordActivity(
   });
   return row;
 }
+
+/** Active members holding a capability — used to fan out notifications. */
+export async function membersWithCapability(
+  workspaceId: string,
+  capability: Capability,
+): Promise<string[]> {
+  const members = await prisma.workspaceMember.findMany({
+    where: { workspaceId, status: "ACTIVE" },
+    include: { customRole: { select: { permissions: true } } },
+  });
+  return members
+    .filter((m) => resolveCapabilities(m.builtinRole as BuiltinRole, m.customRole?.permissions).has(capability))
+    .map((m) => m.userId);
+}
+
+/** Guards against cross-workspace resource access (IDOR). */
+export async function requireWorkspaceChapter(workspaceId: string, chapterId: string) {
+  const workspace = await prisma.collaborationWorkspace.findUnique({
+    where: { id: workspaceId },
+    select: { bookId: true },
+  });
+  if (!workspace?.bookId) throw notFound("Chapter not found");
+  const chapter = await prisma.chapter.findFirst({
+    where: { id: chapterId, bookId: workspace.bookId },
+    select: { id: true, bookId: true, status: true, updatedAt: true },
+  });
+  if (!chapter) throw notFound("Chapter not found");
+  return chapter;
+}

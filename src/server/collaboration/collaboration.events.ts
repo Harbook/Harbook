@@ -14,18 +14,22 @@ export interface CollaborationEventPayload {
 
 /**
  * Enqueued INSIDE the same transaction as the mutation, keyed by the
- * activity id — exactly-once delivery per recorded event, reusing the
- * existing outbox + cron dispatcher (no second notification system).
+ * activity id — exactly-once delivery per recorded event.
+ *
+ * `availableAt` schedules future delivery (deadline reminders) using the
+ * existing outbox dispatcher, so no extra cron endpoint is required.
  */
 export async function queueCollaborationEvent(
   tx: Prisma.TransactionClient,
   activityId: string,
   payload: CollaborationEventPayload,
+  options: { availableAt?: Date; idempotencyKey?: string } = {},
 ): Promise<void> {
   if (payload.targets.length === 0) return;
   await outboxRepository.enqueue(tx, {
     topic: COLLABORATION_TOPIC,
     payload,
-    idempotencyKey: `collab:${activityId}`,
+    availableAt: options.availableAt,
+    idempotencyKey: options.idempotencyKey ?? `collab:${activityId}`,
   });
 }

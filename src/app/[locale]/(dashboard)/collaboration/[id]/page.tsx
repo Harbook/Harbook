@@ -34,13 +34,17 @@ import { ActivityFeed } from "@/components/collaboration/activity-feed";
 import { MembersPanel } from "@/components/collaboration/members-panel";
 import { WorkspaceSettingsPanel } from "@/components/collaboration/workspace-settings";
 import { InviteDialog } from "@/components/collaboration/invite-dialog";
+import { ChaptersPanel } from "@/components/collaboration/chapters-panel";
+import { AssignmentsPanel } from "@/components/collaboration/assignments-panel";
+import { useAuth } from "@/hooks/use-auth";
 
-type Tab = "overview" | "members" | "requests" | "activity" | "settings";
+type Tab = "overview" | "content" | "assignments" | "members" | "requests" | "activity" | "settings";
 
 export default function WorkspacePage() {
   const { id } = useParams<{ id: string }>();
   const t = useTranslations("collaboration");
   const workspace = useWorkspace(id);
+    const { user } = useAuth();
   const [tab, setTab] = useState<Tab>("overview");
   const [inviteOpen, setInviteOpen] = useState(false);
 
@@ -62,6 +66,8 @@ export default function WorkspacePage() {
 
   const tabs: Array<{ key: Tab; label: string; visible: boolean }> = [
     { key: "overview", label: t("tabs.overview"), visible: true },
+    { key: "content", label: t("tabs.content"), visible: overview.workspace.targetType === "BOOK" },
+    { key: "assignments", label: t("tabs.assignments"), visible: true },
     { key: "members", label: t("tabs.members"), visible: true },
     { key: "requests", label: t("tabs.requests"), visible: caps.has("membership.review") },
     { key: "activity", label: t("tabs.activity"), visible: true },
@@ -187,12 +193,16 @@ export default function WorkspacePage() {
           </section>
 
           <p className="rounded-lg border bg-muted/30 p-4 text-xs leading-6 text-muted-foreground">
-            {t("editorComingSoon")}
+            {t("mergeRequestsComingSoon")}
           </p>
         </div>
       )}
 
       {tab === "members" && <MembersPanel workspaceId={id} overview={overview} />}
+      {tab === "content" && <ChaptersPanel workspaceId={id} overview={overview} />}
+      {tab === "assignments" && user && (
+      <AssignmentsPanel workspaceId={id} overview={overview} viewerId={user.id} />
+      )}
       {tab === "requests" && <RequestsPanel workspaceId={id} />}
       {tab === "activity" && <ActivityPanel workspaceId={id} />}
       {tab === "settings" && <WorkspaceSettingsPanel workspaceId={id} overview={overview} />}
