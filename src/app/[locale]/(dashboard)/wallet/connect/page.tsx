@@ -16,7 +16,13 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { PageHeader } from "@/components/shared/page-header";
 import { ErrorState } from "@/components/shared/error-state";
 import { useToast } from "@/hooks/use-toast";
@@ -60,9 +66,49 @@ interface ProviderRow {
 }
 
 const COUNTRIES = [
-  "US", "CA", "GB", "IE", "DE", "FR", "ES", "IT", "NL", "BE", "PT", "SE", "NO", "DK", "FI",
-  "AU", "NZ", "SG", "HK", "JP", "AE", "SA", "EG", "MA", "TN", "JO", "KW", "QA", "BH", "OM",
-  "IN", "BR", "MX", "ZA", "NG", "KE", "TR", "PL", "CZ", "RO", "GR", "CH", "AT",
+  "US",
+  "CA",
+  "GB",
+  "IE",
+  "DE",
+  "FR",
+  "ES",
+  "IT",
+  "NL",
+  "BE",
+  "PT",
+  "SE",
+  "NO",
+  "DK",
+  "FI",
+  "AU",
+  "NZ",
+  "SG",
+  "HK",
+  "JP",
+  "AE",
+  "SA",
+  "EG",
+  "MA",
+  "TN",
+  "JO",
+  "KW",
+  "QA",
+  "BH",
+  "OM",
+  "IN",
+  "BR",
+  "MX",
+  "ZA",
+  "NG",
+  "KE",
+  "TR",
+  "PL",
+  "CZ",
+  "RO",
+  "GR",
+  "CH",
+  "AT",
 ];
 
 function ConnectInner() {
@@ -82,7 +128,8 @@ function ConnectInner() {
 
   const status = useQuery({
     queryKey: ["wallet", "connect"],
-    queryFn: () => api.get<{ connect: ConnectStatus }>("/wallet/connect/status").then((d) => d.connect),
+    queryFn: () =>
+      api.get<{ connect: ConnectStatus }>("/wallet/connect/status").then((d) => d.connect),
     refetchInterval: returned || refreshed ? 5_000 : false,
   });
 
@@ -163,7 +210,7 @@ function ConnectInner() {
 
       {!payoutsEnabled && (
         <div className="flex items-start gap-2 rounded-lg border border-[hsl(var(--amber)/0.4)] bg-[hsl(var(--amber)/0.08)] p-4 text-sm">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 amber-text" aria-hidden="true" />
+          <ShieldAlert className="amber-text mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{t("connect.payoutsFrozen")}</span>
         </div>
       )}
@@ -187,9 +234,9 @@ function ConnectInner() {
                 )}
               >
                 {active ? (
-                  <BadgeCheck className="h-6 w-6 teal-text" aria-hidden="true" />
+                  <BadgeCheck className="teal-text h-6 w-6" aria-hidden="true" />
                 ) : (
-                  <Landmark className="h-6 w-6 ink-text" aria-hidden="true" />
+                  <Landmark className="ink-text h-6 w-6" aria-hidden="true" />
                 )}
               </span>
               <div className="min-w-0">
@@ -260,7 +307,7 @@ function ConnectInner() {
 
           {switching && (
             <div className="flex items-start gap-2 rounded-lg border border-[hsl(var(--amber)/0.4)] bg-[hsl(var(--amber)/0.08)] p-3 text-xs">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 amber-text" aria-hidden="true" />
+              <ShieldAlert className="amber-text mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{t("connect.switchWarning")}</span>
             </div>
           )}
@@ -319,7 +366,11 @@ function ConnectInner() {
               >
                 {t("requestPayout")}
               </Link>
-              <Button variant="outline" onClick={() => refresh.mutate()} loading={refresh.isPending}>
+              <Button
+                variant="outline"
+                onClick={() => refresh.mutate()}
+                loading={refresh.isPending}
+              >
                 <RefreshCw className="me-2 h-4 w-4" aria-hidden="true" />
                 {t("connect.refresh")}
               </Button>

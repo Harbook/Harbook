@@ -5,7 +5,11 @@ import { createLogger } from "@/server/core/logger";
 import { assertQuota, consumeQuota, refundQuota } from "@/server/ai/quota.service";
 import { aiRepository } from "@/server/ai/ai.repository";
 import { buildUsage, clampContext, estimateTokens } from "@/server/ai/token.service";
-import { huggingFaceProvider, type ChatMessage, type StreamChunk } from "@/server/ai/providers/huggingface.provider";
+import {
+  huggingFaceProvider,
+  type ChatMessage,
+  type StreamChunk,
+} from "@/server/ai/providers/huggingface.provider";
 import { anthropicProvider } from "@/server/ai/providers/anthropic.provider";
 import type { AiStreamEvent } from "@/server/ai/streaming/sse.service";
 
@@ -50,12 +54,16 @@ const TONE_GUIDE: Record<AiTone, string> = {
 };
 
 const ACTION_GUIDE: Record<AiAction, string> = {
-  continue: "Continue the manuscript naturally from where it stops. Do not repeat the last sentence.",
-  rewrite: "Rewrite the supplied passage, preserving its meaning and facts while improving clarity and rhythm.",
+  continue:
+    "Continue the manuscript naturally from where it stops. Do not repeat the last sentence.",
+  rewrite:
+    "Rewrite the supplied passage, preserving its meaning and facts while improving clarity and rhythm.",
   summarize: "Summarise the supplied text into a tight abstract that keeps every key claim.",
-  titles: "Propose distinct, compelling titles for the supplied text. Return one title per line, no numbering.",
+  titles:
+    "Propose distinct, compelling titles for the supplied text. Return one title per line, no numbering.",
   outline: "Produce a structured outline with headings and one-line beats for the supplied text.",
-  expand: "Expand the supplied passage with supporting detail, examples and texture without inventing facts.",
+  expand:
+    "Expand the supplied passage with supporting detail, examples and texture without inventing facts.",
 };
 
 function activeProvider() {
@@ -110,7 +118,8 @@ function promptText(messages: ChatMessage[]): string {
 }
 
 export async function runAiAction(userId: string, input: AiRequestInput): Promise<AiResult> {
-  if (!input.text.trim()) throw badRequest("Provide some text for the assistant to work with.", { field: "text" });
+  if (!input.text.trim())
+    throw badRequest("Provide some text for the assistant to work with.", { field: "text" });
 
   const messages = buildMessages(input);
   const prompt = promptText(messages);
@@ -125,14 +134,21 @@ export async function runAiAction(userId: string, input: AiRequestInput): Promis
   let completion;
 
   try {
-    completion = await primary.complete({ messages, maxTokens, temperature: input.tone === "vivid" ? 0.85 : 0.65 });
+    completion = await primary.complete({
+      messages,
+      maxTokens,
+      temperature: input.tone === "vivid" ? 0.85 : 0.65,
+    });
   } catch (error) {
     const fallback = fallbackProvider();
     if (!fallback) {
       await refundQuota(userId);
       throw error;
     }
-    logger.warn({ err: error, from: primary.key, to: fallback.key }, "Falling back to secondary AI provider");
+    logger.warn(
+      { err: error, from: primary.key, to: fallback.key },
+      "Falling back to secondary AI provider",
+    );
     provider = fallback;
     try {
       completion = await fallback.complete({ messages, maxTokens, temperature: 0.7 });
@@ -152,7 +168,14 @@ export async function runAiAction(userId: string, input: AiRequestInput): Promis
   const recorded = await aiRepository
     .recordUsage({
       userId,
-      kind: input.action === "titles" ? "TITLE" : input.action === "summarize" ? "SUMMARIZE" : input.action === "rewrite" ? "REWRITE" : "SUGGEST",
+      kind:
+        input.action === "titles"
+          ? "TITLE"
+          : input.action === "summarize"
+            ? "SUMMARIZE"
+            : input.action === "rewrite"
+              ? "REWRITE"
+              : "SUGGEST",
       provider: provider.key,
       model: completion.model,
       promptTokens: usage.promptTokens,
@@ -194,7 +217,8 @@ export async function* streamAiAction(
   input: AiRequestInput,
   signal: AbortSignal,
 ): AsyncGenerator<AiStreamEvent> {
-  if (!input.text.trim()) throw badRequest("Provide some text for the assistant to work with.", { field: "text" });
+  if (!input.text.trim())
+    throw badRequest("Provide some text for the assistant to work with.", { field: "text" });
 
   const messages = buildMessages(input);
   const prompt = promptText(messages);
@@ -230,7 +254,8 @@ export async function* streamAiAction(
 
     for await (const chunk of iterator as AsyncGenerator<StreamChunk>) {
       if (signal.aborted) break;
-      if (chunk.promptTokens !== undefined && chunk.promptTokens !== null) reportedPrompt = chunk.promptTokens;
+      if (chunk.promptTokens !== undefined && chunk.promptTokens !== null)
+        reportedPrompt = chunk.promptTokens;
       if (chunk.completionTokens !== undefined && chunk.completionTokens !== null) {
         reportedCompletion = chunk.completionTokens;
       }
@@ -261,7 +286,14 @@ export async function* streamAiAction(
   const recorded = await aiRepository
     .recordUsage({
       userId,
-      kind: input.action === "titles" ? "TITLE" : input.action === "summarize" ? "SUMMARIZE" : input.action === "rewrite" ? "REWRITE" : "SUGGEST",
+      kind:
+        input.action === "titles"
+          ? "TITLE"
+          : input.action === "summarize"
+            ? "SUMMARIZE"
+            : input.action === "rewrite"
+              ? "REWRITE"
+              : "SUGGEST",
       provider: provider.key,
       model: provider.model(),
       promptTokens: usage.promptTokens,

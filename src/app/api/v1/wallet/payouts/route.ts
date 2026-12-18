@@ -5,7 +5,9 @@ import { paginationQuerySchema, parseQuery, z } from "@/server/core/validation";
 import { listPayouts } from "@/server/wallet/payout.service";
 
 const querySchema = paginationQuerySchema.extend({
-  status: z.enum(["REQUESTED", "APPROVED", "PROCESSING", "PAID", "REJECTED", "FAILED", "CANCELED"]).optional(),
+  status: z
+    .enum(["REQUESTED", "APPROVED", "PROCESSING", "PAID", "REJECTED", "FAILED", "CANCELED"])
+    .optional(),
   mine: z.coerce.boolean().optional(),
 });
 

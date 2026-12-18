@@ -6,7 +6,13 @@ import { useTranslations } from "next-intl";
 import { ImagePlus, Send, X } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api-client";
 import { Button, Textarea } from "@/components/ui";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { MediaPicker } from "@/components/shared/media-picker";
 import { useToast } from "@/hooks/use-toast";
 // CHANGE (security/dom-xss): central URL sanitizer.
@@ -47,7 +53,10 @@ export function PostComposer({ onPosted }: PostComposerProps) {
       onPosted?.();
     },
     onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -102,7 +111,9 @@ export function PostComposer({ onPosted }: PostComposerProps) {
           value={null}
           onChange={(url) => {
             if (!url) return;
-            setMedia((prev) => (prev.includes(url) || prev.length >= MAX_MEDIA ? prev : [...prev, url]));
+            setMedia((prev) =>
+              prev.includes(url) || prev.length >= MAX_MEDIA ? prev : [...prev, url],
+            );
             setPickerOpen(false);
           }}
         />
@@ -135,7 +146,11 @@ export function PostComposer({ onPosted }: PostComposerProps) {
 
         <div className="flex items-center gap-3">
           <span className="text-[11px] tabular-nums text-muted-foreground">{body.length}/2000</span>
-          <Button onClick={() => mutation.mutate()} loading={mutation.isPending} disabled={!isValid}>
+          <Button
+            onClick={() => mutation.mutate()}
+            loading={mutation.isPending}
+            disabled={!isValid}
+          >
             <Send className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
             {t("publishPost")}
           </Button>

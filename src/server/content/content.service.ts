@@ -1,6 +1,10 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/server/database/prisma";
-import { contentRepository, type ArticleRecord, type BookRecord } from "@/server/content/content.repository";
+import {
+  contentRepository,
+  type ArticleRecord,
+  type BookRecord,
+} from "@/server/content/content.repository";
 import type {
   CreateArticleInput,
   CreateBookInput,
@@ -153,7 +157,8 @@ async function resolveCurrency(code?: string): Promise<string> {
 async function assertCategory(categoryId?: string | null): Promise<void> {
   if (!categoryId) return;
   const category = await contentRepository.findCategoryById(categoryId);
-  if (!category || !category.isActive) throw badRequest("Invalid category", { field: "categoryId" });
+  if (!category || !category.isActive)
+    throw badRequest("Invalid category", { field: "categoryId" });
 }
 
 function assertPricing(access: string, priceCents: number): void {
@@ -282,7 +287,10 @@ export async function listArticles(
   return paginatedResult(rows.map(mapArticleCard), total, page, pageSize);
 }
 
-export async function createArticle(input: CreateArticleInput, viewer: ViewerContext): Promise<ArticleCard> {
+export async function createArticle(
+  input: CreateArticleInput,
+  viewer: ViewerContext,
+): Promise<ArticleCard> {
   if (!viewer.userId) throw forbidden();
   assertPricing(input.access, input.priceCents);
   await assertCategory(input.categoryId);
@@ -337,7 +345,9 @@ export async function updateArticle(
   if (input.categoryId !== undefined) await assertCategory(input.categoryId);
 
   const currencyCode =
-    input.currencyCode !== undefined ? await resolveCurrency(input.currencyCode) : existing.currencyCode;
+    input.currencyCode !== undefined
+      ? await resolveCurrency(input.currencyCode)
+      : existing.currencyCode;
 
   // CHANGE (access-control): articles have no chapters, so there is nothing to
   // sync. The access decision is recomputed per request from `access`, which
@@ -365,7 +375,9 @@ export async function updateArticle(
     wordCount,
     readingMinutes: readingTimeMinutes(wordCount),
     ...(input.seoTitle !== undefined ? { seoTitle: input.seoTitle?.trim() || null } : {}),
-    ...(input.seoDescription !== undefined ? { seoDescription: input.seoDescription?.trim() || null } : {}),
+    ...(input.seoDescription !== undefined
+      ? { seoDescription: input.seoDescription?.trim() || null }
+      : {}),
   });
 
   if (input.tags !== undefined) {
@@ -426,7 +438,9 @@ export async function createBook(input: CreateBookInput, viewer: ViewerContext):
   await assertCategory(input.categoryId);
 
   const currencyCode = await resolveCurrency(input.currencyCode);
-  const slug = await uniqueSlug(input.slug ?? input.title, (value) => contentRepository.bookSlugTaken(value));
+  const slug = await uniqueSlug(input.slug ?? input.title, (value) =>
+    contentRepository.bookSlugTaken(value),
+  );
 
   const record = await contentRepository.createBook({
     authorId: viewer.userId,
@@ -468,7 +482,9 @@ export async function updateBook(
   if (input.categoryId !== undefined) await assertCategory(input.categoryId);
 
   const currencyCode =
-    input.currencyCode !== undefined ? await resolveCurrency(input.currencyCode) : existing.currencyCode;
+    input.currencyCode !== undefined
+      ? await resolveCurrency(input.currencyCode)
+      : existing.currencyCode;
 
   const slug =
     input.slug && input.slug !== existing.slug

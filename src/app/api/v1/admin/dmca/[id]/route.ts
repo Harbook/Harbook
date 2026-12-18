@@ -55,29 +55,51 @@ export const GET = withApi<Params>(
     if (dmcaCase.targetType === "ARTICLE") {
       target = await prisma.article.findUnique({
         where: { id: dmcaCase.targetId },
-        include: { author: { select: { id: true, username: true, name: true, avatarUrl: true, email: true } } },
+        include: {
+          author: {
+            select: { id: true, username: true, name: true, avatarUrl: true, email: true },
+          },
+        },
       });
     } else if (dmcaCase.targetType === "BOOK") {
       target = await prisma.book.findUnique({
         where: { id: dmcaCase.targetId },
-        include: { author: { select: { id: true, username: true, name: true, avatarUrl: true, email: true } } },
+        include: {
+          author: {
+            select: { id: true, username: true, name: true, avatarUrl: true, email: true },
+          },
+        },
       });
     } else if (dmcaCase.targetType === "CHAPTER") {
       target = await prisma.chapter.findUnique({
         where: { id: dmcaCase.targetId },
         include: {
-          book: { include: { author: { select: { id: true, username: true, name: true, avatarUrl: true, email: true } } } },
+          book: {
+            include: {
+              author: {
+                select: { id: true, username: true, name: true, avatarUrl: true, email: true },
+              },
+            },
+          },
         },
       });
     } else if (dmcaCase.targetType === "POST") {
       target = await prisma.post.findUnique({
         where: { id: dmcaCase.targetId },
-        include: { author: { select: { id: true, username: true, name: true, avatarUrl: true, email: true } } },
+        include: {
+          author: {
+            select: { id: true, username: true, name: true, avatarUrl: true, email: true },
+          },
+        },
       });
     } else if (dmcaCase.targetType === "COMMENT") {
       target = await prisma.comment.findUnique({
         where: { id: dmcaCase.targetId },
-        include: { author: { select: { id: true, username: true, name: true, avatarUrl: true, email: true } } },
+        include: {
+          author: {
+            select: { id: true, username: true, name: true, avatarUrl: true, email: true },
+          },
+        },
       });
     }
 
@@ -92,30 +114,48 @@ export const PATCH = withApi<Params>(
     const resolvedParams = await params;
     const { id } = parseParams(resolvedParams, idParamSchema);
     const input = await parseBody(req, resolveSchema);
-    
-    const existing = await prisma.dmcaCase.findUnique({ 
-      where: { id }, 
-      select: { id: true, targetType: true, targetId: true, status: true } 
+
+    const existing = await prisma.dmcaCase.findUnique({
+      where: { id },
+      select: { id: true, targetType: true, targetId: true, status: true },
     });
-    
+
     if (!existing) throw notFound("DMCA case not found");
 
     // Soft takedown: archive the target.
     if (input.takeDown && input.status === "RESOLVED") {
       if (existing.targetType === "ARTICLE") {
-        await prisma.article.update({ where: { id: existing.targetId }, data: { status: "UNPUBLISHED" } });
+        await prisma.article.update({
+          where: { id: existing.targetId },
+          data: { status: "UNPUBLISHED" },
+        });
       } else if (existing.targetType === "BOOK") {
-        await prisma.book.update({ where: { id: existing.targetId }, data: { status: "UNPUBLISHED" } });
+        await prisma.book.update({
+          where: { id: existing.targetId },
+          data: { status: "UNPUBLISHED" },
+        });
       } else if (existing.targetType === "CHAPTER") {
-        await prisma.chapter.update({ where: { id: existing.targetId }, data: { status: "UNPUBLISHED" } });
+        await prisma.chapter.update({
+          where: { id: existing.targetId },
+          data: { status: "UNPUBLISHED" },
+        });
       } else if (existing.targetType === "POST") {
-        await prisma.post.update({ where: { id: existing.targetId }, data: { deletedAt: new Date() } });
+        await prisma.post.update({
+          where: { id: existing.targetId },
+          data: { deletedAt: new Date() },
+        });
       } else if (existing.targetType === "COMMENT") {
-        await prisma.comment.update({ where: { id: existing.targetId }, data: { status: "DELETED", deletedAt: new Date() } });
+        await prisma.comment.update({
+          where: { id: existing.targetId },
+          data: { status: "DELETED", deletedAt: new Date() },
+        });
       } else {
         throw badRequest("Cannot take down this target type");
       }
-      logger.info({ caseId: id, targetType: existing.targetType, targetId: existing.targetId }, "DMCA takedown applied");
+      logger.info(
+        { caseId: id, targetType: existing.targetType, targetId: existing.targetId },
+        "DMCA takedown applied",
+      );
     }
 
     const updated = await prisma.dmcaCase.update({
@@ -133,5 +173,9 @@ export const PATCH = withApi<Params>(
     logger.info({ caseId: id, actor: auth!.userId, status: input.status }, "DMCA case resolved");
     return ok({ case: updated });
   },
-  { auth: true, permissions: ["admin:dmca"], rateLimit: { limit: 30, windowSeconds: 60, name: "admin:dmca:resolve" } },
+  {
+    auth: true,
+    permissions: ["admin:dmca"],
+    rateLimit: { limit: 30, windowSeconds: 60, name: "admin:dmca:resolve" },
+  },
 );

@@ -75,17 +75,20 @@ Complete guide to using Harbook as an author or reader.
 ### Pricing Your Content
 
 #### Free Content
+
 - Build your audience
 - Increase visibility
 - Good for promotional content
 
 #### Paid Content
+
 - Set your price
 - Platform takes commission (configurable)
 - Receive payments in your wallet
 - Request payouts when ready
 
 #### Subscriber-Only Content
+
 - Available to platform subscribers
 - Recurring revenue model
 - Builds loyal audience
@@ -162,12 +165,14 @@ Track your performance:
 ### Browsing Content
 
 #### Explore Page
+
 - Discover new content
 - Browse by category
 - Filter by tags
 - Sort by popularity or date
 
 #### Search
+
 - Search by keywords
 - Filter by content type
 - Advanced search options
