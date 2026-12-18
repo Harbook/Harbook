@@ -14,8 +14,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 
 interface GatewayInfo {
@@ -50,7 +63,10 @@ interface TransactionRow {
   gateway: GatewayInfo | null;
 }
 
-const TYPE_VARIANT: Record<string, "default" | "success" | "warning" | "destructive" | "secondary"> = {
+const TYPE_VARIANT: Record<
+  string,
+  "default" | "success" | "warning" | "destructive" | "secondary"
+> = {
   PURCHASE: "success",
   SUBSCRIPTION: "default",
   REFUND: "destructive",
@@ -128,7 +144,10 @@ export default function AdminTransactionsPage() {
       {/* Filters */}
       <div className="flex flex-wrap gap-2">
         <div className="relative min-w-[200px] flex-1">
-          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Search
+            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -138,40 +157,64 @@ export default function AdminTransactionsPage() {
           />
         </div>
 
-        <Select value={type} onValueChange={(value) => { setType(value); setPage(1); }}>
+        <Select
+          value={type}
+          onValueChange={(value) => {
+            setType(value);
+            setPage(1);
+          }}
+        >
           <SelectTrigger className="w-auto min-w-[150px]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t("allTypes")}</SelectItem>
             {Object.keys(TYPE_VARIANT).map((option) => (
-              <SelectItem key={option} value={option}>{option}</SelectItem>
+              <SelectItem key={option} value={option}>
+                {option}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
 
-        <Select value={status} onValueChange={(value) => { setStatus(value); setPage(1); }}>
+        <Select
+          value={status}
+          onValueChange={(value) => {
+            setStatus(value);
+            setPage(1);
+          }}
+        >
           <SelectTrigger className="w-auto min-w-[140px]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t("allStatuses")}</SelectItem>
             {Object.keys(STATUS_VARIANT).map((option) => (
-              <SelectItem key={option} value={option}>{option}</SelectItem>
+              <SelectItem key={option} value={option}>
+                {option}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
 
         {/* CHANGE (dynamic-gateways): filter by provider, resolved from the
             rows themselves — no provider list is hardcoded. */}
-        <Select value={gatewayKey} onValueChange={(value) => { setGatewayKey(value); setPage(1); }}>
+        <Select
+          value={gatewayKey}
+          onValueChange={(value) => {
+            setGatewayKey(value);
+            setPage(1);
+          }}
+        >
           <SelectTrigger className="w-auto min-w-[160px]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t("allGateways")}</SelectItem>
             {gatewayOptions.map(([key, gateway]) => (
-              <SelectItem key={key} value={key}>{gateway.name}</SelectItem>
+              <SelectItem key={key} value={key}>
+                {gateway.name}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -184,7 +227,11 @@ export default function AdminTransactionsPage() {
           ) : isError ? (
             <ErrorState onRetry={() => void refetch()} />
           ) : filtered.length === 0 ? (
-            <EmptyState icon={Download} title={t("noTransactions")} description={t("noTransactionsDesc")} />
+            <EmptyState
+              icon={Download}
+              title={t("noTransactions")}
+              description={t("noTransactionsDesc")}
+            />
           ) : (
             <>
               <Table>
@@ -210,7 +257,9 @@ export default function AdminTransactionsPage() {
                         <Badge variant={TYPE_VARIANT[row.type] ?? "secondary"}>{row.type}</Badge>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={STATUS_VARIANT[row.status] ?? "default"}>{row.status}</Badge>
+                        <Badge variant={STATUS_VARIANT[row.status] ?? "default"}>
+                          {row.status}
+                        </Badge>
                       </TableCell>
                       <TableCell className="text-sm">
                         {row.user ? (row.user.name ?? row.user.username) : "—"}
@@ -219,7 +268,9 @@ export default function AdminTransactionsPage() {
                         {row.order ? (
                           <>
                             <p className="font-mono text-xs">{row.order.number}</p>
-                            <p className="truncate text-xs text-muted-foreground">{row.order.product.title}</p>
+                            <p className="truncate text-xs text-muted-foreground">
+                              {row.order.product.title}
+                            </p>
                           </>
                         ) : (
                           "—"
@@ -230,10 +281,17 @@ export default function AdminTransactionsPage() {
                           <div className="flex items-center gap-1.5">
                             {row.gateway.logoUrl && (
                               // eslint-disable-next-line @next/next/no-img-element
-                              <img src={row.gateway.logoUrl} alt="" className="h-4 w-4 rounded object-contain" />
+                              <img
+                                src={row.gateway.logoUrl}
+                                alt=""
+                                className="h-4 w-4 rounded object-contain"
+                              />
                             )}
                             <span className="font-medium">{row.gateway.name}</span>
-                            <Badge variant={row.gateway.mode === "LIVE" ? "success" : "warning"} className="text-[9px]">
+                            <Badge
+                              variant={row.gateway.mode === "LIVE" ? "success" : "warning"}
+                              className="text-[9px]"
+                            >
                               {row.gateway.mode}
                             </Badge>
                           </div>
@@ -246,7 +304,11 @@ export default function AdminTransactionsPage() {
                       </TableCell>
                       <TableCell className="max-w-[180px] truncate font-mono text-xs text-muted-foreground">
                         {/* CHANGE (dynamic-gateways): alias first, legacy fallback. */}
-                        {row.providerReference ?? row.stripePaymentIntentId ?? row.providerRefundReference ?? row.stripeRefundId ?? "—"}
+                        {row.providerReference ??
+                          row.stripePaymentIntentId ??
+                          row.providerRefundReference ??
+                          row.stripeRefundId ??
+                          "—"}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -255,7 +317,11 @@ export default function AdminTransactionsPage() {
 
               {meta && meta.totalPages > 1 && (
                 <div className="border-t p-4">
-                  <Pagination page={meta.page} totalPages={meta.totalPages} onPageChange={setPage} />
+                  <Pagination
+                    page={meta.page}
+                    totalPages={meta.totalPages}
+                    onPageChange={setPage}
+                  />
                 </div>
               )}
             </>

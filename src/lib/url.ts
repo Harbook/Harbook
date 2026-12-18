@@ -28,6 +28,9 @@ export function sanitizeImageUrl(raw: string | null | undefined): string | null 
  * Variant that falls back to a placeholder so the UI always renders.
  * Prefer `sanitizeImageUrl` when a missing image should stay invisible.
  */
-export function safeImageSrc(raw: string | null | undefined, fallback = "/placeholder.svg"): string {
+export function safeImageSrc(
+  raw: string | null | undefined,
+  fallback = "/placeholder.svg",
+): string {
   return sanitizeImageUrl(raw) ?? fallback;
 }

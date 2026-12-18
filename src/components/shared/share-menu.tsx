@@ -78,11 +78,31 @@ export function ShareMenu({
   };
 
   const networks = [
-    { key: "x", label: "X", href: (u: string, t: string) => `https://twitter.com/intent/tweet?url=${u}&text=${t}` },
-    { key: "facebook", label: "Facebook", href: (u: string) => `https://www.facebook.com/sharer/sharer.php?u=${u}` },
-    { key: "linkedin", label: "LinkedIn", href: (u: string) => `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
-    { key: "whatsapp", label: "WhatsApp", href: (u: string, t: string) => `https://wa.me/?text=${t}%20${u}` },
-    { key: "telegram", label: "Telegram", href: (u: string, t: string) => `https://t.me/share/url?url=${u}&text=${t}` },
+    {
+      key: "x",
+      label: "X",
+      href: (u: string, t: string) => `https://twitter.com/intent/tweet?url=${u}&text=${t}`,
+    },
+    {
+      key: "facebook",
+      label: "Facebook",
+      href: (u: string) => `https://www.facebook.com/sharer/sharer.php?u=${u}`,
+    },
+    {
+      key: "linkedin",
+      label: "LinkedIn",
+      href: (u: string) => `https://www.linkedin.com/sharing/share-offsite/?url=${u}`,
+    },
+    {
+      key: "whatsapp",
+      label: "WhatsApp",
+      href: (u: string, t: string) => `https://wa.me/?text=${t}%20${u}`,
+    },
+    {
+      key: "telegram",
+      label: "Telegram",
+      href: (u: string, t: string) => `https://t.me/share/url?url=${u}&text=${t}`,
+    },
   ];
 
   return (
