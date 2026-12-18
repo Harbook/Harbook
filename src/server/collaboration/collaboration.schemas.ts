@@ -23,12 +23,8 @@ export const workspaceSettingsSchema = z
         allowSelfApproval: z.boolean().default(false),
       })
       .default({}),
-    publication: z
-      .object({ ownerApprovalRequired: z.boolean().default(true) })
-      .default({}),
-    discussions: z
-    .object({ allowEveryoneMention: z.boolean().default(false) })
-    .default({}),
+    publication: z.object({ ownerApprovalRequired: z.boolean().default(true) }).default({}),
+    discussions: z.object({ allowEveryoneMention: z.boolean().default(false) }).default({}),
   })
   .default({});
 

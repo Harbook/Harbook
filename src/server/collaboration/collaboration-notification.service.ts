@@ -48,7 +48,9 @@ async function shouldDeliver(payload: CollaborationEventPayload): Promise<boolea
   return assignment.deadline.toISOString() === payload.data?.deadline;
 }
 
-export const collaborationEventHandler: OutboxHandler<CollaborationEventPayload> = async ({ payload }) => {
+export const collaborationEventHandler: OutboxHandler<CollaborationEventPayload> = async ({
+  payload,
+}) => {
   if (!(await shouldDeliver(payload))) return;
 
   const workspace = await prisma.collaborationWorkspace.findUnique({
@@ -95,7 +97,10 @@ export const collaborationEventHandler: OutboxHandler<CollaborationEventPayload>
         },
       });
     } catch (error) {
-      logger.warn({ err: error, target, event: payload.event }, "Collaboration notification failed");
+      logger.warn(
+        { err: error, target, event: payload.event },
+        "Collaboration notification failed",
+      );
     }
   }
 };

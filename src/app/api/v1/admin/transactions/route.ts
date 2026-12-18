@@ -59,13 +59,20 @@ export const GET = withApi(
     const gateways = keys.length
       ? await prisma.paymentGateway.findMany({
           where: { key: { in: keys } },
-          select: { key: true, name: true, logoUrl: true, mode: true, adapter: true, isEnabled: true },
+          select: {
+            key: true,
+            name: true,
+            logoUrl: true,
+            mode: true,
+            adapter: true,
+            isEnabled: true,
+          },
         })
       : [];
     const gatewayMap = new Map(gateways.map((gateway) => [gateway.key, gateway]));
 
     const items = rows.map((row) => {
-      const gateway = row.order?.gatewayKey ? gatewayMap.get(row.order.gatewayKey) ?? null : null;
+      const gateway = row.order?.gatewayKey ? (gatewayMap.get(row.order.gatewayKey) ?? null) : null;
       return {
         id: row.id,
         type: row.type,
