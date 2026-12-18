@@ -347,6 +347,13 @@ model User {
   chapterRevisionsCreated    ChapterRevision[]      @relation("ChapterRevisionAuthor")
   discussionsResolved DiscussionThread[]  @relation("DiscussionResolver")
   discussionMentions  DiscussionMention[] @relation("DiscussionMentioned")
+  branchesCreated          DocumentBranch[]       @relation("BranchAuthor")
+  mergeRequestsAuthored    MergeRequest[]         @relation("MergeRequestAuthor")
+  mergeRequestsMerged      MergeRequest[]         @relation("MergeRequestMerger")
+  mergeRequestReviewRequests MergeRequestReviewer[] @relation("MergeRequestReviewerUser")
+  mergeRequestDecisions    MergeRequestApproval[] @relation("MergeRequestReviewerDecision")
+  conflictsResolved        MergeConflict[]        @relation("MergeConflictResolver")
+  articleRevisionsCreated  ArticleRevision[]      @relation("ArticleRevisionAuthor")
   @@index([status])
   @@index([roleId])
   @@index([createdAt])
@@ -582,6 +589,8 @@ model Article {
   tags    ArticleTag[]
   product Product?
   posts   Post[]
+  branches  DocumentBranch[]
+  revisions ArticleRevision[]
   collaborationWorkspace CollaborationWorkspace?
   @@index([authorId, status])
   @@index([status, publishedAt])
@@ -677,6 +686,7 @@ model Chapter {
   assignments   ChapterAssignment[]
   revisions     ChapterRevision[]
   discussionThreads DiscussionThread[]
+  branches DocumentBranch[]
   publishedAt   DateTime?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
@@ -1563,6 +1573,10 @@ model CollaborationWorkspace {
   discussionChannels DiscussionChannel[]
   discussionThreads  DiscussionThread[]
   discussionMentions DiscussionMention[]
+  branches         DocumentBranch[]
+  mergeRequests    MergeRequest[]
+  articleRevisions ArticleRevision[]
+
   @@index([ownerId])
 }
 
@@ -1778,7 +1792,8 @@ model ChapterRevision {
   workspace CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   chapter   Chapter              @relation(fields: [chapterId], references: [id], onDelete: Cascade)
   createdBy User?                @relation("ChapterRevisionAuthor", fields: [createdById], references: [id], onDelete: SetNull)
-
+  mergeRequestId String?
+  mergeRequest   MergeRequest? @relation(fields: [mergeRequestId], references: [id], onDelete: SetNull)
   @@unique([chapterId, version])
   @@index([chapterId, createdAt])
   @@index([workspaceId, createdAt])
@@ -1847,4 +1862,181 @@ model DiscussionMention {
   @@unique([commentId, userId])
   @@index([userId, createdAt])
   @@index([workspaceId])
+}
+
+// ============================================================
+// Collaboration M3a — branches, merge requests, conflicts.
+// Additive only. Merging never publishes content.
+// ============================================================
+
+enum BranchStatus {
+  ACTIVE
+  SUBMITTED
+  MERGED
+  ABANDONED
+}
+
+enum MergeRequestStatus {
+  DRAFT
+  OPEN
+  UNDER_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+  MERGED
+  CLOSED
+}
+
+enum ReviewDecision {
+  APPROVED
+  CHANGES_REQUESTED
+  REJECTED
+}
+
+enum ConflictResolution {
+  UNRESOLVED
+  TAKE_OURS
+  TAKE_THEIRS
+  MANUAL
+}
+
+/// Isolated working copy of a chapter/article document.
+/// `baseContent` is the common ancestor used for three-way merging.
+model DocumentBranch {
+  id            String       @id @default(cuid())
+  workspaceId   String
+  chapterId     String?
+  articleId     String?
+  name          String
+  title         String?
+  content       Json         @default("{}")
+  contentText   String       @default("")
+  wordCount     Int          @default(0)
+  baseContent   Json         @default("{}")
+  baseUpdatedAt DateTime
+  status        BranchStatus @default(ACTIVE)
+  createdById   String
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  workspace     CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  chapter       Chapter?               @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  article       Article?               @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  createdBy     User                   @relation("BranchAuthor", fields: [createdById], references: [id], onDelete: Cascade)
+  mergeRequests MergeRequest[]
+
+  @@unique([workspaceId, name])
+  @@index([workspaceId, status])
+  @@index([chapterId])
+  @@index([articleId])
+  @@index([createdById])
+}
+
+model MergeRequest {
+  id                String             @id @default(cuid())
+  workspaceId       String
+  branchId          String
+  number            Int
+  title             String
+  description       String?
+  status            MergeRequestStatus @default(OPEN)
+  authorId          String
+  requiredApprovals Int                @default(1)
+  /// Target updatedAt when the request was opened (staleness indicator).
+  baseUpdatedAt     DateTime
+  mergedById        String?
+  mergedAt          DateTime?
+  closedAt          DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  workspace  CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  branch     DocumentBranch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  author     User                   @relation("MergeRequestAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  mergedBy   User?                  @relation("MergeRequestMerger", fields: [mergedById], references: [id], onDelete: SetNull)
+  reviewers  MergeRequestReviewer[]
+  approvals  MergeRequestApproval[]
+  conflicts  MergeConflict[]
+  chapterRevisions ChapterRevision[]
+  articleRevisions ArticleRevision[]
+
+  @@unique([workspaceId, number])
+  @@index([workspaceId, status])
+  @@index([authorId, status])
+  @@index([branchId])
+}
+
+model MergeRequestReviewer {
+  id             String   @id @default(cuid())
+  mergeRequestId String
+  userId         String
+  createdAt      DateTime @default(now())
+
+  mergeRequest MergeRequest @relation(fields: [mergeRequestId], references: [id], onDelete: Cascade)
+  user         User         @relation("MergeRequestReviewerUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([mergeRequestId, userId])
+  @@index([userId])
+}
+
+/// Latest decision per reviewer wins (upsert on the unique pair).
+model MergeRequestApproval {
+  id             String         @id @default(cuid())
+  mergeRequestId String
+  reviewerId     String
+  decision       ReviewDecision
+  note           String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  mergeRequest MergeRequest @relation(fields: [mergeRequestId], references: [id], onDelete: Cascade)
+  reviewer     User         @relation("MergeRequestReviewerDecision", fields: [reviewerId], references: [id], onDelete: Cascade)
+
+  @@unique([mergeRequestId, reviewerId])
+  @@index([mergeRequestId, decision])
+}
+
+/// Overlapping block edits. Never auto-resolved (PRD §6.6).
+model MergeConflict {
+  id             String             @id @default(cuid())
+  mergeRequestId String
+  blockKey       String
+  baseText       String?
+  oursText       String?
+  theirsText     String?
+  resolution     ConflictResolution @default(UNRESOLVED)
+  resolvedNode   Json?
+  resolvedById   String?
+  resolvedAt     DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  mergeRequest MergeRequest @relation(fields: [mergeRequestId], references: [id], onDelete: Cascade)
+  resolvedBy   User?        @relation("MergeConflictResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@unique([mergeRequestId, blockKey])
+}
+
+/// Immutable article history — mirror of ChapterRevision.
+model ArticleRevision {
+  id             String   @id @default(cuid())
+  workspaceId    String
+  articleId      String
+  version        Int
+  content        Json
+  contentText    String   @default("")
+  wordCount      Int      @default(0)
+  note           String?
+  mergeRequestId String?
+  createdById    String?
+  createdAt      DateTime @default(now())
+
+  workspace    CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  article      Article                @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  mergeRequest MergeRequest?          @relation(fields: [mergeRequestId], references: [id], onDelete: SetNull)
+  createdBy    User?                  @relation("ArticleRevisionAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([articleId, version])
+  @@index([articleId, createdAt])
+  @@index([workspaceId, createdAt])
 }

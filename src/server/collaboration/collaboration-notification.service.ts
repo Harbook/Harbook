@@ -32,6 +32,14 @@ const EVENT_TITLES: Record<string, string> = {
   "discussion.resolved": "{actor} resolved a discussion in “{project}”",
   "discussion.reopened": "{actor} reopened a discussion in “{project}”",
   "mention.created": "{actor} mentioned you in “{project}”",
+  "branch.created": "{actor} created a branch in “{project}”",
+  "mr.created": "{actor} opened Merge Request #{number} in “{project}”",
+  "mr.approved": "{actor} approved Merge Request #{number} in “{project}”",
+  "mr.changes_requested": "{actor} requested changes on Merge Request #{number} in “{project}”",
+  "mr.rejected": "{actor} rejected Merge Request #{number} in “{project}”",
+  "mr.merged": "{actor} merged Merge Request #{number} in “{project}”",
+  "mr.closed": "{actor} closed Merge Request #{number} in “{project}”",
+  "mr.reopened": "{actor} reopened Merge Request #{number} in “{project}”",
 };
 
 /** Stale scheduled reminders must not fire after the work moved on. */
@@ -65,18 +73,23 @@ export const collaborationEventHandler: OutboxHandler<CollaborationEventPayload>
 
   const chapterId = typeof payload.data?.chapterId === "string" ? payload.data.chapterId : null;
   const threadId = typeof payload.data?.threadId === "string" ? payload.data.threadId : null;
+  const mrId = typeof payload.data?.mrId === "string" ? payload.data.mrId : null;
   const path =
     payload.event === "invitation.created"
       ? "/collaboration"
-      : threadId
-        ? `/collaboration/${payload.workspaceId}?tab=discussions&thread=${threadId}`
-        : chapterId
-          ? `/collaboration/${payload.workspaceId}/chapters/${chapterId}`
-          : `/collaboration/${payload.workspaceId}`;
+      : mrId
+        ? `/collaboration/${payload.workspaceId}/merge-requests/${mrId}`
+        : threadId
+          ? `/collaboration/${payload.workspaceId}?tab=discussions&thread=${threadId}`
+          : chapterId
+            ? `/collaboration/${payload.workspaceId}/chapters/${chapterId}`
+            : `/collaboration/${payload.workspaceId}`;
 
+  const number = typeof payload.data?.number === "number" ? String(payload.data.number) : "";
   const title = (EVENT_TITLES[payload.event] ?? "Collaboration update on “{project}”")
     .replace("{actor}", actorName)
-    .replace("{project}", project);
+    .replace("{project}", project)
+    .replace("{number}", number);
 
   for (const target of new Set(payload.targets)) {
     if (target === payload.actorId) continue;

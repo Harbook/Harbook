@@ -14,8 +14,14 @@ import { queueCollaborationEvent } from "./collaboration.events";
 /** Direct-edit policy is enforced here, not only in the UI (PRD §16). */
 function assertEditable(ctx: Awaited<ReturnType<typeof getWorkspaceContext>>): void {
   requireCapability(ctx, "content.edit");
-  if (!ctx.settings.editing.directEditingEnabled && !ctx.capabilities.has("mr.merge")) {
+  const canBypass = ctx.capabilities.has("mr.merge");
+  if (!ctx.settings.editing.directEditingEnabled && !canBypass) {
     throw forbidden("Direct editing is disabled for this workspace. Contributions must go through a Merge Request.");
+  }
+  // CHANGE (M3): now that the merge engine exists, the mandatory-MR policy
+  // is actually enforced instead of only being stored.
+  if (ctx.settings.editing.mergeRequestsRequired && !canBypass) {
+    throw forbidden("This workspace requires a Merge Request. Create a branch and submit your changes for review.");
   }
 }
 

@@ -38,8 +38,12 @@ import { ChaptersPanel } from "@/components/collaboration/chapters-panel";
 import { AssignmentsPanel } from "@/components/collaboration/assignments-panel";
 import { useAuth } from "@/hooks/use-auth";
 import { DiscussionsPanel } from "@/components/collaboration/discussions-panel";
+import { BranchesPanel } from "@/components/collaboration/branches-panel";
+import { MergeRequestsPanel } from "@/components/collaboration/merge-requests-panel";
 
-type Tab = "overview" | "content" | "assignments" | "discussions" | "members" | "requests" | "activity" | "settings";
+type Tab =
+  | "overview" | "content" | "assignments" | "branches" | "mergeRequests"
+  | "discussions" | "members" | "requests" | "activity" | "settings";
 
 export default function WorkspacePage() {
   const { id } = useParams<{ id: string }>();
@@ -78,6 +82,8 @@ export default function WorkspacePage() {
     { key: "overview", label: t("tabs.overview"), visible: true },
     { key: "content", label: t("tabs.content"), visible: overview.workspace.targetType === "BOOK" },
     { key: "assignments", label: t("tabs.assignments"), visible: true },
+    { key: "branches", label: t("tabs.branches"), visible: overview.settings.editing.branchesEnabled },
+    { key: "mergeRequests", label: t("tabs.mergeRequests"), visible: overview.settings.editing.branchesEnabled },
     { key: "discussions", label: t("tabs.discussions"), visible: true },
     { key: "members", label: t("tabs.members"), visible: true },
     { key: "requests", label: t("tabs.requests"), visible: caps.has("membership.review") },
@@ -204,7 +210,7 @@ export default function WorkspacePage() {
           </section>
 
           <p className="rounded-lg border bg-muted/30 p-4 text-xs leading-6 text-muted-foreground">
-            {t("mergeRequestsComingSoon")}
+            {t("nextMilestoneNote")}
           </p>
         </div>
       )}
@@ -214,6 +220,8 @@ export default function WorkspacePage() {
       {tab === "assignments" && user && (
       <AssignmentsPanel workspaceId={id} overview={overview} viewerId={user.id} />
       )}
+      {tab === "branches" && <BranchesPanel workspaceId={id} overview={overview} />}
+      {tab === "mergeRequests" && <MergeRequestsPanel workspaceId={id} overview={overview} />}
       {tab === "discussions" && <DiscussionsPanel workspaceId={id} initialThreadId={initialThread} />}
       {tab === "requests" && <RequestsPanel workspaceId={id} />}
       {tab === "activity" && <ActivityPanel workspaceId={id} />}

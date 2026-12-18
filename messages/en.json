@@ -1913,7 +1913,7 @@
     "allowJoinRequests": "Allow public join requests",
     "allowJoinRequestsDesc": "Anyone with the workspace link can request to join.",
     "directEditing": "Direct editing of the main version",
-    "branches": "Branch-based contributions",
+    "branchess": "Branch-based contributions",
     "mergeRequestsRequired": "Merge Requests required for changes",
     "approvalsRequired": "Approvals required to merge",
     "allowSelfApproval": "Authors can approve their own changes",
@@ -1996,7 +1996,18 @@
       "discussionResolved": "resolved a discussion",
       "discussionReopened": "reopened a discussion",
       "discussionCommentEdited": "edited a comment",
-      "discussionCommentDeleted": "deleted a comment"
+      "discussionCommentDeleted": "deleted a comment",
+      "branchCreated": "created a branch",
+      "branchAbandoned": "abandoned a branch",
+      "mrCreated": "opened a Merge Request",
+      "mrApproved": "approved a Merge Request",
+      "mrChangesRequested": "requested changes on a Merge Request",
+      "mrRejected": "rejected a Merge Request",
+      "mrMerged": "merged a Merge Request",
+      "mrClosed": "closed a Merge Request",
+      "mrOpened": "opened a Merge Request for review",
+      "mrReopened": "reopened a Merge Request",
+      "mrConflictResolved": "resolved a merge conflict"
     },
     "mergeRequestsComingSoon": "Chapters, assignments, the collaborative editor and immutable revision history are live. Branches, Merge Requests and content comparison arrive in the next milestone.",
     "chapters": {
@@ -2030,7 +2041,7 @@
         "CHANGES_REQUESTED": "Changes requested", "COMPLETED": "Completed", "CANCELLED": "Cancelled"
       }
     },
-    "tabs": { "overview": "Overview", "content": "Chapters", "assignments": "Assignments", "discussions": "Discussions", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
+    "tabs": { "overview": "Overview", "content": "Chapters", "assignments": "Assignments", "branches": "Branches", "mergeRequests": "Merge Requests", "discussions": "Discussions", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
     "allowEveryoneMention": "Allow @all mentions",
     "allowEveryoneMentionDesc": "Moderators can notify every contributor at once. Keep it off to prevent notification abuse.",
     "discussions": {
@@ -2045,6 +2056,55 @@
     "mentions": {
       "title": "Mentions", "hint": "Type @ to mention a contributor",
       "suggestions": "Mention suggestions", "everyone": "Notify everyone"
+    },
+    "nextMilestoneNote": "Chapters, assignments, discussions, branches, Merge Requests and immutable revisions are live. Withdrawal requests, contributor credits and revenue sharing arrive in the next milestones.",
+    "branches": {
+      "title": "Branches", "create": "New branch", "created": "Branch created",
+      "name": "Branch name", "nameHint": "Lowercase letters, numbers, dot, dash, underscore or slash",
+      "document": "Document", "documentTitle": "Document title",
+      "empty": "No branches yet", "emptyDesc": "Create a branch to work on an isolated copy, then open a Merge Request.",
+      "disabled": "Branch-based contributions are disabled in the workspace settings.",
+      "openEditor": "Open branch editor", "abandon": "Abandon branch",
+      "backToWorkspace": "Back to workspace",
+      "editingHint": "You are editing an isolated copy of “{document}”. The main version is untouched until a Merge Request is merged.",
+      "targetMoved": "The main version changed since this branch was created. Conflicts will be detected at merge time.",
+      "status": { "ACTIVE": "Active", "SUBMITTED": "Submitted", "MERGED": "Merged", "ABANDONED": "Abandoned" }
+    },
+    "mr": {
+      "title": "Merge Requests", "create": "New Merge Request", "created": "Merge Request opened",
+      "empty": "No Merge Requests yet", "emptyDesc": "Open one from a branch to propose changes for review.",
+      "branch": "Source branch", "mrTitle": "Title", "description": "Description",
+      "reviewer": "Requested reviewer", "submit": "Open Merge Request",
+      "changes": "Content changes", "decisions": "Review decisions", "yourReview": "Your review",
+      "reviewNote": "Review note", "reviewSaved": "Review saved",
+      "approve": "Approve", "requestChanges": "Request changes", "reject": "Reject",
+      "merge": "Merge", "mergeTitle": "Merge this request?",
+      "mergeDesc": "The merged content becomes the new main version and a permanent revision is recorded. Publishing is NOT triggered.",
+      "mergedToast": "Merged — revision v{version} recorded. Publishing is still a separate step.",
+      "close": "Close", "reopen": "Reopen", "open": "Open for review",
+      "resolveFirst": "Resolve every conflict before merging.",
+      "approvalsCount": "{current}/{required} approvals",
+      "conflicts": "{count} conflicts", "targetMoved": "Main version changed",
+      "mergedAt": "Merged {date}", "backToWorkspace": "Back to workspace",
+      "selfApprovalBlocked": "This workspace does not allow approving your own Merge Request.",
+      "status": {
+        "DRAFT": "Draft", "OPEN": "Open", "UNDER_REVIEW": "Under review",
+        "CHANGES_REQUESTED": "Changes requested", "APPROVED": "Approved",
+        "REJECTED": "Rejected", "MERGED": "Merged", "CLOSED": "Closed"
+      },
+      "decision": { "APPROVED": "Approved", "CHANGES_REQUESTED": "Changes requested", "REJECTED": "Rejected" }
+    },
+    "diff": {
+      "title": "Title", "noChanges": "No content changes", "showUnchanged": "Show unchanged blocks",
+      "op": { "added": "Added", "removed": "Removed", "modified": "Modified", "moved": "Moved", "unchanged": "Unchanged" }
+    },
+    "conflicts": {
+      "title": "Merge conflicts", "remaining": "{count} unresolved",
+      "hint": "Both sides changed the same block. Pick a side or combine them manually — nothing is overwritten automatically.",
+      "base": "Original", "ours": "Main version", "theirs": "Branch", "deleted": "Deleted",
+      "takeOurs": "Keep main", "takeTheirs": "Take branch", "combine": "Combine manually",
+      "combinedText": "Combined text", "resolved": "Conflict resolved",
+      "resolution": { "UNRESOLVED": "Unresolved", "TAKE_OURS": "Main kept", "TAKE_THEIRS": "Branch taken", "MANUAL": "Combined" }
     }
   }
 }

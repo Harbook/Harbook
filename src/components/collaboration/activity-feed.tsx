@@ -44,6 +44,17 @@ const ACTIVITY_KEYS: Record<string, string> = {
   "discussion.reopened": "discussionReopened",
   "discussion.comment_edited": "discussionCommentEdited",
   "discussion.comment_deleted": "discussionCommentDeleted",
+  "branch.created": "branchCreated",
+  "branch.abandoned": "branchAbandoned",
+  "mr.created": "mrCreated",
+  "mr.approved": "mrApproved",
+  "mr.changes_requested": "mrChangesRequested",
+  "mr.rejected": "mrRejected",
+  "mr.merged": "mrMerged",
+  "mr.closed": "mrClosed",
+  "mr.opened": "mrOpened",
+  "mr.reopened": "mrReopened",
+  "mr.conflict_resolved": "mrConflictResolved",
 };
 
 export function ActivityFeed({ items }: { items: ActivityItem[] }) {

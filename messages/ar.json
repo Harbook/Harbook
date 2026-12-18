@@ -1912,7 +1912,7 @@
     "allowJoinRequests": "السماح بطلبات الانضمام العامة",
     "allowJoinRequestsDesc": "أي شخص لديه رابط المساحة يستطيع طلب الانضمام.",
     "directEditing": "التحرير المباشر للنسخة الرئيسية",
-    "branches": "المساهمات عبر الفروع",
+    "branchess": "المساهمات عبر الفروع",
     "mergeRequestsRequired": "طلبات الدمج إلزامية للتغييرات",
     "approvalsRequired": "عدد الموافقات المطلوبة للدمج",
     "allowSelfApproval": "يمكن للمؤلفين اعتماد تغييراتهم",
@@ -1995,7 +1995,18 @@
       "discussionResolved": "أغلق نقاشًا",
       "discussionReopened": "أعاد فتح نقاش",
       "discussionCommentEdited": "عدّل تعليقًا",
-      "discussionCommentDeleted": "حذف تعليقًا"
+      "discussionCommentDeleted": "حذف تعليقًا",
+      "branchCreated": "أنشأ فرعًا",
+      "branchAbandoned": "تخلّى عن فرع",
+      "mrCreated": "فتح طلب دمج",
+      "mrApproved": "اعتمد طلب دمج",
+      "mrChangesRequested": "طلب تعديلات على طلب دمج",
+      "mrRejected": "رفض طلب دمج",
+      "mrMerged": "دمج طلب دمج",
+      "mrClosed": "أغلق طلب دمج",
+      "mrOpened": "فتح طلب دمج للمراجعة",
+      "mrReopened": "أعاد فتح طلب دمج",
+      "mrConflictResolved": "حل تعارض دمج"
     },
     "mergeRequestsComingSoon": "الفصول والإسنادات والمحرر التعاوني وسجل المراجعات الدائم تعمل الآن. الفروع وطلبات الدمج ومقارنة المحتوى تصل في المرحلة القادمة.",
     "chapters": {
@@ -2029,7 +2040,7 @@
         "CHANGES_REQUESTED": "مطلوب تعديلات", "COMPLETED": "مكتمل", "CANCELLED": "ملغي"
       }
     },
-    "tabs": { "overview": "نظرة عامة", "content": "الفصول", "assignments": "الإسنادات", "discussions": "النقاشات", "members": "المساهمون", "requests": "طلبات الانضمام", "activity": "النشاط", "settings": "الإعدادات" },
+    "tabs": { "overview": "نظرة عامة", "content": "الفصول", "assignments": "الإسنادات", "branches": "الفروع", "mergeRequests": "طلبات الدمج", "discussions": "النقاشات", "members": "المساهمون", "requests": "طلبات الانضمام", "activity": "النشاط", "settings": "الإعدادات" },
     "allowEveryoneMention": "السماح بإشارة @all",
     "allowEveryoneMentionDesc": "يمكن للمشرفين إشعار كل المساهمين مرة واحدة. اتركها مغلقة لمنع إزعاج الإشعارات.",
     "discussions": {
@@ -2044,6 +2055,55 @@
     "mentions": {
       "title": "الإشارات", "hint": "اكتب @ لإشارة أحد المساهمين",
       "suggestions": "اقتراحات الإشارة", "everyone": "إشعار الجميع"
+    },
+    "nextMilestoneNote": "الفصول والإسنادات والنقاشات والفروع وطلبات الدمج والمراجعات الدائمة تعمل الآن. طلبات السحب وحقوق المساهمين وتوزيع الأرباح تصل في المراحل القادمة.",
+    "branches": {
+      "title": "الفروع", "create": "فرع جديد", "created": "تم إنشاء الفرع",
+      "name": "اسم الفرع", "nameHint": "حروف صغيرة وأرقام ونقطة أو شرطة أو شرطة سفلية أو شرطة مائلة",
+      "document": "المستند", "documentTitle": "عنوان المستند",
+      "empty": "لا توجد فروع بعد", "emptyDesc": "أنشئ فرعًا للعمل على نسخة معزولة، ثم افتح طلب دمج.",
+      "disabled": "المساهمات عبر الفروع معطّلة في إعدادات المساحة.",
+      "openEditor": "فتح محرر الفرع", "abandon": "التخلي عن الفرع",
+      "backToWorkspace": "العودة لمساحة العمل",
+      "editingHint": "أنت تحرّر نسخة معزولة من «{document}». النسخة الرئيسية لا تتغير إلا بعد دمج طلب الدمج.",
+      "targetMoved": "النسخة الرئيسية تغيّرت بعد إنشاء هذا الفرع. سيتم كشف التعارضات عند الدمج.",
+      "status": { "ACTIVE": "نشط", "SUBMITTED": "مُقدَّم", "MERGED": "مدموج", "ABANDONED": "متروك" }
+    },
+    "mr": {
+      "title": "طلبات الدمج", "create": "طلب دمج جديد", "created": "تم فتح طلب الدمج",
+      "empty": "لا توجد طلبات دمج بعد", "emptyDesc": "افتح طلبًا من أحد الفروع لاقتراح تغييرات للمراجعة.",
+      "branch": "الفرع المصدر", "mrTitle": "العنوان", "description": "الوصف",
+      "reviewer": "المراجع المطلوب", "submit": "فتح طلب الدمج",
+      "changes": "تغييرات المحتوى", "decisions": "قرارات المراجعة", "yourReview": "مراجعتك",
+      "reviewNote": "ملاحظة المراجعة", "reviewSaved": "تم حفظ المراجعة",
+      "approve": "اعتماد", "requestChanges": "طلب تعديلات", "reject": "رفض",
+      "merge": "دمج", "mergeTitle": "دمج هذا الطلب؟",
+      "mergeDesc": "المحتوى المدموج يصبح النسخة الرئيسية الجديدة ويُسجَّل كمراجعة دائمة. لا يتم النشر تلقائيًا.",
+      "mergedToast": "تم الدمج — سُجّلت المراجعة v{version}. النشر خطوة منفصلة.",
+      "close": "إغلاق", "reopen": "إعادة الفتح", "open": "فتح للمراجعة",
+      "resolveFirst": "حل كل التعارضات قبل الدمج.",
+      "approvalsCount": "{current}/{required} موافقات",
+      "conflicts": "{count} تعارض", "targetMoved": "النسخة الرئيسية تغيّرت",
+      "mergedAt": "دُمج في {date}", "backToWorkspace": "العودة لمساحة العمل",
+      "selfApprovalBlocked": "هذه المساحة لا تسمح باعتماد طلب الدمج الخاص بك.",
+      "status": {
+        "DRAFT": "مسودة", "OPEN": "مفتوح", "UNDER_REVIEW": "قيد المراجعة",
+        "CHANGES_REQUESTED": "مطلوب تعديلات", "APPROVED": "معتمد",
+        "REJECTED": "مرفوض", "MERGED": "مدموج", "CLOSED": "مغلق"
+      },
+      "decision": { "APPROVED": "اعتمد", "CHANGES_REQUESTED": "طلب تعديلات", "REJECTED": "رفض" }
+    },
+    "diff": {
+      "title": "العنوان", "noChanges": "لا توجد تغييرات في المحتوى", "showUnchanged": "إظهار البلوكات غير المتغيرة",
+      "op": { "added": "مضاف", "removed": "محذوف", "modified": "معدّل", "moved": "منقول", "unchanged": "بدون تغيير" }
+    },
+    "conflicts": {
+      "title": "تعارضات الدمج", "remaining": "{count} بدون حل",
+      "hint": "الطرفان عدّلا نفس البلوك. اختر طرفًا أو ادمجهما يدويًا — لا يتم الكتابة فوق أي شيء تلقائيًا.",
+      "base": "الأصل", "ours": "النسخة الرئيسية", "theirs": "الفرع", "deleted": "محذوف",
+      "takeOurs": "الإبقاء على الرئيسية", "takeTheirs": "أخذ الفرع", "combine": "دمج يدوي",
+      "combinedText": "النص المدموج", "resolved": "تم حل التعارض",
+      "resolution": { "UNRESOLVED": "بدون حل", "TAKE_OURS": "أُبقيت الرئيسية", "TAKE_THEIRS": "أُخذ الفرع", "MANUAL": "مدموج يدويًا" }
     }
   }
 }

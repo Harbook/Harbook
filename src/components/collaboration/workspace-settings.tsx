@@ -117,7 +117,7 @@ export function WorkspaceSettingsPanel({ workspaceId, overview }: WorkspaceSetti
             }
           />
           <Switch
-            label={t("branches")}
+            label={t("branchess")}
             checked={settings.editing.branchesEnabled}
             onCheckedChange={(value) =>
               setSettings((s) => ({ ...s, editing: { ...s.editing, branchesEnabled: value } }))
