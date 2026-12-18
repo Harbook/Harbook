@@ -146,7 +146,11 @@ export default function CollaborationPage() {
             {mentions.data!.items.map((mention) => (
               <li key={mention.id}>
                 <Link
-                  href={`/collaboration/${mention.workspaceId}?tab=discussions${mention.threadId ? `&thread=${mention.threadId}` : ""}`}
+                  href={
+                    mention.mergeRequestId
+                      ? `/collaboration/${mention.workspaceId}/merge-requests/${mention.mergeRequestId}`
+                      : `/collaboration/${mention.workspaceId}?tab=discussions${mention.threadId ? `&thread=${mention.threadId}` : ""}`
+                  }
                   className="block"
                 >
                   <Card className="ink-card-hover">
@@ -163,7 +167,7 @@ export default function CollaborationPage() {
           </ul>
         </section>
       )}
-      
+
       {invites.length > 0 && (
         <section className="space-y-3">
           <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">

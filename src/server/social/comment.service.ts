@@ -6,6 +6,7 @@ import { hasPermission } from "@/config/permissions";
 import { createLogger } from "@/server/core/logger";
 import { createNotification } from "@/server/notifications/notification.service";
 import type { Paginated, PaginationQuery } from "@/types/api.types";
+import { isPrivateCommentTarget } from "@/config/collaboration";
 
 const logger = createLogger("social:comments");
 
@@ -194,7 +195,7 @@ export async function updateComment(
     },
   });
   // Workspace discussions are only reachable through the collaboration API.
-  if (existing && String(existing.targetType).startsWith("WORKSPACE")) throw notFound("Comment not found");
+  if (existing && isPrivateCommentTarget(String(existing.targetType))) throw notFound("Comment not found");
   if (!existing || existing.status === "DELETED") throw notFound("Comment not found");
   if (existing.authorId !== viewer.userId && !hasPermission(viewer.permissions, "admin:content")) throw forbidden();
 
@@ -212,7 +213,7 @@ export async function deleteComment(commentId: string, viewer: { userId: string;
     select: { id: true, authorId: true, targetType: true, targetId: true, status: true, parentId: true },
   });
   // Workspace discussions are only reachable through the collaboration API.
-  if (comment && String(comment.targetType).startsWith("WORKSPACE")) throw notFound("Comment not found");
+  if (comment && isPrivateCommentTarget(String(comment.targetType))) throw notFound("Comment not found");
   if (!comment) throw notFound("Comment not found");
   if (comment.authorId !== viewer.userId && !hasPermission(viewer.permissions, "admin:content")) throw forbidden();
   if (comment.status === "DELETED") return;

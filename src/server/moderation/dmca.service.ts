@@ -140,6 +140,21 @@ async function unpublishTarget(tx: Parameters<Parameters<typeof prisma.$transact
     case "DRAFT":
       await tx.draft.update({ where: { id: targetId }, data: { deletedAt: new Date() } });
       break;
+    case "WORKSPACE":
+      await tx.collaborationWorkspace.update({
+        where: { id: targetId },
+        data: { archivedAt: new Date() },
+      });
+      break;
+    case "WORKSPACE_CHAPTER":
+      await tx.chapter.update({ where: { id: targetId }, data: { status: "UNPUBLISHED" } });
+      break;
+    case "MERGE_REQUEST":
+      await tx.mergeRequest.updateMany({
+        where: { id: targetId, status: { not: "MERGED" } },
+        data: { status: "CLOSED", closedAt: new Date() },
+      });
+      break;
     case "USER":
       await tx.user.update({ where: { id: targetId }, data: { status: "SUSPENDED" } });
       break;

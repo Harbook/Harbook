@@ -92,6 +92,19 @@ async function unpublishTarget(tx: Prisma.TransactionClient, targetType: TargetT
     await tx.product.update({ where: { id: targetId }, data: { status: "PAUSED" } });
   } else if (targetType === "DRAFT") {
     await tx.draft.update({ where: { id: targetId }, data: { deletedAt: new Date() } });
+  } else if (targetType === "WORKSPACE") {
+    await tx.collaborationWorkspace.update({
+      where: { id: targetId },
+      data: { archivedAt: new Date() },
+    });
+  } else if (targetType === "WORKSPACE_CHAPTER") {
+    await tx.chapter.update({ where: { id: targetId }, data: { status: "UNPUBLISHED" } });
+  } else if (targetType === "MERGE_REQUEST") {
+    // Never touches a merged request: the live content is the Book/Article.
+    await tx.mergeRequest.updateMany({
+      where: { id: targetId, status: { not: "MERGED" } },
+      data: { status: "CLOSED", closedAt: new Date() },
+    });
   } else if (targetType === "USER") {
     // DMCA targeting a user profile is unusual — suspend rather than delete.
     await tx.user.update({ where: { id: targetId }, data: { status: "SUSPENDED" } });
@@ -138,6 +151,28 @@ async function resolveAuthorId(targetType: TargetType, targetId: string): Promis
     const row = await prisma.product.findUnique({ where: { id: targetId }, select: { sellerId: true } });
     return row?.sellerId ?? null;
   }
+  if (targetType === "WORKSPACE") {
+    const row = await prisma.collaborationWorkspace.findUnique({
+      where: { id: targetId },
+      select: { ownerId: true },
+    });
+    return row?.ownerId ?? null;
+  }
+  if (targetType === "WORKSPACE_CHAPTER") {
+    const row = await prisma.chapter.findUnique({
+      where: { id: targetId },
+      select: { book: { select: { authorId: true } } },
+    });
+    return row?.book.authorId ?? null;
+  }
+  if (targetType === "MERGE_REQUEST") {
+    const row = await prisma.mergeRequest.findUnique({
+      where: { id: targetId },
+      select: { authorId: true },
+    });
+    return row?.authorId ?? null;
+  }
+  
   return null;
 }
 

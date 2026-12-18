@@ -2,6 +2,7 @@ import { prisma } from "@/server/database/prisma";
 import { badRequest, notFound } from "@/server/core/errors";
 import { createNotification } from "@/server/notifications/notification.service";
 import { createLogger } from "@/server/core/logger";
+import { isPrivateCommentTarget } from "@/config/collaboration";
 
 const logger = createLogger("like-service");
 
@@ -47,7 +48,7 @@ async function resolveOwner(targetType: LikeTarget, targetId: string): Promise<{
       });
       // Private workspace discussions must not be likeable from the public API.
       if (!row || row.status !== "VISIBLE") return null;
-      if (String(row.targetType).startsWith("WORKSPACE")) return null;
+      if (isPrivateCommentTarget(String(row.targetType))) return null;
       return { ownerId: row.authorId };
     }
   }

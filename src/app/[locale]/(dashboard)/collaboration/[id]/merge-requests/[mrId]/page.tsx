@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { AlertTriangle, Check, ChevronLeft, GitMerge, RotateCcw, X } from "lucide-react";
@@ -22,6 +22,8 @@ import { Switch } from "@/components/ui/switch";
 import {
   useMergeMergeRequest, useMergeRequest, useReviewMergeRequest, useUpdateMergeRequest,
 } from "@/hooks/use-collaboration-merge";
+import { MergeRequestComments } from "@/components/collaboration/merge-request-comments";
+import { useMrComments } from "@/hooks/use-collaboration-merge-comments";
 
 export default function MergeRequestPage() {
   const { id, mrId } = useParams<{ id: string; mrId: string }>();
@@ -35,6 +37,17 @@ export default function MergeRequestPage() {
   const review = useReviewMergeRequest(id, mrId);
   const update = useUpdateMergeRequest(id, mrId);
   const merge = useMergeMergeRequest(id, mrId);
+  const comments = useMrComments(id, mrId);
+  const [activeBlockKey, setActiveBlockKey] = useState<string | null>(null);
+
+  const commentCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const thread of comments.data ?? []) {
+      if (!thread.blockKey) continue;
+      counts[thread.blockKey] = (counts[thread.blockKey] ?? 0) + 1 + thread.replies.length;
+    }
+    return counts;
+  }, [comments.data]);
 
   const [note, setNote] = useState("");
   const [showUnchanged, setShowUnchanged] = useState(false);
@@ -49,7 +62,7 @@ export default function MergeRequestPage() {
   const data = detail.data;
   const request = data.mergeRequest;
   const unresolved = data.conflicts.filter((conflict) => conflict.resolution === "UNRESOLVED").length;
-
+  const canParticipate = data.viewer.canReview || data.viewer.isAuthor || data.viewer.canMerge;
   const decide = async (decision: "APPROVED" | "CHANGES_REQUESTED" | "REJECTED") => {
     try {
       await review.mutateAsync({ decision, note: note.trim() || undefined });
@@ -149,9 +162,26 @@ export default function MergeRequestPage() {
               onCheckedChange={setShowUnchanged}
             />
           </div>
-          <DiffView diff={data.diff} titleChange={data.titleChange} showUnchanged={showUnchanged} />
+          <DiffView
+            diff={data.diff}
+            titleChange={data.titleChange}
+            showUnchanged={showUnchanged}
+            commentCounts={commentCounts}
+            onComment={(blockKey) => setActiveBlockKey(blockKey)}
+          />
         </CardContent>
       </Card>
+
+      <MergeRequestComments
+        workspaceId={id}
+        mrId={mrId}
+        threads={comments.data ?? []}
+        isLoading={comments.isLoading}
+        canParticipate={canParticipate}
+        canModerate={data.viewer.canMerge || data.viewer.canReview}
+        activeBlockKey={activeBlockKey}
+        onClearBlock={() => setActiveBlockKey(null)}
+      />
 
       {request.decisions.length > 0 && (
         <Card>

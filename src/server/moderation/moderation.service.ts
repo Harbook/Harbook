@@ -75,6 +75,7 @@ async function assertTargetExists(targetType: TargetType, targetId: string): Pro
     DRAFT: () => prisma.draft.findUnique({ where: { id: targetId }, select: { id: true } }),
     WORKSPACE: () => prisma.collaborationWorkspace.findUnique({ where: { id: targetId }, select: { id: true } }),
     WORKSPACE_CHAPTER: () => prisma.chapter.findUnique({ where: { id: targetId }, select: { id: true } }),
+    MERGE_REQUEST: () => prisma.mergeRequest.findUnique({ where: { id: targetId }, select: { id: true } }),
   };
 
   const row = await queries[targetType]();
@@ -196,6 +197,33 @@ async function applyAction(tx: Prisma.TransactionClient, input: ModerationInput)
     }
     return;
   }
+  if (targetType === "MERGE_REQUEST") {
+    const request = await tx.mergeRequest.findUnique({
+      where: { id: targetId },
+      select: { status: true },
+    });
+    if (!request) throw notFound("Merge Request not found");
+
+    // A merged request is already part of the live work. Moderation closes
+    // proposals, it never rewrites merged content — take down the Book/Article
+    // itself for that (PRD rules 14/15).
+    if (request.status === "MERGED") {
+      throw badRequest("This Merge Request is already merged. Moderate the published work instead.");
+    }
+
+    if (action === "HIDE" || action === "DELETE") {
+      await tx.mergeRequest.update({
+        where: { id: targetId },
+        data: { status: "CLOSED", closedAt: new Date() },
+      });
+    } else if (action === "UNHIDE" || action === "RESTORE") {
+      await tx.mergeRequest.update({
+        where: { id: targetId },
+        data: { status: "OPEN", closedAt: null },
+      });
+    }
+    return;
+  }
 }
 
 async function notifyAffectedUser(input: ModerationInput): Promise<void> {
@@ -237,8 +265,14 @@ async function notifyAffectedUser(input: ModerationInput): Promise<void> {
       select: { book: { select: { authorId: true } } },
     });
     userId = row?.book.authorId ?? null;
+  } else if (targetType === "MERGE_REQUEST") {
+    const row = await prisma.mergeRequest.findUnique({
+      where: { id: targetId },
+      select: { authorId: true },
+    });
+    userId = row?.authorId ?? null;
   }
-
+  
   if (!userId || userId === input.moderatorId) return;
   if (action === "APPROVE" || action === "UNHIDE" || action === "RESTORE") return;
 

@@ -512,12 +512,17 @@ export async function listMyMentions(userId: string, query: PaginationQuery) {
   return paginatedResult(
     rows.map((row) => {
       const thread = threadMap.get(row.comment.parentId ?? row.comment.id);
+      // A mention inside a Merge Request must open the request, not the
+      // workspace discussion tab.
+      const mergeRequestId =
+        row.comment.targetType === "MERGE_REQUEST" ? row.comment.targetId : null;
       return {
         id: row.id,
         workspaceId: row.workspace.id,
         projectTitle: row.workspace.book?.title ?? row.workspace.article?.title ?? null,
         threadId: thread?.id ?? null,
         chapterId: thread?.chapterId ?? null,
+        mergeRequestId,
         createdAt: row.createdAt.toISOString(),
         comment: mapComment(row.comment, false),
       };

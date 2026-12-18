@@ -48,7 +48,13 @@ async function assertTargetExists(targetType: TargetType, targetId: string): Pro
                 ? await prisma.user.findUnique({ where: { id: targetId }, select: { id: true } })
                 : targetType === "PRODUCT"
                   ? await prisma.product.findUnique({ where: { id: targetId }, select: { id: true } })
-                  : await prisma.draft.findUnique({ where: { id: targetId }, select: { id: true } });
+                  : targetType === "WORKSPACE"
+                    ? await prisma.collaborationWorkspace.findUnique({ where: { id: targetId }, select: { id: true } })
+                    : targetType === "WORKSPACE_CHAPTER"
+                      ? await prisma.chapter.findUnique({ where: { id: targetId }, select: { id: true } })
+                      : targetType === "MERGE_REQUEST"
+                        ? await prisma.mergeRequest.findUnique({ where: { id: targetId }, select: { id: true } })
+                        : await prisma.draft.findUnique({ where: { id: targetId }, select: { id: true } });
 
   if (!row) throw notFound("The reported item no longer exists.");
 }

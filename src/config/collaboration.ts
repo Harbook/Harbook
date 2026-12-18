@@ -109,3 +109,11 @@ export const DEFAULT_DISCUSSION_CHANNELS = [
   { key: "research", name: "Research", postCapability: null, sortOrder: 2 },
   { key: "announcements", name: "Announcements", postCapability: "discussion.moderate", sortOrder: 3 },
 ] as const;
+
+/**
+ * Comment targets that belong to a private workspace. The public social
+ * API must never read, edit or like these (PRD §21 workspace isolation).
+ */
+export function isPrivateCommentTarget(targetType: string): boolean {
+  return targetType === "WORKSPACE" || targetType === "WORKSPACE_CHAPTER" || targetType === "MERGE_REQUEST";
+}

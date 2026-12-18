@@ -31,6 +31,7 @@ export interface MentionableMember extends UserRef { role: string }
 
 export interface MyMention {
   id: string; workspaceId: string; projectTitle: string | null;
+  mergeRequestId: string | null;
   threadId: string | null; chapterId: string | null; createdAt: string; comment: DiscussionComment;
 }
 

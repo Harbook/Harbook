@@ -55,6 +55,11 @@ const ACTIVITY_KEYS: Record<string, string> = {
   "mr.opened": "mrOpened",
   "mr.reopened": "mrReopened",
   "mr.conflict_resolved": "mrConflictResolved",
+  "mr.comment_added": "mrCommentAdded",
+  "mr.comment_edited": "mrCommentEdited",
+  "mr.comment_deleted": "mrCommentDeleted",
+  "mr.comment_resolved": "mrCommentResolved",
+  "mr.comment_reopened": "mrCommentReopened",
 };
 
 export function ActivityFeed({ items }: { items: ActivityItem[] }) {

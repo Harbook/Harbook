@@ -69,6 +69,7 @@ enum TargetType {
   DRAFT
   WORKSPACE
   WORKSPACE_CHAPTER
+  MERGE_REQUEST
 }
 
 enum ProductType {
@@ -354,6 +355,7 @@ model User {
   mergeRequestDecisions    MergeRequestApproval[] @relation("MergeRequestReviewerDecision")
   conflictsResolved        MergeConflict[]        @relation("MergeConflictResolver")
   articleRevisionsCreated  ArticleRevision[]      @relation("ArticleRevisionAuthor")
+  commentAnchorsResolved CommentAnchor[] @relation("CommentAnchorResolver")
   @@index([status])
   @@index([roleId])
   @@index([createdAt])
@@ -1087,6 +1089,7 @@ model Comment {
   body       String
   discussionThread  DiscussionThread?   @relation("DiscussionRoot")
   discussionMentions DiscussionMention[]
+  anchor CommentAnchor?
   status     CommentStatus @default(VISIBLE)
   likeCount  Int           @default(0)
   createdAt  DateTime      @default(now())
@@ -1959,7 +1962,7 @@ model MergeRequest {
   conflicts  MergeConflict[]
   chapterRevisions ChapterRevision[]
   articleRevisions ArticleRevision[]
-
+  commentAnchors CommentAnchor[]
   @@unique([workspaceId, number])
   @@index([workspaceId, status])
   @@index([authorId, status])
@@ -2039,4 +2042,31 @@ model ArticleRevision {
   @@unique([articleId, version])
   @@index([articleId, createdAt])
   @@index([workspaceId, createdAt])
+}
+
+// ============================================================
+// Collaboration M3b — block-anchored Merge Request comments.
+// Comments reuse the Comment table via TargetType.MERGE_REQUEST;
+// this sidecar carries the block anchor + thread resolution state.
+// Mentions reuse DiscussionMention (commentId FK) unchanged.
+// ============================================================
+
+model CommentAnchor {
+  id             String    @id @default(cuid())
+  commentId      String    @unique
+  mergeRequestId String
+  /// Null = general comment on the whole request.
+  blockKey       String?
+  /// Block text at comment time, so the thread survives later edits.
+  blockText      String?
+  resolvedAt     DateTime?
+  resolvedById   String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  comment      Comment      @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  mergeRequest MergeRequest @relation(fields: [mergeRequestId], references: [id], onDelete: Cascade)
+  resolvedBy   User?        @relation("CommentAnchorResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([mergeRequestId, blockKey])
 }
