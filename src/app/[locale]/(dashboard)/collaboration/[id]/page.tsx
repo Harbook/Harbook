@@ -40,10 +40,13 @@ import { useAuth } from "@/hooks/use-auth";
 import { DiscussionsPanel } from "@/components/collaboration/discussions-panel";
 import { BranchesPanel } from "@/components/collaboration/branches-panel";
 import { MergeRequestsPanel } from "@/components/collaboration/merge-requests-panel";
+import { ContributionsPanel } from "@/components/collaboration/contributions-panel";
+import { CreditsPanel } from "@/components/collaboration/credits-panel";
+import { ReadinessPanel } from "@/components/collaboration/readiness-panel";
 
 type Tab =
   | "overview" | "content" | "assignments" | "branches" | "mergeRequests"
-  | "discussions" | "members" | "requests" | "activity" | "settings";
+  | "discussions" | "attribution" | "readiness" | "members" | "requests" | "activity" | "settings";  
 
 export default function WorkspacePage() {
   const { id } = useParams<{ id: string }>();
@@ -85,6 +88,8 @@ export default function WorkspacePage() {
     { key: "branches", label: t("tabs.branches"), visible: overview.settings.editing.branchesEnabled },
     { key: "mergeRequests", label: t("tabs.mergeRequests"), visible: overview.settings.editing.branchesEnabled },
     { key: "discussions", label: t("tabs.discussions"), visible: true },
+    { key: "attribution", label: t("tabs.attribution"), visible: true },
+    { key: "readiness", label: t("tabs.readiness"), visible: true },
     { key: "members", label: t("tabs.members"), visible: true },
     { key: "requests", label: t("tabs.requests"), visible: caps.has("membership.review") },
     { key: "activity", label: t("tabs.activity"), visible: true },
@@ -223,6 +228,13 @@ export default function WorkspacePage() {
       {tab === "branches" && <BranchesPanel workspaceId={id} overview={overview} />}
       {tab === "mergeRequests" && <MergeRequestsPanel workspaceId={id} overview={overview} />}
       {tab === "discussions" && <DiscussionsPanel workspaceId={id} initialThreadId={initialThread} />}
+      {tab === "attribution" && (
+        <div className="space-y-4">
+          <ContributionsPanel workspaceId={id} overview={overview} />
+          <CreditsPanel workspaceId={id} overview={overview} />
+        </div>
+      )}
+      {tab === "readiness" && <ReadinessPanel workspaceId={id} />}      
       {tab === "requests" && <RequestsPanel workspaceId={id} />}
       {tab === "activity" && <ActivityPanel workspaceId={id} />}
       {tab === "settings" && <WorkspaceSettingsPanel workspaceId={id} overview={overview} />}

@@ -1959,7 +1959,9 @@
       "reviewApprove": "Approve revisions",
       "discussionParticipate": "Participate in discussions",
       "publish": "Publish",
-      "discussionModerate": "Moderate discussions"
+      "discussionModerate": "Moderate discussions",
+      "contributionRecord": "Record contributions",
+      "creditManage": "Manage contributor credits"
     },
     "activity": {
       "workspaceCreated": "enabled collaboration on this project",
@@ -2007,7 +2009,20 @@
       "mrClosed": "closed a Merge Request",
       "mrOpened": "opened a Merge Request for review",
       "mrReopened": "reopened a Merge Request",
-      "mrConflictResolved": "resolved a merge conflict"
+      "mrConflictResolved": "resolved a merge conflict",
+      "mrCommentAdded": "commented on a Merge Request",
+      "mrCommentEdited": "edited a review comment",
+      "mrCommentDeleted": "deleted a review comment",
+      "mrCommentResolved": "resolved a review thread",
+      "mrCommentReopened": "reopened a review thread",
+      "contributionRecorded": "recorded a contribution",
+      "contributionVoided": "voided a contribution",
+      "creditAdded": "added a contributor credit",
+      "creditUpdated": "updated a contributor credit",
+      "creditRemoved": "removed a contributor credit",
+      "creditSuggested": "suggested credits from the ledger",
+      "publicationApproved": "approved the work for publication",
+      "publicationApprovalRevoked": "revoked publication approval"
     },
     "mergeRequestsComingSoon": "Chapters, assignments, the collaborative editor and immutable revision history are live. Branches, Merge Requests and content comparison arrive in the next milestone.",
     "chapters": {
@@ -2041,7 +2056,7 @@
         "CHANGES_REQUESTED": "Changes requested", "COMPLETED": "Completed", "CANCELLED": "Cancelled"
       }
     },
-    "tabs": { "overview": "Overview", "content": "Chapters", "assignments": "Assignments", "branches": "Branches", "mergeRequests": "Merge Requests", "discussions": "Discussions", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
+    "tabs": { "overview": "Overview", "content": "Chapters", "assignments": "Assignments", "branches": "Branches", "mergeRequests": "Merge Requests", "discussions": "Discussions", "attribution": "Attribution", "readiness": "Readiness", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
     "allowEveryoneMention": "Allow @all mentions",
     "allowEveryoneMentionDesc": "Moderators can notify every contributor at once. Keep it off to prevent notification abuse.",
     "discussions": {
@@ -2096,7 +2111,8 @@
     },
     "diff": {
       "title": "Title", "noChanges": "No content changes", "showUnchanged": "Show unchanged blocks",
-      "op": { "added": "Added", "removed": "Removed", "modified": "Modified", "moved": "Moved", "unchanged": "Unchanged" }
+      "op": { "added": "Added", "removed": "Removed", "modified": "Modified", "moved": "Moved", "unchanged": "Unchanged" },
+      "comment": "Comment"
     },
     "conflicts": {
       "title": "Merge conflicts", "remaining": "{count} unresolved",
@@ -2105,6 +2121,63 @@
       "takeOurs": "Keep main", "takeTheirs": "Take branch", "combine": "Combine manually",
       "combinedText": "Combined text", "resolved": "Conflict resolved",
       "resolution": { "UNRESOLVED": "Unresolved", "TAKE_OURS": "Main kept", "TAKE_THEIRS": "Branch taken", "MANUAL": "Combined" }
+    },
+    "mrComments": {
+      "title": "Review comments", "empty": "No review comments yet",
+      "emptyDesc": "Comment on the whole request or on a specific block from the comparison above.",
+      "send": "Post comment", "added": "Comment posted", "reply": "Reply",
+      "resolve": "Resolve thread", "reopen": "Reopen", "resolved": "Resolved",
+      "onBlock": "On this block", "filterBlock": "Scoped to a block", "clearFilter": "Comment on whole request"
+    },
+    "showEditors": "Show editors in public credits",
+    "showResearchers": "Show researchers in public credits",
+    "showAcknowledgements": "Show acknowledgements in public credits",
+    "contributions": {
+      "title": "Contribution ledger", "record": "Record contribution", "recorded": "Contribution recorded",
+      "empty": "No contributions recorded yet", "emptyDesc": "Contributions are recorded automatically as the team writes, reviews and merges — and you can add research or references manually.",
+      "contributor": "Contributor", "kindLabel": "Contribution type", "words": "Words (optional)",
+      "note": "Note", "auto": "Automatic", "events": "{count} events",
+      "void": "Void", "voided": "Contribution voided", "voidedBadge": "Voided",
+      "voidReason": "Reason", "voidHint": "Voiding keeps the row in the ledger for audit; it is never deleted.",
+      "kind": {
+        "WRITING": "Writing", "REVISION": "Revision", "CHAPTER_CREATED": "Chapter created",
+        "RESEARCH": "Research", "EDITING": "Editing", "REVIEW": "Review",
+        "REFERENCES": "References", "TRANSLATION": "Translation", "OTHER": "Other"
+      }
+    },
+    "credits": {
+      "title": "Contributor credits", "publicTitle": "Credits", "add": "Add credit", "added": "Credit added",
+      "empty": "No credits configured yet", "emptyDesc": "Suggest credits from the ledger, then adjust them before publishing.",
+      "hint": "Credits control how the team appears on the public page. They never change the ownership or copyright of the work.",
+      "suggest": "Suggest from ledger", "suggested": "{count} credits added",
+      "member": "Member", "externalName": "External name", "displayName": "Display name",
+      "kindLabel": "Credit role", "note": "Note", "public": "Public", "private": "Hidden",
+      "kind": {
+        "PRIMARY_AUTHOR": "Primary author", "CO_AUTHOR": "Co-author", "EDITOR": "Editor",
+        "RESEARCHER": "Researcher", "CONTRIBUTOR": "Contributor", "ACKNOWLEDGEMENT": "Acknowledgement"
+      }
+    },
+    "readiness": {
+      "title": "Publication readiness", "ready": "Ready", "notReady": "Not ready",
+      "hint": "This checklist gates publishing for collaborative work. Approving does NOT publish — publishing stays a separate step in the editor.",
+      "approve": "Approve for publication", "approved": "Publication approved",
+      "revoke": "Revoke approval", "revoked": "Approval revoked",
+      "approvedBy": "Approved by {name} on {date}",
+      "staleApproval": "The content changed after this approval. Review the changes and approve again.",
+      "fixFirst": "Resolve the blocking checks first.",
+      "blocking": "Blocking", "advisory": "Advisory",
+      "check": {
+        "content": "The work has content",
+        "chapters": "The book has chapters",
+        "chapterApprovals": "Every chapter is approved",
+        "mergeRequests": "No open Merge Requests",
+        "conflicts": "No unresolved merge conflicts",
+        "assignments": "No pending assignments",
+        "credits": "A primary author is credited",
+        "discussions": "Open discussion threads",
+        "ownerApproval": "Owner approval granted",
+        "approvalFresh": "Approval is up to date"
+      }
     }
   }
 }

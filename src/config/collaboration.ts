@@ -20,6 +20,8 @@ export const CAPABILITIES = [
   "review.approve",
   "discussion.participate",
   "discussion.moderate",
+  "contribution.record",
+  "credit.manage",
   "publish",
 ] as const;
 
@@ -48,7 +50,9 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
   "review.approve": "reviewApprove",
   "discussion.participate": "discussionParticipate",
   "discussion.moderate": "discussionModerate",
-  publish: "publish",
+  "contribution.record": "contributionRecord",
+  "credit.manage": "creditManage",
+  "publish": "publish"
 };
 
 export const BUILTIN_ROLES = ["OWNER", "CO_AUTHOR", "EDITOR", "WRITER", "REVIEWER", "RESEARCHER", "VIEWER"] as const;
@@ -63,10 +67,10 @@ const ROLE_CAPABILITIES: Record<BuiltinRole, readonly Capability[]> = {
   CO_AUTHOR: [
     "content.read", "content.edit", "chapter.create", "chapter.assign",
     "branch.create", "mr.create", "mr.review", "review.approve",
-    "discussion.participate","discussion.moderate", "members.invite",
+    "discussion.participate","discussion.moderate", "members.invite","contribution.record",
   ],
   EDITOR: [
-    "content.read", "content.edit", "chapter.assign", "mr.review",
+    "content.read", "content.edit", "chapter.assign", "mr.review","credit.manage","contribution.record",
     "review.approve", "discussion.participate", "discussion.moderate", "members.invite",
   ],
   WRITER: ["content.read", "content.edit", "branch.create", "mr.create", "discussion.participate"],
@@ -92,6 +96,7 @@ export interface WorkspaceSettings {
   review: { approvalsRequired: number; allowSelfApproval: boolean };
   publication: { ownerApprovalRequired: boolean };
   discussions: { allowEveryoneMention: boolean };
+  attribution: { showEditors: boolean; showResearchers: boolean; showAcknowledgements: boolean };
 }
 
 export const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
@@ -100,7 +105,20 @@ export const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
   review: { approvalsRequired: 1, allowSelfApproval: false },
   publication: { ownerApprovalRequired: true },
   discussions: { allowEveryoneMention: false },
+  attribution: { showEditors: true, showResearchers: true, showAcknowledgements: true },
 };
+
+export const CONTRIBUTION_KINDS = [
+  "WRITING", "REVISION", "CHAPTER_CREATED", "RESEARCH", "EDITING",
+  "REVIEW", "REFERENCES", "TRANSLATION", "OTHER",
+] as const;
+export type ContributionKindValue = (typeof CONTRIBUTION_KINDS)[number];
+
+/** Declaration order == public display order. */
+export const CREDIT_KINDS = [
+  "PRIMARY_AUTHOR", "CO_AUTHOR", "EDITOR", "RESEARCHER", "CONTRIBUTOR", "ACKNOWLEDGEMENT",
+] as const;
+export type CreditKindValue = (typeof CREDIT_KINDS)[number];
 
 /** Default discussion channels seeded lazily per workspace. */
 export const DEFAULT_DISCUSSION_CHANNELS = [

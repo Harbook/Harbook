@@ -12,6 +12,7 @@ import {
 } from "./collaboration.core";
 import { queueCollaborationEvent } from "./collaboration.events";
 import type { createChapterSchema, setReviewersSchema, updateChapterSchema } from "./collaboration-content.schemas";
+import { recordContribution } from "./contribution.service";
 
 type CreateChapter = z.infer<typeof createChapterSchema>;
 type UpdateChapter = z.infer<typeof updateChapterSchema>;
@@ -157,6 +158,10 @@ export async function createWorkspaceChapter(workspaceId: string, userId: string
         description: input.description ?? null,
         createdById: userId,
       },
+    });
+    await recordContribution(tx, {
+      workspaceId, userId, kind: "CHAPTER_CREATED", chapterId: chapter.id,
+      sourceKey: `chapter-created:${chapter.id}`,
     });
     const activity = await recordActivity(tx, {
       workspaceId, actorId: userId, type: "chapter.created",

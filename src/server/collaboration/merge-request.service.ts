@@ -17,6 +17,7 @@ import { syncBookWords } from "./branch.service";
 import type {
   createMergeRequestSchema, resolveConflictSchema, reviewMergeRequestSchema,
 } from "./collaboration-merge.schemas";
+import { recordContribution } from "./contribution.service";
 
 const MR_INCLUDE = {
   author: { select: MEMBER_USER_SELECT },
@@ -291,6 +292,11 @@ export async function reviewMergeRequest(
       create: { mergeRequestId: mrId, reviewerId: userId, decision: input.decision as ReviewDecision, note: input.note ?? null },
       update: { decision: input.decision as ReviewDecision, note: input.note ?? null },
     });
+    await recordContribution(tx, {
+      workspaceId, userId, kind: "REVIEW", mergeRequestId: mrId,
+      note: input.decision,
+      sourceKey: `mr-review:${mrId}:${userId}`,
+    });
     const fresh = await tx.mergeRequest.findUnique({ where: { id: mrId }, include: MR_INCLUDE });
     if (!fresh) throw notFound("Merge Request not found");
     const status = nextStatus(fresh, ctx.settings.review.allowSelfApproval);
@@ -528,6 +534,15 @@ export async function mergeMergeRequest(workspaceId: string, userId: string, mrI
       include: MR_INCLUDE,
     });
     await tx.documentBranch.update({ where: { id: branch.id }, data: { status: "MERGED" } });
+    await recordContribution(tx, {
+      workspaceId,
+      userId: row.authorId,
+      kind: "WRITING",
+      chapterId: branch.chapterId ?? null,
+      mergeRequestId: mrId,
+      wordCount: processed.wordCount,
+      sourceKey: `merge:${mrId}`,
+    });
     await tx.mergeConflict.updateMany({
       where: { mergeRequestId: mrId, resolution: "UNRESOLVED" },
       data: { resolution: "MANUAL", resolvedById: userId, resolvedAt: new Date() },

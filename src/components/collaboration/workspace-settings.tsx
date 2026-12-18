@@ -169,6 +169,27 @@ export function WorkspaceSettingsPanel({ workspaceId, overview }: WorkspaceSetti
               }))
             }
           />
+          <Switch
+            label={t("showEditors")}
+            checked={settings.attribution.showEditors}
+            onCheckedChange={(value) =>
+              setSettings((s) => ({ ...s, attribution: { ...s.attribution, showEditors: value } }))
+            }
+          />
+          <Switch
+            label={t("showResearchers")}
+            checked={settings.attribution.showResearchers}
+            onCheckedChange={(value) =>
+              setSettings((s) => ({ ...s, attribution: { ...s.attribution, showResearchers: value } }))
+            }
+          />
+          <Switch
+            label={t("showAcknowledgements")}
+            checked={settings.attribution.showAcknowledgements}
+            onCheckedChange={(value) =>
+              setSettings((s) => ({ ...s, attribution: { ...s.attribution, showAcknowledgements: value } }))
+            }
+          />
           <p className="text-[11px] text-muted-foreground">{t("enforcementNote")}</p>
           <Button onClick={() => void save()} loading={updateSettings.isPending}>{tCommon("save")}</Button>
         </CardContent>

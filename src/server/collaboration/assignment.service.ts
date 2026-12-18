@@ -11,6 +11,7 @@ import { queueCollaborationEvent } from "./collaboration.events";
 import type {
   assignmentStatusSchema, createAssignmentSchema, updateAssignmentSchema,
 } from "./collaboration-content.schemas";
+import { recordContribution } from "./contribution.service";
 
 type CreateInput = z.infer<typeof createAssignmentSchema>;
 type UpdateInput = z.infer<typeof updateAssignmentSchema>;
@@ -312,6 +313,16 @@ export async function transitionAssignment(
     });
 
     const chapterState = CHAPTER_STATE[next];
+    if (next === "COMPLETED") {
+      await recordContribution(tx, {
+        workspaceId,
+        userId: existing.assigneeId,
+        kind: "WRITING",
+        chapterId: existing.chapterId ?? null,
+        assignmentId,
+        sourceKey: `assignment:${assignmentId}`,
+      });
+    }
     if (existing.chapterId && chapterState) {
       await tx.chapterCollaboration.upsert({
         where: { chapterId: existing.chapterId },

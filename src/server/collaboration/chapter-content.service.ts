@@ -10,6 +10,7 @@ import {
   getWorkspaceContext, MEMBER_USER_SELECT, recordActivity, requireCapability, requireWorkspaceChapter,
 } from "./collaboration.core";
 import { queueCollaborationEvent } from "./collaboration.events";
+import { recordContribution } from "./contribution.service";
 
 /** Direct-edit policy is enforced here, not only in the UI (PRD §16). */
 function assertEditable(ctx: Awaited<ReturnType<typeof getWorkspaceContext>>): void {
@@ -54,6 +55,15 @@ async function snapshot(
       createdById: input.userId,
     },
     select: { id: true, version: true, createdAt: true },
+  });
+  await recordContribution(tx, {
+    workspaceId: input.workspaceId,
+    userId: input.userId,
+    kind: "REVISION",
+    chapterId: input.chapterId,
+    chapterRevisionId: revision.id,
+    wordCount: input.wordCount,
+    sourceKey: `chapter-revision:${revision.id}`,
   });
   const activity = await recordActivity(tx, {
     workspaceId: input.workspaceId, actorId: input.userId, type: "chapter.revision_created",

@@ -356,6 +356,13 @@ model User {
   conflictsResolved        MergeConflict[]        @relation("MergeConflictResolver")
   articleRevisionsCreated  ArticleRevision[]      @relation("ArticleRevisionAuthor")
   commentAnchorsResolved CommentAnchor[] @relation("CommentAnchorResolver")
+  contributions          ContributionRecord[] @relation("ContributionUser")
+  contributionsRecorded  ContributionRecord[] @relation("ContributionRecorder")
+  contributionsVoided    ContributionRecord[] @relation("ContributionVoider")
+  credits                ContributorCredit[]  @relation("CreditUser")
+  creditsCreated         ContributorCredit[]  @relation("CreditCreator")
+  workspacesApproved     CollaborationWorkspace[] @relation("WorkspacePublicationApprover")
+
   @@index([status])
   @@index([roleId])
   @@index([createdAt])
@@ -689,6 +696,8 @@ model Chapter {
   revisions     ChapterRevision[]
   discussionThreads DiscussionThread[]
   branches DocumentBranch[]
+  contributions ContributionRecord[]
+  credits       ContributorCredit[]
   publishedAt   DateTime?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
@@ -1579,6 +1588,11 @@ model CollaborationWorkspace {
   branches         DocumentBranch[]
   mergeRequests    MergeRequest[]
   articleRevisions ArticleRevision[]
+  publicationApprovedAt   DateTime?
+  publicationApprovedById String?
+  publicationApprovedBy   User? @relation("WorkspacePublicationApprover", fields: [publicationApprovedById], references: [id], onDelete: SetNull)
+  contributions ContributionRecord[]
+  credits       ContributorCredit[]
 
   @@index([ownerId])
 }
@@ -1773,7 +1787,7 @@ model ChapterAssignment {
   assignee  User                 @relation("ChapterAssignee", fields: [assigneeId], references: [id], onDelete: Cascade)
   assigner  User                 @relation("ChapterAssigner", fields: [assignerId], references: [id], onDelete: Cascade)
   reviewer  User?                @relation("ChapterAssignmentReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
-
+  contributions ContributionRecord[]
   @@index([workspaceId, status])
   @@index([assigneeId, status])
   @@index([deadline])
@@ -1791,7 +1805,7 @@ model ChapterRevision {
   note        String?
   createdById String?
   createdAt   DateTime @default(now())
-
+  contributions ContributionRecord[]
   workspace CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   chapter   Chapter              @relation(fields: [chapterId], references: [id], onDelete: Cascade)
   createdBy User?                @relation("ChapterRevisionAuthor", fields: [createdById], references: [id], onDelete: SetNull)
@@ -1952,7 +1966,7 @@ model MergeRequest {
   closedAt          DateTime?
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
-
+  contributions ContributionRecord[]
   workspace  CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   branch     DocumentBranch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
   author     User                   @relation("MergeRequestAuthor", fields: [authorId], references: [id], onDelete: Cascade)
@@ -2038,7 +2052,7 @@ model ArticleRevision {
   article      Article                @relation(fields: [articleId], references: [id], onDelete: Cascade)
   mergeRequest MergeRequest?          @relation(fields: [mergeRequestId], references: [id], onDelete: SetNull)
   createdBy    User?                  @relation("ArticleRevisionAuthor", fields: [createdById], references: [id], onDelete: SetNull)
-
+  contributions ContributionRecord[]
   @@unique([articleId, version])
   @@index([articleId, createdAt])
   @@index([workspaceId, createdAt])
@@ -2069,4 +2083,94 @@ model CommentAnchor {
   resolvedBy   User?        @relation("CommentAnchorResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
 
   @@index([mergeRequestId, blockKey])
+}
+
+// ============================================================
+// Collaboration M4a — contribution ledger, credits, publication approval.
+// Additive only. Credits never change Book/Article authorship.
+// ============================================================
+
+enum ContributionKind {
+  WRITING
+  REVISION
+  CHAPTER_CREATED
+  RESEARCH
+  EDITING
+  REVIEW
+  REFERENCES
+  TRANSLATION
+  OTHER
+}
+
+enum CreditKind {
+  PRIMARY_AUTHOR
+  CO_AUTHOR
+  EDITOR
+  RESEARCHER
+  CONTRIBUTOR
+  ACKNOWLEDGEMENT
+}
+
+/// Append-only contribution ledger. Rows are never deleted — a mistake is
+/// voided with an auditable marker (PRD rule 14).
+model ContributionRecord {
+  id                String           @id @default(cuid())
+  workspaceId       String
+  userId            String
+  kind              ContributionKind
+  chapterId         String?
+  chapterRevisionId String?
+  articleRevisionId String?
+  mergeRequestId    String?
+  assignmentId      String?
+  /// Informational only — never the sole authorship signal (PRD §12.2).
+  wordCount         Int              @default(0)
+  note              String?
+  /// Idempotency guard for event-derived rows.
+  sourceKey         String?          @unique
+  recordedById      String?
+  voidedAt          DateTime?
+  voidedById        String?
+  voidReason        String?
+  createdAt         DateTime         @default(now())
+
+  workspace       CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user            User                   @relation("ContributionUser", fields: [userId], references: [id], onDelete: Cascade)
+  chapter         Chapter?               @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  chapterRevision ChapterRevision?       @relation(fields: [chapterRevisionId], references: [id], onDelete: SetNull)
+  articleRevision ArticleRevision?       @relation(fields: [articleRevisionId], references: [id], onDelete: SetNull)
+  mergeRequest    MergeRequest?          @relation(fields: [mergeRequestId], references: [id], onDelete: SetNull)
+  assignment      ChapterAssignment?     @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
+  recordedBy      User?                  @relation("ContributionRecorder", fields: [recordedById], references: [id], onDelete: SetNull)
+  voidedBy        User?                  @relation("ContributionVoider", fields: [voidedById], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, userId])
+  @@index([workspaceId, kind])
+  @@index([userId, createdAt])
+}
+
+/// Public-facing credits, configured by the project owner/managers.
+model ContributorCredit {
+  id          String     @id @default(cuid())
+  workspaceId String
+  userId      String?
+  /// Free-text name for acknowledgements without a platform account.
+  displayName String?
+  kind        CreditKind
+  /// Null = the whole work; set = a specific chapter.
+  chapterId   String?
+  orderIndex  Int        @default(0)
+  note        String?
+  isPublic    Boolean    @default(true)
+  createdById String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  workspace CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User?                  @relation("CreditUser", fields: [userId], references: [id], onDelete: Cascade)
+  chapter   Chapter?               @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  createdBy User?                  @relation("CreditCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, kind, orderIndex])
+  @@index([userId])
 }

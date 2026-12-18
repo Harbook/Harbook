@@ -43,6 +43,10 @@ const EVENT_TITLES: Record<string, string> = {
   "mr.comment_added": "{actor} commented on Merge Request #{number} in “{project}”",
   "mr.comment_resolved": "{actor} resolved a review thread in “{project}”",
   "mr.comment_reopened": "{actor} reopened a review thread in “{project}”",
+  "contribution.recorded": "{actor} recorded a contribution for you in “{project}”",
+  "contribution.voided": "A contribution of yours was voided in “{project}”",
+  "credit.added": "{actor} added you to the credits of “{project}”",
+  "publication.approved": "{actor} approved “{project}” for publication",
 };
 
 /** Stale scheduled reminders must not fire after the work moved on. */

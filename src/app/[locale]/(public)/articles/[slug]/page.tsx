@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { RecommendationsSection } from "@/components/shared/recommendations-section";
 import { LibraryDownloadButton } from "@/components/library/library-download-button";
 import { CoverWithLock } from "@/components/shared/cover-with-lock";
+import { ContributorCredits } from "@/components/collaboration/contributor-credits";
 
 /** Metadata reads directly: getReadableArticle increments view counters. */
 export async function generateMetadata({
@@ -268,19 +269,22 @@ export default async function ArticleDetailPage({
             </>
           )}
         </div>
-
-
+        {!locked && (
+          <div className="mx-auto max-w-3xl px-4 pb-10 sm:px-6">
+            <ContributorCredits targetType="ARTICLE" targetId={article.id} />
+          </div>
+        )}
         <section id="comments" className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
           <div className="glass-panel rounded-2xl border p-6">
             <CommentList targetType="ARTICLE" targetId={article.id} />
           </div>
         </section>
         {!locked && (
-            <RecommendationsSection 
-                type="article" 
-                contentId={article.id} 
-                locale={locale} 
-            />
+          <RecommendationsSection 
+              type="article" 
+              contentId={article.id} 
+              locale={locale} 
+          />
         )}
       </article>
     </div>

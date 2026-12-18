@@ -15,6 +15,7 @@ import { ensureProduct } from "@/server/marketplace/product.service";
 import { createLogger } from "@/server/core/logger";
 import { readingTimeMinutes } from "@/lib/format";
 import { generateSlug } from "@/lib/utils";
+import { assertCollaborationPublicationAllowed } from "@/server/collaboration/readiness.service";
 
 const logger = createLogger("publication-service");
 
@@ -97,6 +98,7 @@ export async function publishArticle(id: string, viewer: ViewerContext) {
   const article = await contentRepository.findArticleById(id);
   if (!article) throw notFound("Article not found");
   if (!canManage(viewer, article.authorId)) throw forbidden();
+  await assertCollaborationPublicationAllowed("ARTICLE", id);
 
   assertPublishable(article.title, article.contentText);
   assertPaidPricing(article.access, article.priceCents);
@@ -130,6 +132,7 @@ export async function publishBook(id: string, viewer: ViewerContext) {
   const book = await contentRepository.findBookById(id);
   if (!book) throw notFound("Book not found");
   if (!canManage(viewer, book.authorId)) throw forbidden();
+  await assertCollaborationPublicationAllowed("BOOK", id);
 
   assertPaidPricing(book.access, book.priceCents);
   const publishedChapters = book.chapters.filter((chapter) => chapter.status === "PUBLISHED");
@@ -167,6 +170,7 @@ export async function publishChapter(id: string, viewer: ViewerContext) {
   const chapter = await contentRepository.findChapterById(id);
   if (!chapter) throw notFound("Chapter not found");
   if (!canManage(viewer, chapter.book.authorId)) throw forbidden();
+  await assertCollaborationPublicationAllowed("BOOK", chapter.bookId);
 
   assertPublishable(chapter.title, chapter.contentText);
 
@@ -228,6 +232,7 @@ export async function publishDraft(input: PublishDraftOverrides, viewer: ViewerC
 
   if (draft.type === "ARTICLE") {
     const existingId = draft.article?.id;
+    if (existingId) await assertCollaborationPublicationAllowed("ARTICLE", existingId);
     const slug = existingId
       ? (await contentRepository.findArticleById(existingId))!.slug
       : await (async () => {
@@ -272,6 +277,7 @@ export async function publishDraft(input: PublishDraftOverrides, viewer: ViewerC
   }
 
   const existingId = draft.book?.id;
+  if (existingId) await assertCollaborationPublicationAllowed("BOOK", existingId);
   const slug = existingId
     ? (await contentRepository.findBookById(existingId))!.slug
     : await (async () => {

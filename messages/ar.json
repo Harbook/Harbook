@@ -1958,7 +1958,9 @@
       "reviewApprove": "اعتماد المراجعات",
       "discussionParticipate": "المشاركة في النقاشات",
       "publish": "النشر",
-      "discussionModerate": "إدارة النقاشات"
+      "discussionModerate": "إدارة النقاشات",
+      "contributionRecord": "تسجيل المساهمات",
+      "creditManage": "إدارة حقوق المساهمين"
     },
     "activity": {
       "workspaceCreated": "فعّل التعاون على هذا المشروع",
@@ -2006,7 +2008,20 @@
       "mrClosed": "أغلق طلب دمج",
       "mrOpened": "فتح طلب دمج للمراجعة",
       "mrReopened": "أعاد فتح طلب دمج",
-      "mrConflictResolved": "حل تعارض دمج"
+      "mrConflictResolved": "حل تعارض دمج",
+      "mrCommentAdded": "علّق على طلب دمج",
+      "mrCommentEdited": "عدّل تعليق مراجعة",
+      "mrCommentDeleted": "حذف تعليق مراجعة",
+      "mrCommentResolved": "أغلق نقاش مراجعة",
+      "mrCommentReopened": "أعاد فتح نقاش مراجعة",
+      "contributionRecorded": "سجّل مساهمة",
+      "contributionVoided": "أبطل مساهمة",
+      "creditAdded": "أضاف حق مساهم",
+      "creditUpdated": "عدّل حق مساهم",
+      "creditRemoved": "أزال حق مساهم",
+      "creditSuggested": "اقترح حقوقًا من السجل",
+      "publicationApproved": "اعتمد العمل للنشر",
+      "publicationApprovalRevoked": "سحب اعتماد النشر"
     },
     "mergeRequestsComingSoon": "الفصول والإسنادات والمحرر التعاوني وسجل المراجعات الدائم تعمل الآن. الفروع وطلبات الدمج ومقارنة المحتوى تصل في المرحلة القادمة.",
     "chapters": {
@@ -2040,7 +2055,6 @@
         "CHANGES_REQUESTED": "مطلوب تعديلات", "COMPLETED": "مكتمل", "CANCELLED": "ملغي"
       }
     },
-    "tabs": { "overview": "نظرة عامة", "content": "الفصول", "assignments": "الإسنادات", "branches": "الفروع", "mergeRequests": "طلبات الدمج", "discussions": "النقاشات", "members": "المساهمون", "requests": "طلبات الانضمام", "activity": "النشاط", "settings": "الإعدادات" },
     "allowEveryoneMention": "السماح بإشارة @all",
     "allowEveryoneMentionDesc": "يمكن للمشرفين إشعار كل المساهمين مرة واحدة. اتركها مغلقة لمنع إزعاج الإشعارات.",
     "discussions": {
@@ -2095,7 +2109,8 @@
     },
     "diff": {
       "title": "العنوان", "noChanges": "لا توجد تغييرات في المحتوى", "showUnchanged": "إظهار البلوكات غير المتغيرة",
-      "op": { "added": "مضاف", "removed": "محذوف", "modified": "معدّل", "moved": "منقول", "unchanged": "بدون تغيير" }
+      "op": { "added": "مضاف", "removed": "محذوف", "modified": "معدّل", "moved": "منقول", "unchanged": "بدون تغيير" },
+      "comment": "تعليق"
     },
     "conflicts": {
       "title": "تعارضات الدمج", "remaining": "{count} بدون حل",
@@ -2104,6 +2119,64 @@
       "takeOurs": "الإبقاء على الرئيسية", "takeTheirs": "أخذ الفرع", "combine": "دمج يدوي",
       "combinedText": "النص المدموج", "resolved": "تم حل التعارض",
       "resolution": { "UNRESOLVED": "بدون حل", "TAKE_OURS": "أُبقيت الرئيسية", "TAKE_THEIRS": "أُخذ الفرع", "MANUAL": "مدموج يدويًا" }
+    },
+    "mrComments": {
+      "title": "تعليقات المراجعة", "empty": "لا توجد تعليقات مراجعة بعد",
+      "emptyDesc": "علّق على الطلب كاملًا أو على بلوك محدد من المقارنة بالأعلى.",
+      "send": "نشر التعليق", "added": "تم نشر التعليق", "reply": "رد",
+      "resolve": "إغلاق النقاش", "reopen": "إعادة الفتح", "resolved": "مغلق",
+      "onBlock": "على هذا البلوك", "filterBlock": "مربوط ببلوك", "clearFilter": "التعليق على الطلب كاملًا"
+    },
+    "showEditors": "إظهار المحررين في الحقوق العامة",
+    "showResearchers": "إظهار الباحثين في الحقوق العامة",
+    "showAcknowledgements": "إظهار الشكر والتقدير في الحقوق العامة",
+    "tabs": { "overview": "نظرة عامة", "content": "الفصول", "assignments": "الإسنادات", "branches": "الفروع", "mergeRequests": "طلبات الدمج", "discussions": "النقاشات", "attribution": "المساهمات والحقوق", "readiness": "جاهزية النشر", "members": "المساهمون", "requests": "طلبات الانضمام", "activity": "النشاط", "settings": "الإعدادات" },
+    "contributions": {
+      "title": "سجل المساهمات", "record": "تسجيل مساهمة", "recorded": "تم تسجيل المساهمة",
+      "empty": "لا توجد مساهمات مسجلة بعد", "emptyDesc": "تُسجَّل المساهمات تلقائيًا مع الكتابة والمراجعة والدمج — ويمكنك إضافة البحث أو المراجع يدويًا.",
+      "contributor": "المساهم", "kindLabel": "نوع المساهمة", "words": "عدد الكلمات (اختياري)",
+      "note": "ملاحظة", "auto": "تلقائي", "events": "{count} حدث",
+      "void": "إبطال", "voided": "تم إبطال المساهمة", "voidedBadge": "مُبطلة",
+      "voidReason": "السبب", "voidHint": "الإبطال يبقي السطر في السجل للتدقيق؛ لا يتم حذفه أبدًا.",
+      "kind": {
+        "WRITING": "كتابة", "REVISION": "مراجعة نصية", "CHAPTER_CREATED": "إنشاء فصل",
+        "RESEARCH": "بحث", "EDITING": "تحرير", "REVIEW": "مراجعة",
+        "REFERENCES": "مراجع", "TRANSLATION": "ترجمة", "OTHER": "أخرى"
+      }
+    },
+    "credits": {
+      "title": "حقوق المساهمين", "publicTitle": "حقوق المساهمين", "add": "إضافة حق", "added": "تم إضافة الحق",
+      "empty": "لم تُضبط الحقوق بعد", "emptyDesc": "اقترح الحقوق من السجل ثم عدّلها قبل النشر.",
+      "hint": "الحقوق تحدد كيف يظهر الفريق في الصفحة العامة. وهي لا تغيّر ملكية العمل أو حقوقه القانونية أبدًا.",
+      "suggest": "اقتراح من السجل", "suggested": "تم إضافة {count} حق",
+      "member": "عضو", "externalName": "اسم خارجي", "displayName": "الاسم المعروض",
+      "kindLabel": "صفة الحق", "note": "ملاحظة", "public": "عام", "private": "مخفي",
+      "kind": {
+        "PRIMARY_AUTHOR": "المؤلف الرئيسي", "CO_AUTHOR": "مؤلف مشارك", "EDITOR": "محرر",
+        "RESEARCHER": "باحث", "CONTRIBUTOR": "مساهم", "ACKNOWLEDGEMENT": "شكر وتقدير"
+      }
+    },
+    "readiness": {
+      "title": "جاهزية النشر", "ready": "جاهز", "notReady": "غير جاهز",
+      "hint": "هذه القائمة تحكم النشر للأعمال التعاونية. الموافقة لا تنشر العمل — النشر خطوة منفصلة في المحرر.",
+      "approve": "اعتماد للنشر", "approved": "تم اعتماد النشر",
+      "revoke": "سحب الاعتماد", "revoked": "تم سحب الاعتماد",
+      "approvedBy": "اعتمده {name} في {date}",
+      "staleApproval": "المحتوى تغيّر بعد هذا الاعتماد. راجع التغييرات ثم اعتمد مرة أخرى.",
+      "fixFirst": "عالج البنود المانعة أولًا.",
+      "blocking": "مانع", "advisory": "إرشادي",
+      "check": {
+        "content": "العمل يحتوي على محتوى",
+        "chapters": "الكتاب يحتوي على فصول",
+        "chapterApprovals": "كل الفصول معتمدة",
+        "mergeRequests": "لا توجد طلبات دمج مفتوحة",
+        "conflicts": "لا توجد تعارضات دمج بدون حل",
+        "assignments": "لا توجد إسنادات معلّقة",
+        "credits": "تم تحديد المؤلف الرئيسي",
+        "discussions": "نقاشات مفتوحة",
+        "ownerApproval": "موافقة المالك ممنوحة",
+        "approvalFresh": "الاعتماد محدّث"
+      }
     }
   }
 }

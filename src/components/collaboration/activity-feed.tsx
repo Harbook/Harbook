@@ -60,6 +60,14 @@ const ACTIVITY_KEYS: Record<string, string> = {
   "mr.comment_deleted": "mrCommentDeleted",
   "mr.comment_resolved": "mrCommentResolved",
   "mr.comment_reopened": "mrCommentReopened",
+  "contribution.recorded": "contributionRecorded",
+  "contribution.voided": "contributionVoided",
+  "credit.added": "creditAdded",
+  "credit.updated": "creditUpdated",
+  "credit.removed": "creditRemoved",
+  "credit.suggested": "creditSuggested",
+  "publication.approved": "publicationApproved",
+  "publication.approval_revoked": "publicationApprovalRevoked",
 };
 
 export function ActivityFeed({ items }: { items: ActivityItem[] }) {

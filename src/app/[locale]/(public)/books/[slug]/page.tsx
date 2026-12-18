@@ -21,6 +21,7 @@ import { RecommendationsSection } from "@/components/shared/recommendations-sect
 import { CoverWithLock } from "@/components/shared/cover-with-lock";
 import { LibraryDownloadButton } from "@/components/library/library-download-button";
 import { useAuth } from "@/hooks/use-auth";
+import { ContributorCredits } from "@/components/collaboration/contributor-credits";
 
 interface BookResponse {
   book: {
@@ -402,8 +403,9 @@ export default function BookReaderPage() {
             )}
           </section>
         </div>
-
-
+        <div className="mx-auto max-w-3xl px-4 pb-10 sm:px-6">
+          <ContributorCredits targetType="BOOK" targetId={meta.id} />
+        </div>
         {/* ── Comments ── */}
         <section className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
           <div className="glass-panel rounded-2xl border p-6">
@@ -411,11 +413,11 @@ export default function BookReaderPage() {
           </div>
         </section>
         {!chapter?.locked && (
-            <RecommendationsSection 
-                type="book" 
-                contentId={meta.id} 
-                locale={locale} 
-            />
+          <RecommendationsSection 
+              type="book" 
+              contentId={meta.id} 
+              locale={locale} 
+          />
         )}
       </div>
     </div>
