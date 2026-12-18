@@ -58,7 +58,12 @@ export async function performModeration(input: ModerationInput): Promise<void> {
   );
 
   logger.info(
-    { moderator: input.moderatorId, action: input.action, targetType: input.targetType, targetId: input.targetId },
+    {
+      moderator: input.moderatorId,
+      action: input.action,
+      targetType: input.targetType,
+      targetId: input.targetId,
+    },
     "Moderation action performed",
   );
 }
@@ -73,8 +78,10 @@ async function assertTargetExists(targetType: TargetType, targetId: string): Pro
     USER: () => prisma.user.findUnique({ where: { id: targetId }, select: { id: true } }),
     PRODUCT: () => prisma.product.findUnique({ where: { id: targetId }, select: { id: true } }),
     DRAFT: () => prisma.draft.findUnique({ where: { id: targetId }, select: { id: true } }),
-    WORKSPACE: () => prisma.collaborationWorkspace.findUnique({ where: { id: targetId }, select: { id: true } }),
-    WORKSPACE_CHAPTER: () => prisma.chapter.findUnique({ where: { id: targetId }, select: { id: true } }),
+    WORKSPACE: () =>
+      prisma.collaborationWorkspace.findUnique({ where: { id: targetId }, select: { id: true } }),
+    WORKSPACE_CHAPTER: () =>
+      prisma.chapter.findUnique({ where: { id: targetId }, select: { id: true } }),
   };
 
   const row = await queries[targetType]();
@@ -87,10 +94,16 @@ async function applyAction(tx: Prisma.TransactionClient, input: ModerationInput)
   if (targetType === "USER") {
     if (action === "SUSPEND_USER") {
       await tx.user.update({ where: { id: targetId }, data: { status: "SUSPENDED" } });
-      await tx.session.updateMany({ where: { userId: targetId, revokedAt: null }, data: { revokedAt: new Date() } });
+      await tx.session.updateMany({
+        where: { userId: targetId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
     } else if (action === "BAN_USER") {
       await tx.user.update({ where: { id: targetId }, data: { status: "BANNED" } });
-      await tx.session.updateMany({ where: { userId: targetId, revokedAt: null }, data: { revokedAt: new Date() } });
+      await tx.session.updateMany({
+        where: { userId: targetId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
     } else if (action === "RESTORE") {
       await tx.user.update({ where: { id: targetId }, data: { status: "ACTIVE" } });
     } else if (action === "WARN") {
@@ -148,9 +161,15 @@ async function applyAction(tx: Prisma.TransactionClient, input: ModerationInput)
 
   if (targetType === "COMMENT") {
     if (action === "HIDE" || action === "DELETE") {
-      await tx.comment.update({ where: { id: targetId }, data: { status: "DELETED", deletedAt: new Date() } });
+      await tx.comment.update({
+        where: { id: targetId },
+        data: { status: "DELETED", deletedAt: new Date() },
+      });
     } else if (action === "UNHIDE" || action === "RESTORE") {
-      await tx.comment.update({ where: { id: targetId }, data: { status: "VISIBLE", deletedAt: null } });
+      await tx.comment.update({
+        where: { id: targetId },
+        data: { status: "VISIBLE", deletedAt: null },
+      });
     }
     return;
   }
@@ -205,10 +224,16 @@ async function notifyAffectedUser(input: ModerationInput): Promise<void> {
   if (targetType === "USER") {
     userId = targetId;
   } else if (targetType === "ARTICLE") {
-    const row = await prisma.article.findUnique({ where: { id: targetId }, select: { authorId: true } });
+    const row = await prisma.article.findUnique({
+      where: { id: targetId },
+      select: { authorId: true },
+    });
     userId = row?.authorId ?? null;
   } else if (targetType === "BOOK") {
-    const row = await prisma.book.findUnique({ where: { id: targetId }, select: { authorId: true } });
+    const row = await prisma.book.findUnique({
+      where: { id: targetId },
+      select: { authorId: true },
+    });
     userId = row?.authorId ?? null;
   } else if (targetType === "CHAPTER") {
     const row = await prisma.chapter.findUnique({
@@ -217,13 +242,22 @@ async function notifyAffectedUser(input: ModerationInput): Promise<void> {
     });
     userId = row?.book.authorId ?? null;
   } else if (targetType === "POST") {
-    const row = await prisma.post.findUnique({ where: { id: targetId }, select: { authorId: true } });
+    const row = await prisma.post.findUnique({
+      where: { id: targetId },
+      select: { authorId: true },
+    });
     userId = row?.authorId ?? null;
   } else if (targetType === "COMMENT") {
-    const row = await prisma.comment.findUnique({ where: { id: targetId }, select: { authorId: true } });
+    const row = await prisma.comment.findUnique({
+      where: { id: targetId },
+      select: { authorId: true },
+    });
     userId = row?.authorId ?? null;
   } else if (targetType === "PRODUCT") {
-    const row = await prisma.product.findUnique({ where: { id: targetId }, select: { sellerId: true } });
+    const row = await prisma.product.findUnique({
+      where: { id: targetId },
+      select: { sellerId: true },
+    });
     userId = row?.sellerId ?? null;
   } else if (targetType === "WORKSPACE") {
     const row = await prisma.collaborationWorkspace.findUnique({
@@ -268,16 +302,23 @@ export interface ModerationLogQuery extends PaginationQuery {
   action?: ModerationActionType;
 }
 
-export async function listModerationLog(query: ModerationLogQuery): Promise<Paginated<{
-  id: string;
-  action: ModerationActionType;
-  targetType: TargetType;
-  targetId: string;
-  reason: string | null;
-  metadata: Record<string, unknown> | null;
-  createdAt: string;
-  moderator: { id: string; username: string; name: string | null; avatarUrl: string | null } | null;
-}>> {
+export async function listModerationLog(query: ModerationLogQuery): Promise<
+  Paginated<{
+    id: string;
+    action: ModerationActionType;
+    targetType: TargetType;
+    targetId: string;
+    reason: string | null;
+    metadata: Record<string, unknown> | null;
+    createdAt: string;
+    moderator: {
+      id: string;
+      username: string;
+      name: string | null;
+      avatarUrl: string | null;
+    } | null;
+  }>
+> {
   const { page, pageSize, skip, take } = getPagination(query);
 
   const where: Prisma.ModerationActionWhereInput = {
