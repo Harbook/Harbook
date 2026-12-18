@@ -67,6 +67,8 @@ enum TargetType {
   USER
   PRODUCT
   DRAFT
+  WORKSPACE
+  WORKSPACE_CHAPTER
 }
 
 enum ProductType {
@@ -343,6 +345,8 @@ model User {
   assignmentsGiven           ChapterAssignment[]    @relation("ChapterAssigner")
   assignmentsReviewed        ChapterAssignment[]    @relation("ChapterAssignmentReviewer")
   chapterRevisionsCreated    ChapterRevision[]      @relation("ChapterRevisionAuthor")
+  discussionsResolved DiscussionThread[]  @relation("DiscussionResolver")
+  discussionMentions  DiscussionMention[] @relation("DiscussionMentioned")
   @@index([status])
   @@index([roleId])
   @@index([createdAt])
@@ -672,6 +676,7 @@ model Chapter {
   reviewers     ChapterReviewer[]
   assignments   ChapterAssignment[]
   revisions     ChapterRevision[]
+  discussionThreads DiscussionThread[]
   publishedAt   DateTime?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
@@ -1070,6 +1075,8 @@ model Comment {
   parent     Comment?      @relation("CommentTree", fields: [parentId], references: [id], onDelete: Cascade)
   replies    Comment[]     @relation("CommentTree")
   body       String
+  discussionThread  DiscussionThread?   @relation("DiscussionRoot")
+  discussionMentions DiscussionMention[]
   status     CommentStatus @default(VISIBLE)
   likeCount  Int           @default(0)
   createdAt  DateTime      @default(now())
@@ -1553,7 +1560,9 @@ model CollaborationWorkspace {
   chapterReviewers      ChapterReviewer[]
   chapterAssignments    ChapterAssignment[]
   chapterRevisions      ChapterRevision[]
-
+  discussionChannels DiscussionChannel[]
+  discussionThreads  DiscussionThread[]
+  discussionMentions DiscussionMention[]
   @@index([ownerId])
 }
 
@@ -1773,4 +1782,69 @@ model ChapterRevision {
   @@unique([chapterId, version])
   @@index([chapterId, createdAt])
   @@index([workspaceId, createdAt])
+}
+
+// ============================================================
+// Collaboration M2b — discussions, threads, mentions.
+// Reuses the existing Comment table via new TargetType values.
+// ============================================================
+
+model DiscussionChannel {
+  id             String   @id @default(cuid())
+  workspaceId    String
+  key            String
+  name           String
+  description    String?
+  /// Capability required to open a thread here (null = any participant).
+  postCapability String?
+  sortOrder      Int      @default(0)
+  isArchived     Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  workspace CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, key])
+  @@index([workspaceId, sortOrder])
+}
+
+/// Workflow wrapper around a root Comment: resolution state + content context.
+model DiscussionThread {
+  id               String    @id @default(cuid())
+  workspaceId      String
+  rootCommentId    String    @unique
+  chapterId        String?
+  resolvedAt       DateTime?
+  resolvedById     String?
+  /// Chapter.updatedAt when the thread was opened — lets the UI flag
+  /// discussions attached to content that has since changed (PRD §9.2).
+  contextUpdatedAt DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  workspace   CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  rootComment Comment                @relation("DiscussionRoot", fields: [rootCommentId], references: [id], onDelete: Cascade)
+  chapter     Chapter?               @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  resolvedBy  User?                  @relation("DiscussionResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, resolvedAt])
+  @@index([chapterId])
+}
+
+/// One row per (comment, mentioned user) — the unique key is the
+/// dedupe guard against repeated processing (PRD §8.2).
+model DiscussionMention {
+  id          String   @id @default(cuid())
+  workspaceId String
+  commentId   String
+  userId      String
+  createdAt   DateTime @default(now())
+
+  workspace CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  comment   Comment                @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user      User                   @relation("DiscussionMentioned", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, userId])
+  @@index([userId, createdAt])
+  @@index([workspaceId])
 }

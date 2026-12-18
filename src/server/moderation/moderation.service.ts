@@ -73,6 +73,8 @@ async function assertTargetExists(targetType: TargetType, targetId: string): Pro
     USER: () => prisma.user.findUnique({ where: { id: targetId }, select: { id: true } }),
     PRODUCT: () => prisma.product.findUnique({ where: { id: targetId }, select: { id: true } }),
     DRAFT: () => prisma.draft.findUnique({ where: { id: targetId }, select: { id: true } }),
+    WORKSPACE: () => prisma.collaborationWorkspace.findUnique({ where: { id: targetId }, select: { id: true } }),
+    WORKSPACE_CHAPTER: () => prisma.chapter.findUnique({ where: { id: targetId }, select: { id: true } }),
   };
 
   const row = await queries[targetType]();
@@ -170,6 +172,30 @@ async function applyAction(tx: Prisma.TransactionClient, input: ModerationInput)
     }
     return;
   }
+
+  if (targetType === "WORKSPACE") {
+    if (action === "HIDE" || action === "DELETE") {
+      await tx.collaborationWorkspace.update({
+        where: { id: targetId },
+        data: { archivedAt: new Date() },
+      });
+    } else if (action === "UNHIDE" || action === "RESTORE") {
+      await tx.collaborationWorkspace.update({
+        where: { id: targetId },
+        data: { archivedAt: null },
+      });
+    }
+    return;
+  }
+
+  if (targetType === "WORKSPACE_CHAPTER") {
+    if (action === "HIDE" || action === "DELETE") {
+      await tx.chapter.update({ where: { id: targetId }, data: { status: "UNPUBLISHED" } });
+    } else if (action === "UNHIDE" || action === "RESTORE") {
+      await tx.chapter.update({ where: { id: targetId }, data: { status: "PUBLISHED" } });
+    }
+    return;
+  }
 }
 
 async function notifyAffectedUser(input: ModerationInput): Promise<void> {
@@ -199,6 +225,18 @@ async function notifyAffectedUser(input: ModerationInput): Promise<void> {
   } else if (targetType === "PRODUCT") {
     const row = await prisma.product.findUnique({ where: { id: targetId }, select: { sellerId: true } });
     userId = row?.sellerId ?? null;
+  } else if (targetType === "WORKSPACE") {
+    const row = await prisma.collaborationWorkspace.findUnique({
+      where: { id: targetId },
+      select: { ownerId: true },
+    });
+    userId = row?.ownerId ?? null;
+  } else if (targetType === "WORKSPACE_CHAPTER") {
+    const row = await prisma.chapter.findUnique({
+      where: { id: targetId },
+      select: { book: { select: { authorId: true } } },
+    });
+    userId = row?.book.authorId ?? null;
   }
 
   if (!userId || userId === input.moderatorId) return;

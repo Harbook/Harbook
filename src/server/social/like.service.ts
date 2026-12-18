@@ -43,9 +43,12 @@ async function resolveOwner(targetType: LikeTarget, targetId: string): Promise<{
     case "COMMENT": {
       const row = await prisma.comment.findUnique({
         where: { id: targetId },
-        select: { authorId: true, status: true },
+        select: { authorId: true, status: true, targetType: true },
       });
-      return row && row.status === "VISIBLE" ? { ownerId: row.authorId } : null;
+      // Private workspace discussions must not be likeable from the public API.
+      if (!row || row.status !== "VISIBLE") return null;
+      if (String(row.targetType).startsWith("WORKSPACE")) return null;
+      return { ownerId: row.authorId };
     }
   }
 }

@@ -38,6 +38,12 @@ const ACTIVITY_KEYS: Record<string, string> = {
   "assignment.changes_requested": "assignmentChangesRequested",
   "assignment.completed": "assignmentCompleted",
   "assignment.cancelled": "assignmentCancelled",
+  "discussion.created": "discussionCreated",
+  "discussion.replied": "discussionReplied",
+  "discussion.resolved": "discussionResolved",
+  "discussion.reopened": "discussionReopened",
+  "discussion.comment_edited": "discussionCommentEdited",
+  "discussion.comment_deleted": "discussionCommentDeleted",
 };
 
 export function ActivityFeed({ items }: { items: ActivityItem[] }) {

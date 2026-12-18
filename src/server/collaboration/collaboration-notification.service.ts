@@ -28,6 +28,10 @@ const EVENT_TITLES: Record<string, string> = {
   "assignment.completed": "Your work in “{project}” was approved",
   "assignment.cancelled": "An assignment in “{project}” was cancelled",
   "assignment.deadline_approaching": "A deadline is approaching in “{project}”",
+  "discussion.reply": "{actor} replied to a discussion in “{project}”",
+  "discussion.resolved": "{actor} resolved a discussion in “{project}”",
+  "discussion.reopened": "{actor} reopened a discussion in “{project}”",
+  "mention.created": "{actor} mentioned you in “{project}”",
 };
 
 /** Stale scheduled reminders must not fire after the work moved on. */
@@ -60,12 +64,15 @@ export const collaborationEventHandler: OutboxHandler<CollaborationEventPayload>
   const actorName = actor?.name ?? actor?.username ?? "Someone";
 
   const chapterId = typeof payload.data?.chapterId === "string" ? payload.data.chapterId : null;
+  const threadId = typeof payload.data?.threadId === "string" ? payload.data.threadId : null;
   const path =
     payload.event === "invitation.created"
       ? "/collaboration"
-      : chapterId
-        ? `/collaboration/${payload.workspaceId}/chapters/${chapterId}`
-        : `/collaboration/${payload.workspaceId}`;
+      : threadId
+        ? `/collaboration/${payload.workspaceId}?tab=discussions&thread=${threadId}`
+        : chapterId
+          ? `/collaboration/${payload.workspaceId}/chapters/${chapterId}`
+          : `/collaboration/${payload.workspaceId}`;
 
   const title = (EVENT_TITLES[payload.event] ?? "Collaboration update on “{project}”")
     .replace("{actor}", actorName)

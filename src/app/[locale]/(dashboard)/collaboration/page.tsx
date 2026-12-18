@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { BookOpen, Check, FileText, ClipboardList, Mail, Plus, Users, X } from "lucide-react";
+import { AtSign, BookOpen, Check, FileText, ClipboardList, Mail, Plus, Users, X } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
 import { PageHeader } from "@/components/shared/page-header";
@@ -22,6 +22,7 @@ import {
   useCreateWorkspace, useMyInvitations, useMyWorkspaces, useRespondInvitation, type MyInvitation,
 } from "@/hooks/use-collaboration";
 import { useMyAssignments } from "@/hooks/use-collaboration-content";
+import { useMyMentions } from "@/hooks/use-collaboration-discussions";
 
 interface ContentOption { id: string; title: string; status: string }
 
@@ -39,6 +40,7 @@ export default function CollaborationPage() {
   const workspaces = useMyWorkspaces();
   const invitations = useMyInvitations();
   const myAssignments = useMyAssignments();
+  const mentions = useMyMentions();
   const openAssignments = (myAssignments.data ?? []).filter(
   (a) => a.status !== "COMPLETED" && a.status !== "CANCELLED",
   );
@@ -134,6 +136,34 @@ export default function CollaborationPage() {
         </section>
       )}
 
+      {(mentions.data?.items.length ?? 0) > 0 && (
+        <section className="space-y-3">
+          <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+            <AtSign className="h-4 w-4 teal-text" aria-hidden="true" />
+            {t("mentions.title")}
+          </h2>
+          <ul className="space-y-2">
+            {mentions.data!.items.map((mention) => (
+              <li key={mention.id}>
+                <Link
+                  href={`/collaboration/${mention.workspaceId}?tab=discussions${mention.threadId ? `&thread=${mention.threadId}` : ""}`}
+                  className="block"
+                >
+                  <Card className="ink-card-hover">
+                    <CardContent className="space-y-1 p-4">
+                      <p className="text-xs text-muted-foreground">
+                        {mention.comment.author.name ?? mention.comment.author.username} · {mention.projectTitle}
+                      </p>
+                      <p className="line-clamp-2 text-sm">{mention.comment.body}</p>
+                    </CardContent>
+                  </Card>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      
       {invites.length > 0 && (
         <section className="space-y-3">
           <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">

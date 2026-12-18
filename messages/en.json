@@ -1896,7 +1896,6 @@
     "activityEmpty": "No activity yet",
     "editorComingSoon": "The collaborative chapter editor, branch drafts and Merge Requests arrive in the next milestone. Membership, roles, invitations and governance are fully active now.",
     "publishedChapters": "{published} of {total} chapters published",
-    "tabs": { "overview": "Overview", "content": "Chapters", "assignments": "Assignments", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
     "stats": { "members": "Contributors", "pendingInvites": "Pending invites", "pendingRequests": "Join requests", "chapters": "Chapters" },
     "noRequests": "No pending join requests",
     "approve": "Approve",
@@ -1959,7 +1958,8 @@
       "mrMerge": "Merge Merge Requests",
       "reviewApprove": "Approve revisions",
       "discussionParticipate": "Participate in discussions",
-      "publish": "Publish"
+      "publish": "Publish",
+      "discussionModerate": "Moderate discussions"
     },
     "activity": {
       "workspaceCreated": "enabled collaboration on this project",
@@ -1990,7 +1990,13 @@
       "assignmentSubmitted": "submitted work for review",
       "assignmentChangesRequested": "requested changes",
       "assignmentCompleted": "approved an assignment",
-      "assignmentCancelled": "cancelled an assignment"
+      "assignmentCancelled": "cancelled an assignment",
+      "discussionCreated": "started a discussion",
+      "discussionReplied": "replied to a discussion",
+      "discussionResolved": "resolved a discussion",
+      "discussionReopened": "reopened a discussion",
+      "discussionCommentEdited": "edited a comment",
+      "discussionCommentDeleted": "deleted a comment"
     },
     "mergeRequestsComingSoon": "Chapters, assignments, the collaborative editor and immutable revision history are live. Branches, Merge Requests and content comparison arrive in the next milestone.",
     "chapters": {
@@ -2023,6 +2029,22 @@
         "PENDING": "Pending", "IN_PROGRESS": "In progress", "SUBMITTED": "Submitted",
         "CHANGES_REQUESTED": "Changes requested", "COMPLETED": "Completed", "CANCELLED": "Cancelled"
       }
+    },
+    "tabs": { "overview": "Overview", "content": "Chapters", "assignments": "Assignments", "discussions": "Discussions", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
+    "allowEveryoneMention": "Allow @all mentions",
+    "allowEveryoneMentionDesc": "Moderators can notify every contributor at once. Keep it off to prevent notification abuse.",
+    "discussions": {
+      "new": "New discussion", "created": "Discussion posted", "thread": "Discussion",
+      "empty": "No discussions here yet", "emptyDesc": "Start a thread to talk through the work with your team.",
+      "reply": "Reply", "send": "Send reply", "replies": "{count} replies",
+      "resolve": "Resolve", "reopen": "Reopen", "resolved": "Resolved",
+      "outdated": "Content changed since", "chapterComments": "Chapter discussions",
+      "state": { "open": "Open", "resolved": "Resolved", "all": "All" },
+      "channels": { "general": "General", "editorial": "Editorial", "research": "Research", "announcements": "Announcements" }
+    },
+    "mentions": {
+      "title": "Mentions", "hint": "Type @ to mention a contributor",
+      "suggestions": "Mention suggestions", "everyone": "Notify everyone"
     }
   }
 }

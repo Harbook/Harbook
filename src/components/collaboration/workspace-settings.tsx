@@ -152,7 +152,21 @@ export function WorkspaceSettingsPanel({ workspaceId, overview }: WorkspaceSetti
             label={t("ownerApprovalRequired")}
             checked={settings.publication.ownerApprovalRequired}
             onCheckedChange={(value) =>
-              setSettings((s) => ({ ...s, publication: { ownerApprovalRequired: value } }))
+              setSettings((s) => ({
+                ...s,
+                publication: { ...s.publication, ownerApprovalRequired: value },
+              }))
+            }
+          />
+          <Switch
+            label={t("allowEveryoneMention")}
+            description={t("allowEveryoneMentionDesc")}
+            checked={settings.discussions.allowEveryoneMention}
+            onCheckedChange={(value) =>
+              setSettings((s) => ({
+                ...s,
+                discussions: { ...s.discussions, allowEveryoneMention: value },
+              }))
             }
           />
           <p className="text-[11px] text-muted-foreground">{t("enforcementNote")}</p>

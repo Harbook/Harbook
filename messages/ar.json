@@ -1957,7 +1957,8 @@
       "mrMerge": "دمج طلبات الدمج",
       "reviewApprove": "اعتماد المراجعات",
       "discussionParticipate": "المشاركة في النقاشات",
-      "publish": "النشر"
+      "publish": "النشر",
+      "discussionModerate": "إدارة النقاشات"
     },
     "activity": {
       "workspaceCreated": "فعّل التعاون على هذا المشروع",
@@ -1988,10 +1989,15 @@
       "assignmentSubmitted": "قدّم عملًا للمراجعة",
       "assignmentChangesRequested": "طلب تعديلات",
       "assignmentCompleted": "اعتمد إسنادًا",
-      "assignmentCancelled": "ألغى إسنادًا"
+      "assignmentCancelled": "ألغى إسنادًا",
+      "discussionCreated": "بدأ نقاشًا",
+      "discussionReplied": "رد على نقاش",
+      "discussionResolved": "أغلق نقاشًا",
+      "discussionReopened": "أعاد فتح نقاش",
+      "discussionCommentEdited": "عدّل تعليقًا",
+      "discussionCommentDeleted": "حذف تعليقًا"
     },
     "mergeRequestsComingSoon": "الفصول والإسنادات والمحرر التعاوني وسجل المراجعات الدائم تعمل الآن. الفروع وطلبات الدمج ومقارنة المحتوى تصل في المرحلة القادمة.",
-    "tabs": { "overview": "نظرة عامة", "content": "الفصول", "assignments": "الإسنادات", "members": "المساهمون", "requests": "طلبات الانضمام", "activity": "النشاط", "settings": "الإعدادات" },
     "chapters": {
       "title": "الفصول", "create": "فصل جديد", "created": "تم إنشاء الفصل",
       "chapterTitle": "عنوان الفصل", "description": "نبذة / وصف",
@@ -2022,6 +2028,22 @@
         "PENDING": "قيد الانتظار", "IN_PROGRESS": "قيد العمل", "SUBMITTED": "مُقدَّم",
         "CHANGES_REQUESTED": "مطلوب تعديلات", "COMPLETED": "مكتمل", "CANCELLED": "ملغي"
       }
+    },
+    "tabs": { "overview": "نظرة عامة", "content": "الفصول", "assignments": "الإسنادات", "discussions": "النقاشات", "members": "المساهمون", "requests": "طلبات الانضمام", "activity": "النشاط", "settings": "الإعدادات" },
+    "allowEveryoneMention": "السماح بإشارة @all",
+    "allowEveryoneMentionDesc": "يمكن للمشرفين إشعار كل المساهمين مرة واحدة. اتركها مغلقة لمنع إزعاج الإشعارات.",
+    "discussions": {
+      "new": "نقاش جديد", "created": "تم نشر النقاش", "thread": "نقاش",
+      "empty": "لا توجد نقاشات هنا بعد", "emptyDesc": "ابدأ نقاشًا لتبادل الرأي مع فريقك حول العمل.",
+      "reply": "رد", "send": "إرسال الرد", "replies": "{count} رد",
+      "resolve": "إغلاق النقاش", "reopen": "إعادة الفتح", "resolved": "مغلق",
+      "outdated": "المحتوى تغيّر بعد النقاش", "chapterComments": "نقاشات الفصل",
+      "state": { "open": "مفتوح", "resolved": "مغلق", "all": "الكل" },
+      "channels": { "general": "عام", "editorial": "تحريري", "research": "بحثي", "announcements": "إعلانات" }
+    },
+    "mentions": {
+      "title": "الإشارات", "hint": "اكتب @ لإشارة أحد المساهمين",
+      "suggestions": "اقتراحات الإشارة", "everyone": "إشعار الجميع"
     }
   }
 }

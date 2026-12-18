@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import type { Editor } from "@tiptap/react";
-import { ChevronLeft, History, RotateCcw, Save } from "lucide-react";
+import { ChevronLeft, History, RotateCcw, MessageSquare, Save } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
@@ -23,6 +23,8 @@ import {
   useSnapshotChapter, useWorkspaceChapter,
 } from "@/hooks/use-collaboration-content";
 
+import { DiscussionsPanel } from "@/components/collaboration/discussions-panel";
+
 export default function WorkspaceChapterEditorPage() {
   const { id, chapterId } = useParams<{ id: string; chapterId: string }>();
   const t = useTranslations("collaboration");
@@ -30,6 +32,7 @@ export default function WorkspaceChapterEditorPage() {
   const tRoot = useTranslations();
   const locale = useLocale();
   const toast = useToast();
+  const [discussionsOpen, setDiscussionsOpen] = useState(false);
 
   const chapter = useWorkspaceChapter(id, chapterId);
   const [editor, setEditor] = useState<Editor | null>(null);
@@ -98,6 +101,10 @@ export default function WorkspaceChapterEditorPage() {
           <Button variant="outline" size="sm" onClick={() => setVersionsOpen(true)}>
             <History className="me-1.5 h-4 w-4" aria-hidden="true" />
             {tEditor("versionHistory")}
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setDiscussionsOpen(true)}>
+            <MessageSquare className="me-1.5 h-4 w-4" aria-hidden="true" />
+            {t("discussions.chapterComments")}
           </Button>
           {data.canEdit && (
             <Button
@@ -178,6 +185,12 @@ export default function WorkspaceChapterEditorPage() {
               ))}
             </ul>
           )}
+        </DialogContent>
+      </Dialog>
+      <Dialog open={discussionsOpen} onOpenChange={setDiscussionsOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader><DialogTitle>{t("discussions.chapterComments")}</DialogTitle></DialogHeader>
+          <DiscussionsPanel workspaceId={id} chapterId={chapterId} />
         </DialogContent>
       </Dialog>
     </div>

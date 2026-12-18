@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -37,8 +37,9 @@ import { InviteDialog } from "@/components/collaboration/invite-dialog";
 import { ChaptersPanel } from "@/components/collaboration/chapters-panel";
 import { AssignmentsPanel } from "@/components/collaboration/assignments-panel";
 import { useAuth } from "@/hooks/use-auth";
+import { DiscussionsPanel } from "@/components/collaboration/discussions-panel";
 
-type Tab = "overview" | "content" | "assignments" | "members" | "requests" | "activity" | "settings";
+type Tab = "overview" | "content" | "assignments" | "discussions" | "members" | "requests" | "activity" | "settings";
 
 export default function WorkspacePage() {
   const { id } = useParams<{ id: string }>();
@@ -47,6 +48,15 @@ export default function WorkspacePage() {
     const { user } = useAuth();
   const [tab, setTab] = useState<Tab>("overview");
   const [inviteOpen, setInviteOpen] = useState(false);
+
+  const [initialThread, setInitialThread] = useState<string | null>(null);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get("tab");
+    const thread = params.get("thread");
+    if (tab === "discussions") setTab("discussions");
+    if (thread) setInitialThread(thread);
+  }, []);
 
   if (workspace.isLoading) return <LoadingState />;
   if (workspace.isError || !workspace.data) return <ErrorState onRetry={() => void workspace.refetch()} />;
@@ -68,6 +78,7 @@ export default function WorkspacePage() {
     { key: "overview", label: t("tabs.overview"), visible: true },
     { key: "content", label: t("tabs.content"), visible: overview.workspace.targetType === "BOOK" },
     { key: "assignments", label: t("tabs.assignments"), visible: true },
+    { key: "discussions", label: t("tabs.discussions"), visible: true },
     { key: "members", label: t("tabs.members"), visible: true },
     { key: "requests", label: t("tabs.requests"), visible: caps.has("membership.review") },
     { key: "activity", label: t("tabs.activity"), visible: true },
@@ -203,6 +214,7 @@ export default function WorkspacePage() {
       {tab === "assignments" && user && (
       <AssignmentsPanel workspaceId={id} overview={overview} viewerId={user.id} />
       )}
+      {tab === "discussions" && <DiscussionsPanel workspaceId={id} initialThreadId={initialThread} />}
       {tab === "requests" && <RequestsPanel workspaceId={id} />}
       {tab === "activity" && <ActivityPanel workspaceId={id} />}
       {tab === "settings" && <WorkspaceSettingsPanel workspaceId={id} overview={overview} />}

@@ -19,6 +19,7 @@ export const CAPABILITIES = [
   "mr.merge",
   "review.approve",
   "discussion.participate",
+  "discussion.moderate",
   "publish",
 ] as const;
 
@@ -46,6 +47,7 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
   "mr.merge": "mrMerge",
   "review.approve": "reviewApprove",
   "discussion.participate": "discussionParticipate",
+  "discussion.moderate": "discussionModerate",
   publish: "publish",
 };
 
@@ -61,11 +63,11 @@ const ROLE_CAPABILITIES: Record<BuiltinRole, readonly Capability[]> = {
   CO_AUTHOR: [
     "content.read", "content.edit", "chapter.create", "chapter.assign",
     "branch.create", "mr.create", "mr.review", "review.approve",
-    "discussion.participate", "members.invite",
+    "discussion.participate","discussion.moderate", "members.invite",
   ],
   EDITOR: [
     "content.read", "content.edit", "chapter.assign", "mr.review",
-    "review.approve", "discussion.participate", "members.invite",
+    "review.approve", "discussion.participate", "discussion.moderate", "members.invite",
   ],
   WRITER: ["content.read", "content.edit", "branch.create", "mr.create", "discussion.participate"],
   REVIEWER: ["content.read", "mr.review", "review.approve", "discussion.participate"],
@@ -89,6 +91,7 @@ export interface WorkspaceSettings {
   editing: { directEditingEnabled: boolean; branchesEnabled: boolean; mergeRequestsRequired: boolean };
   review: { approvalsRequired: number; allowSelfApproval: boolean };
   publication: { ownerApprovalRequired: boolean };
+  discussions: { allowEveryoneMention: boolean };
 }
 
 export const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
@@ -96,4 +99,13 @@ export const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
   editing: { directEditingEnabled: true, branchesEnabled: true, mergeRequestsRequired: false },
   review: { approvalsRequired: 1, allowSelfApproval: false },
   publication: { ownerApprovalRequired: true },
+  discussions: { allowEveryoneMention: false },
 };
+
+/** Default discussion channels seeded lazily per workspace. */
+export const DEFAULT_DISCUSSION_CHANNELS = [
+  { key: "general", name: "General", postCapability: null, sortOrder: 0 },
+  { key: "editorial", name: "Editorial", postCapability: null, sortOrder: 1 },
+  { key: "research", name: "Research", postCapability: null, sortOrder: 2 },
+  { key: "announcements", name: "Announcements", postCapability: "discussion.moderate", sortOrder: 3 },
+] as const;
