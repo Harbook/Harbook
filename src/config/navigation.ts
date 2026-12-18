@@ -62,7 +62,10 @@ export const publicNav: NavItem[] = [
 export const dashboardNav: NavGroup[] = [
   {
     titleKey: "navGroups.overview",
-    items: [{ labelKey: "nav.dashboard", href: "/dashboard", icon: LayoutDashboard, exact: true }],
+    items: [
+      { labelKey: "nav.dashboard", href: "/dashboard", icon: LayoutDashboard, exact: true },
+      { labelKey: "nav.collaboration", href: "/collaboration", icon: Users },
+    ],
   },
   {
     titleKey: "navGroups.content",

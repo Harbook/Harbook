@@ -61,6 +61,11 @@ const handlerModules: Record<string, () => Promise<HandlerModule>> = {
       }
       return { handler: adapt(candidate as OutboxHandler) };
     }),
+    // CHANGE (collaboration): workspace events → notifications via the outbox.
+  "collaboration.event": () =>
+    import("@/server/collaboration/collaboration-notification.service").then((m) => ({
+      handler: adapt(m.collaborationEventHandler),
+    })),
 };
 
 let registered = false;

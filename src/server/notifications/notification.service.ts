@@ -14,6 +14,7 @@ export type NotificationType =
   | "payout_approved"
   | "payout_rejected"
   | "new_chapter"
+  | "collaboration"
   | "system";
 
 export interface NotificationRecord {
@@ -39,6 +40,7 @@ const DEFAULT_CHANNELS: NotificationPreferences["channels"] = {
   payout_approved: { email: true, inApp: true },
   payout_rejected: { email: true, inApp: true },
   new_chapter: { email: false, inApp: true },
+  collaboration: { email: true, inApp: true },
   system: { email: true, inApp: true },
 };
 

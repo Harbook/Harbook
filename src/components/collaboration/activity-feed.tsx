@@ -1,0 +1,59 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { Activity } from "lucide-react";
+import { Avatar } from "@/components/ui/avatar";
+import { EmptyState } from "@/components/shared/empty-state";
+import { formatRelativeTime } from "@/lib/format";
+import type { ActivityItem } from "@/hooks/use-collaboration";
+
+/** Activity type → i18n key suffix under collaboration.activity.* */
+const ACTIVITY_KEYS: Record<string, string> = {
+  "workspace.created": "workspaceCreated",
+  "workspace.settings_updated": "settingsUpdated",
+  "member.invited": "memberInvited",
+  "invitation.revoked": "invitationRevoked",
+  "invitation.declined": "invitationDeclined",
+  "member.joined": "memberJoined",
+  "membership.requested": "membershipRequested",
+  "membership.approved": "membershipApproved",
+  "membership.rejected": "membershipRejected",
+  "member.role_changed": "roleChanged",
+  "member.removed": "memberRemoved",
+  "member.left": "memberLeft",
+  "ownership.transferred": "ownershipTransferred",
+  "role.created": "roleCreated",
+  "role.deleted": "roleDeleted",
+};
+
+export function ActivityFeed({ items }: { items: ActivityItem[] }) {
+  const t = useTranslations("collaboration");
+  const locale = useLocale();
+
+  if (items.length === 0) {
+    return <EmptyState icon={Activity} title={t("activityEmpty")} />;
+  }
+
+  return (
+    <ul className="space-y-2">
+      {items.map((item) => {
+        const key = ACTIVITY_KEYS[item.type];
+        const actorName = item.actor?.name ?? item.actor?.username ?? "—";
+        return (
+          <li key={item.id} className="flex items-center gap-3 rounded-lg border p-3">
+            <Avatar src={item.actor?.avatarUrl ?? null} name={actorName} size="sm" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm">
+                <span className="font-medium">{actorName}</span>{" "}
+                <span className="text-muted-foreground">{key ? t(`activity.${key}`) : item.type}</span>
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                {formatRelativeTime(item.createdAt, locale)}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

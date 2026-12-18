@@ -330,7 +330,13 @@ model User {
   settingsUpdated         Setting[]
   postLikes               PostLike[]
   articleComments         ArticleComment[]
-
+  ownedWorkspaces               CollaborationWorkspace[] @relation("WorkspaceOwner")
+  workspaceMemberships          WorkspaceMember[]        @relation("WorkspaceMembers")
+  workspaceInvitationsSent      WorkspaceInvitation[]    @relation("WorkspaceInviter")
+  workspaceInvitationsReceived  WorkspaceInvitation[]    @relation("WorkspaceInvitee")
+  workspaceJoinRequests         WorkspaceJoinRequest[]   @relation("WorkspaceJoinRequester")
+  workspaceJoinRequestsReviewed WorkspaceJoinRequest[]   @relation("WorkspaceJoinReviewer")
+  workspaceActivities           WorkspaceActivity[]      @relation("WorkspaceActivityActor")
   @@index([status])
   @@index([roleId])
   @@index([createdAt])
@@ -566,7 +572,7 @@ model Article {
   tags    ArticleTag[]
   product Product?
   posts   Post[]
-
+  collaborationWorkspace CollaborationWorkspace?
   @@index([authorId, status])
   @@index([status, publishedAt])
   @@index([categoryId])
@@ -629,7 +635,7 @@ model Book {
   tags     BookTag[]
   product  Product?
   posts    Post[]
-
+  collaborationWorkspace CollaborationWorkspace?
   @@index([authorId, status])
   @@index([status, publishedAt])
   @@index([categoryId])
@@ -1469,4 +1475,166 @@ model PullRequest {
   @@unique([number])
   @@index([status])
   @@index([headSha])
+}
+
+// ============================================================
+// Collaboration Expansion — M1 Foundation (additive only).
+// No existing column is modified. Workspaces are optional per
+// Book/Article; existing content keeps working untouched.
+// ============================================================
+
+enum CollaborationTargetType {
+  BOOK
+  ARTICLE
+}
+
+enum WorkspaceBuiltinRole {
+  OWNER
+  CO_AUTHOR
+  EDITOR
+  WRITER
+  REVIEWER
+  RESEARCHER
+  VIEWER
+}
+
+enum WorkspaceMemberStatus {
+  ACTIVE
+  REMOVED
+  LEFT
+}
+
+enum WorkspaceInvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  REVOKED
+}
+
+enum WorkspaceJoinRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  EXPIRED
+}
+
+model CollaborationWorkspace {
+  id         String                  @id @default(cuid())
+  targetType CollaborationTargetType
+  bookId     String?                 @unique
+  articleId  String?                 @unique
+  ownerId    String
+  settings   Json                    @default("{}")
+  archivedAt DateTime?
+  createdAt  DateTime                @default(now())
+  updatedAt  DateTime                @updatedAt
+
+  owner        User                     @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  book         Book?                    @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  article      Article?                 @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  members      WorkspaceMember[]
+  customRoles  WorkspaceCustomRole[]
+  invitations  WorkspaceInvitation[]
+  joinRequests WorkspaceJoinRequest[]
+  activities   WorkspaceActivity[]
+
+  @@index([ownerId])
+}
+
+model WorkspaceCustomRole {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  permissions String[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace   CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  members     WorkspaceMember[]
+  invitations WorkspaceInvitation[]
+
+  @@unique([workspaceId, name])
+}
+
+model WorkspaceMember {
+  id           String                @id @default(cuid())
+  workspaceId  String
+  userId       String
+  builtinRole  WorkspaceBuiltinRole  @default(VIEWER)
+  customRoleId String?
+  status       WorkspaceMemberStatus @default(ACTIVE)
+  joinedAt     DateTime              @default(now())
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  workspace  CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user       User                   @relation("WorkspaceMembers", fields: [userId], references: [id], onDelete: Cascade)
+  customRole WorkspaceCustomRole?   @relation(fields: [customRoleId], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, userId])
+  @@index([userId, status])
+}
+
+model WorkspaceInvitation {
+  id           String                    @id @default(cuid())
+  workspaceId  String
+  inviterId    String
+  inviteeId    String?
+  email        String?
+  builtinRole  WorkspaceBuiltinRole      @default(WRITER)
+  customRoleId String?
+  message      String?
+  tokenHash    String                    @unique
+  status       WorkspaceInvitationStatus @default(PENDING)
+  expiresAt    DateTime
+  respondedAt  DateTime?
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+
+  workspace  CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  inviter    User                   @relation("WorkspaceInviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  invitee    User?                  @relation("WorkspaceInvitee", fields: [inviteeId], references: [id], onDelete: SetNull)
+  customRole WorkspaceCustomRole?   @relation(fields: [customRoleId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, status])
+  @@index([inviteeId, status])
+  @@index([email])
+}
+
+model WorkspaceJoinRequest {
+  id           String                     @id @default(cuid())
+  workspaceId  String
+  userId       String
+  message      String?
+  status       WorkspaceJoinRequestStatus @default(PENDING)
+  reviewedById String?
+  reviewedAt   DateTime?
+  assignedRole WorkspaceBuiltinRole?
+  createdAt    DateTime                   @default(now())
+  updatedAt    DateTime                   @updatedAt
+
+  workspace  CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user       User                   @relation("WorkspaceJoinRequester", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy User?                  @relation("WorkspaceJoinReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, status])
+  @@index([userId, status])
+}
+
+model WorkspaceActivity {
+  id          String   @id @default(cuid())
+  workspaceId String
+  actorId     String?
+  type        String
+  entityType  String?
+  entityId    String?
+  payload     Json     @default("{}")
+  createdAt   DateTime @default(now())
+
+  workspace CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  actor     User?                  @relation("WorkspaceActivityActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
 }
