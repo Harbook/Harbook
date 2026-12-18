@@ -22,10 +22,7 @@ export const dynamic = "force-dynamic";
  * the gateway's own `signatureHeader` credential, with a generic signature/hmac
  * fallback. A gateway added from the dashboard works without touching this file.
  */
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ gateway: string }> },
-) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ gateway: string }> }) {
   const { gateway } = await params;
   const rawBody = await req.text();
 

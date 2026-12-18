@@ -55,7 +55,9 @@ export async function listLibrary(
   const total = await prisma.entitlement.count({ where });
 
   const articles = await prisma.article.findMany({
-    where: { id: { in: entitlements.filter((e) => e.targetType === "ARTICLE").map((e) => e.targetId) } },
+    where: {
+      id: { in: entitlements.filter((e) => e.targetType === "ARTICLE").map((e) => e.targetId) },
+    },
     select: {
       id: true,
       slug: true,
@@ -72,7 +74,9 @@ export async function listLibrary(
   });
 
   const books = await prisma.book.findMany({
-    where: { id: { in: entitlements.filter((e) => e.targetType === "BOOK").map((e) => e.targetId) } },
+    where: {
+      id: { in: entitlements.filter((e) => e.targetType === "BOOK").map((e) => e.targetId) },
+    },
     select: {
       id: true,
       slug: true,

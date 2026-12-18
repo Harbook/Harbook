@@ -51,23 +51,52 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
   publish: "publish",
 };
 
-export const BUILTIN_ROLES = ["OWNER", "CO_AUTHOR", "EDITOR", "WRITER", "REVIEWER", "RESEARCHER", "VIEWER"] as const;
+export const BUILTIN_ROLES = [
+  "OWNER",
+  "CO_AUTHOR",
+  "EDITOR",
+  "WRITER",
+  "REVIEWER",
+  "RESEARCHER",
+  "VIEWER",
+] as const;
 export type BuiltinRole = (typeof BUILTIN_ROLES)[number];
 
 /** OWNER is never assignable — ownership moves only via explicit transfer. */
-export const ASSIGNABLE_ROLES = ["CO_AUTHOR", "EDITOR", "WRITER", "REVIEWER", "RESEARCHER", "VIEWER"] as const;
+export const ASSIGNABLE_ROLES = [
+  "CO_AUTHOR",
+  "EDITOR",
+  "WRITER",
+  "REVIEWER",
+  "RESEARCHER",
+  "VIEWER",
+] as const;
 export type AssignableRole = (typeof ASSIGNABLE_ROLES)[number];
 
 const ROLE_CAPABILITIES: Record<BuiltinRole, readonly Capability[]> = {
   OWNER: CAPABILITIES,
   CO_AUTHOR: [
-    "content.read", "content.edit", "chapter.create", "chapter.assign",
-    "branch.create", "mr.create", "mr.review", "review.approve",
-    "discussion.participate","discussion.moderate", "members.invite",
+    "content.read",
+    "content.edit",
+    "chapter.create",
+    "chapter.assign",
+    "branch.create",
+    "mr.create",
+    "mr.review",
+    "review.approve",
+    "discussion.participate",
+    "discussion.moderate",
+    "members.invite",
   ],
   EDITOR: [
-    "content.read", "content.edit", "chapter.assign", "mr.review",
-    "review.approve", "discussion.participate", "discussion.moderate", "members.invite",
+    "content.read",
+    "content.edit",
+    "chapter.assign",
+    "mr.review",
+    "review.approve",
+    "discussion.participate",
+    "discussion.moderate",
+    "members.invite",
   ],
   WRITER: ["content.read", "content.edit", "branch.create", "mr.create", "discussion.participate"],
   REVIEWER: ["content.read", "mr.review", "review.approve", "discussion.participate"],
@@ -87,8 +116,15 @@ export function resolveCapabilities(
 }
 
 export interface WorkspaceSettings {
-  membership: { whoCanInvite: "OWNER" | "MANAGERS" | "ALL_CONTRIBUTORS"; allowJoinRequests: boolean };
-  editing: { directEditingEnabled: boolean; branchesEnabled: boolean; mergeRequestsRequired: boolean };
+  membership: {
+    whoCanInvite: "OWNER" | "MANAGERS" | "ALL_CONTRIBUTORS";
+    allowJoinRequests: boolean;
+  };
+  editing: {
+    directEditingEnabled: boolean;
+    branchesEnabled: boolean;
+    mergeRequestsRequired: boolean;
+  };
   review: { approvalsRequired: number; allowSelfApproval: boolean };
   publication: { ownerApprovalRequired: boolean };
   discussions: { allowEveryoneMention: boolean };
@@ -107,5 +143,10 @@ export const DEFAULT_DISCUSSION_CHANNELS = [
   { key: "general", name: "General", postCapability: null, sortOrder: 0 },
   { key: "editorial", name: "Editorial", postCapability: null, sortOrder: 1 },
   { key: "research", name: "Research", postCapability: null, sortOrder: 2 },
-  { key: "announcements", name: "Announcements", postCapability: "discussion.moderate", sortOrder: 3 },
+  {
+    key: "announcements",
+    name: "Announcements",
+    postCapability: "discussion.moderate",
+    sortOrder: 3,
+  },
 ] as const;
