@@ -189,7 +189,10 @@ export const contentRepository = {
   },
 
   async syncBookWordCount(bookId: string): Promise<number> {
-    const aggregate = await prisma.chapter.aggregate({ where: { bookId }, _sum: { wordCount: true } });
+    const aggregate = await prisma.chapter.aggregate({
+      where: { bookId },
+      _sum: { wordCount: true },
+    });
     const wordCount = aggregate._sum.wordCount ?? 0;
     await prisma.book.update({ where: { id: bookId }, data: { wordCount } });
     return wordCount;
@@ -233,7 +236,10 @@ export const contentRepository = {
   },
 
   async nextChapterOrder(bookId: string): Promise<number> {
-    const aggregate = await prisma.chapter.aggregate({ where: { bookId }, _max: { orderIndex: true } });
+    const aggregate = await prisma.chapter.aggregate({
+      where: { bookId },
+      _max: { orderIndex: true },
+    });
     return (aggregate._max.orderIndex ?? -1) + 1;
   },
 
@@ -270,7 +276,10 @@ export const contentRepository = {
   async reorderChapters(bookId: string, chapterIds: string[]): Promise<void> {
     await prisma.$transaction(async (tx) => {
       // Park rows above the live range to avoid the (bookId, orderIndex) unique clash.
-      await tx.chapter.updateMany({ where: { bookId }, data: { orderIndex: { increment: 10_000 } } });
+      await tx.chapter.updateMany({
+        where: { bookId },
+        data: { orderIndex: { increment: 10_000 } },
+      });
       for (const [index, id] of chapterIds.entries()) {
         await tx.chapter.update({ where: { id }, data: { orderIndex: index } });
       }
