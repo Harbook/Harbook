@@ -14,7 +14,10 @@ async function handle(req: NextRequest): Promise<NextResponse> {
   const authorised = header === `Bearer ${env.CRON_SECRET}` || querySecret === env.CRON_SECRET;
 
   if (!authorised) {
-    return NextResponse.json({ success: false, error: { code: "UNAUTHORIZED", message: "Invalid cron secret." } }, { status: 401 });
+    return NextResponse.json(
+      { success: false, error: { code: "UNAUTHORIZED", message: "Invalid cron secret." } },
+      { status: 401 },
+    );
   }
 
   try {
@@ -23,7 +26,13 @@ async function handle(req: NextRequest): Promise<NextResponse> {
   } catch (error) {
     logger.error({ err: error }, "Formatting worker crashed");
     return NextResponse.json(
-      { success: false, error: { code: "INTERNAL", message: error instanceof Error ? error.message : "Worker failed." } },
+      {
+        success: false,
+        error: {
+          code: "INTERNAL",
+          message: error instanceof Error ? error.message : "Worker failed.",
+        },
+      },
       { status: 500 },
     );
   }

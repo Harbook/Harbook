@@ -26,7 +26,9 @@ export interface TransactionRecord {
   createdAt: string;
 }
 
-function mapTransaction(row: Prisma.TransactionGetPayload<Record<string, never>>): TransactionRecord {
+function mapTransaction(
+  row: Prisma.TransactionGetPayload<Record<string, never>>,
+): TransactionRecord {
   return {
     id: row.id,
     type: row.type,
@@ -46,7 +48,11 @@ function mapTransaction(row: Prisma.TransactionGetPayload<Record<string, never>>
 
 export const paymentRepository = {
   async list(
-    query: PaginationQuery & { type?: TransactionType; status?: TransactionStatus; userId?: string },
+    query: PaginationQuery & {
+      type?: TransactionType;
+      status?: TransactionStatus;
+      userId?: string;
+    },
   ): Promise<Paginated<TransactionRecord>> {
     const { page, pageSize, skip, take } = getPagination(query);
     const where: Prisma.TransactionWhereInput = {

@@ -54,7 +54,7 @@ export function BookCard({ book, locale, className }: BookCardProps) {
           />
         ) : (
           <div className="aurora flex h-full w-full flex-col items-center justify-center gap-2 p-2 text-center">
-            <BookOpen className="h-5 w-5 ink-text" aria-hidden="true" />
+            <BookOpen className="ink-text h-5 w-5" aria-hidden="true" />
             <span className="font-serif text-[13px] font-semibold leading-tight text-foreground/75">
               {truncate(book.title, 40)}
             </span>
@@ -111,7 +111,7 @@ export function BookCard({ book, locale, className }: BookCardProps) {
               {formatCompact(book.viewCount, locale)}
             </span>
             {book.ratingCount > 0 && (
-              <span className="inline-flex items-center gap-1 tabular-nums amber-text">
+              <span className="amber-text inline-flex items-center gap-1 tabular-nums">
                 <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                 {book.ratingAvg.toFixed(1)}
               </span>
@@ -123,7 +123,11 @@ export function BookCard({ book, locale, className }: BookCardProps) {
             href={`/books?authorId=${book.author.id}`}
             className="flex items-center gap-2 text-sm"
           >
-            <Avatar src={book.author.avatarUrl} name={book.author.name ?? book.author.username} size="sm" />
+            <Avatar
+              src={book.author.avatarUrl}
+              name={book.author.name ?? book.author.username}
+              size="sm"
+            />
             <span className="truncate font-medium">{book.author.name ?? book.author.username}</span>
           </Link>
         </div>

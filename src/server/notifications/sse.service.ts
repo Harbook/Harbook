@@ -18,10 +18,7 @@ export interface SSEMessage<T = unknown> {
  * - unread_count: unread count update
  * - ping: heartbeat timestamp
  */
-export type NotificationsStreamPayload =
-  | NotificationRecord[]
-  | { count: number }
-  | { t: number };
+export type NotificationsStreamPayload = NotificationRecord[] | { count: number } | { t: number };
 
 const POLL_INTERVAL_MS = 1_500;
 const MAX_WAIT_MS = 8_000;
@@ -32,7 +29,10 @@ export async function* notificationsStream(
   signal: AbortSignal,
 ): AsyncGenerator<SSEMessage<NotificationsStreamPayload>> {
   // Initial "connected" frame so clients can show the indicator.
-  yield { event: "connected", data: { count: await prisma.notification.count({ where: { userId, readAt: null } }) } };
+  yield {
+    event: "connected",
+    data: { count: await prisma.notification.count({ where: { userId, readAt: null } }) },
+  };
 
   let cursor = lastId;
 
@@ -49,12 +49,13 @@ export async function* notificationsStream(
     // Keep only rows newer than the cursor (by createdAt).
     let cursorDate: Date | null = null;
     if (cursor) {
-      const cursorRow = await prisma.notification.findUnique({ where: { id: cursor }, select: { createdAt: true } });
+      const cursorRow = await prisma.notification.findUnique({
+        where: { id: cursor },
+        select: { createdAt: true },
+      });
       cursorDate = cursorRow?.createdAt ?? null;
     }
-    const fresh = cursorDate
-      ? newer.filter((n) => n.createdAt > cursorDate)
-      : newer;
+    const fresh = cursorDate ? newer.filter((n) => n.createdAt > cursorDate) : newer;
 
     if (fresh.length > 0) {
       const sorted = fresh.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
@@ -96,7 +97,9 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
 }
 
 function mapRecord(row: {

@@ -51,10 +51,7 @@ function assertActive(user: AuthUser): void {
   if (user.status === "DELETED") throw unauthorized();
 }
 
-async function issueTokens(
-  user: AuthUser,
-  meta: SessionMeta,
-): Promise<TokenPair> {
+async function issueTokens(user: AuthUser, meta: SessionMeta): Promise<TokenPair> {
   const session = await createSession(user.id, meta);
   const accessToken = await signAccessToken({
     userId: user.id,
@@ -140,7 +137,12 @@ export async function refreshSession(
   const rotated = await rotateSession(refreshToken, meta);
 
   const user = await authRepository.findById(rotated.userId);
-  if (!user || user.status === "DELETED" || user.status === "BANNED" || user.status === "SUSPENDED") {
+  if (
+    !user ||
+    user.status === "DELETED" ||
+    user.status === "BANNED" ||
+    user.status === "SUSPENDED"
+  ) {
     await revokeAllUserSessions(rotated.userId);
     throw unauthorized();
   }

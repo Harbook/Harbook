@@ -33,7 +33,14 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Pagination } from "@/components/ui/pagination";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 interface ContentRow {
   id: string;
@@ -60,7 +67,12 @@ interface DraftRow {
   book: { id: string; slug: string; status: string } | null;
 }
 
-type ExportTarget = { sourceType: "DRAFT" | "ARTICLE" | "BOOK"; sourceId: string; title: string; complex: boolean } | null;
+type ExportTarget = {
+  sourceType: "DRAFT" | "ARTICLE" | "BOOK";
+  sourceId: string;
+  title: string;
+  complex: boolean;
+} | null;
 
 export default function PublishPage() {
   const t = useTranslations("publish");
@@ -132,7 +144,8 @@ export default function PublishPage() {
   });
 
   const readyDrafts = useMemo(
-    () => (drafts.data?.items ?? []).filter((draft) => draft.type !== "POST" && draft.wordCount > 0),
+    () =>
+      (drafts.data?.items ?? []).filter((draft) => draft.type !== "POST" && draft.wordCount > 0),
     [drafts.data],
   );
 
@@ -144,7 +157,10 @@ export default function PublishPage() {
     return rows.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
   }, [articles.data, books.data]);
 
-  const totalPages = Math.max(articles.data?.meta.totalPages ?? 1, books.data?.meta.totalPages ?? 1);
+  const totalPages = Math.max(
+    articles.data?.meta.totalPages ?? 1,
+    books.data?.meta.totalPages ?? 1,
+  );
   const loading = tab === "ready" ? drafts.isLoading : articles.isLoading || books.isLoading;
   const errored = tab === "ready" ? drafts.isError : articles.isError || books.isError;
 
@@ -180,7 +196,10 @@ export default function PublishPage() {
         ))}
 
         <div className="relative ms-auto min-w-[220px] flex-1 sm:max-w-xs">
-          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Search
+            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
           <Input
             value={search}
             onChange={(event) => {
@@ -219,18 +238,21 @@ export default function PublishPage() {
           <div className="grid gap-4 md:grid-cols-2">
             {readyDrafts.map((draft) => {
               const Icon = draft.type === "BOOK" ? BookOpen : FileText;
-              const alreadyLive = Boolean(draft.article?.status === "PUBLISHED" || draft.book?.status === "PUBLISHED");
+              const alreadyLive = Boolean(
+                draft.article?.status === "PUBLISHED" || draft.book?.status === "PUBLISHED",
+              );
               return (
                 <Card key={draft.id} className="ink-card ink-card-hover grain">
                   <CardContent className="space-y-3 p-5">
                     <div className="flex items-start gap-3">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--ink)/0.12)]">
-                        <Icon className="h-5 w-5 ink-text" aria-hidden="true" />
+                        <Icon className="ink-text h-5 w-5" aria-hidden="true" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-semibold">{draft.title}</p>
-                        <p className="text-[11px] text-muted-foreground tabular-nums">
-                          {draft.wordCount.toLocaleString(locale)} {tCommon("words", { count: "" }).trim()} ·{" "}
+                        <p className="text-[11px] tabular-nums text-muted-foreground">
+                          {draft.wordCount.toLocaleString(locale)}{" "}
+                          {tCommon("words", { count: "" }).trim()} ·{" "}
                           {formatRelativeTime(draft.updatedAt, locale)}
                         </p>
                       </div>
@@ -276,7 +298,11 @@ export default function PublishPage() {
           </div>
         )
       ) : published.length === 0 ? (
-        <EmptyState icon={BookOpen} title={t("nothingPublished")} description={t("nothingPublishedDesc")} />
+        <EmptyState
+          icon={BookOpen}
+          title={t("nothingPublished")}
+          description={t("nothingPublishedDesc")}
+        />
       ) : (
         <>
           <Table>
@@ -295,13 +321,18 @@ export default function PublishPage() {
                   <TableCell>
                     <div className="flex items-center gap-2">
                       {row.kind === "BOOK" ? (
-                        <BookOpen className="h-4 w-4 shrink-0 teal-text" aria-hidden="true" />
+                        <BookOpen className="teal-text h-4 w-4 shrink-0" aria-hidden="true" />
                       ) : (
-                        <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                        <FileText
+                          className="h-4 w-4 shrink-0 text-muted-foreground"
+                          aria-hidden="true"
+                        />
                       )}
                       <div className="min-w-0">
                         <Link
-                          href={row.kind === "BOOK" ? `/books/${row.slug}` : `/articles/${row.slug}`}
+                          href={
+                            row.kind === "BOOK" ? `/books/${row.slug}` : `/articles/${row.slug}`
+                          }
                           className="block truncate font-medium hover:text-primary"
                         >
                           {row.title}
@@ -313,7 +344,9 @@ export default function PublishPage() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={row.status === "PUBLISHED" ? "success" : "secondary"}>{row.status}</Badge>
+                    <Badge variant={row.status === "PUBLISHED" ? "success" : "secondary"}>
+                      {row.status}
+                    </Badge>
                   </TableCell>
                   <TableCell>
                     {row.access === "FREE" ? (
@@ -326,7 +359,9 @@ export default function PublishPage() {
                       </span>
                     )}
                   </TableCell>
-                  <TableCell className="text-end tabular-nums">{formatCompact(row.viewCount, locale)}</TableCell>
+                  <TableCell className="text-end tabular-nums">
+                    {formatCompact(row.viewCount, locale)}
+                  </TableCell>
                   <TableCell className="text-end">
                     <div className="flex justify-end gap-1.5">
                       <Button
@@ -347,7 +382,9 @@ export default function PublishPage() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          onClick={() => unpublish.mutate({ targetType: row.kind, targetId: row.id })}
+                          onClick={() =>
+                            unpublish.mutate({ targetType: row.kind, targetId: row.id })
+                          }
                           disabled={unpublish.isPending}
                         >
                           {t("unpublish")}
@@ -359,7 +396,9 @@ export default function PublishPage() {
               ))}
             </TableBody>
           </Table>
-          {totalPages > 1 && <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />}
+          {totalPages > 1 && (
+            <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+          )}
         </>
       )}
 

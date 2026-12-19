@@ -65,7 +65,9 @@ export async function readImage(file: File): Promise<ValidatedFile> {
     throw badRequest("Could not determine image dimensions.", { field: "file" });
   }
   if (metadata.width > MAX_IMAGE_EDGE || metadata.height > MAX_IMAGE_EDGE) {
-    throw badRequest(`Images may not exceed ${MAX_IMAGE_EDGE}px on either edge.`, { field: "file" });
+    throw badRequest(`Images may not exceed ${MAX_IMAGE_EDGE}px on either edge.`, {
+      field: "file",
+    });
   }
 
   const format = metadata.format ?? "jpeg";
@@ -152,12 +154,20 @@ export async function toThumbnail(
 }
 
 /** Square avatar crop. */
-export async function toAvatar(buffer: Buffer, size = 512): Promise<{ buffer: Buffer; width: number; height: number; mimeType: string }> {
+export async function toAvatar(
+  buffer: Buffer,
+  size = 512,
+): Promise<{ buffer: Buffer; width: number; height: number; mimeType: string }> {
   const output = await sharp(buffer, { animated: false })
     .rotate()
     .resize({ width: size, height: size, fit: "cover", position: "attention" })
     .webp({ quality: 86 })
     .toBuffer({ resolveWithObject: true });
 
-  return { buffer: output.data, width: output.info.width, height: output.info.height, mimeType: "image/webp" };
+  return {
+    buffer: output.data,
+    width: output.info.width,
+    height: output.info.height,
+    mimeType: "image/webp",
+  };
 }
