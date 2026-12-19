@@ -2,11 +2,8 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/server/database/prisma";
 import { conflict, forbidden, notFound } from "@/server/core/errors";
 import { getPagination, paginatedResult } from "@/server/core/pagination";
-import type { BuiltinRole, Capability, WorkspaceSettings } from "@/config/collaboration";
-import { resolveCapabilities } from "@/config/collaboration";
-// import { MEMBER_USER_SELECT, recordActivity } from "./collaboration.core";
+import { resolveCapabilities, type BuiltinRole, type Capability, type WorkspaceSettings } from "@/config/collaboration";
 import { getWorkspaceContext, MEMBER_USER_SELECT, recordActivity } from "./collaboration.core";
-// import { queueCollaborationEvent } from "./collaboration.events";
 import { workspaceSettingsSchema } from "./collaboration.schemas";
 import type { PaginationQuery } from "@/types/api.types";
 
@@ -304,4 +301,44 @@ export async function deleteCustomRole(workspaceId: string, userId: string, role
     });
   });
   return { id: roleId, deleted: true as const };
+}
+
+/** Compact collaboration counters for the member dashboard. Never throws. */
+export async function getCollaborationDashboardSummary(userId: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } });
+  const email = user?.email.toLowerCase() ?? null;
+  const now = new Date();
+  const openMr = ["MERGED", "CLOSED", "REJECTED"] as const;
+
+  const [owned, contributing, invitations, assignments, reviewRequests, myRequests] = await Promise.all([
+    prisma.collaborationWorkspace.count({ where: { ownerId: userId, archivedAt: null } }),
+    prisma.workspaceMember.count({
+      where: { userId, status: "ACTIVE", workspace: { archivedAt: null, ownerId: { not: userId } } },
+    }),
+    prisma.workspaceInvitation.count({
+      where: {
+        status: "PENDING",
+        expiresAt: { gt: now },
+        workspace: { archivedAt: null },
+        OR: [{ inviteeId: userId }, ...(email ? [{ email }] : [])],
+      },
+    }),
+    prisma.chapterAssignment.count({
+      where: { assigneeId: userId, status: { notIn: ["COMPLETED", "CANCELLED"] } },
+    }),
+    prisma.mergeRequest.count({
+      where: { reviewers: { some: { userId } }, status: { notIn: [...openMr] } },
+    }),
+    prisma.mergeRequest.count({ where: { authorId: userId, status: { notIn: [...openMr] } } }),
+  ]);
+
+  return {
+    owned,
+    contributing,
+    invitations,
+    assignments,
+    reviewRequests,
+    myRequests,
+    hasActivity: owned + contributing + invitations + assignments + reviewRequests + myRequests > 0,
+  };
 }

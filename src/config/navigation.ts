@@ -111,6 +111,7 @@ export const adminNav: NavGroup[] = [
       { labelKey: "adminNav.users", href: "/admin/users", icon: Users, permission: "admin:users" },
       { labelKey: "adminNav.authors", href: "/admin/authors", icon: UserCheck, permission: "admin:users" },
       { labelKey: "adminNav.publications", href: "/admin/publications", icon: Newspaper, permission: "admin:content" },
+      { labelKey: "adminNav.collaboration", href: "/admin/collaboration", icon: Users, permission: "admin:content" },      
       { labelKey: "adminNav.marketplace", href: "/admin/marketplace", icon: Store, permission: "admin:marketplace" },
     ],
   },

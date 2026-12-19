@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Sparkles } from "lucide-react";
-// import { redirect } from "@/i18n/navigation";
 import { redirect as nextRedirect } from "next/navigation";
 import { ACCESS_TOKEN_COOKIE } from "@/config/constants";
 import { verifyAccessToken } from "@/server/auth/jwt.service";
@@ -17,8 +16,8 @@ import { Badge } from "@/components/ui/badge";
 import { StatsCards } from "@/components/dashboard/stats-cards";
 import { RecentActivity } from "@/components/dashboard/recent-activity";
 import { QuickActions } from "@/components/dashboard/quick-actions";
-// import { Badge } from "@/components/ui";
-// import { StatsCards, QuickActions, RecentActivity } from "@/components/dashboard";
+import { getCollaborationDashboardSummary } from "@/server/collaboration/workspace.service";
+import { CollaborationSummary } from "@/components/dashboard/collaboration-summary";
 import { TwoFactorNudge } from "@/components/shared/two-factor-nudge";
 
 export async function generateMetadata({
@@ -53,13 +52,14 @@ export default async function DashboardPage({
 
   const t = await getTranslations("dashboard");
 
-  const [profile, stats, revenue, drafts, notifications, sales] = await Promise.all([
+  const [profile, stats, revenue, drafts, notifications, sales, collaboration] = await Promise.all([
     getMyProfile(userId),
     getAuthorStats(userId),
     getRevenueSummary(userId, 30),
     listDrafts(userId, { page: 1, pageSize: 5, sort: "updated", order: "desc" }),
     listNotifications(userId, { page: 1, pageSize: 6, order: "desc" }),
     listOrders({ page: 1, pageSize: 5, role: "seller", order: "desc" }, { userId, permissions }),
+    getCollaborationDashboardSummary(userId),
   ]);
 
   return (
@@ -95,6 +95,8 @@ export default async function DashboardPage({
 
       {/* Nudge appears here only if 2FA is disabled */}
       <TwoFactorNudge />
+
+      <CollaborationSummary summary={collaboration} />
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold tracking-tight">{t("quickActions")}</h2>

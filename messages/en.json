@@ -164,7 +164,32 @@
     "currencies": "Currencies",
     "gateways": "Payment gateways",
     "webhooks": "Webhooks",
-    "broadcast": "Broadcast"
+    "broadcast": "Broadcast",
+    "collaboration": "Collaboration"
+  },
+  "adminCollaboration": {
+    "title": "Collaborative publishing",
+    "subtitle": "Platform-wide oversight of workspaces, merge requests, withdrawals and revenue sharing.",
+    "policy": "Read-only oversight. Approvals, merging and withdrawal processing stay with workspace managers; use the moderation console to act on published content.",
+    "tabs": { "overview": "Overview", "workspaces": "Workspaces", "withdrawals": "Withdrawals", "revenue": "Revenue" },
+    "stats": {
+      "workspaces": "Workspaces", "members": "Active contributors",
+      "openMergeRequests": "Open merge requests", "merged": "Merged requests",
+      "branches": "Active branches", "withdrawals": "Pending withdrawals",
+      "invitations": "Pending invitations", "conflicts": "Unresolved conflicts"
+    },
+    "failedDistributions": "{count} revenue settlements failed — the seller balance was insufficient. They retry from the workspace revenue tab.",
+    "distributedRevenue": "Distributed revenue", "noRevenue": "No revenue has been distributed yet.",
+    "settlements": "{count} settlements",
+    "active": "Active", "archived": "Archived", "paused": "Paused",
+    "noWorkspaces": "No workspaces found", "untitled": "Untitled project",
+    "membersShort": "members", "withdrawalsShort": "withdrawals", "conflictsShort": "conflicts",
+    "inspect": "Inspect", "members": "Contributors", "revenueRules": "Revenue rules",
+    "mergeRequests": "Merge requests", "withdrawals": "Withdrawals", "activity": "Activity",
+    "publicationApproved": "Publication approved", "publicationNotApproved": "Not approved",
+    "viewContent": "View content", "noWithdrawals": "No pending withdrawal requests",
+    "alreadyMerged": "Already merged", "openWorkspace": "Open workspace",
+    "noDistributions": "No revenue settlements yet", "netOf": "Net {net}"
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -2241,6 +2266,11 @@
       "noDistributionsDesc": "Settlements appear here once a sale passes its refund window.",
       "netOf": "Net {net}",
       "status": { "PENDING": "Pending", "DISTRIBUTED": "Paid", "SKIPPED": "Skipped", "FAILED": "Failed" }
+    },
+    "dashboard": {
+      "title": "Collaboration", "open": "Open workspaces",
+      "projects": "Projects", "invitations": "Invitations",
+      "assignments": "My tasks", "reviews": "Awaiting my review"
     }
   }
 }

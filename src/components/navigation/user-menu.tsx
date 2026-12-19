@@ -136,7 +136,7 @@ export function UserMenu({ side = "right" }: UserMenuProps) {
   const accountLinks: MenuLink[] = [
     { href: "/profile", label: t("nav.profile"), icon: User },
     { href: "/settings", label: t("nav.settings"), icon: Settings },
-    ...(isAdmin ? [{ href: "/admin", label: t("nav.admin"), icon: Shield }] : []),
+    ...(isAdmin ? [{ href: "/admin/dashboard", label: t("nav.admin"), icon: Shield }] : []),
   ];
 
   const renderLink = (link: MenuLink) => {

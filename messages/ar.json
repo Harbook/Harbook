@@ -164,7 +164,32 @@
     "currencies": "العملات",
     "gateways": "بوابات الدفع",
     "webhooks": "الويب هوك",
-    "broadcast": "بث إشعار"
+    "broadcast": "بث إشعار",
+    "collaboration": "النشر التعاوني"
+  },
+  "adminCollaboration": {
+    "title": "النشر التعاوني",
+    "subtitle": "إشراف على مستوى المنصة على مساحات العمل وطلبات الدمج والسحب وتوزيع الأرباح.",
+    "policy": "إشراف للقراءة فقط. الاعتماد والدمج ومعالجة طلبات السحب تبقى عند مديري المساحة؛ استخدم كونسول الإشراف للتصرف في المحتوى المنشور.",
+    "tabs": { "overview": "نظرة عامة", "workspaces": "مساحات العمل", "withdrawals": "طلبات السحب", "revenue": "الأرباح" },
+    "stats": {
+      "workspaces": "مساحات العمل", "members": "المساهمون النشطون",
+      "openMergeRequests": "طلبات دمج مفتوحة", "merged": "طلبات مدموجة",
+      "branches": "فروع نشطة", "withdrawals": "طلبات سحب معلّقة",
+      "invitations": "دعوات معلّقة", "conflicts": "تعارضات بدون حل"
+    },
+    "failedDistributions": "{count} تسوية أرباح فشلت — رصيد البائع غير كافٍ. تُعاد المحاولة من تاب الأرباح في المساحة.",
+    "distributedRevenue": "الأرباح الموزّعة", "noRevenue": "لم تُوزَّع أي أرباح بعد.",
+    "settlements": "{count} تسوية",
+    "active": "نشط", "archived": "مؤرشف", "paused": "موقوف",
+    "noWorkspaces": "لا توجد مساحات عمل", "untitled": "مشروع بلا عنوان",
+    "membersShort": "عضو", "withdrawalsShort": "سحب", "conflictsShort": "تعارض",
+    "inspect": "فحص", "members": "المساهمون", "revenueRules": "قواعد الأرباح",
+    "mergeRequests": "طلبات الدمج", "withdrawals": "طلبات السحب", "activity": "النشاط",
+    "publicationApproved": "معتمد للنشر", "publicationNotApproved": "غير معتمد",
+    "viewContent": "عرض المحتوى", "noWithdrawals": "لا توجد طلبات سحب معلّقة",
+    "alreadyMerged": "مدموج بالفعل", "openWorkspace": "فتح المساحة",
+    "noDistributions": "لا توجد تسويات أرباح بعد", "netOf": "الصافي {net}"
   },
   "auth": {
     "loginTitle": "مرحباً بعودتك",
@@ -2241,6 +2266,11 @@
       "noDistributionsDesc": "تظهر التسويات هنا بعد مرور نافذة الاسترجاع على عملية البيع.",
       "netOf": "الصافي {net}",
       "status": { "PENDING": "قيد الانتظار", "DISTRIBUTED": "مدفوعة", "SKIPPED": "متجاوَزة", "FAILED": "فشلت" }
+    },
+    "dashboard": {
+      "title": "التعاون", "open": "فتح مساحات العمل",
+      "projects": "المشاريع", "invitations": "الدعوات",
+      "assignments": "مهامّي", "reviews": "بانتظار مراجعتي"
     }
   }
 }
