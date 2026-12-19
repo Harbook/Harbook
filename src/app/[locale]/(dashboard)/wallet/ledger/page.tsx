@@ -9,7 +9,14 @@ import { PageHeader } from "@/components/shared/page-header";
 import { LoadingState } from "@/components/shared/loading-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { formatCurrency, formatRelativeTime } from "@/lib/format";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Pagination } from "@/components/ui/pagination";
 import { Badge } from "@/components/ui/badge";
 
@@ -88,7 +95,9 @@ export default function WalletLedgerPage() {
                     {formatRelativeTime(entry.createdAt, locale)}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={entry.amountCents >= 0 ? "success" : "destructive"}>{entry.type}</Badge>
+                    <Badge variant={entry.amountCents >= 0 ? "success" : "destructive"}>
+                      {entry.type}
+                    </Badge>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
                     {entry.referenceType
@@ -111,7 +120,11 @@ export default function WalletLedgerPage() {
           </Table>
 
           {data?.meta && data.meta.totalPages > 1 && (
-            <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPageChange={setPage} />
+            <Pagination
+              page={data.meta.page}
+              totalPages={data.meta.totalPages}
+              onPageChange={setPage}
+            />
           )}
         </>
       )}

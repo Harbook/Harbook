@@ -4,8 +4,11 @@ import { paginated } from "@/server/core/response";
 import { paginationQuerySchema, parseQuery } from "@/server/core/validation";
 import { listMyMentions } from "@/server/collaboration/discussion.service";
 
-export const GET = withApi(async (req: NextRequest, { auth }) => {
-  const query = parseQuery(req, paginationQuerySchema);
-  const result = await listMyMentions(auth!.userId, query);
-  return paginated(result.items, result.meta);
-}, { auth: true });
+export const GET = withApi(
+  async (req: NextRequest, { auth }) => {
+    const query = parseQuery(req, paginationQuerySchema);
+    const result = await listMyMentions(auth!.userId, query);
+    return paginated(result.items, result.meta);
+  },
+  { auth: true },
+);

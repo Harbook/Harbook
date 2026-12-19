@@ -114,9 +114,9 @@ export const GET = withApi(
         /** True when the transfer can be automated end-to-end. */
         canAutomate: Boolean(
           gateway.isEnabled &&
-            gateway.supportsPayouts &&
-            gateway.credentialsEncrypted &&
-            adapter?.createPayout,
+          gateway.supportsPayouts &&
+          gateway.credentialsEncrypted &&
+          adapter?.createPayout,
         ),
       };
     };
@@ -151,7 +151,11 @@ export const GET = withApi(
         },
         provider,
         /** Why this provider is shown — useful when debugging a stuck payout. */
-        providerSource: sellerKey ? ("seller" as const) : provider ? ("platform" as const) : ("none" as const),
+        providerSource: sellerKey
+          ? ("seller" as const)
+          : provider
+            ? ("platform" as const)
+            : ("none" as const),
         connectStatus: account?.connectStatus ?? "NOT_CONNECTED",
         payoutsEnabled: account?.payoutsEnabled ?? false,
         hasPayoutAccount: Boolean(account?.stripeAccountId),

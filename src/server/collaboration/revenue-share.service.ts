@@ -7,7 +7,12 @@ import { createLogger } from "@/server/core/logger";
 import { MAX_BPS } from "@/config/constants";
 import type { OutboxHandler } from "@/server/jobs/outbox.service";
 import type { PaginationQuery } from "@/types/api.types";
-import { getWorkspaceContext, MEMBER_USER_SELECT, recordActivity, requireCapability } from "./collaboration.core";
+import {
+  getWorkspaceContext,
+  MEMBER_USER_SELECT,
+  recordActivity,
+  requireCapability,
+} from "./collaboration.core";
 import { queueCollaborationEvent } from "./collaboration.events";
 import type { upsertRevenueRuleSchema } from "./collaboration-revenue.schemas";
 
@@ -27,7 +32,8 @@ async function resolveContent(workspaceId: string): Promise<WorkspaceContent | n
   const workspace = await prisma.collaborationWorkspace.findUnique({
     where: { id: workspaceId },
     select: {
-      id: true, archivedAt: true,
+      id: true,
+      archivedAt: true,
       book: { select: { authorId: true, currencyCode: true } },
       article: { select: { authorId: true, currencyCode: true } },
     },
@@ -94,7 +100,9 @@ export async function listRevenueRules(workspaceId: string, userId: string) {
 }
 
 export async function upsertRevenueRule(
-  workspaceId: string, actorId: string, input: z.infer<typeof upsertRevenueRuleSchema>,
+  workspaceId: string,
+  actorId: string,
+  input: z.infer<typeof upsertRevenueRuleSchema>,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, actorId);
   requireCapability(ctx, "revenue.manage");
@@ -127,27 +135,41 @@ export async function upsertRevenueRule(
     const row = await tx.revenueShareRule.upsert({
       where: { workspaceId_userId: { workspaceId, userId: input.userId } },
       create: {
-        workspaceId, userId: input.userId, shareBps: input.shareBps,
-        isActive: input.isActive, note: input.note ?? null, createdById: actorId,
+        workspaceId,
+        userId: input.userId,
+        shareBps: input.shareBps,
+        isActive: input.isActive,
+        note: input.note ?? null,
+        createdById: actorId,
       },
       update: { shareBps: input.shareBps, isActive: input.isActive, note: input.note ?? null },
       include: { user: { select: MEMBER_USER_SELECT } },
     });
     const activity = await recordActivity(tx, {
-      workspaceId, actorId, type: "revenue.rule_updated",
-      entityType: "revenue_rule", entityId: row.id,
+      workspaceId,
+      actorId,
+      type: "revenue.rule_updated",
+      entityType: "revenue_rule",
+      entityId: row.id,
       payload: { userId: input.userId, shareBps: input.shareBps, isActive: input.isActive },
     });
     await queueCollaborationEvent(tx, activity.id, {
-      event: "revenue.rule_updated", workspaceId, actorId,
-      targets: [input.userId], data: { shareBps: input.shareBps },
+      event: "revenue.rule_updated",
+      workspaceId,
+      actorId,
+      targets: [input.userId],
+      data: { shareBps: input.shareBps },
     });
     return row;
   });
 
   return {
-    id: rule.id, user: rule.user, shareBps: rule.shareBps,
-    isActive: rule.isActive, note: rule.note, createdAt: rule.createdAt.toISOString(),
+    id: rule.id,
+    user: rule.user,
+    shareBps: rule.shareBps,
+    isActive: rule.isActive,
+    note: rule.note,
+    createdAt: rule.createdAt.toISOString(),
   };
 }
 
@@ -161,8 +183,12 @@ export async function deleteRevenueRule(workspaceId: string, actorId: string, ru
   await prisma.$transaction(async (tx) => {
     await tx.revenueShareRule.delete({ where: { id: ruleId } });
     await recordActivity(tx, {
-      workspaceId, actorId, type: "revenue.rule_removed",
-      entityType: "revenue_rule", entityId: ruleId, payload: { userId: rule.userId },
+      workspaceId,
+      actorId,
+      type: "revenue.rule_removed",
+      entityType: "revenue_rule",
+      entityId: ruleId,
+      payload: { userId: rule.userId },
     });
   });
   return { id: ruleId, deleted: true as const };
@@ -193,8 +219,13 @@ export async function distributeOrder(orderId: string): Promise<DistributionOutc
   const order = await prisma.order.findUnique({
     where: { id: orderId },
     select: {
-      id: true, number: true, status: true, refundAmountCents: true,
-      sellerId: true, sellerNetCents: true, currencyCode: true,
+      id: true,
+      number: true,
+      status: true,
+      refundAmountCents: true,
+      sellerId: true,
+      sellerNetCents: true,
+      currencyCode: true,
       product: { select: { bookId: true, articleId: true } },
     },
   });
@@ -338,9 +369,16 @@ export async function distributeOrder(orderId: string): Promise<DistributionOutc
       });
 
       const activity = await recordActivity(tx, {
-        workspaceId: content.workspaceId, actorId: order.sellerId, type: "revenue.distributed",
-        entityType: "order", entityId: order.id,
-        payload: { orderNumber: order.number, sharedCents: total, currencyCode: order.currencyCode },
+        workspaceId: content.workspaceId,
+        actorId: order.sellerId,
+        type: "revenue.distributed",
+        entityType: "order",
+        entityId: order.id,
+        payload: {
+          orderNumber: order.number,
+          sharedCents: total,
+          currencyCode: order.currencyCode,
+        },
       });
       await queueCollaborationEvent(tx, activity.id, {
         event: "revenue.distributed",
@@ -356,7 +394,8 @@ export async function distributeOrder(orderId: string): Promise<DistributionOutc
       where: { orderId: order.id },
       select: { sharedCents: true },
     });
-    if (settled) return { status: "DISTRIBUTED", sharedCents: settled.sharedCents, reason: "alreadySettled" };
+    if (settled)
+      return { status: "DISTRIBUTED", sharedCents: settled.sharedCents, reason: "alreadySettled" };
     throw error;
   }
 
@@ -371,7 +410,11 @@ export const revenueShareHandler: OutboxHandler<{ orderId: string }> = async ({ 
 };
 
 /** Owner-triggered catch-up for released sales that were never settled. */
-export async function distributeWorkspaceOrders(workspaceId: string, actorId: string, limit: number) {
+export async function distributeWorkspaceOrders(
+  workspaceId: string,
+  actorId: string,
+  limit: number,
+) {
   const ctx = await getWorkspaceContext(workspaceId, actorId);
   requireCapability(ctx, "revenue.manage");
   const content = await resolveContent(workspaceId);
@@ -419,7 +462,9 @@ const DISTRIBUTION_INCLUDE = {
   payouts: { include: { user: { select: MEMBER_USER_SELECT } } },
 } satisfies Prisma.RevenueShareDistributionInclude;
 
-type DistributionRow = Prisma.RevenueShareDistributionGetPayload<{ include: typeof DISTRIBUTION_INCLUDE }>;
+type DistributionRow = Prisma.RevenueShareDistributionGetPayload<{
+  include: typeof DISTRIBUTION_INCLUDE;
+}>;
 
 function mapDistribution(row: DistributionRow) {
   return {
@@ -444,7 +489,9 @@ function mapDistribution(row: DistributionRow) {
 }
 
 export async function listDistributions(
-  workspaceId: string, userId: string, query: PaginationQuery & { status?: string },
+  workspaceId: string,
+  userId: string,
+  query: PaginationQuery & { status?: string },
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "content.read");
@@ -456,7 +503,11 @@ export async function listDistributions(
   };
   const [rows, total] = await Promise.all([
     prisma.revenueShareDistribution.findMany({
-      where, skip, take, orderBy: { createdAt: "desc" }, include: DISTRIBUTION_INCLUDE,
+      where,
+      skip,
+      take,
+      orderBy: { createdAt: "desc" },
+      include: DISTRIBUTION_INCLUDE,
     }),
     prisma.revenueShareDistribution.count({ where }),
   ]);
@@ -471,7 +522,11 @@ export async function listAllDistributions(query: PaginationQuery & { status?: s
     : {};
   const [rows, total] = await Promise.all([
     prisma.revenueShareDistribution.findMany({
-      where, skip, take, orderBy: { createdAt: "desc" }, include: DISTRIBUTION_INCLUDE,
+      where,
+      skip,
+      take,
+      orderBy: { createdAt: "desc" },
+      include: DISTRIBUTION_INCLUDE,
     }),
     prisma.revenueShareDistribution.count({ where }),
   ]);

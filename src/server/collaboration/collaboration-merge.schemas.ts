@@ -5,7 +5,14 @@ const tiptapDocument = z.record(z.unknown());
 
 export const BRANCH_STATUSES = ["ACTIVE", "SUBMITTED", "MERGED", "ABANDONED"] as const;
 export const MERGE_REQUEST_STATUSES = [
-  "DRAFT", "OPEN", "UNDER_REVIEW", "CHANGES_REQUESTED", "APPROVED", "REJECTED", "MERGED", "CLOSED",
+  "DRAFT",
+  "OPEN",
+  "UNDER_REVIEW",
+  "CHANGES_REQUESTED",
+  "APPROVED",
+  "REJECTED",
+  "MERGED",
+  "CLOSED",
 ] as const;
 export const REVIEW_DECISIONS = ["APPROVED", "CHANGES_REQUESTED", "REJECTED"] as const;
 export const CONFLICT_RESOLUTIONS = ["TAKE_OURS", "TAKE_THEIRS", "MANUAL"] as const;

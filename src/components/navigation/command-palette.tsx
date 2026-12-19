@@ -3,7 +3,17 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { Search, FileText, BookOpen, Settings, User, LogOut, LayoutDashboard, Library, Bell } from "lucide-react";
+import {
+  Search,
+  FileText,
+  BookOpen,
+  Settings,
+  User,
+  LogOut,
+  LayoutDashboard,
+  Library,
+  Bell,
+} from "lucide-react";
 import {
   Command,
   CommandEmpty,
@@ -108,7 +118,7 @@ export function CommandPalette() {
         label: t("logout"),
         icon: <LogOut className="h-4 w-4" />,
         action: () => logout(),
-      }
+      },
     );
   }
 

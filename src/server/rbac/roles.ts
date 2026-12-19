@@ -17,7 +17,8 @@ export interface RoleInfo {
 const ROLE_META: Record<RoleKey, { name: string; description: string }> = {
   ADMIN: {
     name: "Administrator",
-    description: "Full platform control including user management, finance, moderation and settings.",
+    description:
+      "Full platform control including user management, finance, moderation and settings.",
   },
   MODERATOR: {
     name: "Moderator",
