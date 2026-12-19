@@ -1959,7 +1959,8 @@
       "discussionModerate": "Moderate discussions",
       "contributionRecord": "Record contributions",
       "creditManage": "Manage contributor credits",
-      "withdrawalReview": "Review withdrawal requests"
+      "withdrawalReview": "Review withdrawal requests",
+      "revenueManage": "Manage revenue sharing"
     },
     "activity": {
       "workspaceCreated": "enabled collaboration on this project",
@@ -2027,7 +2028,10 @@
       "withdrawalApproved": "approved a withdrawal request",
       "withdrawalRejected": "rejected a withdrawal request",
       "withdrawalCancelled": "cancelled a withdrawal request",
-      "withdrawalCompleted": "executed a withdrawal"
+      "withdrawalCompleted": "executed a withdrawal",
+      "revenueRuleUpdated": "updated a revenue share",
+      "revenueRuleRemoved": "removed a revenue share",
+      "revenueDistributed": "distributed revenue to contributors"
     },
     "mergeRequestsComingSoon": "Chapters, assignments, the collaborative editor and immutable revision history are live. Branches, Merge Requests and content comparison arrive in the next milestone.",
     "chapters": {
@@ -2183,7 +2187,6 @@
         "approvalFresh": "Approval is up to date"
       }
     },
-    "tabs": { "overview": "Overview", "content": "Chapters", "assignments": "Assignments", "branches": "Branches", "mergeRequests": "Merge Requests", "discussions": "Discussions", "attribution": "Attribution", "readiness": "Readiness", "withdrawals": "Withdrawals", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
     "withdrawals": {
       "title": "Withdrawal requests", "myRequests": "My withdrawal requests",
       "create": "New withdrawal request", "created": "Request submitted",
@@ -2221,6 +2224,23 @@
         "PENDING": "Pending", "UNDER_REVIEW": "Under review", "APPROVED": "Approved",
         "REJECTED": "Rejected", "CANCELLED": "Cancelled", "COMPLETED": "Completed"
       }
+    },
+    "tabs": { "overview": "Overview", "content": "Chapters", "assignments": "Assignments", "branches": "Branches", "mergeRequests": "Merge Requests", "discussions": "Discussions", "attribution": "Attribution", "readiness": "Readiness", "withdrawals": "Withdrawals", "revenue": "Revenue", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
+    "revenue": {
+      "title": "Revenue sharing", "allocated": "allocated", "authorKeeps": "author keeps",
+      "policy": "Shares are paid from the author's net earnings AFTER the refund window releases the funds. Every transfer is a ledger entry — nothing is paid twice.",
+      "merchant": "Merchant of record",
+      "addRule": "Add share", "ruleSaved": "Share saved",
+      "rules": "Share rules", "noRules": "No shares configured",
+      "noRulesDesc": "The author currently keeps 100% of the net earnings.",
+      "recipient": "Contributor", "percent": "Share (%)", "percentHint": "Up to {max}% available",
+      "note": "Note", "active": "Active", "inactive": "Paused",
+      "distributeNow": "Settle released sales",
+      "distributedToast": "{count} of {scanned} sales settled",
+      "distributions": "Settlements", "noDistributions": "No settlements yet",
+      "noDistributionsDesc": "Settlements appear here once a sale passes its refund window.",
+      "netOf": "Net {net}",
+      "status": { "PENDING": "Pending", "DISTRIBUTED": "Paid", "SKIPPED": "Skipped", "FAILED": "Failed" }
     }
   }
 }

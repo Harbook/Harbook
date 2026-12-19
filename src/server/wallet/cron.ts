@@ -9,6 +9,7 @@ import {
   markPayoutPaid,
   markPayoutProcessing,
 } from "@/server/wallet/payout.service";
+import { outboxRepository } from "@/server/jobs/outbox.repository";
 
 const logger = createLogger("cron:wallet");
 
@@ -97,6 +98,17 @@ export async function releasePendingFunds(): Promise<{ released: number; skipped
         });
       });
       released += 1;
+      // CHANGE (collaboration): queue contributor revenue sharing. Never
+      // throws — the release itself must not depend on this succeeding.
+      await outboxRepository
+        .enqueue(prisma, {
+          topic: "collaboration.revenue.distribute",
+          payload: { orderId: order.id },
+          idempotencyKey: `collab-revenue:${order.id}`,
+        })
+        .catch((error) =>
+          logger.warn({ err: error, orderId: order.id }, "Revenue share enqueue failed"),
+        );
     } catch (error) {
       logger.warn({ err: error, orderId: order.id }, "Release failed; will retry on next run");
       skipped += 1;

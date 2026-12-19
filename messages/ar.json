@@ -1959,7 +1959,8 @@
       "discussionModerate": "إدارة النقاشات",
       "contributionRecord": "تسجيل المساهمات",
       "creditManage": "إدارة حقوق المساهمين",
-      "withdrawalReview": "مراجعة طلبات السحب"
+      "withdrawalReview": "مراجعة طلبات السحب",
+      "revenueManage": "إدارة توزيع الأرباح"
     },
     "activity": {
       "workspaceCreated": "فعّل التعاون على هذا المشروع",
@@ -2027,7 +2028,10 @@
       "withdrawalApproved": "اعتمد طلب سحب",
       "withdrawalRejected": "رفض طلب سحب",
       "withdrawalCancelled": "ألغى طلب سحب",
-      "withdrawalCompleted": "نفّذ عملية سحب"
+      "withdrawalCompleted": "نفّذ عملية سحب",
+      "revenueRuleUpdated": "عدّل حصة أرباح",
+      "revenueRuleRemoved": "أزال حصة أرباح",
+      "revenueDistributed": "وزّع الأرباح على المساهمين"
     },
     "mergeRequestsComingSoon": "الفصول والإسنادات والمحرر التعاوني وسجل المراجعات الدائم تعمل الآن. الفروع وطلبات الدمج ومقارنة المحتوى تصل في المرحلة القادمة.",
     "chapters": {
@@ -2183,7 +2187,6 @@
         "approvalFresh": "الاعتماد محدّث"
       }
     },
-    "tabs": { "overview": "نظرة عامة", "content": "الفصول", "assignments": "الإسنادات", "branches": "الفروع", "mergeRequests": "طلبات الدمج", "discussions": "النقاشات", "attribution": "المساهمات والحقوق", "readiness": "جاهزية النشر", "withdrawals": "طلبات السحب", "members": "المساهمون", "requests": "طلبات الانضمام", "activity": "النشاط", "settings": "الإعدادات" },
     "withdrawals": {
       "title": "طلبات السحب", "myRequests": "طلبات السحب الخاصة بي",
       "create": "طلب سحب جديد", "created": "تم إرسال الطلب",
@@ -2221,6 +2224,23 @@
         "PENDING": "قيد الانتظار", "UNDER_REVIEW": "قيد المراجعة", "APPROVED": "معتمد",
         "REJECTED": "مرفوض", "CANCELLED": "ملغي", "COMPLETED": "مكتمل"
       }
+    },
+    "tabs": { "overview": "نظرة عامة", "content": "الفصول", "assignments": "الإسنادات", "branches": "الفروع", "mergeRequests": "طلبات الدمج", "discussions": "النقاشات", "attribution": "المساهمات والحقوق", "readiness": "جاهزية النشر", "withdrawals": "طلبات السحب", "revenue": "الأرباح", "members": "المساهمون", "requests": "طلبات الانضمام", "activity": "النشاط", "settings": "الإعدادات" },
+    "revenue": {
+      "title": "توزيع الأرباح", "allocated": "موزَّع", "authorKeeps": "يحتفظ به المؤلف",
+      "policy": "تُدفع الحصص من صافي أرباح المؤلف بعد انتهاء نافذة الاسترجاع وتحرير الأموال. كل تحويل قيد مالي موثّق — ولا يُدفع مرتين أبدًا.",
+      "merchant": "البائع المسؤول",
+      "addRule": "إضافة حصة", "ruleSaved": "تم حفظ الحصة",
+      "rules": "قواعد الحصص", "noRules": "لا توجد حصص مضبوطة",
+      "noRulesDesc": "المؤلف يحتفظ حاليًا بكامل صافي الأرباح.",
+      "recipient": "المساهم", "percent": "الحصة (%)", "percentHint": "المتاح حتى {max}%",
+      "note": "ملاحظة", "active": "نشطة", "inactive": "موقوفة",
+      "distributeNow": "تسوية المبيعات المحرَّرة",
+      "distributedToast": "تمت تسوية {count} من {scanned} عملية بيع",
+      "distributions": "التسويات", "noDistributions": "لا توجد تسويات بعد",
+      "noDistributionsDesc": "تظهر التسويات هنا بعد مرور نافذة الاسترجاع على عملية البيع.",
+      "netOf": "الصافي {net}",
+      "status": { "PENDING": "قيد الانتظار", "DISTRIBUTED": "مدفوعة", "SKIPPED": "متجاوَزة", "FAILED": "فشلت" }
     }
   }
 }

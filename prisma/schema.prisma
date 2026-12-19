@@ -365,6 +365,10 @@ model User {
   withdrawalRequests WithdrawalRequest[]       @relation("WithdrawalRequester")
   withdrawalsReviewed WithdrawalRequest[]      @relation("WithdrawalReviewer")
   withdrawalReviews  WithdrawalRequestReview[] @relation("WithdrawalReviewAuthor")
+  revenueShareRules      RevenueShareRule[]       @relation("RevenueShareRecipient")
+  revenueShareRulesCreated RevenueShareRule[]     @relation("RevenueShareCreator")
+  revenueShareSales      RevenueShareDistribution[] @relation("RevenueShareSeller")
+  revenueSharePayouts    RevenueSharePayout[]     @relation("RevenueSharePayoutRecipient")
 
   @@index([status])
   @@index([roleId])
@@ -773,6 +777,7 @@ model Order {
 
   entitlements Entitlement[]
   transactions Transaction[]
+  revenueShareDistribution RevenueShareDistribution?
 
   @@index([buyerId, status])
   @@index([sellerId, status])
@@ -1598,6 +1603,8 @@ model CollaborationWorkspace {
   contributions ContributionRecord[]
   credits       ContributorCredit[]
   withdrawalRequests WithdrawalRequest[]
+  revenueShareRules         RevenueShareRule[]
+  revenueShareDistributions RevenueShareDistribution[]
 
   @@index([ownerId])
 }
@@ -2257,4 +2264,86 @@ model WithdrawalRequestReview {
   reviewer User              @relation("WithdrawalReviewAuthor", fields: [reviewerId], references: [id], onDelete: Cascade)
 
   @@index([requestId, createdAt])
+}
+
+// ============================================================
+// Collaboration M5a — revenue sharing on top of the existing wallet.
+// The sale/fee/release/payout flow is untouched: shares are settled as
+// ADJUSTMENT ledger entries AFTER the refund window releases the funds.
+// ============================================================
+
+enum RevenueDistributionStatus {
+  PENDING
+  DISTRIBUTED
+  SKIPPED
+  FAILED
+}
+
+enum RevenuePayoutStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+model RevenueShareRule {
+  id          String   @id @default(cuid())
+  workspaceId String
+  userId      String
+  /// Basis points of the seller NET amount. 2500 = 25%.
+  shareBps    Int
+  isActive    Boolean  @default(true)
+  note        String?
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User  @relation("RevenueShareRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  createdBy User? @relation("RevenueShareCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, userId])
+  @@index([workspaceId, isActive])
+}
+
+/// One settlement per order. Financial history is protected with Restrict.
+model RevenueShareDistribution {
+  id            String                    @id @default(cuid())
+  workspaceId   String
+  orderId       String                    @unique
+  currencyCode  String
+  sellerId      String
+  netCents      Int
+  sharedCents   Int
+  status        RevenueDistributionStatus @default(PENDING)
+  failureReason String?
+  distributedAt DateTime?
+  createdAt     DateTime                  @default(now())
+  updatedAt     DateTime                  @updatedAt
+
+  workspace CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  order     Order                @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  seller    User                 @relation("RevenueShareSeller", fields: [sellerId], references: [id], onDelete: Restrict)
+  payouts   RevenueSharePayout[]
+
+  @@index([workspaceId, status])
+}
+
+model RevenueSharePayout {
+  id             String              @id @default(cuid())
+  distributionId String
+  userId         String
+  shareBps       Int
+  amountCents    Int
+  status         RevenuePayoutStatus @default(PENDING)
+  /// Unique ledger keys — the exactly-once guard for the money movement.
+  debitKey       String              @unique
+  creditKey      String              @unique
+  failureReason  String?
+  createdAt      DateTime            @default(now())
+
+  distribution RevenueShareDistribution @relation(fields: [distributionId], references: [id], onDelete: Cascade)
+  user         User                     @relation("RevenueSharePayoutRecipient", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([distributionId])
+  @@index([userId, createdAt])
 }

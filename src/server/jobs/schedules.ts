@@ -61,6 +61,11 @@ const handlerModules: Record<string, () => Promise<HandlerModule>> = {
       }
       return { handler: adapt(candidate as OutboxHandler) };
     }),
+  // CHANGE (collaboration): settle contributor revenue shares after release.
+  "collaboration.revenue.distribute": () =>
+    import("@/server/collaboration/revenue-share.service").then((m) => ({
+      handler: adapt(m.revenueShareHandler),
+    })),
     // CHANGE (collaboration): workspace events → notifications via the outbox.
   "collaboration.event": () =>
     import("@/server/collaboration/collaboration-notification.service").then((m) => ({

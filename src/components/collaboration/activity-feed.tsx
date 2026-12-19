@@ -75,6 +75,9 @@ const ACTIVITY_KEYS: Record<string, string> = {
   "withdrawal.rejected": "withdrawalRejected",
   "withdrawal.cancelled": "withdrawalCancelled",
   "withdrawal.completed": "withdrawalCompleted",
+  "revenue.rule_updated": "revenueRuleUpdated",
+  "revenue.rule_removed": "revenueRuleRemoved",
+  "revenue.distributed": "revenueDistributed",
 };
 
 export function ActivityFeed({ items }: { items: ActivityItem[] }) {

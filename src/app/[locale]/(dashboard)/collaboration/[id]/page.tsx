@@ -44,10 +44,11 @@ import { ContributionsPanel } from "@/components/collaboration/contributions-pan
 import { CreditsPanel } from "@/components/collaboration/credits-panel";
 import { ReadinessPanel } from "@/components/collaboration/readiness-panel";
 import { WithdrawalsPanel } from "@/components/collaboration/withdrawals-panel";
+import { RevenuePanel } from "@/components/collaboration/revenue-panel";
 
 type Tab =
   | "overview" | "content" | "assignments" | "branches" | "mergeRequests"
-  | "discussions" | "attribution" | "readiness" | "withdrawals"
+  | "discussions" | "attribution" | "readiness" | "withdrawals" | "revenue"
   | "members" | "requests" | "activity" | "settings";
 
 export default function WorkspacePage() {
@@ -95,6 +96,7 @@ export default function WorkspacePage() {
     { key: "discussions", label: t("tabs.discussions"), visible: true },
     { key: "attribution", label: t("tabs.attribution"), visible: true },
     { key: "readiness", label: t("tabs.readiness"), visible: true },
+    { key: "revenue", label: t("tabs.revenue"), visible: overview.isOwner },
     { key: "withdrawals", label: t("tabs.withdrawals"), visible: true },
     { key: "members", label: t("tabs.members"), visible: true },
     { key: "requests", label: t("tabs.requests"), visible: caps.has("membership.review") },
@@ -240,6 +242,7 @@ export default function WorkspacePage() {
           <CreditsPanel workspaceId={id} overview={overview} />
         </div>
       )}
+      {tab === "revenue" && <RevenuePanel workspaceId={id} overview={overview} />}
       {tab === "readiness" && <ReadinessPanel workspaceId={id} />}
       {tab === "withdrawals" && (
         <WithdrawalsPanel workspaceId={id} overview={overview} initialRequestId={initialRequest} />

@@ -23,6 +23,7 @@ export const CAPABILITIES = [
   "contribution.record",
   "credit.manage",
   "withdrawal.review",
+  "revenue.manage",
   "publish",
 ] as const;
 
@@ -54,6 +55,7 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
   "contribution.record": "contributionRecord",
   "credit.manage": "creditManage",
   "withdrawal.review": "withdrawalReview",
+  "revenue.manage": "revenueManage",
   "publish": "publish"
 };
 
