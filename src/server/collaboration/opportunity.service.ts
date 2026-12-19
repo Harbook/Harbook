@@ -168,14 +168,24 @@ export async function setOpportunityStatus(
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "opportunity.manage");
 
-  const row = await prisma.collaborationOpportunity.findUnique({ where: { workspaceId } });
+  const row = await prisma.collaborationOpportunity.findUnique({
+    where: { workspaceId },
+    select: { id: true, publishedAt: true },
+  });
   if (!row) throw notFound("Opportunity not found");
-  if (input.status === "OPEN" && row.roles.length === 0) {
-    const roleCount = await prisma.opportunityRole.count({ where: { opportunityId: row.id, isOpen: true } });
-    if (roleCount === 0) throw badRequest("Add at least one open role before opening the opportunity");
+
+  // Opening requires at least one open role — counted directly, never read
+  // from an unloaded relation.
+  if (input.status === "OPEN") {
+    const openRoles = await prisma.opportunityRole.count({
+      where: { opportunityId: row.id, isOpen: true },
+    });
+    if (openRoles === 0) {
+      throw badRequest("Add at least one open role before opening the opportunity");
+    }
   }
 
-  const updated = await prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx) => {
     const result = await tx.collaborationOpportunity.update({
       where: { id: row.id },
       data: {
@@ -190,7 +200,6 @@ export async function setOpportunityStatus(
     });
     return result;
   });
-  return updated;
 }
 
 async function requireRole(workspaceId: string, roleId: string) {

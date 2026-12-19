@@ -104,6 +104,7 @@
     "books": "الكتب",
     "authors": "المؤلفون",
     "categories": "التصنيفات",
+    "applications": "طلباتي",
     "feed": "الخلاصة",
     "library": "مكتبتي",
     "menu": "القائمة",
@@ -1986,7 +1987,8 @@
       "creditManage": "إدارة حقوق المساهمين",
       "withdrawalReview": "مراجعة طلبات السحب",
       "revenueManage": "إدارة توزيع الأرباح",
-      "opportunityManage": "إدارة فرص التعاون"
+      "opportunityManage": "إدارة فرص التعاون",
+      "applicationReview": "مراجعة طلبات التعاون"
     },
     "activity": {
       "workspaceCreated": "فعّل التعاون على هذا المشروع",
@@ -2063,7 +2065,10 @@
       "opportunityStatusChanged": "غيّر حالة الفرصة",
       "opportunityRoleAdded": "أضاف دورًا مفتوحًا",
       "opportunityRoleUpdated": "حدّث دورًا مفتوحًا",
-      "opportunityRoleRemoved": "أزال دورًا مفتوحًا"
+      "opportunityRoleRemoved": "أزال دورًا مفتوحًا",
+      "applicationSubmitted": "قدّم طلب تعاون",
+      "applicationResubmitted": "حدّث طلبه",
+      "applicationWithdrawn": "سحب طلبه"
     },
     "mergeRequestsComingSoon": "الفصول والإسنادات والمحرر التعاوني وسجل المراجعات الدائم تعمل الآن. الفروع وطلبات الدمج ومقارنة المحتوى تصل في المرحلة القادمة.",
     "chapters": {
@@ -2278,7 +2283,7 @@
       "projects": "المشاريع", "invitations": "الدعوات",
       "assignments": "مهامّي", "reviews": "بانتظار مراجعتي"
     },
-    "tabs": { "overview": "نظرة عامة", "content": "الفصول", "assignments": "الإسنادات", "branches": "الفروع", "mergeRequests": "طلبات الدمج", "discussions": "النقاشات", "attribution": "المساهمات والحقوق", "readiness": "جاهزية النشر", "withdrawals": "طلبات السحب", "revenue": "الأرباح", "opportunity": "فرصة التعاون", "members": "المساهمون", "requests": "طلبات الانضمام", "activity": "النشاط", "settings": "الإعدادات" },
+    "tabs": { "overview": "نظرة عامة", "content": "الفصول", "applications": "الطلبات", "assignments": "الإسنادات", "branches": "الفروع", "mergeRequests": "طلبات الدمج", "discussions": "النقاشات", "attribution": "المساهمات والحقوق", "readiness": "جاهزية النشر", "withdrawals": "طلبات السحب", "revenue": "الأرباح", "opportunity": "فرصة التعاون", "members": "المساهمون", "requests": "طلبات الانضمام", "activity": "النشاط", "settings": "الإعدادات" },
     "opportunities": {
       "openBadge": "مفتوح للتعاون",
       "browseTitle": "فرص التعاون",
@@ -2333,6 +2338,89 @@
       "granted": {
         "CO_AUTHOR": "مؤلف مشارك", "EDITOR": "محرر", "WRITER": "كاتب",
         "REVIEWER": "مراجع", "RESEARCHER": "باحث", "VIEWER": "مشاهد"
+      }
+    },
+    "applications": {
+      "myTitle": "طلبات التعاون الخاصة بي",
+      "mySubtitle": "تابع كل طلب ونسخ المقترح والقرارات التحريرية.",
+      "browseOpportunities": "تصفح الفرص",
+      "empty": "لا توجد طلبات بعد",
+      "emptyDesc": "اكتشف مشروعًا من الفيد وقدّم أول مقترح مساهمة.",
+      "applyTitle": "التقديم للتعاون",
+      "applyHint": "إرسال الطلب لا يمنح صلاحية تحرير أبدًا. المالك يراجع كل طلب.",
+      "startApplication": "بدء التقديم",
+      "backToList": "العودة للطلبات",
+      "yourSubmission": "ما قدّمته",
+      "reviewerFeedback": "ملاحظات المراجع",
+      "projectOwner": "مالك المشروع",
+      "versions": "نسخ المقترح",
+      "submittedOn": "تاريخ التقديم",
+      "lastUpdate": "آخر تحديث",
+      "history": "السجل",
+      "alreadyApplied": "لقد قدّمت بالفعل على هذا المشروع",
+      "viewApplication": "عرض طلبك",
+      "openWorkspace": "فتح مساحة العمل",
+      "withdraw": "سحب الطلب",
+      "withdrawTitle": "سحب هذا الطلب؟",
+      "withdrawDesc": "يبقى الطلب في سجلك لكن لن تتم مراجعته.",
+      "withdrawn": "تم سحب الطلب",
+      "resubmit": "تقديم نسخة جديدة",
+      "resubmitHint": "النسخ السابقة محفوظة. النسخة الجديدة تعيد الطلب للمراجعة.",
+      "resubmitted": "تم تقديم النسخة الجديدة",
+      "inboxTitle": "الطلبات",
+      "inboxEmpty": "لا توجد طلبات بعد",
+      "inboxEmptyDesc": "تظهر الطلبات هنا عندما يتقدم مساهمون لأدوارك المفتوحة.",
+      "inspect": "فحص",
+      "reviewComingSoon": "القرارات تصل في التحديث القادم",
+      "viewProfile": "عرض الملف",
+      "portfolioArticles": "مقال",
+      "portfolioBooks": "كتاب",
+      "status": {
+        "DRAFT": "مسودة", "SUBMITTED": "مُقدَّم", "UNDER_REVIEW": "قيد المراجعة",
+        "SHORTLISTED": "مرشّح", "CHANGES_REQUESTED": "مطلوب تعديلات",
+        "ACCEPTED": "مقبول", "REJECTED": "مرفوض", "WITHDRAWN": "مسحوب", "EXPIRED": "منتهي"
+      },
+      "events": {
+        "created": "بدأ الطلب",
+        "updated": "حدّث الطلب",
+        "submitted": "قدّم للمراجعة",
+        "proposal_added": "أضاف نسخة مقترح جديدة",
+        "resubmitted": "أعاد التقديم بعد الملاحظات",
+        "attachment_added": "أرفق ملفًا",
+        "attachment_removed": "أزال ملفًا",
+        "withdrawn": "سحبه المتقدم"
+      },
+      "composer": {
+        "title": "طلب مساهمة",
+        "steps": { "role": "الدور", "motivation": "الدافع", "proposal": "المقترح", "review": "المراجعة" },
+        "noRoles": "لا توجد أدوار مفتوحة في هذا المشروع حاليًا.",
+        "spotsLeft": "متبقٍ {count} مكان",
+        "expects": "المتوقع",
+        "proposedChapterTitle": "عنوان الفصل المقترح",
+        "message": "لماذا تريد التعاون؟",
+        "messageHint": "٢٠ حرفًا على الأقل",
+        "contribution": "ماذا ستقدّم؟",
+        "contributionHint": "٢٠ حرفًا على الأقل — كن محددًا",
+        "experience": "الخبرة ذات الصلة",
+        "proposalTitle": "عنوان المقترح",
+        "outline": "المخطط",
+        "references": "المراجع",
+        "referenceLabel": "عنوان المرجع",
+        "attachments": "ملفات داعمة",
+        "attachmentsHint": "حتى ٥ ملفات رفعتها (PDF، EPUB، DOCX).",
+        "uploadFile": "رفع ملف",
+        "uploadCreatesDraft": "الرفع يحفظ مسودة أولًا حتى لا يضيع شيء.",
+        "attached": "تم إرفاق الملف",
+        "summary": "الملخص",
+        "words": "الكلمات",
+        "isolationNote": "مقترحك محفوظ بشكل منفصل. ولا يغيّر الكتاب أو المقال أو الفصل المنشور أبدًا حتى يقبله مراجع مخوّل ويدمجه.",
+        "saveDraft": "حفظ مسودة",
+        "draftSaved": "تم حفظ المسودة",
+        "submit": "إرسال الطلب",
+        "submitted": "تم إرسال الطلب",
+        "draftUpdated": "تم تحديث المسودة",
+        "proposalRequired": "أضف مقترحًا يحتوي على نص قبل الإرسال",
+        "invalidReferenceUrl": "أدخل رابطًا كاملًا يبدأ بـ http:// أو https://"
       }
     }
   }

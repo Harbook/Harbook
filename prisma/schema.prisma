@@ -371,7 +371,11 @@ model User {
   revenueSharePayouts    RevenueSharePayout[]     @relation("RevenueSharePayoutRecipient")
   opportunitiesCreated     CollaborationOpportunity[] @relation("OpportunityCreator")
   opportunityInteractions  OpportunityInteraction[]   @relation("OpportunityInteractor")
-  
+  applicationsSubmitted CollaborationApplication[] @relation("ApplicationApplicant")
+  applicationsDecided   CollaborationApplication[] @relation("ApplicationDecider")
+  proposalsCreated      ContributionProposal[]     @relation("ProposalAuthor")
+  applicationEvents     ApplicationEvent[]         @relation("ApplicationEventActor")
+
   @@index([status])
   @@index([roleId])
   @@index([createdAt])
@@ -1415,6 +1419,7 @@ model Asset {
   height    Int?
   checksum  String?
   createdAt DateTime  @default(now())
+  applicationAttachments ApplicationAttachment[]
 
   @@unique([provider, key])
   @@index([userId, kind])
@@ -1608,6 +1613,7 @@ model CollaborationWorkspace {
   withdrawalRequests WithdrawalRequest[]
   revenueShareRules         RevenueShareRule[]
   revenueShareDistributions RevenueShareDistribution[]
+  applications CollaborationApplication[]
   opportunity CollaborationOpportunity?
 
   @@index([ownerId])
@@ -1643,6 +1649,7 @@ model WorkspaceMember {
   workspace  CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   user       User                   @relation("WorkspaceMembers", fields: [userId], references: [id], onDelete: Cascade)
   customRole WorkspaceCustomRole?   @relation(fields: [customRoleId], references: [id], onDelete: SetNull)
+  applications CollaborationApplication[] @relation("ApplicationMember")
 
   @@unique([workspaceId, userId])
   @@index([userId, status])
@@ -1804,6 +1811,7 @@ model ChapterAssignment {
   assignee  User                 @relation("ChapterAssignee", fields: [assigneeId], references: [id], onDelete: Cascade)
   assigner  User                 @relation("ChapterAssigner", fields: [assignerId], references: [id], onDelete: Cascade)
   reviewer  User?                @relation("ChapterAssignmentReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  applications CollaborationApplication[] @relation("ApplicationAssignment")
   contributions ContributionRecord[]
   @@index([workspaceId, status])
   @@index([assigneeId, status])
@@ -2394,6 +2402,7 @@ model CollaborationOpportunity {
   createdBy User                 @relation("OpportunityCreator", fields: [createdById], references: [id], onDelete: Cascade)
   roles        OpportunityRole[]
   interactions OpportunityInteraction[]
+  applications CollaborationApplication[]
 
   @@index([status, isPublic, acceptingApplications])
   @@index([publishedAt])
@@ -2421,6 +2430,7 @@ model OpportunityRole {
   opportunity CollaborationOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
   chapter     Chapter?                 @relation(fields: [chapterId], references: [id], onDelete: SetNull)
   customRole  WorkspaceCustomRole?     @relation(fields: [customRoleId], references: [id], onDelete: SetNull)
+  applications CollaborationApplication[]
 
   @@index([opportunityId, isOpen])
   @@index([chapterId])
@@ -2438,4 +2448,113 @@ model OpportunityInteraction {
 
   @@unique([userId, opportunityId, kind])
   @@index([userId, kind])
+}
+
+// ============================================================
+// Feed Discovery F2 — collaboration applications.
+// Proposals are isolated: they never touch Book/Article/Chapter.
+// ============================================================
+
+enum ApplicationStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  SHORTLISTED
+  CHANGES_REQUESTED
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+  EXPIRED
+}
+
+model CollaborationApplication {
+  id                   String            @id @default(cuid())
+  opportunityId        String
+  workspaceId          String
+  applicantId          String
+  roleId               String?
+  status               ApplicationStatus @default(DRAFT)
+  /// "OPEN" while live, NULL once terminal. Postgres treats NULLs as
+  /// distinct, so the unique index below blocks duplicate LIVE applications
+  /// without blocking history.
+  activeKey            String?           @default("OPEN")
+  message              String
+  proposedContribution String
+  experience           String?
+  proposedChapterTitle String?
+  references           Json              @default("[]")
+  submittedAt          DateTime?
+  lastActivityAt       DateTime          @default(now())
+  decidedAt            DateTime?
+  decidedById          String?
+  decisionNote         String?
+  resultingMemberId    String?
+  chapterAssignmentId  String?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  opportunity       CollaborationOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  workspace         CollaborationWorkspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  applicant         User                     @relation("ApplicationApplicant", fields: [applicantId], references: [id], onDelete: Cascade)
+  role              OpportunityRole?         @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  decidedBy         User?                    @relation("ApplicationDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  resultingMember   WorkspaceMember?         @relation("ApplicationMember", fields: [resultingMemberId], references: [id], onDelete: SetNull)
+  chapterAssignment ChapterAssignment?       @relation("ApplicationAssignment", fields: [chapterAssignmentId], references: [id], onDelete: SetNull)
+  proposals         ContributionProposal[]
+  attachments       ApplicationAttachment[]
+  events            ApplicationEvent[]
+
+  @@unique([opportunityId, applicantId, activeKey])
+  @@index([workspaceId, status])
+  @@index([applicantId, status])
+  @@index([opportunityId, status])
+}
+
+/// Immutable, versioned proposal. Resubmission appends a new version.
+model ContributionProposal {
+  id            String   @id @default(cuid())
+  applicationId String
+  version       Int
+  title         String
+  content       Json     @default("{}")
+  contentText   String   @default("")
+  wordCount     Int      @default(0)
+  outline       String?
+  note          String?
+  createdById   String
+  createdAt     DateTime @default(now())
+
+  application CollaborationApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  createdBy   User                     @relation("ProposalAuthor", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@unique([applicationId, version])
+  @@index([applicationId, createdAt])
+}
+
+model ApplicationAttachment {
+  id            String   @id @default(cuid())
+  applicationId String
+  assetId       String
+  label         String?
+  createdAt     DateTime @default(now())
+
+  application CollaborationApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  asset       Asset                    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([applicationId, assetId])
+}
+
+/// Append-only application history (PRD §13 auditability).
+model ApplicationEvent {
+  id            String   @id @default(cuid())
+  applicationId String
+  actorId       String?
+  type          String
+  payload       Json     @default("{}")
+  createdAt     DateTime @default(now())
+
+  application CollaborationApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  actor       User?                    @relation("ApplicationEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([applicationId, createdAt])
 }

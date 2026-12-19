@@ -54,6 +54,9 @@ const EVENT_TITLES: Record<string, string> = {
   "revenue.rule_updated": "{actor} updated your revenue share in “{project}”",
   "revenue.distributed": "Revenue from “{project}” was distributed to contributors",
   "opportunity.published": "“{project}” is now open for collaborators",
+  "application.submitted": "{actor} applied to collaborate on “{project}”",
+  "application.resubmitted": "{actor} updated their application for “{project}”",
+  "application.withdrawn": "{actor} withdrew their application from “{project}”",
 };
 
 /** Stale scheduled reminders must not fire after the work moved on. */
@@ -89,18 +92,24 @@ export const collaborationEventHandler: OutboxHandler<CollaborationEventPayload>
   const threadId = typeof payload.data?.threadId === "string" ? payload.data.threadId : null;
   const mrId = typeof payload.data?.mrId === "string" ? payload.data.mrId : null;
   const requestId = typeof payload.data?.requestId === "string" ? payload.data.requestId : null;
+  const applicationId = typeof payload.data?.applicationId === "string" ? payload.data.applicationId : null;
+  const opportunityId = typeof payload.data?.opportunityId === "string" ? payload.data.opportunityId : null;
   const path =
     payload.event === "invitation.created"
       ? "/collaboration"
-      : requestId
-        ? `/collaboration/${payload.workspaceId}?tab=withdrawals&request=${requestId}`
-        : mrId
-          ? `/collaboration/${payload.workspaceId}/merge-requests/${mrId}`
-          : threadId
-            ? `/collaboration/${payload.workspaceId}?tab=discussions&thread=${threadId}`
-            : chapterId
-              ? `/collaboration/${payload.workspaceId}/chapters/${chapterId}`
-              : `/collaboration/${payload.workspaceId}`;
+      : applicationId
+        ? `/collaboration/${payload.workspaceId}?tab=applications`
+        : opportunityId
+          ? `/opportunities/${opportunityId}`
+          : requestId
+            ? `/collaboration/${payload.workspaceId}?tab=withdrawals&request=${requestId}`
+            : mrId
+              ? `/collaboration/${payload.workspaceId}/merge-requests/${mrId}`
+              : threadId
+                ? `/collaboration/${payload.workspaceId}?tab=discussions&thread=${threadId}`
+                : chapterId
+                  ? `/collaboration/${payload.workspaceId}/chapters/${chapterId}`
+                  : `/collaboration/${payload.workspaceId}`;
 
   const number = typeof payload.data?.number === "number" ? String(payload.data.number) : "";
   const title = (EVENT_TITLES[payload.event] ?? "Collaboration update on “{project}”")

@@ -112,6 +112,7 @@
     "notifications": "Notifications",
     "dashboard": "Dashboard",
     "collaboration": "Collaboration",
+    "applications": "My Applications",
     "myArticles": "My Articles",
     "myBooks": "My Books",
     "chapters": "Chapters",
@@ -1986,7 +1987,8 @@
       "creditManage": "Manage contributor credits",
       "withdrawalReview": "Review withdrawal requests",
       "revenueManage": "Manage revenue sharing",
-      "opportunityManage": "Manage collaboration opportunities"
+      "opportunityManage": "Manage collaboration opportunities",
+      "applicationReview": "Review collaboration applications"
     },
     "activity": {
       "workspaceCreated": "enabled collaboration on this project",
@@ -2063,7 +2065,10 @@
       "opportunityStatusChanged": "changed the opportunity status",
       "opportunityRoleAdded": "added an open role",
       "opportunityRoleUpdated": "updated an open role",
-      "opportunityRoleRemoved": "removed an open role"
+      "opportunityRoleRemoved": "removed an open role",
+      "applicationSubmitted": "applied to collaborate",
+      "applicationResubmitted": "updated their application",
+      "applicationWithdrawn": "withdrew their application"
     },
     "mergeRequestsComingSoon": "Chapters, assignments, the collaborative editor and immutable revision history are live. Branches, Merge Requests and content comparison arrive in the next milestone.",
     "chapters": {
@@ -2278,7 +2283,7 @@
       "projects": "Projects", "invitations": "Invitations",
       "assignments": "My tasks", "reviews": "Awaiting my review"
     },
-    "tabs": { "overview": "Overview", "content": "Chapters", "assignments": "Assignments", "branches": "Branches", "mergeRequests": "Merge Requests", "discussions": "Discussions", "attribution": "Attribution", "readiness": "Readiness", "withdrawals": "Withdrawals", "revenue": "Revenue", "opportunity": "Opportunity", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
+    "tabs": { "overview": "Overview", "content": "Chapters", "applications": "Applications", "assignments": "Assignments", "branches": "Branches", "mergeRequests": "Merge Requests", "discussions": "Discussions", "attribution": "Attribution", "readiness": "Readiness", "withdrawals": "Withdrawals", "revenue": "Revenue", "opportunity": "Opportunity", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
     "opportunities": {
       "openBadge": "Open for collaboration",
       "browseTitle": "Collaboration opportunities",
@@ -2333,6 +2338,89 @@
       "granted": {
         "CO_AUTHOR": "Co-author", "EDITOR": "Editor", "WRITER": "Writer",
         "REVIEWER": "Reviewer", "RESEARCHER": "Researcher", "VIEWER": "Viewer"
+      }
+    },
+    "applications": {
+      "myTitle": "My Collaboration Applications",
+      "mySubtitle": "Track every application, proposal version and editorial decision.",
+      "browseOpportunities": "Browse opportunities",
+      "empty": "No applications yet",
+      "emptyDesc": "Discover a project in the Feed and submit your first contribution proposal.",
+      "applyTitle": "Apply to collaborate",
+      "applyHint": "Submitting an application never grants editing access. The owner reviews every submission.",
+      "startApplication": "Start application",
+      "backToList": "Back to applications",
+      "yourSubmission": "Your submission",
+      "reviewerFeedback": "Reviewer feedback",
+      "projectOwner": "Project owner",
+      "alreadyApplied": "You already applied to this project",
+      "viewApplication": "View your application",
+      "versions": "Proposal versions",
+      "submittedOn": "Submitted",
+      "lastUpdate": "Last update",
+      "history": "History",
+      "openWorkspace": "Open workspace",
+      "withdraw": "Withdraw",
+      "withdrawTitle": "Withdraw this application?",
+      "withdrawDesc": "The application stays in your history but is no longer reviewed.",
+      "withdrawn": "Application withdrawn",
+      "resubmit": "Submit new version",
+      "resubmitHint": "Your previous versions are preserved. A new version returns the application to review.",
+      "resubmitted": "New version submitted",
+      "inboxTitle": "Applications",
+      "inboxEmpty": "No applications yet",
+      "inboxEmptyDesc": "Applications appear here once contributors apply to your open roles.",
+      "inspect": "Inspect",
+      "reviewComingSoon": "Decisions arrive in the next update",
+      "viewProfile": "View profile",
+      "portfolioArticles": "articles",
+      "portfolioBooks": "books",
+      "status": {
+        "DRAFT": "Draft", "SUBMITTED": "Submitted", "UNDER_REVIEW": "Under review",
+        "SHORTLISTED": "Shortlisted", "CHANGES_REQUESTED": "Changes requested",
+        "ACCEPTED": "Accepted", "REJECTED": "Rejected", "WITHDRAWN": "Withdrawn", "EXPIRED": "Expired"
+      },
+      "events": {
+        "created": "Application started",
+        "updated": "Application updated",
+        "submitted": "Submitted for review",
+        "proposal_added": "New proposal version added",
+        "resubmitted": "Resubmitted after feedback",
+        "attachment_added": "File attached",
+        "attachment_removed": "File removed",
+        "withdrawn": "Withdrawn by applicant"
+      },
+      "composer": {
+        "title": "Contribution application",
+        "steps": { "role": "Role", "motivation": "Motivation", "proposal": "Proposal", "review": "Review" },
+        "noRoles": "This project has no open roles right now.",
+        "spotsLeft": "{count} spots left",
+        "expects": "Expected",
+        "proposedChapterTitle": "Proposed chapter title",
+        "message": "Why do you want to collaborate?",
+        "messageHint": "At least 20 characters",
+        "contribution": "What will you contribute?",
+        "contributionHint": "At least 20 characters — be specific",
+        "experience": "Relevant experience",
+        "proposalTitle": "Proposal title",
+        "outline": "Outline",
+        "references": "References",
+        "referenceLabel": "Reference title",
+        "attachments": "Supporting files",
+        "attachmentsHint": "Up to 5 files you uploaded (PDF, EPUB, DOCX).",
+        "uploadFile": "Upload file",
+        "uploadCreatesDraft": "Uploading saves a draft first so nothing is lost.",
+        "attached": "File attached",
+        "summary": "Summary",
+        "words": "Words",
+        "isolationNote": "Your proposal is stored separately. It never changes the published book, article or chapter until an authorized reviewer accepts and merges it.",
+        "saveDraft": "Save draft",
+        "draftSaved": "Draft saved",
+        "submit": "Submit application",
+        "submitted": "Application submitted",
+        "draftUpdated": "Draft updated",
+        "proposalRequired": "Add a proposal with some text before submitting",
+        "invalidReferenceUrl": "Enter a full URL starting with http:// or https://"
       }
     }
   }

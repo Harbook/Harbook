@@ -84,6 +84,9 @@ const ACTIVITY_KEYS: Record<string, string> = {
   "opportunity.role_added": "opportunityRoleAdded",
   "opportunity.role_updated": "opportunityRoleUpdated",
   "opportunity.role_removed": "opportunityRoleRemoved",
+  "application.submitted": "applicationSubmitted",
+  "application.resubmitted": "applicationResubmitted",
+  "application.withdrawn": "applicationWithdrawn",
 };
 
 export function ActivityFeed({ items }: { items: ActivityItem[] }) {

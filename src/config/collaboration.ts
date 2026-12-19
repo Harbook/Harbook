@@ -25,6 +25,7 @@ export const CAPABILITIES = [
   "withdrawal.review",
   "revenue.manage",
   "opportunity.manage",
+  "application.review",
   "publish",
 ] as const;
 
@@ -58,6 +59,7 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
   "withdrawal.review": "withdrawalReview",
   "revenue.manage": "revenueManage",
   "opportunity.manage": "opportunityManage",
+  "application.review": "applicationReview",
   "publish": "publish"
 };
 
@@ -72,12 +74,13 @@ const ROLE_CAPABILITIES: Record<BuiltinRole, readonly Capability[]> = {
   OWNER: CAPABILITIES,
   CO_AUTHOR: [
     "content.read", "content.edit", "chapter.create", "chapter.assign",
-    "branch.create", "mr.create", "mr.review", "review.approve",
+    "branch.create", "mr.create", "mr.review", "review.approve","application.review",
     "discussion.participate","discussion.moderate", "members.invite","contribution.record",
   ],
   EDITOR: [
     "content.read", "content.edit", "chapter.assign", "mr.review","credit.manage","contribution.record",
     "review.approve", "discussion.participate", "discussion.moderate", "members.invite","withdrawal.review",
+    "application.review",
   ],
   WRITER: ["content.read", "content.edit", "branch.create", "mr.create", "discussion.participate"],
   REVIEWER: ["content.read", "mr.review", "review.approve", "discussion.participate"],
@@ -164,3 +167,20 @@ export type OpportunityInteractionValue = (typeof OPPORTUNITY_INTERACTIONS)[numb
 /** Feed frequency control: one opportunity every N posts, capped per screen. */
 export const FEED_OPPORTUNITY_EVERY = 5;
 export const FEED_OPPORTUNITY_MAX = 2;
+
+export const APPLICATION_STATUSES = [
+  "DRAFT", "SUBMITTED", "UNDER_REVIEW", "SHORTLISTED",
+  "CHANGES_REQUESTED", "ACCEPTED", "REJECTED", "WITHDRAWN", "EXPIRED",
+] as const;
+export type ApplicationStatusValue = (typeof APPLICATION_STATUSES)[number];
+
+/** Statuses where the applicant still owns an active claim. */
+export const APPLICATION_EDITABLE_STATUSES: readonly ApplicationStatusValue[] = [
+  "DRAFT", "CHANGES_REQUESTED",
+];
+
+export const APPLICATION_TERMINAL_STATUSES: readonly ApplicationStatusValue[] = [
+  "ACCEPTED", "REJECTED", "WITHDRAWN", "EXPIRED",
+];
+
+export const MAX_APPLICATION_ATTACHMENTS = 5;
