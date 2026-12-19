@@ -7,7 +7,8 @@ const DEFAULT_SETTINGS = {
   defaultGatewayKey: null as string | null,
   checkoutEnabled: false,
   payoutsEnabled: false,
-  checkoutDisabledMessage: "Checkout is being configured by the platform owner. Please check back soon.",
+  checkoutDisabledMessage:
+    "Checkout is being configured by the platform owner. Please check back soon.",
   sellerOnboardingEnabled: true,
   updatedAt: null,
   updatedBy: null,

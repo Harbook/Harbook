@@ -14,7 +14,9 @@ const logger = createLogger("webhook-service");
 
 /** Normalises a Json column into a string list without trusting its shape. */
 function asStringArray(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : [];
 }
 
 /**
@@ -88,9 +90,11 @@ export async function handleGatewayWebhook(
   //   3. finally the value the route already extracted.
   // Sorted so the choice is deterministic when a provider sends several.
   const signatureHeader =
-    typeof credentials.signatureHeader === "string" ? credentials.signatureHeader.toLowerCase() : null;
+    typeof credentials.signatureHeader === "string"
+      ? credentials.signatureHeader.toLowerCase()
+      : null;
 
-  const configured = signatureHeader ? ctx.headers[signatureHeader] ?? null : null;
+  const configured = signatureHeader ? (ctx.headers[signatureHeader] ?? null) : null;
   const discovered =
     configured ??
     Object.keys(ctx.headers)
@@ -122,7 +126,10 @@ export async function handleGatewayWebhook(
 
   const recorded = await recordEvent(gatewayKey, result.eventId, result.type, ctx.rawBody);
   if (!recorded.isNew) {
-    logger.debug({ eventId: result.eventId, type: result.type }, "Duplicate webhook delivery ignored");
+    logger.debug(
+      { eventId: result.eventId, type: result.type },
+      "Duplicate webhook delivery ignored",
+    );
     return { processed: false, eventId: result.eventId };
   }
 
@@ -137,7 +144,11 @@ export async function handleGatewayWebhook(
         data: { status: "FAILED" },
       });
     } else if (action?.kind === "refunded" && action.orderId) {
-      await applyRefundFromWebhook(action.orderId, action.refundAmountCents ?? 0, action.currencyCode);
+      await applyRefundFromWebhook(
+        action.orderId,
+        action.refundAmountCents ?? 0,
+        action.currencyCode,
+      );
     } else if (action?.kind === "subscription_active") {
       // This branch is what turns a successful payment into an active plan.
       await activateSubscriptionFromPayment({
@@ -162,7 +173,10 @@ export async function handleGatewayWebhook(
     });
     return { processed: true, eventId: result.eventId };
   } catch (error) {
-    logger.error({ err: error, eventId: result.eventId, type: result.type }, "Webhook processing failed");
+    logger.error(
+      { err: error, eventId: result.eventId, type: result.type },
+      "Webhook processing failed",
+    );
     await prisma.webhookEvent.update({
       where: { provider_eventId: { provider: gatewayKey, eventId: result.eventId } },
       data: {
@@ -189,7 +203,10 @@ async function completeCheckoutFromWebhook(
   amountCents?: number,
   currencyCode?: string,
 ): Promise<void> {
-  const order = await prisma.order.findUnique({ where: { id: orderId }, include: { product: true } });
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: { product: true },
+  });
   if (!order || order.status !== "PENDING") return;
 
   if (amountCents !== undefined && amountCents !== order.amountCents) {
@@ -217,12 +234,26 @@ async function completeCheckoutFromWebhook(
       ? [
           prisma.entitlement.upsert({
             where: { userId_targetType_targetId: { userId: order.buyerId, targetType, targetId } },
-            update: { source: "PURCHASE", orderId: order.id, grantedAt: new Date(), revokedAt: null },
-            create: { userId: order.buyerId, targetType, targetId, source: "PURCHASE", orderId: order.id },
+            update: {
+              source: "PURCHASE",
+              orderId: order.id,
+              grantedAt: new Date(),
+              revokedAt: null,
+            },
+            create: {
+              userId: order.buyerId,
+              targetType,
+              targetId,
+              source: "PURCHASE",
+              orderId: order.id,
+            },
           }),
         ]
       : []),
-    prisma.product.update({ where: { id: order.productId }, data: { salesCount: { increment: 1 } } }),
+    prisma.product.update({
+      where: { id: order.productId },
+      data: { salesCount: { increment: 1 } },
+    }),
   ]);
 
   logger.info({ orderId, gateway: order.gatewayKey }, "Order settled via webhook");
@@ -241,11 +272,17 @@ async function applyRefundFromWebhook(
   currencyCode?: string,
 ): Promise<void> {
   if (refundAmountCents <= 0) return;
-  const order = await prisma.order.findUnique({ where: { id: orderId }, include: { product: true } });
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: { product: true },
+  });
   if (!order) return;
 
   if (currencyCode && currencyCode.toUpperCase() !== order.currencyCode.toUpperCase()) {
-    logger.warn({ orderId, expected: order.currencyCode, received: currencyCode }, "Refund currency mismatch");
+    logger.warn(
+      { orderId, expected: order.currencyCode, received: currencyCode },
+      "Refund currency mismatch",
+    );
   }
 
   const totalRefunded = Math.min(
