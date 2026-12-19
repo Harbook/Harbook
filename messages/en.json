@@ -396,7 +396,6 @@
     "errorDetails": "Technical details",
     "notFound": "Item not found",
     "forbidden": "You are not allowed to perform this action"
-
   },
   "footer": {
     "rights": "© {year} {appName}. All rights reserved.",
@@ -923,7 +922,6 @@
       "refreshStatus": "Refresh status",
       "continueOnboarding": "Continue onboarding",
       "onboardFailed": "Could not start onboarding."
-
     },
     "statuss": {
      "REQUESTED": "Requested",
@@ -1060,7 +1058,6 @@
     "trending": "Trending",
     "whoToFollow": "Who to follow",
     "guestHint": "Sign in to share ideas, comment and interact with writers."
-
   },
   "comments": {
     "comments": "Comments",
@@ -1961,7 +1958,8 @@
       "publish": "Publish",
       "discussionModerate": "Moderate discussions",
       "contributionRecord": "Record contributions",
-      "creditManage": "Manage contributor credits"
+      "creditManage": "Manage contributor credits",
+      "withdrawalReview": "Review withdrawal requests"
     },
     "activity": {
       "workspaceCreated": "enabled collaboration on this project",
@@ -2022,7 +2020,14 @@
       "creditRemoved": "removed a contributor credit",
       "creditSuggested": "suggested credits from the ledger",
       "publicationApproved": "approved the work for publication",
-      "publicationApprovalRevoked": "revoked publication approval"
+      "publicationApprovalRevoked": "revoked publication approval",
+      "withdrawalCreated": "submitted a withdrawal request",
+      "withdrawalReviewStarted": "started reviewing a withdrawal request",
+      "withdrawalInfoRequested": "requested more information on a withdrawal",
+      "withdrawalApproved": "approved a withdrawal request",
+      "withdrawalRejected": "rejected a withdrawal request",
+      "withdrawalCancelled": "cancelled a withdrawal request",
+      "withdrawalCompleted": "executed a withdrawal"
     },
     "mergeRequestsComingSoon": "Chapters, assignments, the collaborative editor and immutable revision history are live. Branches, Merge Requests and content comparison arrive in the next milestone.",
     "chapters": {
@@ -2056,7 +2061,6 @@
         "CHANGES_REQUESTED": "Changes requested", "COMPLETED": "Completed", "CANCELLED": "Cancelled"
       }
     },
-    "tabs": { "overview": "Overview", "content": "Chapters", "assignments": "Assignments", "branches": "Branches", "mergeRequests": "Merge Requests", "discussions": "Discussions", "attribution": "Attribution", "readiness": "Readiness", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
     "allowEveryoneMention": "Allow @all mentions",
     "allowEveryoneMentionDesc": "Moderators can notify every contributor at once. Keep it off to prevent notification abuse.",
     "discussions": {
@@ -2177,6 +2181,45 @@
         "discussions": "Open discussion threads",
         "ownerApproval": "Owner approval granted",
         "approvalFresh": "Approval is up to date"
+      }
+    },
+    "tabs": { "overview": "Overview", "content": "Chapters", "assignments": "Assignments", "branches": "Branches", "mergeRequests": "Merge Requests", "discussions": "Discussions", "attribution": "Attribution", "readiness": "Readiness", "withdrawals": "Withdrawals", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
+    "withdrawals": {
+      "title": "Withdrawal requests", "myRequests": "My withdrawal requests",
+      "create": "New withdrawal request", "created": "Request submitted",
+      "empty": "No withdrawal requests", "emptyDesc": "Contributors can ask to withdraw their own contribution, or a manager can ask to withdraw a chapter.",
+      "policy": "Withdrawal never deletes revision history or merged content. Published chapters must be unpublished from the platform publishing controls first.",
+      "typeLabel": "Request type", "type": { "CONTRIBUTION": "My contribution", "CHAPTER": "Whole chapter" },
+      "contribution": "Contribution", "chapter": "Chapter",
+      "noOwnContributions": "You have no active contributions to withdraw.",
+      "reason": "Reason", "reasonHint": "At least 10 characters — explain why this should be withdrawn",
+      "submit": "Submit request", "details": "Details", "alreadyMerged": "Already merged",
+      "startReview": "Start review", "approve": "Approve", "reject": "Reject",
+      "reviewed": "Review saved", "cancel": "Cancel request", "cancelled": "Request cancelled",
+      "complete": "Execute withdrawal", "completed": "Withdrawal completed",
+      "completeTitle": "Execute this withdrawal?",
+      "completeDesc": "The ledger entry is voided and credits are hidden. Revisions and merged content stay untouched.",
+      "effects": "What execution will do", "history": "Decision history", "resolved": "Executed",
+      "effect": {
+        "voidLedger": "Void the contribution ledger entry (kept for audit)",
+        "hideCredits": "Hide this contributor's public credits",
+        "keepMergedContent": "Merged content stays published — history is preserved",
+        "archiveWorkflow": "Archive the chapter in the workspace workflow",
+        "cancelAssignments": "Cancel the chapter's open assignments",
+        "hideChapterCredits": "Hide credits scoped to this chapter"
+      },
+      "blocking": {
+        "publishedChapter": "This chapter is published. Unpublish it from the platform publishing controls, then execute the withdrawal.",
+        "missingContribution": "The contribution no longer exists.",
+        "missingChapter": "The chapter no longer exists."
+      },
+      "decision": {
+        "START_REVIEW": "Started review", "REQUEST_INFO": "Requested information",
+        "APPROVE": "Approved", "REJECT": "Rejected", "CANCEL": "Cancelled", "COMPLETE": "Executed"
+      },
+      "status": {
+        "PENDING": "Pending", "UNDER_REVIEW": "Under review", "APPROVED": "Approved",
+        "REJECTED": "Rejected", "CANCELLED": "Cancelled", "COMPLETED": "Completed"
       }
     }
   }

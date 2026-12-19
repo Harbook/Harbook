@@ -47,6 +47,10 @@ const EVENT_TITLES: Record<string, string> = {
   "contribution.voided": "A contribution of yours was voided in “{project}”",
   "credit.added": "{actor} added you to the credits of “{project}”",
   "publication.approved": "{actor} approved “{project}” for publication",
+  "withdrawal.created": "{actor} submitted a withdrawal request in “{project}”",
+  "withdrawal.reviewed": "Your withdrawal request in “{project}” was reviewed",
+  "withdrawal.cancelled": "{actor} cancelled a withdrawal request in “{project}”",
+  "withdrawal.completed": "A withdrawal request in “{project}” was completed",
 };
 
 /** Stale scheduled reminders must not fire after the work moved on. */
@@ -81,16 +85,19 @@ export const collaborationEventHandler: OutboxHandler<CollaborationEventPayload>
   const chapterId = typeof payload.data?.chapterId === "string" ? payload.data.chapterId : null;
   const threadId = typeof payload.data?.threadId === "string" ? payload.data.threadId : null;
   const mrId = typeof payload.data?.mrId === "string" ? payload.data.mrId : null;
+  const requestId = typeof payload.data?.requestId === "string" ? payload.data.requestId : null;
   const path =
     payload.event === "invitation.created"
       ? "/collaboration"
-      : mrId
-        ? `/collaboration/${payload.workspaceId}/merge-requests/${mrId}`
-        : threadId
-          ? `/collaboration/${payload.workspaceId}?tab=discussions&thread=${threadId}`
-          : chapterId
-            ? `/collaboration/${payload.workspaceId}/chapters/${chapterId}`
-            : `/collaboration/${payload.workspaceId}`;
+      : requestId
+        ? `/collaboration/${payload.workspaceId}?tab=withdrawals&request=${requestId}`
+        : mrId
+          ? `/collaboration/${payload.workspaceId}/merge-requests/${mrId}`
+          : threadId
+            ? `/collaboration/${payload.workspaceId}?tab=discussions&thread=${threadId}`
+            : chapterId
+              ? `/collaboration/${payload.workspaceId}/chapters/${chapterId}`
+              : `/collaboration/${payload.workspaceId}`;
 
   const number = typeof payload.data?.number === "number" ? String(payload.data.number) : "";
   const title = (EVENT_TITLES[payload.event] ?? "Collaboration update on “{project}”")

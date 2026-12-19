@@ -43,10 +43,12 @@ import { MergeRequestsPanel } from "@/components/collaboration/merge-requests-pa
 import { ContributionsPanel } from "@/components/collaboration/contributions-panel";
 import { CreditsPanel } from "@/components/collaboration/credits-panel";
 import { ReadinessPanel } from "@/components/collaboration/readiness-panel";
+import { WithdrawalsPanel } from "@/components/collaboration/withdrawals-panel";
 
 type Tab =
   | "overview" | "content" | "assignments" | "branches" | "mergeRequests"
-  | "discussions" | "attribution" | "readiness" | "members" | "requests" | "activity" | "settings";  
+  | "discussions" | "attribution" | "readiness" | "withdrawals"
+  | "members" | "requests" | "activity" | "settings";
 
 export default function WorkspacePage() {
   const { id } = useParams<{ id: string }>();
@@ -57,12 +59,15 @@ export default function WorkspacePage() {
   const [inviteOpen, setInviteOpen] = useState(false);
 
   const [initialThread, setInitialThread] = useState<string | null>(null);
+  const [initialRequest, setInitialRequest] = useState<string | null>(null);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tab = params.get("tab");
     const thread = params.get("thread");
     if (tab === "discussions") setTab("discussions");
     if (thread) setInitialThread(thread);
+    const request = params.get("request");
+    if (request) { setInitialRequest(request); setTab("withdrawals"); }
   }, []);
 
   if (workspace.isLoading) return <LoadingState />;
@@ -90,6 +95,7 @@ export default function WorkspacePage() {
     { key: "discussions", label: t("tabs.discussions"), visible: true },
     { key: "attribution", label: t("tabs.attribution"), visible: true },
     { key: "readiness", label: t("tabs.readiness"), visible: true },
+    { key: "withdrawals", label: t("tabs.withdrawals"), visible: true },
     { key: "members", label: t("tabs.members"), visible: true },
     { key: "requests", label: t("tabs.requests"), visible: caps.has("membership.review") },
     { key: "activity", label: t("tabs.activity"), visible: true },
@@ -234,7 +240,10 @@ export default function WorkspacePage() {
           <CreditsPanel workspaceId={id} overview={overview} />
         </div>
       )}
-      {tab === "readiness" && <ReadinessPanel workspaceId={id} />}      
+      {tab === "readiness" && <ReadinessPanel workspaceId={id} />}
+      {tab === "withdrawals" && (
+        <WithdrawalsPanel workspaceId={id} overview={overview} initialRequestId={initialRequest} />
+      )}      
       {tab === "requests" && <RequestsPanel workspaceId={id} />}
       {tab === "activity" && <ActivityPanel workspaceId={id} />}
       {tab === "settings" && <WorkspaceSettingsPanel workspaceId={id} overview={overview} />}

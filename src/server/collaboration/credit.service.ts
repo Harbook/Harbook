@@ -24,6 +24,7 @@ function mapCredit(row: CreditRow) {
     chapter: row.chapter,
     orderIndex: row.orderIndex,
     note: row.note,
+    withdrawnAt: row.withdrawnAt?.toISOString() ?? null,
     isPublic: row.isPublic,
     createdAt: row.createdAt.toISOString(),
   };
@@ -222,17 +223,17 @@ export async function listPublicCredits(targetType: "BOOK" | "ARTICLE", targetId
   const workspace = await prisma.collaborationWorkspace.findFirst({
     where: targetType === "BOOK" ? { bookId: targetId } : { articleId: targetId },
     select: { id: true, archivedAt: true, settings: true },
-  });
-  if (!workspace || workspace.archivedAt) return { credits: [] };
+});
+if (!workspace || workspace.archivedAt) return { credits: [] };
 
   const settings = workspaceSettingsSchema.parse(workspace.settings ?? {});
   const kinds: CreditKind[] = ["PRIMARY_AUTHOR", "CO_AUTHOR", "CONTRIBUTOR"];
   if (settings.attribution.showEditors) kinds.push("EDITOR");
   if (settings.attribution.showResearchers) kinds.push("RESEARCHER");
   if (settings.attribution.showAcknowledgements) kinds.push("ACKNOWLEDGEMENT");
-
+  
   const rows = await prisma.contributorCredit.findMany({
-    where: { workspaceId: workspace.id, isPublic: true, kind: { in: kinds } },
+    where: { workspaceId: workspace.id, isPublic: true, withdrawnAt: null, kind: { in: kinds } },
     orderBy: [{ kind: "asc" }, { orderIndex: "asc" }],
     include: CREDIT_INCLUDE,
     take: 100,

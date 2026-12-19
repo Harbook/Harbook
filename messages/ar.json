@@ -396,7 +396,6 @@
     "errorDetails": "تفاصيل تقنية",
     "notFound": "العنصر غير موجود",
     "forbidden": "غير مصرّح لك بهذا الإجراء"
-
   },
   "footer": {
     "rights": "© {year} {appName}. جميع الحقوق محفوظة.",
@@ -1059,7 +1058,6 @@
     "trending": "الأكثر تفاعلاً",
     "whoToFollow": "اقتراحات للمتابعة",
     "guestHint": "سجّل الدخول لتشارك أفكارك وتعلّق وتتفاعل مع الكتّاب."
-
   },
   "comments": {
     "comments": "التعليقات",
@@ -1960,7 +1958,8 @@
       "publish": "النشر",
       "discussionModerate": "إدارة النقاشات",
       "contributionRecord": "تسجيل المساهمات",
-      "creditManage": "إدارة حقوق المساهمين"
+      "creditManage": "إدارة حقوق المساهمين",
+      "withdrawalReview": "مراجعة طلبات السحب"
     },
     "activity": {
       "workspaceCreated": "فعّل التعاون على هذا المشروع",
@@ -2021,7 +2020,14 @@
       "creditRemoved": "أزال حق مساهم",
       "creditSuggested": "اقترح حقوقًا من السجل",
       "publicationApproved": "اعتمد العمل للنشر",
-      "publicationApprovalRevoked": "سحب اعتماد النشر"
+      "publicationApprovalRevoked": "سحب اعتماد النشر",
+      "withdrawalCreated": "قدّم طلب سحب",
+      "withdrawalReviewStarted": "بدأ مراجعة طلب سحب",
+      "withdrawalInfoRequested": "طلب معلومات إضافية عن سحب",
+      "withdrawalApproved": "اعتمد طلب سحب",
+      "withdrawalRejected": "رفض طلب سحب",
+      "withdrawalCancelled": "ألغى طلب سحب",
+      "withdrawalCompleted": "نفّذ عملية سحب"
     },
     "mergeRequestsComingSoon": "الفصول والإسنادات والمحرر التعاوني وسجل المراجعات الدائم تعمل الآن. الفروع وطلبات الدمج ومقارنة المحتوى تصل في المرحلة القادمة.",
     "chapters": {
@@ -2130,7 +2136,6 @@
     "showEditors": "إظهار المحررين في الحقوق العامة",
     "showResearchers": "إظهار الباحثين في الحقوق العامة",
     "showAcknowledgements": "إظهار الشكر والتقدير في الحقوق العامة",
-    "tabs": { "overview": "نظرة عامة", "content": "الفصول", "assignments": "الإسنادات", "branches": "الفروع", "mergeRequests": "طلبات الدمج", "discussions": "النقاشات", "attribution": "المساهمات والحقوق", "readiness": "جاهزية النشر", "members": "المساهمون", "requests": "طلبات الانضمام", "activity": "النشاط", "settings": "الإعدادات" },
     "contributions": {
       "title": "سجل المساهمات", "record": "تسجيل مساهمة", "recorded": "تم تسجيل المساهمة",
       "empty": "لا توجد مساهمات مسجلة بعد", "emptyDesc": "تُسجَّل المساهمات تلقائيًا مع الكتابة والمراجعة والدمج — ويمكنك إضافة البحث أو المراجع يدويًا.",
@@ -2176,6 +2181,45 @@
         "discussions": "نقاشات مفتوحة",
         "ownerApproval": "موافقة المالك ممنوحة",
         "approvalFresh": "الاعتماد محدّث"
+      }
+    },
+    "tabs": { "overview": "نظرة عامة", "content": "الفصول", "assignments": "الإسنادات", "branches": "الفروع", "mergeRequests": "طلبات الدمج", "discussions": "النقاشات", "attribution": "المساهمات والحقوق", "readiness": "جاهزية النشر", "withdrawals": "طلبات السحب", "members": "المساهمون", "requests": "طلبات الانضمام", "activity": "النشاط", "settings": "الإعدادات" },
+    "withdrawals": {
+      "title": "طلبات السحب", "myRequests": "طلبات السحب الخاصة بي",
+      "create": "طلب سحب جديد", "created": "تم إرسال الطلب",
+      "empty": "لا توجد طلبات سحب", "emptyDesc": "يمكن للمساهم طلب سحب مساهمته، أو لمدير طلب سحب فصل كامل.",
+      "policy": "السحب لا يحذف سجل المراجعات ولا المحتوى المدموج. الفصول المنشورة يجب إلغاء نشرها أولًا من أدوات النشر في المنصة.",
+      "typeLabel": "نوع الطلب", "type": { "CONTRIBUTION": "مساهمتي", "CHAPTER": "فصل كامل" },
+      "contribution": "المساهمة", "chapter": "الفصل",
+      "noOwnContributions": "ليس لديك مساهمات نشطة لسحبها.",
+      "reason": "السبب", "reasonHint": "١٠ أحرف على الأقل — اشرح سبب السحب",
+      "submit": "إرسال الطلب", "details": "التفاصيل", "alreadyMerged": "مدموج بالفعل",
+      "startReview": "بدء المراجعة", "approve": "اعتماد", "reject": "رفض",
+      "reviewed": "تم حفظ المراجعة", "cancel": "إلغاء الطلب", "cancelled": "تم إلغاء الطلب",
+      "complete": "تنفيذ السحب", "completed": "تم تنفيذ السحب",
+      "completeTitle": "تنفيذ هذا السحب؟",
+      "completeDesc": "يُبطَل سجل المساهمة وتُخفى الحقوق. المراجعات والمحتوى المدموج لا تتغير.",
+      "effects": "ما سيفعله التنفيذ", "history": "سجل القرارات", "resolved": "نُفّذ",
+      "effect": {
+        "voidLedger": "إبطال سجل المساهمة (يبقى للتدقيق)",
+        "hideCredits": "إخفاء الحقوق العامة لهذا المساهم",
+        "keepMergedContent": "المحتوى المدموج يبقى كما هو — التاريخ محفوظ",
+        "archiveWorkflow": "أرشفة الفصل في مسار عمل المساحة",
+        "cancelAssignments": "إلغاء الإسنادات المفتوحة لهذا الفصل",
+        "hideChapterCredits": "إخفاء الحقوق المرتبطة بهذا الفصل"
+      },
+      "blocking": {
+        "publishedChapter": "هذا الفصل منشور. ألغِ نشره من أدوات النشر في المنصة ثم نفّذ السحب.",
+        "missingContribution": "المساهمة لم تعد موجودة.",
+        "missingChapter": "الفصل لم يعد موجودًا."
+      },
+      "decision": {
+        "START_REVIEW": "بدأ المراجعة", "REQUEST_INFO": "طلب معلومات",
+        "APPROVE": "اعتمد", "REJECT": "رفض", "CANCEL": "ألغى", "COMPLETE": "نفّذ"
+      },
+      "status": {
+        "PENDING": "قيد الانتظار", "UNDER_REVIEW": "قيد المراجعة", "APPROVED": "معتمد",
+        "REJECTED": "مرفوض", "CANCELLED": "ملغي", "COMPLETED": "مكتمل"
       }
     }
   }

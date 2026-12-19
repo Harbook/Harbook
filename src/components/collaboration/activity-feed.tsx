@@ -68,6 +68,13 @@ const ACTIVITY_KEYS: Record<string, string> = {
   "credit.suggested": "creditSuggested",
   "publication.approved": "publicationApproved",
   "publication.approval_revoked": "publicationApprovalRevoked",
+  "withdrawal.created": "withdrawalCreated",
+  "withdrawal.review_started": "withdrawalReviewStarted",
+  "withdrawal.info_requested": "withdrawalInfoRequested",
+  "withdrawal.approved": "withdrawalApproved",
+  "withdrawal.rejected": "withdrawalRejected",
+  "withdrawal.cancelled": "withdrawalCancelled",
+  "withdrawal.completed": "withdrawalCompleted",
 };
 
 export function ActivityFeed({ items }: { items: ActivityItem[] }) {

@@ -362,6 +362,9 @@ model User {
   credits                ContributorCredit[]  @relation("CreditUser")
   creditsCreated         ContributorCredit[]  @relation("CreditCreator")
   workspacesApproved     CollaborationWorkspace[] @relation("WorkspacePublicationApprover")
+  withdrawalRequests WithdrawalRequest[]       @relation("WithdrawalRequester")
+  withdrawalsReviewed WithdrawalRequest[]      @relation("WithdrawalReviewer")
+  withdrawalReviews  WithdrawalRequestReview[] @relation("WithdrawalReviewAuthor")
 
   @@index([status])
   @@index([roleId])
@@ -698,6 +701,7 @@ model Chapter {
   branches DocumentBranch[]
   contributions ContributionRecord[]
   credits       ContributorCredit[]
+  withdrawalRequests WithdrawalRequest[]
   publishedAt   DateTime?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
@@ -1593,6 +1597,7 @@ model CollaborationWorkspace {
   publicationApprovedBy   User? @relation("WorkspacePublicationApprover", fields: [publicationApprovedById], references: [id], onDelete: SetNull)
   contributions ContributionRecord[]
   credits       ContributorCredit[]
+  withdrawalRequests WithdrawalRequest[]
 
   @@index([ownerId])
 }
@@ -2143,6 +2148,7 @@ model ContributionRecord {
   assignment      ChapterAssignment?     @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
   recordedBy      User?                  @relation("ContributionRecorder", fields: [recordedById], references: [id], onDelete: SetNull)
   voidedBy        User?                  @relation("ContributionVoider", fields: [voidedById], references: [id], onDelete: SetNull)
+  withdrawalRequests WithdrawalRequest[]
 
   @@index([workspaceId, userId])
   @@index([workspaceId, kind])
@@ -2165,6 +2171,7 @@ model ContributorCredit {
   createdById String?
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
+  withdrawnAt DateTime?
 
   workspace CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   user      User?                  @relation("CreditUser", fields: [userId], references: [id], onDelete: Cascade)
@@ -2173,4 +2180,81 @@ model ContributorCredit {
 
   @@index([workspaceId, kind, orderIndex])
   @@index([userId])
+}
+
+// ============================================================
+// Collaboration M4b — withdrawal requests + review log.
+// Additive only. Withdrawal never deletes revisions or merged content.
+// ============================================================
+
+enum WithdrawalType {
+  CONTRIBUTION
+  CHAPTER
+}
+
+enum WithdrawalStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+
+enum WithdrawalDecision {
+  START_REVIEW
+  REQUEST_INFO
+  APPROVE
+  REJECT
+  CANCEL
+  COMPLETE
+}
+
+model WithdrawalRequest {
+  id             String           @id @default(cuid())
+  workspaceId    String
+  type           WithdrawalType
+  status         WithdrawalStatus @default(PENDING)
+  requesterId    String
+  chapterId      String?
+  contributionId String?
+  reason         String
+  /// Snapshot of the target at request time, so review survives later edits.
+  targetSummary  String?
+  /// True when the affected work was already merged/published.
+  mergedAtRequest Boolean         @default(false)
+  reviewedById   String?
+  reviewedAt     DateTime?
+  reviewNote     String?
+  completedAt    DateTime?
+  /// Audit record of what the executor actually changed.
+  resolutionSummary String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  workspace    CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  requester    User                   @relation("WithdrawalRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  chapter      Chapter?               @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  contribution ContributionRecord?    @relation(fields: [contributionId], references: [id], onDelete: SetNull)
+  reviewedBy   User?                  @relation("WithdrawalReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviews      WithdrawalRequestReview[]
+
+  @@index([workspaceId, status])
+  @@index([requesterId, status])
+  @@index([chapterId])
+}
+
+/// Append-only decision log — never updated, never deleted.
+model WithdrawalRequestReview {
+  id         String             @id @default(cuid())
+  requestId  String
+  reviewerId String
+  decision   WithdrawalDecision
+  note       String?
+  createdAt  DateTime           @default(now())
+
+  request  WithdrawalRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  reviewer User              @relation("WithdrawalReviewAuthor", fields: [reviewerId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, createdAt])
 }

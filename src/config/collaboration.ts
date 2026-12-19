@@ -22,6 +22,7 @@ export const CAPABILITIES = [
   "discussion.moderate",
   "contribution.record",
   "credit.manage",
+  "withdrawal.review",
   "publish",
 ] as const;
 
@@ -52,6 +53,7 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
   "discussion.moderate": "discussionModerate",
   "contribution.record": "contributionRecord",
   "credit.manage": "creditManage",
+  "withdrawal.review": "withdrawalReview",
   "publish": "publish"
 };
 
@@ -71,7 +73,7 @@ const ROLE_CAPABILITIES: Record<BuiltinRole, readonly Capability[]> = {
   ],
   EDITOR: [
     "content.read", "content.edit", "chapter.assign", "mr.review","credit.manage","contribution.record",
-    "review.approve", "discussion.participate", "discussion.moderate", "members.invite",
+    "review.approve", "discussion.participate", "discussion.moderate", "members.invite","withdrawal.review",
   ],
   WRITER: ["content.read", "content.edit", "branch.create", "mr.create", "discussion.participate"],
   REVIEWER: ["content.read", "mr.review", "review.approve", "discussion.participate"],
@@ -135,3 +137,16 @@ export const DEFAULT_DISCUSSION_CHANNELS = [
 export function isPrivateCommentTarget(targetType: string): boolean {
   return targetType === "WORKSPACE" || targetType === "WORKSPACE_CHAPTER" || targetType === "MERGE_REQUEST";
 }
+
+export const WITHDRAWAL_TYPES = ["CONTRIBUTION", "CHAPTER"] as const;
+export type WithdrawalTypeValue = (typeof WITHDRAWAL_TYPES)[number];
+
+export const WITHDRAWAL_STATUSES = [
+  "PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "CANCELLED", "COMPLETED",
+] as const;
+export type WithdrawalStatusValue = (typeof WITHDRAWAL_STATUSES)[number];
+
+/** Statuses that still hold an active claim on the target. */
+export const WITHDRAWAL_OPEN_STATUSES: readonly WithdrawalStatusValue[] = [
+  "PENDING", "UNDER_REVIEW", "APPROVED",
+];

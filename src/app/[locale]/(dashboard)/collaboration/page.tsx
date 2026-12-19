@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { AtSign, BookOpen, Check, FileText, ClipboardList, Mail, Plus, Users, X } from "lucide-react";
+import { AtSign, BookOpen, Check, FileText, FileMinus2, ClipboardList, Mail, Plus, Users, X } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
 import { PageHeader } from "@/components/shared/page-header";
@@ -23,6 +23,7 @@ import {
 } from "@/hooks/use-collaboration";
 import { useMyAssignments } from "@/hooks/use-collaboration-content";
 import { useMyMentions } from "@/hooks/use-collaboration-discussions";
+import { useMyWithdrawals } from "@/hooks/use-collaboration-withdrawals";
 
 interface ContentOption { id: string; title: string; status: string }
 
@@ -41,6 +42,10 @@ export default function CollaborationPage() {
   const invitations = useMyInvitations();
   const myAssignments = useMyAssignments();
   const mentions = useMyMentions();
+  const myWithdrawals = useMyWithdrawals();
+  const openWithdrawals = (myWithdrawals.data?.items ?? []).filter(
+    (row) => row.status === "PENDING" || row.status === "UNDER_REVIEW" || row.status === "APPROVED",
+  );
   const openAssignments = (myAssignments.data ?? []).filter(
   (a) => a.status !== "COMPLETED" && a.status !== "CANCELLED",
   );
@@ -136,6 +141,35 @@ export default function CollaborationPage() {
         </section>
       )}
 
+      {openWithdrawals.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+            <FileMinus2 className="h-4 w-4 amber-text" aria-hidden="true" />
+            {t("withdrawals.myRequests")}
+          </h2>
+          <ul className="space-y-2">
+            {openWithdrawals.map((row) => (
+              <li key={row.id}>
+                <Link
+                  href={`/collaboration/${row.workspaceId}?tab=withdrawals&request=${row.id}`}
+                  className="block"
+                >
+                  <Card className="ink-card-hover">
+                    <CardContent className="flex flex-wrap items-center gap-3 p-4">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">{row.targetSummary}</p>
+                        <p className="truncate text-xs text-muted-foreground">{row.projectTitle}</p>
+                      </div>
+                      <Badge variant="outline">{t(`withdrawals.status.${row.status}`)}</Badge>
+                    </CardContent>
+                  </Card>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      
       {(mentions.data?.items.length ?? 0) > 0 && (
         <section className="space-y-3">
           <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
