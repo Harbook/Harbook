@@ -127,10 +127,7 @@ export const GET = withApi(
   { auth: true, permissions: ["admin:content"] },
 );
 
-function orderByFor(
-  sort: "recent" | "oldest" | "popular" | "title",
-  kind: "article" | "book",
-) {
+function orderByFor(sort: "recent" | "oldest" | "popular" | "title", kind: "article" | "book") {
   if (kind === "article") {
     switch (sort) {
       case "oldest":

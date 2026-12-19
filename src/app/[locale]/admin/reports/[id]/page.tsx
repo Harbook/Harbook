@@ -6,14 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, Flag, ShieldCheck, UserX } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
-import {
-  Avatar,
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  Textarea,
-} from "@/components/ui";
+import { Avatar, Badge, Button, Card, CardContent, Textarea } from "@/components/ui";
 import { PageHeader } from "@/components/shared/page-header";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
@@ -31,7 +24,13 @@ interface ReportDetail {
   targetId: string;
   createdAt: string;
   updatedAt: string;
-  reporter: { id: string; username: string; name: string | null; avatarUrl: string | null; email: string };
+  reporter: {
+    id: string;
+    username: string;
+    name: string | null;
+    avatarUrl: string | null;
+    email: string;
+  };
   resolvedBy: { id: string; username: string; name: string | null } | null;
 }
 
@@ -49,7 +48,7 @@ interface ReportTarget {
 export default function AdminReportDetailPage() {
   const { id } = useParams<{ id: string }>();
   const t = useTranslations("admin");
-//   const tCommon = useTranslations("common");
+  //   const tCommon = useTranslations("common");
   const tErrors = useTranslations("errors");
   const locale = useLocale();
   const toast = useToast();
@@ -98,10 +97,7 @@ export default function AdminReportDetailPage() {
         {t("reports")}
       </Link>
 
-      <PageHeader
-        title={t("reportDetail")}
-        description={report.reason}
-      />
+      <PageHeader title={t("reportDetail")} description={report.reason} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-5">
@@ -110,7 +106,7 @@ export default function AdminReportDetailPage() {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[hsl(var(--vermillion)/0.12)]">
-                    <Flag className="h-5 w-5 vermillion-text" aria-hidden="true" />
+                    <Flag className="vermillion-text h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
                     <p className="font-semibold">{report.reason}</p>
@@ -119,7 +115,9 @@ export default function AdminReportDetailPage() {
                     </p>
                   </div>
                 </div>
-                <Badge variant={statusVariant as "success" | "warning" | "destructive" | "secondary"}>
+                <Badge
+                  variant={statusVariant as "success" | "warning" | "destructive" | "secondary"}
+                >
                   {report.status}
                 </Badge>
               </div>
@@ -154,7 +152,11 @@ export default function AdminReportDetailPage() {
                 <h3 className="text-sm font-semibold">{t("reportedContent")}</h3>
                 <div className="flex items-start gap-3 rounded-lg border bg-muted/30 p-4">
                   {target.avatarUrl && (
-                    <Avatar src={target.avatarUrl} name={target.name ?? target.username ?? "?"} size="md" />
+                    <Avatar
+                      src={target.avatarUrl}
+                      name={target.name ?? target.username ?? "?"}
+                      size="md"
+                    />
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">
@@ -183,10 +185,7 @@ export default function AdminReportDetailPage() {
                   placeholder={t("resolutionPlaceholder")}
                 />
                 <div className="flex flex-wrap gap-2">
-                  <Button
-                    onClick={() => resolve.mutate("RESOLVED")}
-                    loading={resolve.isPending}
-                  >
+                  <Button onClick={() => resolve.mutate("RESOLVED")} loading={resolve.isPending}>
                     <ShieldCheck className="me-1.5 h-4 w-4" aria-hidden="true" />
                     {t("resolve")}
                   </Button>
@@ -230,7 +229,9 @@ export default function AdminReportDetailPage() {
                   size="md"
                 />
                 <div className="min-w-0">
-                  <p className="truncate font-medium">{report.reporter.name ?? report.reporter.username}</p>
+                  <p className="truncate font-medium">
+                    {report.reporter.name ?? report.reporter.username}
+                  </p>
                   <p className="truncate text-xs text-muted-foreground">{report.reporter.email}</p>
                 </div>
               </div>

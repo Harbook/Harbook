@@ -12,7 +12,6 @@
   A comprehensive, multilingual publishing platform for independent authors, bloggers, and content creators. Write, publish, sell, and grow your audience — all in one place.
 </p>
 
-
 [![CI](https://github.com/Harbook/Harbook/actions/workflows/ci.yml/badge.svg)](https://github.com/Harbook/Harbook/actions/workflows/ci.yml)
 [![CD](https://github.com/Harbook/Harbook/actions/workflows/cd.yml/badge.svg)](https://github.com/Harbook/Harbook/actions/workflows/cd.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -76,7 +75,6 @@
 ## 🚀 Live Demo
 
 Visit our live demo: [Harbook](https://harbook.vercel.app)
-
 
 ## 📦 Getting Started
 
@@ -151,6 +149,7 @@ Security is a top priority. We implement:
 ## 🌍 Internationalization
 
 Full support for:
+
 - **English** (en) - Left-to-right
 - **Arabic** (ar) - Right-to-left
 
@@ -159,6 +158,7 @@ Adding new languages is straightforward. See [docs/i18n.md](docs/i18n.md).
 ## ♿ Accessibility
 
 We strive for WCAG 2.1 AA compliance:
+
 - Keyboard navigation
 - Screen reader support
 - High contrast mode

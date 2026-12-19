@@ -17,7 +17,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { useRequestToJoin } from "@/hooks/use-collaboration";
-import { useOpportunityDetail, useOpportunityInteraction } from "@/hooks/use-collaboration-opportunities";
+import {
+  useOpportunityDetail,
+  useOpportunityInteraction,
+} from "@/hooks/use-collaboration-opportunities";
 
 export default function OpportunityDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -38,7 +41,10 @@ export default function OpportunityDetailPage() {
   const join = useRequestToJoin(data?.workspaceId ?? "");
 
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   const submit = async () => {
     try {
@@ -46,7 +52,9 @@ export default function OpportunityDetailPage() {
       setRequested(true);
       toast.success(t("requestSent"));
       interaction.mutate({ id, kind: "VIEWED" });
-    } catch (error) { onError(error); }
+    } catch (error) {
+      onError(error);
+    }
   };
 
   if (detail.isLoading) return <LoadingState />;
@@ -66,18 +74,31 @@ export default function OpportunityDetailPage() {
           <div className="flex gap-4">
             {data.project?.coverImageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={data.project.coverImageUrl} alt="" className="h-32 w-22 rounded-lg object-cover shadow-md" />
+              <img
+                src={data.project.coverImageUrl}
+                alt=""
+                className="w-22 h-32 rounded-lg object-cover shadow-md"
+              />
             ) : (
               <span className="aurora flex h-32 w-20 items-center justify-center rounded-lg">
-                <Icon className="h-7 w-7 ink-text" aria-hidden="true" />
+                <Icon className="ink-text h-7 w-7" aria-hidden="true" />
               </span>
             )}
             <div className="min-w-0 flex-1 space-y-2">
               <h1 className="text-balance text-2xl font-bold tracking-tight">{data.title}</h1>
               <p className="text-sm leading-7 text-muted-foreground">{data.summary}</p>
-              <Link href={`/authors/${data.owner.username}`} className="inline-flex items-center gap-2">
-                <Avatar src={data.owner.avatarUrl} name={data.owner.name ?? data.owner.username} size="sm" />
-                <span className="text-xs font-medium">{data.owner.name ?? data.owner.username}</span>
+              <Link
+                href={`/authors/${data.owner.username}`}
+                className="inline-flex items-center gap-2"
+              >
+                <Avatar
+                  src={data.owner.avatarUrl}
+                  name={data.owner.name ?? data.owner.username}
+                  size="sm"
+                />
+                <span className="text-xs font-medium">
+                  {data.owner.name ?? data.owner.username}
+                </span>
               </Link>
             </div>
           </div>
@@ -86,7 +107,9 @@ export default function OpportunityDetailPage() {
               <Users className="h-3.5 w-3.5" aria-hidden="true" />
               {t("contributors", { count: data.memberCount })}
             </span>
-            <span className="tabular-nums teal-text">{t("openSlots", { count: data.openSlots })}</span>
+            <span className="teal-text tabular-nums">
+              {t("openSlots", { count: data.openSlots })}
+            </span>
             {data.deadline && (
               <span className="inline-flex items-center gap-1">
                 <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -113,13 +136,21 @@ export default function OpportunityDetailPage() {
               <li key={role.id} className="space-y-1 rounded-lg border p-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-medium">{role.title}</span>
-                  <Badge variant="outline" className="text-[10px]">{t(`granted.${role.grantedRole}`)}</Badge>
-                  {role.chapter && <Badge variant="secondary" className="text-[10px]">{role.chapter.title}</Badge>}
+                  <Badge variant="outline" className="text-[10px]">
+                    {t(`granted.${role.grantedRole}`)}
+                  </Badge>
+                  {role.chapter && (
+                    <Badge variant="secondary" className="text-[10px]">
+                      {role.chapter.title}
+                    </Badge>
+                  )}
                   <span className="ms-auto text-[11px] tabular-nums text-muted-foreground">
                     {t("slotsLeft", { count: role.slotsLeft })}
                   </span>
                 </div>
-                {role.description && <p className="text-xs leading-6 text-muted-foreground">{role.description}</p>}
+                {role.description && (
+                  <p className="text-xs leading-6 text-muted-foreground">{role.description}</p>
+                )}
                 {role.expectedContribution && (
                   <p className="text-xs leading-6">
                     <span className="font-medium">{t("expectedContribution")}: </span>
@@ -136,7 +167,9 @@ export default function OpportunityDetailPage() {
         <Card>
           <CardContent className="p-6">
             <h2 className="mb-2 text-sm font-semibold">{t("fieldInstructions")}</h2>
-            <p className="whitespace-pre-wrap text-sm leading-7 text-muted-foreground">{data.instructions}</p>
+            <p className="whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
+              {data.instructions}
+            </p>
           </CardContent>
         </Card>
       )}
@@ -159,8 +192,10 @@ export default function OpportunityDetailPage() {
           ) : data.viewer.canRequest ? (
             <>
               <Textarea
-                label={t("applyMessage")} rows={4}
-                value={message} onChange={(event) => setMessage(event.target.value)}
+                label={t("applyMessage")}
+                rows={4}
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
               />
               <Button onClick={() => void submit()} loading={join.isPending}>
                 {t("requestCollaborate")}

@@ -25,7 +25,12 @@ async function main(): Promise<void> {
   // 1. Required environment.
   try {
     const { env } = await import("../src/config/env");
-    results.push({ name: "Environment", ok: true, detail: `NODE_ENV=${env.NODE_ENV}`, required: true });
+    results.push({
+      name: "Environment",
+      ok: true,
+      detail: `NODE_ENV=${env.NODE_ENV}`,
+      required: true,
+    });
   } catch (error) {
     results.push({
       name: "Environment",
@@ -47,7 +52,12 @@ async function main(): Promise<void> {
       required: true,
     });
     if (roles === 0) {
-      results.push({ name: "Seed data", ok: false, detail: "No roles found — run npm run db:seed", required: true });
+      results.push({
+        name: "Seed data",
+        ok: false,
+        detail: "No roles found — run npm run db:seed",
+        required: true,
+      });
     }
   } catch (error) {
     results.push({
@@ -84,7 +94,11 @@ async function main(): Promise<void> {
     results.push({
       name: "PDF engine",
       ok: pdf.reachable || !pdf.configured,
-      detail: pdf.configured ? (pdf.reachable ? `online (${pdf.latencyMs}ms)` : "configured but offline") : "built-in fallback",
+      detail: pdf.configured
+        ? pdf.reachable
+          ? `online (${pdf.latencyMs}ms)`
+          : "configured but offline"
+        : "built-in fallback",
       required: false,
     });
   } catch {
@@ -93,7 +107,7 @@ async function main(): Promise<void> {
 
   const storageConfigured = Boolean(
     (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY) ||
-      (process.env.S3_BUCKET && process.env.S3_ACCESS_KEY_ID),
+    (process.env.S3_BUCKET && process.env.S3_ACCESS_KEY_ID),
   );
   results.push({
     name: "Storage",
@@ -103,7 +117,12 @@ async function main(): Promise<void> {
   });
 
   const aiConfigured = Boolean(process.env.HF_TOKEN || process.env.ANTHROPIC_API_KEY);
-  results.push({ name: "AI", ok: aiConfigured, detail: aiConfigured ? "configured" : "not configured", required: false });
+  results.push({
+    name: "AI",
+    ok: aiConfigured,
+    detail: aiConfigured ? "configured" : "not configured",
+    required: false,
+  });
 
   // Report.
   out("\nDeployment verification");
