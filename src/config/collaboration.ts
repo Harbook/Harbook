@@ -54,26 +54,59 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
   "contribution.record": "contributionRecord",
   "credit.manage": "creditManage",
   "withdrawal.review": "withdrawalReview",
-  "publish": "publish"
+  publish: "publish",
 };
 
-export const BUILTIN_ROLES = ["OWNER", "CO_AUTHOR", "EDITOR", "WRITER", "REVIEWER", "RESEARCHER", "VIEWER"] as const;
+export const BUILTIN_ROLES = [
+  "OWNER",
+  "CO_AUTHOR",
+  "EDITOR",
+  "WRITER",
+  "REVIEWER",
+  "RESEARCHER",
+  "VIEWER",
+] as const;
 export type BuiltinRole = (typeof BUILTIN_ROLES)[number];
 
 /** OWNER is never assignable — ownership moves only via explicit transfer. */
-export const ASSIGNABLE_ROLES = ["CO_AUTHOR", "EDITOR", "WRITER", "REVIEWER", "RESEARCHER", "VIEWER"] as const;
+export const ASSIGNABLE_ROLES = [
+  "CO_AUTHOR",
+  "EDITOR",
+  "WRITER",
+  "REVIEWER",
+  "RESEARCHER",
+  "VIEWER",
+] as const;
 export type AssignableRole = (typeof ASSIGNABLE_ROLES)[number];
 
 const ROLE_CAPABILITIES: Record<BuiltinRole, readonly Capability[]> = {
   OWNER: CAPABILITIES,
   CO_AUTHOR: [
-    "content.read", "content.edit", "chapter.create", "chapter.assign",
-    "branch.create", "mr.create", "mr.review", "review.approve",
-    "discussion.participate","discussion.moderate", "members.invite","contribution.record",
+    "content.read",
+    "content.edit",
+    "chapter.create",
+    "chapter.assign",
+    "branch.create",
+    "mr.create",
+    "mr.review",
+    "review.approve",
+    "discussion.participate",
+    "discussion.moderate",
+    "members.invite",
+    "contribution.record",
   ],
   EDITOR: [
-    "content.read", "content.edit", "chapter.assign", "mr.review","credit.manage","contribution.record",
-    "review.approve", "discussion.participate", "discussion.moderate", "members.invite","withdrawal.review",
+    "content.read",
+    "content.edit",
+    "chapter.assign",
+    "mr.review",
+    "credit.manage",
+    "contribution.record",
+    "review.approve",
+    "discussion.participate",
+    "discussion.moderate",
+    "members.invite",
+    "withdrawal.review",
   ],
   WRITER: ["content.read", "content.edit", "branch.create", "mr.create", "discussion.participate"],
   REVIEWER: ["content.read", "mr.review", "review.approve", "discussion.participate"],
@@ -93,8 +126,15 @@ export function resolveCapabilities(
 }
 
 export interface WorkspaceSettings {
-  membership: { whoCanInvite: "OWNER" | "MANAGERS" | "ALL_CONTRIBUTORS"; allowJoinRequests: boolean };
-  editing: { directEditingEnabled: boolean; branchesEnabled: boolean; mergeRequestsRequired: boolean };
+  membership: {
+    whoCanInvite: "OWNER" | "MANAGERS" | "ALL_CONTRIBUTORS";
+    allowJoinRequests: boolean;
+  };
+  editing: {
+    directEditingEnabled: boolean;
+    branchesEnabled: boolean;
+    mergeRequestsRequired: boolean;
+  };
   review: { approvalsRequired: number; allowSelfApproval: boolean };
   publication: { ownerApprovalRequired: boolean };
   discussions: { allowEveryoneMention: boolean };
@@ -111,14 +151,26 @@ export const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
 };
 
 export const CONTRIBUTION_KINDS = [
-  "WRITING", "REVISION", "CHAPTER_CREATED", "RESEARCH", "EDITING",
-  "REVIEW", "REFERENCES", "TRANSLATION", "OTHER",
+  "WRITING",
+  "REVISION",
+  "CHAPTER_CREATED",
+  "RESEARCH",
+  "EDITING",
+  "REVIEW",
+  "REFERENCES",
+  "TRANSLATION",
+  "OTHER",
 ] as const;
 export type ContributionKindValue = (typeof CONTRIBUTION_KINDS)[number];
 
 /** Declaration order == public display order. */
 export const CREDIT_KINDS = [
-  "PRIMARY_AUTHOR", "CO_AUTHOR", "EDITOR", "RESEARCHER", "CONTRIBUTOR", "ACKNOWLEDGEMENT",
+  "PRIMARY_AUTHOR",
+  "CO_AUTHOR",
+  "EDITOR",
+  "RESEARCHER",
+  "CONTRIBUTOR",
+  "ACKNOWLEDGEMENT",
 ] as const;
 export type CreditKindValue = (typeof CREDIT_KINDS)[number];
 
@@ -127,7 +179,12 @@ export const DEFAULT_DISCUSSION_CHANNELS = [
   { key: "general", name: "General", postCapability: null, sortOrder: 0 },
   { key: "editorial", name: "Editorial", postCapability: null, sortOrder: 1 },
   { key: "research", name: "Research", postCapability: null, sortOrder: 2 },
-  { key: "announcements", name: "Announcements", postCapability: "discussion.moderate", sortOrder: 3 },
+  {
+    key: "announcements",
+    name: "Announcements",
+    postCapability: "discussion.moderate",
+    sortOrder: 3,
+  },
 ] as const;
 
 /**
@@ -135,18 +192,29 @@ export const DEFAULT_DISCUSSION_CHANNELS = [
  * API must never read, edit or like these (PRD §21 workspace isolation).
  */
 export function isPrivateCommentTarget(targetType: string): boolean {
-  return targetType === "WORKSPACE" || targetType === "WORKSPACE_CHAPTER" || targetType === "MERGE_REQUEST";
+  return (
+    targetType === "WORKSPACE" ||
+    targetType === "WORKSPACE_CHAPTER" ||
+    targetType === "MERGE_REQUEST"
+  );
 }
 
 export const WITHDRAWAL_TYPES = ["CONTRIBUTION", "CHAPTER"] as const;
 export type WithdrawalTypeValue = (typeof WITHDRAWAL_TYPES)[number];
 
 export const WITHDRAWAL_STATUSES = [
-  "PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "CANCELLED", "COMPLETED",
+  "PENDING",
+  "UNDER_REVIEW",
+  "APPROVED",
+  "REJECTED",
+  "CANCELLED",
+  "COMPLETED",
 ] as const;
 export type WithdrawalStatusValue = (typeof WITHDRAWAL_STATUSES)[number];
 
 /** Statuses that still hold an active claim on the target. */
 export const WITHDRAWAL_OPEN_STATUSES: readonly WithdrawalStatusValue[] = [
-  "PENDING", "UNDER_REVIEW", "APPROVED",
+  "PENDING",
+  "UNDER_REVIEW",
+  "APPROVED",
 ];

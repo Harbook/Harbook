@@ -55,14 +55,8 @@ interface NextSegment<P> {
   params: Promise<P>;
 }
 
-export function withApi<P = Record<string, string>>(
-  handler: Handler<P>,
-  options: ApiOptions = {},
-) {
-  return async (
-    req: NextRequest,
-    segment: NextSegment<P>,
-  ): Promise<Response> => {
+export function withApi<P = Record<string, string>>(handler: Handler<P>, options: ApiOptions = {}) {
+  return async (req: NextRequest, segment: NextSegment<P>): Promise<Response> => {
     const requestId = nanoid();
     try {
       assertSameOrigin(req);
@@ -143,11 +137,7 @@ function assertSameOrigin(req: NextRequest): void {
 const upstashLimiters = new Map<string, Ratelimit>();
 const memoryBuckets = new Map<string, { count: number; resetAt: number }>();
 
-async function enforceRateLimit(
-  key: string,
-  limit: number,
-  windowSeconds: number,
-): Promise<void> {
+async function enforceRateLimit(key: string, limit: number, windowSeconds: number): Promise<void> {
   if (env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN) {
     const cacheKey = `${limit}:${windowSeconds}`;
     let limiter = upstashLimiters.get(cacheKey);

@@ -93,10 +93,7 @@ export function LibraryCard({ item }: LibraryCardProps) {
     },
     onError: (error) => {
       setDownloadState("error");
-      toast.error(
-        t("downloadFailed"),
-        error instanceof ApiClientError ? error.message : undefined,
-      );
+      toast.error(t("downloadFailed"), error instanceof ApiClientError ? error.message : undefined);
     },
   });
 
@@ -124,7 +121,10 @@ export function LibraryCard({ item }: LibraryCardProps) {
           </Link>
 
           <div className="min-w-0 flex-1 space-y-1">
-            <Badge variant={item.targetType === "BOOK" ? "default" : "secondary"} className="text-[10px]">
+            <Badge
+              variant={item.targetType === "BOOK" ? "default" : "secondary"}
+              className="text-[10px]"
+            >
               {item.targetType === "BOOK" ? tCommon("books") : tCommon("articles")}
             </Badge>
             <Link href={href}>
@@ -170,17 +170,23 @@ export function LibraryCard({ item }: LibraryCardProps) {
                   downloadMutation.mutate();
                 }
               }}
-              disabled={downloadState === "queueing" || downloadState === "queued" || downloadState === "downloading"}
+              disabled={
+                downloadState === "queueing" ||
+                downloadState === "queued" ||
+                downloadState === "downloading"
+              }
               className="gap-1.5"
             >
-              {downloadState === "queueing" || downloadState === "queued" || downloadState === "downloading" ? (
+              {downloadState === "queueing" ||
+              downloadState === "queued" ||
+              downloadState === "downloading" ? (
                 <>
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                   {downloadState === "queued" ? t("processing") : t("downloading")}
                 </>
               ) : downloadState === "done" ? (
                 <>
-                  <CheckCircle2 className="h-3.5 w-3.5 teal-text" aria-hidden="true" />
+                  <CheckCircle2 className="teal-text h-3.5 w-3.5" aria-hidden="true" />
                   {t("downloaded")}
                 </>
               ) : downloadState === "error" ? (

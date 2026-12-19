@@ -6,12 +6,17 @@ import { getPagination, paginatedResult } from "@/server/core/pagination";
 import type { PaginationQuery } from "@/types/api.types";
 import { WITHDRAWAL_OPEN_STATUSES } from "@/config/collaboration";
 import {
-  getWorkspaceContext, MEMBER_USER_SELECT, membersWithCapability,
-  recordActivity, requireCapability, requireWorkspaceChapter,
+  getWorkspaceContext,
+  MEMBER_USER_SELECT,
+  membersWithCapability,
+  recordActivity,
+  requireCapability,
+  requireWorkspaceChapter,
 } from "./collaboration.core";
 import { queueCollaborationEvent } from "./collaboration.events";
 import type {
-  createWithdrawalSchema, reviewWithdrawalSchema,
+  createWithdrawalSchema,
+  reviewWithdrawalSchema,
 } from "./collaboration-withdrawal.schemas";
 
 const OPEN = WITHDRAWAL_OPEN_STATUSES as unknown as WithdrawalStatus[];
@@ -23,8 +28,12 @@ const REQUEST_INCLUDE = {
   chapter: { select: { id: true, title: true, status: true, orderIndex: true } },
   contribution: {
     select: {
-      id: true, kind: true, userId: true, wordCount: true,
-      voidedAt: true, mergeRequestId: true,
+      id: true,
+      kind: true,
+      userId: true,
+      wordCount: true,
+      voidedAt: true,
+      mergeRequestId: true,
       user: { select: MEMBER_USER_SELECT },
     },
   },
@@ -72,7 +81,8 @@ async function requireRequest(workspaceId: string, requestId: string) {
 }
 
 export async function listWithdrawals(
-  workspaceId: string, userId: string,
+  workspaceId: string,
+  userId: string,
   query: PaginationQuery & { status?: string; type?: string; mine?: boolean },
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
@@ -90,7 +100,11 @@ export async function listWithdrawals(
 
   const [rows, total] = await Promise.all([
     prisma.withdrawalRequest.findMany({
-      where, skip, take, orderBy: { createdAt: "desc" }, include: REQUEST_INCLUDE,
+      where,
+      skip,
+      take,
+      orderBy: { createdAt: "desc" },
+      include: REQUEST_INCLUDE,
     }),
     prisma.withdrawalRequest.count({ where }),
   ]);
@@ -155,14 +169,17 @@ export async function getWithdrawal(workspaceId: string, userId: string, request
     viewer: {
       isRequester: row.requesterId === userId,
       canReview,
-      canCancel: row.requesterId === userId && !TERMINAL.includes(row.status) && row.status !== "APPROVED",
+      canCancel:
+        row.requesterId === userId && !TERMINAL.includes(row.status) && row.status !== "APPROVED",
       canComplete: canReview && row.status === "APPROVED" && preview.canComplete,
     },
   };
 }
 
 export async function createWithdrawal(
-  workspaceId: string, userId: string, input: z.infer<typeof createWithdrawalSchema>,
+  workspaceId: string,
+  userId: string,
+  input: z.infer<typeof createWithdrawalSchema>,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "content.read");
@@ -200,13 +217,17 @@ export async function createWithdrawal(
 
     const assigned = await prisma.chapterAssignment.findFirst({
       where: {
-        workspaceId, chapterId: chapter.id, assigneeId: userId,
+        workspaceId,
+        chapterId: chapter.id,
+        assigneeId: userId,
         status: { notIn: ["COMPLETED", "CANCELLED"] },
       },
       select: { id: true },
     });
     if (!ctx.isOwner && !ctx.capabilities.has("chapter.assign") && !assigned) {
-      throw forbidden("Only a manager, the owner or an assigned contributor can withdraw a chapter");
+      throw forbidden(
+        "Only a manager, the owner or an assigned contributor can withdraw a chapter",
+      );
     }
 
     const open = await prisma.withdrawalRequest.findFirst({
@@ -240,12 +261,17 @@ export async function createWithdrawal(
       include: REQUEST_INCLUDE,
     });
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "withdrawal.created",
-      entityType: "withdrawal", entityId: row.id,
+      workspaceId,
+      actorId: userId,
+      type: "withdrawal.created",
+      entityType: "withdrawal",
+      entityId: row.id,
       payload: { type: row.type, targetSummary, mergedAtRequest },
     });
     await queueCollaborationEvent(tx, activity.id, {
-      event: "withdrawal.created", workspaceId, actorId: userId,
+      event: "withdrawal.created",
+      workspaceId,
+      actorId: userId,
       targets: [...new Set([...reviewers, ctx.workspace.ownerId])],
       data: { requestId: row.id, withdrawalType: row.type, chapterId: row.chapterId },
     });
@@ -270,7 +296,9 @@ const ACTION_ACTIVITY: Record<string, string> = {
 };
 
 export async function reviewWithdrawal(
-  workspaceId: string, userId: string, requestId: string,
+  workspaceId: string,
+  userId: string,
+  requestId: string,
   input: z.infer<typeof reviewWithdrawalSchema>,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
@@ -299,17 +327,24 @@ export async function reviewWithdrawal(
     });
     await tx.withdrawalRequestReview.create({
       data: {
-        requestId, reviewerId: userId,
-        decision: input.action as never, note: input.note?.trim() || null,
+        requestId,
+        reviewerId: userId,
+        decision: input.action as never,
+        note: input.note?.trim() || null,
       },
     });
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: ACTION_ACTIVITY[input.action]!,
-      entityType: "withdrawal", entityId: requestId,
+      workspaceId,
+      actorId: userId,
+      type: ACTION_ACTIVITY[input.action]!,
+      entityType: "withdrawal",
+      entityId: requestId,
       payload: { action: input.action, note: input.note ?? null },
     });
     await queueCollaborationEvent(tx, activity.id, {
-      event: "withdrawal.reviewed", workspaceId, actorId: userId,
+      event: "withdrawal.reviewed",
+      workspaceId,
+      actorId: userId,
       targets: [row.requesterId],
       data: { requestId, action: input.action, chapterId: row.chapterId },
     });
@@ -320,7 +355,10 @@ export async function reviewWithdrawal(
 }
 
 export async function cancelWithdrawal(
-  workspaceId: string, userId: string, requestId: string, note?: string,
+  workspaceId: string,
+  userId: string,
+  requestId: string,
+  note?: string,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   const row = await requireRequest(workspaceId, requestId);
@@ -341,11 +379,16 @@ export async function cancelWithdrawal(
       data: { requestId, reviewerId: userId, decision: "CANCEL", note: note?.trim() || null },
     });
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "withdrawal.cancelled",
-      entityType: "withdrawal", entityId: requestId,
+      workspaceId,
+      actorId: userId,
+      type: "withdrawal.cancelled",
+      entityType: "withdrawal",
+      entityId: requestId,
     });
     await queueCollaborationEvent(tx, activity.id, {
-      event: "withdrawal.cancelled", workspaceId, actorId: userId,
+      event: "withdrawal.cancelled",
+      workspaceId,
+      actorId: userId,
       targets: [...new Set([...reviewers, ctx.workspace.ownerId])],
       data: { requestId },
     });
@@ -394,7 +437,9 @@ export async function completeWithdrawal(workspaceId: string, userId: string, re
       }
       await tx.contributorCredit.updateMany({
         where: {
-          workspaceId, userId: row.contribution.userId, withdrawnAt: null,
+          workspaceId,
+          userId: row.contribution.userId,
+          withdrawnAt: null,
           ...(row.chapterId ? { OR: [{ chapterId: row.chapterId }, { chapterId: null }] } : {}),
         },
         data: { withdrawnAt: new Date(), isPublic: false },
@@ -407,8 +452,10 @@ export async function completeWithdrawal(workspaceId: string, userId: string, re
       await tx.chapterCollaboration.upsert({
         where: { chapterId: row.chapter.id },
         create: {
-          workspaceId, chapterId: row.chapter.id,
-          workflowStatus: "ARCHIVED", createdById: userId,
+          workspaceId,
+          chapterId: row.chapter.id,
+          workflowStatus: "ARCHIVED",
+          createdById: userId,
         },
         update: { workflowStatus: "ARCHIVED" },
       });
@@ -416,7 +463,8 @@ export async function completeWithdrawal(workspaceId: string, userId: string, re
 
       const cancelled = await tx.chapterAssignment.updateMany({
         where: {
-          workspaceId, chapterId: row.chapter.id,
+          workspaceId,
+          chapterId: row.chapter.id,
           status: { notIn: ["COMPLETED", "CANCELLED"] },
         },
         data: { status: "CANCELLED" },
@@ -443,12 +491,17 @@ export async function completeWithdrawal(workspaceId: string, userId: string, re
       data: { requestId, reviewerId: userId, decision: "COMPLETE", note: done.join(", ") },
     });
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "withdrawal.completed",
-      entityType: "withdrawal", entityId: requestId,
+      workspaceId,
+      actorId: userId,
+      type: "withdrawal.completed",
+      entityType: "withdrawal",
+      entityId: requestId,
       payload: { effects: done, chapterId: row.chapterId },
     });
     await queueCollaborationEvent(tx, activity.id, {
-      event: "withdrawal.completed", workspaceId, actorId: userId,
+      event: "withdrawal.completed",
+      workspaceId,
+      actorId: userId,
       targets: [...affected],
       data: { requestId, chapterId: row.chapterId, effects: done },
     });
@@ -467,11 +520,18 @@ export async function listMyWithdrawals(userId: string, query: PaginationQuery) 
   };
   const [rows, total] = await Promise.all([
     prisma.withdrawalRequest.findMany({
-      where, skip, take, orderBy: { createdAt: "desc" },
+      where,
+      skip,
+      take,
+      orderBy: { createdAt: "desc" },
       include: {
         ...REQUEST_INCLUDE,
         workspace: {
-          select: { id: true, book: { select: { title: true } }, article: { select: { title: true } } },
+          select: {
+            id: true,
+            book: { select: { title: true } },
+            article: { select: { title: true } },
+          },
         },
       },
     }),
@@ -483,6 +543,8 @@ export async function listMyWithdrawals(userId: string, query: PaginationQuery) 
       workspaceId: row.workspaceId,
       projectTitle: row.workspace.book?.title ?? row.workspace.article?.title ?? null,
     })),
-    total, page, pageSize,
+    total,
+    page,
+    pageSize,
   );
 }

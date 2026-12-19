@@ -96,7 +96,9 @@ export function ActivityFeed({ items }: { items: ActivityItem[] }) {
             <div className="min-w-0 flex-1">
               <p className="text-sm">
                 <span className="font-medium">{actorName}</span>{" "}
-                <span className="text-muted-foreground">{key ? t(`activity.${key}`) : item.type}</span>
+                <span className="text-muted-foreground">
+                  {key ? t(`activity.${key}`) : item.type}
+                </span>
               </p>
               <p className="text-[11px] text-muted-foreground">
                 {formatRelativeTime(item.createdAt, locale)}
