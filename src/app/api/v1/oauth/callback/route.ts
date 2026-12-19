@@ -42,7 +42,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   try {
     const profile = await exchangeCodeForProfile(parsed.provider, code);
     const user = await findOrCreateOAuthUser(profile, parsed.locale);
-    
+
     // completeOAuthLogin now returns an outcome object (session or twoFactor challenge)
     const outcome = await completeOAuthLogin(user, {
       ipAddress: req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown",

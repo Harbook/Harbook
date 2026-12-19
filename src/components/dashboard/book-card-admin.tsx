@@ -43,9 +43,7 @@ export function BookCardAdmin({ book }: { book: BookCardAdminProps }) {
           : "warning";
 
   const progress =
-    book.chapterCount > 0
-      ? Math.round((book.publishedChapterCount / book.chapterCount) * 100)
-      : 0;
+    book.chapterCount > 0 ? Math.round((book.publishedChapterCount / book.chapterCount) * 100) : 0;
 
   return (
     <Link href={`/dashboard/books/${book.id}`} className="group block">
@@ -57,7 +55,7 @@ export function BookCardAdmin({ book }: { book: BookCardAdminProps }) {
           />
         ) : (
           <div className="aurora flex h-32 w-full items-center justify-center">
-            <BookOpen className="h-8 w-8 ink-text" aria-hidden="true" />
+            <BookOpen className="ink-text h-8 w-8" aria-hidden="true" />
           </div>
         )}
         <CardContent className="space-y-3 p-5">
@@ -65,7 +63,10 @@ export function BookCardAdmin({ book }: { book: BookCardAdminProps }) {
             <h3 className="line-clamp-2 flex-1 font-semibold tracking-tight group-hover:text-primary">
               {book.title}
             </h3>
-            <Badge variant={statusVariant as "success" | "secondary" | "destructive" | "warning"} className="shrink-0">
+            <Badge
+              variant={statusVariant as "success" | "secondary" | "destructive" | "warning"}
+              className="shrink-0"
+            >
               {book.status}
             </Badge>
           </div>
@@ -95,8 +96,9 @@ export function BookCardAdmin({ book }: { book: BookCardAdminProps }) {
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <p className="text-[10px] text-muted-foreground tabular-nums">
-              {progress}% · {formatCompact(book.wordCount, locale)} {t("words")} · {formatCompact(book.viewCount, locale)} {tCommon("views")}
+            <p className="text-[10px] tabular-nums text-muted-foreground">
+              {progress}% · {formatCompact(book.wordCount, locale)} {t("words")} ·{" "}
+              {formatCompact(book.viewCount, locale)} {tCommon("views")}
             </p>
           </div>
         </CardContent>

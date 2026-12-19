@@ -22,7 +22,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -157,7 +163,15 @@ function toEditable(value: unknown): string {
 
 /* ----------------------------- Small building blocks ----------------------------- */
 
-function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+function Section({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="space-y-3 rounded-lg border bg-card/40 p-4">
       <div>
@@ -255,16 +269,27 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
   const [sortOrder, setSortOrder] = useState(String(gateway?.sortOrder ?? 0));
 
   // Capabilities
-  const selectedAdapter = useMemo(() => adapters.find((item) => item.key === adapter), [adapters, adapter]);
+  const selectedAdapter = useMemo(
+    () => adapters.find((item) => item.key === adapter),
+    [adapters, adapter],
+  );
   const caps = selectedAdapter?.capabilities ?? gateway?.capabilities;
-  const [supportsPayments, setSupportsPayments] = useState(gateway?.supportsPayments ?? caps?.payments ?? true);
-  const [supportsPayouts, setSupportsPayouts] = useState(gateway?.supportsPayouts ?? caps?.payouts ?? false);
+  const [supportsPayments, setSupportsPayments] = useState(
+    gateway?.supportsPayments ?? caps?.payments ?? true,
+  );
+  const [supportsPayouts, setSupportsPayouts] = useState(
+    gateway?.supportsPayouts ?? caps?.payouts ?? false,
+  );
   const [supportsSubscriptions, setSupportsSubscriptions] = useState(
     gateway?.supportsSubscriptions ?? caps?.subscriptions ?? false,
   );
   const [currencies, setCurrencies] = useState<string[]>(gateway?.supportedCurrencies ?? []);
-  const [minAmount, setMinAmount] = useState(gateway?.minAmountCents != null ? String(gateway.minAmountCents) : "");
-  const [maxAmount, setMaxAmount] = useState(gateway?.maxAmountCents != null ? String(gateway.maxAmountCents) : "");
+  const [minAmount, setMinAmount] = useState(
+    gateway?.minAmountCents != null ? String(gateway.minAmountCents) : "",
+  );
+  const [maxAmount, setMaxAmount] = useState(
+    gateway?.maxAmountCents != null ? String(gateway.maxAmountCents) : "",
+  );
 
   // Fees
   const [feeType, setFeeType] = useState<FeeType>((gateway?.feeType as FeeType) ?? "FREE");
@@ -277,13 +302,15 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
   const [credentials, setCredentials] = useState<Record<string, string>>({});
   const [publicConfig, setPublicConfig] = useState<Record<string, string>>(() => {
     const source = gateway?.publicConfig ?? {};
-    return Object.fromEntries(Object.keys(source).map((field) => [field, toEditable(source[field])]));
+    return Object.fromEntries(
+      Object.keys(source).map((field) => [field, toEditable(source[field])]),
+    );
   });
 
   // Webhook
   const [webhookEnabled, setWebhookEnabled] = useState(gateway?.webhookEnabled ?? true);
   const [webhookEvents, setWebhookEvents] = useState<string[]>(
-    gateway?.webhookEvents?.length ? gateway.webhookEvents : ADAPTER_EVENTS[adapter] ?? [],
+    gateway?.webhookEvents?.length ? gateway.webhookEvents : (ADAPTER_EVENTS[adapter] ?? []),
   );
   // Custom events are committed through <ChipInput>, which owns its own draft
   // state. The wizard only holds the final list, so no local input state here.
@@ -291,7 +318,9 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
   const currencyOptions = useQuery({
     queryKey: ["currencies", "active"],
     queryFn: async () => {
-      const data = await api.get<{ currencies?: CurrencyOption[] } | CurrencyOption[]>("/currencies");
+      const data = await api.get<{ currencies?: CurrencyOption[] } | CurrencyOption[]>(
+        "/currencies",
+      );
       return Array.isArray(data) ? data : (data.currencies ?? []);
     },
     staleTime: 5 * 60_000,
@@ -323,7 +352,10 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
     if (!isJsonField(field)) return null;
     try {
       const parsed = JSON.parse(raw);
-      if (OBJECT_FIELDS.test(field) && (typeof parsed !== "object" || parsed === null || Array.isArray(parsed))) {
+      if (
+        OBJECT_FIELDS.test(field) &&
+        (typeof parsed !== "object" || parsed === null || Array.isArray(parsed))
+      ) {
         return t("invalidJsonObject");
       }
       return null;
@@ -516,7 +548,12 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
                 />
               </div>
 
-              <Input label={t("name")} value={name} onChange={(event) => setName(event.target.value)} placeholder={t("namePlaceholder")} />
+              <Input
+                label={t("name")}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder={t("namePlaceholder")}
+              />
 
               <div>
                 <p className="mb-2 text-sm font-medium">{t("adapter")}</p>
@@ -546,11 +583,26 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
                 <p className="mt-1 text-xs text-muted-foreground">{t("adapterHint")}</p>
               </div>
 
-              <Textarea label={t("description")} rows={2} value={description} onChange={(event) => setDescription(event.target.value)} />
+              <Textarea
+                label={t("description")}
+                rows={2}
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+              />
 
               <div className="grid gap-3 sm:grid-cols-2">
-                <Input label={t("logoUrl")} value={logoUrl} onChange={(event) => setLogoUrl(event.target.value)} placeholder="https://…" />
-                <Input label={t("docsUrl")} value={docsUrl} onChange={(event) => setDocsUrl(event.target.value)} placeholder="https://…" />
+                <Input
+                  label={t("logoUrl")}
+                  value={logoUrl}
+                  onChange={(event) => setLogoUrl(event.target.value)}
+                  placeholder="https://…"
+                />
+                <Input
+                  label={t("docsUrl")}
+                  value={docsUrl}
+                  onChange={(event) => setDocsUrl(event.target.value)}
+                  placeholder="https://…"
+                />
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
@@ -563,11 +615,27 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
                     <SelectItem value="LIVE">{t("live")}</SelectItem>
                   </SelectContent>
                 </Select>
-                <Input label={t("sortOrder")} type="number" min={0} value={sortOrder} onChange={(event) => setSortOrder(event.target.value)} />
+                <Input
+                  label={t("sortOrder")}
+                  type="number"
+                  min={0}
+                  value={sortOrder}
+                  onChange={(event) => setSortOrder(event.target.value)}
+                />
               </div>
 
-              <Switch label={t("enabled")} description={t("enabledHint")} checked={isEnabled} onCheckedChange={setIsEnabled} />
-              <Switch label={t("featured")} description={t("featuredHint")} checked={isFeatured} onCheckedChange={setIsFeatured} />
+              <Switch
+                label={t("enabled")}
+                description={t("enabledHint")}
+                checked={isEnabled}
+                onCheckedChange={setIsEnabled}
+              />
+              <Switch
+                label={t("featured")}
+                description={t("featuredHint")}
+                checked={isFeatured}
+                onCheckedChange={setIsFeatured}
+              />
             </Section>
           </div>
         );
@@ -604,24 +672,47 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
                     type="button"
                     onClick={() =>
                       setCurrencies((prev) =>
-                        prev.includes(currency.code) ? prev.filter((code) => code !== currency.code) : [...prev, currency.code],
+                        prev.includes(currency.code)
+                          ? prev.filter((code) => code !== currency.code)
+                          : [...prev, currency.code],
                       )
                     }
                     className={cn(
                       "rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
-                      currencies.includes(currency.code) ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground",
+                      currencies.includes(currency.code)
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "text-muted-foreground",
                     )}
                   >
                     {currency.code}
                   </button>
                 ))}
               </div>
-              <ChipInput values={currencies} onChange={setCurrencies} placeholder="EGP" addLabel={t("addEvent")} />
+              <ChipInput
+                values={currencies}
+                onChange={setCurrencies}
+                placeholder="EGP"
+                addLabel={t("addEvent")}
+              />
             </div>
 
             <div className="grid gap-3 border-t pt-3 sm:grid-cols-2">
-              <Input label={t("minAmount")} hint={t("amountHint")} type="number" min={0} value={minAmount} onChange={(event) => setMinAmount(event.target.value)} />
-              <Input label={t("maxAmount")} hint={t("amountHint")} type="number" min={0} value={maxAmount} onChange={(event) => setMaxAmount(event.target.value)} />
+              <Input
+                label={t("minAmount")}
+                hint={t("amountHint")}
+                type="number"
+                min={0}
+                value={minAmount}
+                onChange={(event) => setMinAmount(event.target.value)}
+              />
+              <Input
+                label={t("maxAmount")}
+                hint={t("amountHint")}
+                type="number"
+                min={0}
+                value={maxAmount}
+                onChange={(event) => setMaxAmount(event.target.value)}
+              />
             </div>
           </Section>
         );
@@ -650,8 +741,17 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
 
             {(feeType === "FIXED" || feeType === "FIXED_PLUS_PERCENT") && (
               <div className="grid gap-3 sm:grid-cols-2">
-                <Input label={t("fixedCents")} type="number" min={0} value={fixedCents} onChange={(event) => setFixedCents(event.target.value)} />
-                <Select value={feeCurrency || "none"} onValueChange={(value) => setFeeCurrency(value === "none" ? "" : value)}>
+                <Input
+                  label={t("fixedCents")}
+                  type="number"
+                  min={0}
+                  value={fixedCents}
+                  onChange={(event) => setFixedCents(event.target.value)}
+                />
+                <Select
+                  value={feeCurrency || "none"}
+                  onValueChange={(value) => setFeeCurrency(value === "none" ? "" : value)}
+                >
                   <SelectTrigger label={t("feeCurrency")}>
                     <SelectValue />
                   </SelectTrigger>
@@ -668,12 +768,28 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
             )}
 
             {(feeType === "PERCENT" || feeType === "FIXED_PLUS_PERCENT") && (
-              <Input label={t("percentRate")} type="number" min={0} max={100} step="0.01" value={percentRate} onChange={(event) => setPercentRate(event.target.value)} />
+              <Input
+                label={t("percentRate")}
+                type="number"
+                min={0}
+                max={100}
+                step="0.01"
+                value={percentRate}
+                onChange={(event) => setPercentRate(event.target.value)}
+              />
             )}
 
             <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("feePreview")}</p>
-              <Input label={t("previewAmount")} type="number" min={0} value={previewAmount} onChange={(event) => setPreviewAmount(event.target.value)} />
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {t("feePreview")}
+              </p>
+              <Input
+                label={t("previewAmount")}
+                type="number"
+                min={0}
+                value={previewAmount}
+                onChange={(event) => setPreviewAmount(event.target.value)}
+              />
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">{t("providerCost")}</span>
                 <span className="font-semibold tabular-nums">
@@ -687,13 +803,21 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
 
       case "credentials":
         return (
-          <Section title={t("credentialsTitle")} hint={isEdit ? t("keepExisting") : t("credentialsHint")}>
+          <Section
+            title={t("credentialsTitle")}
+            hint={isEdit ? t("keepExisting") : t("credentialsHint")}
+          >
             {(caps?.credentialFields ?? []).length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("noValue")}</p>
             ) : (
               <div className="space-y-3">
                 {(caps?.credentialFields ?? []).map((field) =>
-                  renderDynamicField(field, credentials, setCredentials, gateway?.credentialsPreview?.[field.key]),
+                  renderDynamicField(
+                    field,
+                    credentials,
+                    setCredentials,
+                    gateway?.credentialsPreview?.[field.key],
+                  ),
                 )}
               </div>
             )}
@@ -708,7 +832,11 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
             ) : (
               <div className="space-y-3">
                 {(caps?.publicConfigFields ?? []).map((field) =>
-                  renderDynamicField({ ...field, secret: false, required: false }, publicConfig, setPublicConfig),
+                  renderDynamicField(
+                    { ...field, secret: false, required: false },
+                    publicConfig,
+                    setPublicConfig,
+                  ),
                 )}
               </div>
             )}
@@ -719,7 +847,12 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
         return (
           <div className="space-y-4">
             <Section title={t("webhookTitle")} hint={t("webhookHint")}>
-              <Switch label={t("webhookEnabled")} description={t("webhookEnabledHint")} checked={webhookEnabled} onCheckedChange={setWebhookEnabled} />
+              <Switch
+                label={t("webhookEnabled")}
+                description={t("webhookEnabledHint")}
+                checked={webhookEnabled}
+                onCheckedChange={setWebhookEnabled}
+              />
               <div className="border-t pt-3">
                 <p className="mb-1 text-sm font-medium">{t("events")}</p>
                 <p className="mb-2 text-xs text-muted-foreground">{t("eventsHint")}</p>
@@ -731,12 +864,16 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
                         type="button"
                         onClick={() =>
                           setWebhookEvents((prev) =>
-                            prev.includes(event) ? prev.filter((item) => item !== event) : [...prev, event],
+                            prev.includes(event)
+                              ? prev.filter((item) => item !== event)
+                              : [...prev, event],
                           )
                         }
                         className={cn(
                           "rounded-full border px-2.5 py-1 font-mono text-[10px] transition-colors",
-                          webhookEvents.includes(event) ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground",
+                          webhookEvents.includes(event)
+                            ? "border-primary bg-primary/10 text-primary"
+                            : "text-muted-foreground",
                         )}
                       >
                         {event}
@@ -754,11 +891,11 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
               </div>
             </Section>
             <GatewayEndpoints
-                gatewayKey={key || gateway?.key || ""}
-                adapter={adapter}
-                events={webhookEvents}
-                enabled={webhookEnabled}
-                suggestedEvents={caps?.webhookEvents}
+              gatewayKey={key || gateway?.key || ""}
+              adapter={adapter}
+              events={webhookEvents}
+              enabled={webhookEnabled}
+              suggestedEvents={caps?.webhookEvents}
             />
           </div>
         );
@@ -777,7 +914,10 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
                 [t("events"), String(webhookEvents.length)],
                 [t("enabled"), isEnabled ? tCommon("enabled") : tCommon("disabled")],
               ].map(([label, value]) => (
-                <div key={label} className="flex items-center justify-between gap-2 rounded-md border bg-background px-3 py-2">
+                <div
+                  key={label}
+                  className="flex items-center justify-between gap-2 rounded-md border bg-background px-3 py-2"
+                >
                   <dt className="text-xs text-muted-foreground">{label}</dt>
                   <dd className="truncate text-xs font-semibold">{value}</dd>
                 </div>
@@ -809,10 +949,18 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
                 onClick={() => setStep(index)}
                 className={cn(
                   "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
-                  active ? "border-primary bg-primary/10 text-primary" : done ? "text-foreground" : "text-muted-foreground",
+                  active
+                    ? "border-primary bg-primary/10 text-primary"
+                    : done
+                      ? "text-foreground"
+                      : "text-muted-foreground",
                 )}
               >
-                {done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Icon className="h-3.5 w-3.5" aria-hidden="true" />}
+                {done ? (
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
                 {item.label}
               </button>
             </li>
@@ -821,7 +969,10 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
       </ol>
 
       {error && (
-        <div role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <div
+          role="alert"
+          className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        >
           {error}
         </div>
       )}
@@ -829,7 +980,11 @@ export function GatewayWizard({ adapters, gateway, onSaved, onCancel }: GatewayW
       {renderStep()}
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
-        <Button variant="outline" onClick={step === 0 ? onCancel : () => setStep((value) => value - 1)} disabled={saving}>
+        <Button
+          variant="outline"
+          onClick={step === 0 ? onCancel : () => setStep((value) => value - 1)}
+          disabled={saving}
+        >
           <ArrowLeft className="me-1.5 h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
           {step === 0 ? t("cancel") : t("back")}
         </Button>

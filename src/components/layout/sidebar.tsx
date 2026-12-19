@@ -39,7 +39,9 @@ export function Sidebar() {
               </p>
               <ul className="space-y-0.5">
                 {items.map((item) => {
-                  const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+                  const active = item.exact
+                    ? pathname === item.href
+                    : pathname.startsWith(item.href);
                   const Icon = item.icon;
                   return (
                     <li key={item.href}>
