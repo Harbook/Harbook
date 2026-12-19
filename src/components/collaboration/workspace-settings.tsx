@@ -7,17 +7,29 @@ import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { ApiClientError } from "@/lib/api-client";
 import {
-  CAPABILITIES, CAPABILITY_LABELS, type Capability, type WorkspaceSettings,
+  CAPABILITIES,
+  CAPABILITY_LABELS,
+  type Capability,
+  type WorkspaceSettings,
 } from "@/config/collaboration";
 import {
-  useCreateCustomRole, useDeleteCustomRole, useTransferOwnership, useUpdateSettings,
+  useCreateCustomRole,
+  useDeleteCustomRole,
+  useTransferOwnership,
+  useUpdateSettings,
   type MemberOverview,
 } from "@/hooks/use-collaboration";
 
@@ -46,7 +58,10 @@ export function WorkspaceSettingsPanel({ workspaceId, overview }: WorkspaceSetti
   const transfer = useTransferOwnership(workspaceId);
 
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   const save = async () => {
     try {
@@ -83,12 +98,20 @@ export function WorkspaceSettingsPanel({ workspaceId, overview }: WorkspaceSetti
     <div className="space-y-5">
       {/* Governance */}
       <Card>
-        <CardHeader><CardTitle className="text-base">{t("settings")}</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle className="text-base">{t("settings")}</CardTitle>
+        </CardHeader>
         <CardContent className="space-y-4">
           <Select
             value={settings.membership.whoCanInvite}
             onValueChange={(value) =>
-              setSettings((s) => ({ ...s, membership: { ...s.membership, whoCanInvite: value as WorkspaceSettings["membership"]["whoCanInvite"] } }))
+              setSettings((s) => ({
+                ...s,
+                membership: {
+                  ...s.membership,
+                  whoCanInvite: value as WorkspaceSettings["membership"]["whoCanInvite"],
+                },
+              }))
             }
           >
             <SelectTrigger label={t("whoCanInvite")}>
@@ -96,7 +119,9 @@ export function WorkspaceSettingsPanel({ workspaceId, overview }: WorkspaceSetti
             </SelectTrigger>
             <SelectContent>
               {(["OWNER", "MANAGERS", "ALL_CONTRIBUTORS"] as const).map((value) => (
-                <SelectItem key={value} value={value}>{t(`whoCanInviteOptions.${value}`)}</SelectItem>
+                <SelectItem key={value} value={value}>
+                  {t(`whoCanInviteOptions.${value}`)}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -106,7 +131,10 @@ export function WorkspaceSettingsPanel({ workspaceId, overview }: WorkspaceSetti
             description={t("allowJoinRequestsDesc")}
             checked={settings.membership.allowJoinRequests}
             onCheckedChange={(value) =>
-              setSettings((s) => ({ ...s, membership: { ...s.membership, allowJoinRequests: value } }))
+              setSettings((s) => ({
+                ...s,
+                membership: { ...s.membership, allowJoinRequests: value },
+              }))
             }
           />
           <Switch
@@ -127,17 +155,25 @@ export function WorkspaceSettingsPanel({ workspaceId, overview }: WorkspaceSetti
             label={t("mergeRequestsRequired")}
             checked={settings.editing.mergeRequestsRequired}
             onCheckedChange={(value) =>
-              setSettings((s) => ({ ...s, editing: { ...s.editing, mergeRequestsRequired: value } }))
+              setSettings((s) => ({
+                ...s,
+                editing: { ...s.editing, mergeRequestsRequired: value },
+              }))
             }
           />
           <Input
             label={t("approvalsRequired")}
-            type="number" min="0" max="5"
+            type="number"
+            min="0"
+            max="5"
             value={String(settings.review.approvalsRequired)}
             onChange={(event) =>
               setSettings((s) => ({
                 ...s,
-                review: { ...s.review, approvalsRequired: Math.min(5, Math.max(0, Number(event.target.value) || 0)) },
+                review: {
+                  ...s.review,
+                  approvalsRequired: Math.min(5, Math.max(0, Number(event.target.value) || 0)),
+                },
               }))
             }
           />
@@ -180,24 +216,34 @@ export function WorkspaceSettingsPanel({ workspaceId, overview }: WorkspaceSetti
             label={t("showResearchers")}
             checked={settings.attribution.showResearchers}
             onCheckedChange={(value) =>
-              setSettings((s) => ({ ...s, attribution: { ...s.attribution, showResearchers: value } }))
+              setSettings((s) => ({
+                ...s,
+                attribution: { ...s.attribution, showResearchers: value },
+              }))
             }
           />
           <Switch
             label={t("showAcknowledgements")}
             checked={settings.attribution.showAcknowledgements}
             onCheckedChange={(value) =>
-              setSettings((s) => ({ ...s, attribution: { ...s.attribution, showAcknowledgements: value } }))
+              setSettings((s) => ({
+                ...s,
+                attribution: { ...s.attribution, showAcknowledgements: value },
+              }))
             }
           />
           <p className="text-[11px] text-muted-foreground">{t("enforcementNote")}</p>
-          <Button onClick={() => void save()} loading={updateSettings.isPending}>{tCommon("save")}</Button>
+          <Button onClick={() => void save()} loading={updateSettings.isPending}>
+            {tCommon("save")}
+          </Button>
         </CardContent>
       </Card>
 
       {/* Custom roles */}
       <Card>
-        <CardHeader><CardTitle className="text-base">{t("customRoles")}</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle className="text-base">{t("customRoles")}</CardTitle>
+        </CardHeader>
         <CardContent className="space-y-4">
           {overview.customRoles.length > 0 && (
             <ul className="space-y-2">
@@ -210,8 +256,11 @@ export function WorkspaceSettingsPanel({ workspaceId, overview }: WorkspaceSetti
                     </p>
                   </div>
                   <Button
-                    variant="ghost" size="icon" className="h-8 w-8 text-destructive"
-                    aria-label={t("deleteRole")} onClick={() => setDeleteRoleId(role.id)}
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-destructive"
+                    aria-label={t("deleteRole")}
+                    onClick={() => setDeleteRoleId(role.id)}
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </Button>
@@ -220,10 +269,17 @@ export function WorkspaceSettingsPanel({ workspaceId, overview }: WorkspaceSetti
             </ul>
           )}
 
-          <Input label={t("customRoleName")} value={roleName} onChange={(event) => setRoleName(event.target.value)} />
+          <Input
+            label={t("customRoleName")}
+            value={roleName}
+            onChange={(event) => setRoleName(event.target.value)}
+          />
           <div className="grid gap-1.5 sm:grid-cols-2">
             {CAPABILITIES.map((cap) => (
-              <label key={cap} className="flex cursor-pointer items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs">
+              <label
+                key={cap}
+                className="flex cursor-pointer items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs"
+              >
                 <input
                   type="checkbox"
                   checked={roleCaps.has(cap)}
@@ -235,8 +291,10 @@ export function WorkspaceSettingsPanel({ workspaceId, overview }: WorkspaceSetti
             ))}
           </div>
           <Button
-            variant="outline" onClick={() => void addRole()}
-            loading={createRole.isPending} disabled={!roleName.trim() || roleCaps.size === 0}
+            variant="outline"
+            onClick={() => void addRole()}
+            loading={createRole.isPending}
+            disabled={!roleName.trim() || roleCaps.size === 0}
           >
             <Plus className="me-1.5 h-4 w-4" aria-hidden="true" />
             {t("createRole")}
@@ -249,7 +307,7 @@ export function WorkspaceSettingsPanel({ workspaceId, overview }: WorkspaceSetti
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <ShieldCheck className="h-4 w-4 amber-text" aria-hidden="true" />
+              <ShieldCheck className="amber-text h-4 w-4" aria-hidden="true" />
               {t("transferOwnership")}
             </CardTitle>
           </CardHeader>
@@ -267,7 +325,11 @@ export function WorkspaceSettingsPanel({ workspaceId, overview }: WorkspaceSetti
                 ))}
               </SelectContent>
             </Select>
-            <Button variant="outline" disabled={!transferUserId} onClick={() => setTransferOpen(true)}>
+            <Button
+              variant="outline"
+              disabled={!transferUserId}
+              onClick={() => setTransferOpen(true)}
+            >
               {t("transfer")}
             </Button>
             {overview.isOwner && <Badge variant="outline">{t("youAreOwner")}</Badge>}

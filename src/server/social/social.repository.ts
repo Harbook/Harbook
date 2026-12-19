@@ -33,7 +33,10 @@ export const socialRepository = {
     return map;
   },
 
-  async getBookmarkCounts(targetType: TargetType, targetIds: string[]): Promise<Map<string, number>> {
+  async getBookmarkCounts(
+    targetType: TargetType,
+    targetIds: string[],
+  ): Promise<Map<string, number>> {
     const rows = await prisma.bookmark.groupBy({
       by: ["targetId"],
       where: { targetType, targetId: { in: targetIds } },

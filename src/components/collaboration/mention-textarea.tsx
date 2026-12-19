@@ -27,7 +27,14 @@ function activeQuery(value: string, caret: number): string | null {
 }
 
 export function MentionTextarea({
-  workspaceId, value, onChange, label, hint, rows = 3, placeholder, autoFocus,
+  workspaceId,
+  value,
+  onChange,
+  label,
+  hint,
+  rows = 3,
+  placeholder,
+  autoFocus,
 }: MentionTextareaProps) {
   const t = useTranslations("collaboration");
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -38,7 +45,9 @@ export function MentionTextarea({
   const members = suggestions.data?.members ?? [];
   const allowEveryone = suggestions.data?.allowEveryone ?? false;
   const options = [
-    ...(allowEveryone && (!query || "all".startsWith(query)) ? [{ id: "all", username: "all", name: t("mentions.everyone"), avatarUrl: null, role: "" }] : []),
+    ...(allowEveryone && (!query || "all".startsWith(query))
+      ? [{ id: "all", username: "all", name: t("mentions.everyone"), avatarUrl: null, role: "" }]
+      : []),
     ...members,
   ];
 
@@ -115,7 +124,7 @@ export function MentionTextarea({
                 )}
               >
                 {option.username === "all" ? (
-                  <AtSign className="h-4 w-4 amber-text" aria-hidden="true" />
+                  <AtSign className="amber-text h-4 w-4" aria-hidden="true" />
                 ) : (
                   <Avatar src={option.avatarUrl} name={option.name ?? option.username} size="xs" />
                 )}
