@@ -36,7 +36,13 @@ export class ApiClientError extends Error {
   readonly details?: unknown;
   readonly requestId?: string;
 
-  constructor(code: string, message: string, status: number, details?: unknown, requestId?: string) {
+  constructor(
+    code: string,
+    message: string,
+    status: number,
+    details?: unknown,
+    requestId?: string,
+  ) {
     super(message);
     this.name = "ApiClientError";
     this.code = code;
@@ -156,7 +162,10 @@ interface SuccessEnvelope<T> {
   requestId?: string;
 }
 
-async function requestFull<T>(path: string, options: RequestOptions = {}): Promise<SuccessEnvelope<T>> {
+async function requestFull<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<SuccessEnvelope<T>> {
   const method = options.method ?? "GET";
   const isForm = typeof FormData !== "undefined" && options.body instanceof FormData;
   const carriesBody = method === "POST" || method === "PUT" || method === "PATCH";
@@ -210,7 +219,13 @@ async function requestFull<T>(path: string, options: RequestOptions = {}): Promi
 
   if (json && json.success === false) {
     if (res.status === 401 && !REFRESH_EXCLUDED.includes(path)) notifyUnauthorized();
-    throw new ApiClientError(json.error.code, json.error.message, res.status, json.error.details, json.requestId);
+    throw new ApiClientError(
+      json.error.code,
+      json.error.message,
+      res.status,
+      json.error.details,
+      json.requestId,
+    );
   }
 
   if (res.ok) return { success: true, data: json as T };
@@ -226,19 +241,35 @@ export const api = {
   get<T>(path: string, options?: Omit<RequestOptions, "method" | "body">): Promise<T> {
     return apiRequest<T>(path, { ...options, method: "GET" });
   },
-  post<T>(path: string, body?: unknown, options?: Omit<RequestOptions, "method" | "body">): Promise<T> {
+  post<T>(
+    path: string,
+    body?: unknown,
+    options?: Omit<RequestOptions, "method" | "body">,
+  ): Promise<T> {
     return apiRequest<T>(path, { ...options, method: "POST", body });
   },
-  put<T>(path: string, body?: unknown, options?: Omit<RequestOptions, "method" | "body">): Promise<T> {
+  put<T>(
+    path: string,
+    body?: unknown,
+    options?: Omit<RequestOptions, "method" | "body">,
+  ): Promise<T> {
     return apiRequest<T>(path, { ...options, method: "PUT", body });
   },
-  patch<T>(path: string, body?: unknown, options?: Omit<RequestOptions, "method" | "body">): Promise<T> {
+  patch<T>(
+    path: string,
+    body?: unknown,
+    options?: Omit<RequestOptions, "method" | "body">,
+  ): Promise<T> {
     return apiRequest<T>(path, { ...options, method: "PATCH", body });
   },
   del<T>(path: string, options?: Omit<RequestOptions, "method">): Promise<T> {
     return apiRequest<T>(path, { ...options, method: "DELETE" });
   },
-  upload<T>(path: string, form: FormData, options?: Omit<RequestOptions, "method" | "body">): Promise<T> {
+  upload<T>(
+    path: string,
+    form: FormData,
+    options?: Omit<RequestOptions, "method" | "body">,
+  ): Promise<T> {
     return apiRequest<T>(path, { ...options, method: "POST", body: form, timeoutMs: 120_000 });
   },
 
@@ -253,7 +284,10 @@ export const api = {
    * screens can neither crash on `.map` nor render an empty list because of an
    * envelope mismatch.
    */
-  async getPage<T>(path: string, options?: Omit<RequestOptions, "method" | "body">): Promise<Paginated<T>> {
+  async getPage<T>(
+    path: string,
+    options?: Omit<RequestOptions, "method" | "body">,
+  ): Promise<Paginated<T>> {
     const envelope = await requestFull<T[] | { items?: T[]; meta?: PaginatedMeta }>(path, {
       ...options,
       method: "GET",

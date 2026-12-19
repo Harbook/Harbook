@@ -10,8 +10,11 @@ const querySchema = paginationQuerySchema.extend({
   archived: z.coerce.boolean().optional(),
 });
 
-export const GET = withApi(async (req: NextRequest) => {
-  const query = parseQuery(req, querySchema);
-  const result = await listAdminWorkspaces(query);
-  return paginated(result.items, result.meta);
-}, { auth: true, permissions: ["admin:content"] });
+export const GET = withApi(
+  async (req: NextRequest) => {
+    const query = parseQuery(req, querySchema);
+    const result = await listAdminWorkspaces(query);
+    return paginated(result.items, result.meta);
+  },
+  { auth: true, permissions: ["admin:content"] },
+);

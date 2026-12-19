@@ -15,7 +15,11 @@ const loginSchema = z.object({
 export const POST = withApi(
   async (req: NextRequest, { ip, userAgent }) => {
     const input = await parseBody(req, loginSchema);
-    const { result, user } = await login(input, { ipAddress: ip, userAgent, rememberMe: input.rememberMe });
+    const { result, user } = await login(input, {
+      ipAddress: ip,
+      userAgent,
+      rememberMe: input.rememberMe,
+    });
 
     if (isTwoFactorChallenge(result)) {
       return ok({ twoFactorRequired: true, challengeToken: result.challengeToken });
