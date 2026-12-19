@@ -38,8 +38,8 @@ import {
   useFeedOpportunities, useOpportunityInteraction,
   type OpportunityCardData,
 } from "@/hooks/use-collaboration-opportunities";
-import { FEED_OPPORTUNITY_EVERY, FEED_OPPORTUNITY_MAX } from "@/config/collaboration";
-
+import { FEED_FREQUENCY_RULES } from "@/config/collaboration";
+import { useCollaborationPreferences } from "@/hooks/use-collaboration-discovery";
 type Sort = "recent" | "popular";
 
 interface CategoryOption {
@@ -91,7 +91,9 @@ export function PostsHome() {
   const total = feed.data?.pages[0]?.meta.total ?? 0;
 
   // ---------------- Collaboration opportunities (recommendation module) ----------------
-  const opportunities = useFeedOpportunities();
+  const discoveryPreferences = useCollaborationPreferences(Boolean(user));
+  const feedRules = FEED_FREQUENCY_RULES[discoveryPreferences.data?.feedFrequency ?? "NORMAL"];
+  const opportunities = useFeedOpportunities(feedRules.max > 0);
   const interaction = useOpportunityInteraction();
   const [dismissedIds, setDismissedIds] = useState<string[]>([]);
 
@@ -117,15 +119,15 @@ export function PostsHome() {
     let slot = 0;
     posts.forEach((post, index) => {
       entries.push({ kind: "post", id: post.id, post });
-      const due = (index + 1) % FEED_OPPORTUNITY_EVERY === 0;
-      if (due && slot < FEED_OPPORTUNITY_MAX && slot < visibleOpportunities.length) {
+      const due = feedRules.every > 0 && (index + 1) % feedRules.every === 0;
+      if (due && slot < feedRules.max && slot < visibleOpportunities.length) {
         const opportunity = visibleOpportunities[slot]!;
         entries.push({ kind: "opportunity", id: opportunity.id, opportunity });
         slot += 1;
       }
     });
     return entries;
-  }, [posts, visibleOpportunities]);
+  }, [posts, visibleOpportunities, feedRules.every, feedRules.max]);
 
   // ----------------------------- Trending -----------------------------
   const trending = useQuery({

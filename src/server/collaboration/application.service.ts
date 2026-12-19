@@ -15,7 +15,7 @@ import { queueCollaborationEvent } from "./collaboration.events";
 import type {
   addProposalSchema, createApplicationSchema, updateApplicationSchema,
 } from "./collaboration-application.schemas";
-
+import { queueApplicationDeadlineReminder } from "./collaboration-discovery.service";
 const APPLICATION_INCLUDE = {
   applicant: { select: MEMBER_USER_SELECT },
   role: { select: { id: true, title: true, grantedRole: true, chapterId: true } },
@@ -335,6 +335,10 @@ export async function submitApplication(userId: string, applicationId: string) {
   }
 
   const reviewers = await membersWithCapability(existing.workspaceId, "application.review");
+  const opportunityDeadline = await prisma.collaborationOpportunity.findUnique({
+    where: { id: existing.opportunityId },
+    select: { deadline: true },
+  });
 
   const row = await prisma.$transaction(async (tx) => {
     const updated = await tx.collaborationApplication.update({
@@ -354,6 +358,15 @@ export async function submitApplication(userId: string, applicationId: string) {
       targets: [...new Set([...reviewers, existing.opportunity.workspace.ownerId])],
       data: { applicationId, opportunityId: existing.opportunityId },
     });
+    if (opportunityDeadline?.deadline) {
+      await queueApplicationDeadlineReminder(tx, activity.id, {
+        workspaceId: existing.workspaceId,
+        actorId: userId,
+        opportunityId: existing.opportunityId,
+        deadline: opportunityDeadline.deadline,
+        targets: [userId],
+      });
+    }
     return updated;
   });
   return mapApplication(row);

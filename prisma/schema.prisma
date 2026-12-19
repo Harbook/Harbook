@@ -379,7 +379,7 @@ model User {
   applicationNotes          ApplicationNote[]               @relation("ApplicationNoteAuthor")
   applicationReviewRequests ApplicationReviewerAssignment[] @relation("ApplicationReviewerUser")
   applicationReviewAssigned ApplicationReviewerAssignment[] @relation("ApplicationReviewerAssigner")
-  
+  collaborationPreference UserCollaborationPreference?
   @@index([status])
   @@index([roleId])
   @@index([createdAt])
@@ -2381,6 +2381,8 @@ enum OpportunityInteractionKind {
   VIEWED
   DISMISSED
   NOT_INTERESTED
+  SHOW_LESS
+  HIDE_PROJECT
 }
 
 model CollaborationOpportunity {
@@ -2446,7 +2448,8 @@ model OpportunityInteraction {
   opportunityId String
   kind          OpportunityInteractionKind
   createdAt     DateTime                   @default(now())
-
+  ownerId       String?
+  categoryId    String?
   user        User                     @relation("OpportunityInteractor", fields: [userId], references: [id], onDelete: Cascade)
   opportunity CollaborationOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
 
@@ -2628,4 +2631,37 @@ model ApplicationReviewerAssignment {
 
   @@unique([applicationId, userId])
   @@index([userId])
+}
+
+// ============================================================
+// Feed Discovery F4 — explicit collaboration preferences.
+// Reverse-matching (suggested contributors) needs indexed scalar lists,
+// so this is a table rather than a JSON blob on User.preferences.
+// ============================================================
+
+enum CollaborationFeedFrequency {
+  OFF
+  LOW
+  NORMAL
+}
+
+model UserCollaborationPreference {
+  id                   String                     @id @default(cuid())
+  userId               String                     @unique
+  isEnabled            Boolean                    @default(true)
+  preferredRoles       String[]
+  preferredCategoryIds String[]
+  skills               String[]
+  projectTypes         String[]
+  feedFrequency        CollaborationFeedFrequency @default(NORMAL)
+  allowInvitations     Boolean                    @default(true)
+  /// Privacy opt-in for appearing in an owner's "Suggested contributors".
+  showInSuggestions    Boolean                    @default(true)
+  notifyOnMatch        Boolean                    @default(true)
+  createdAt            DateTime                   @default(now())
+  updatedAt            DateTime                   @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([isEnabled, showInSuggestions, allowInvitations])
 }

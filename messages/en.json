@@ -2289,7 +2289,7 @@
       "projects": "Projects", "invitations": "Invitations",
       "assignments": "My tasks", "reviews": "Awaiting my review"
     },
-    "tabs": { "overview": "Overview", "content": "Chapters", "applications": "Applications", "assignments": "Assignments", "branches": "Branches", "mergeRequests": "Merge Requests", "discussions": "Discussions", "attribution": "Attribution", "readiness": "Readiness", "withdrawals": "Withdrawals", "revenue": "Revenue", "opportunity": "Opportunity", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
+    "tabs": { "overview": "Overview", "content": "Chapters", "applications": "Applications", "suggested": "Suggested contributors", "assignments": "Assignments", "branches": "Branches", "mergeRequests": "Merge Requests", "discussions": "Discussions", "attribution": "Attribution", "readiness": "Readiness", "withdrawals": "Withdrawals", "revenue": "Revenue", "opportunity": "Opportunity", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
     "opportunities": {
       "openBadge": "Open for collaboration",
       "browseTitle": "Collaboration opportunities",
@@ -2311,6 +2311,7 @@
       "fieldSummary": "Short summary",
       "fieldDescription": "Full description",
       "fieldSkills": "Skills wanted",
+      "showLess": "Show fewer like this",
       "commaSeparated": "Comma separated",
       "fieldInstructions": "Instructions for applicants",
       "fieldDeadline": "Application deadline",
@@ -2482,6 +2483,51 @@
         "CHANGES_REQUESTED": "Changes requested", "INFO_REQUESTED": "Information requested",
         "REJECTED": "Rejected"
       }
+    },
+    "discovery": {
+      "pageTitle": "Collaboration preferences",
+      "pageSubtitle": "Tell Harbook what you want to work on so the Feed shows relevant opportunities.",
+      "backToCollaboration": "Back to workspaces",
+      "title": "Discovery",
+      "hint": "Explicit preferences carry more weight than reading history. You can turn discovery off at any time.",
+      "enabled": "Interested in collaboration",
+      "enabledDesc": "When off, no collaboration cards appear in your Feed.",
+      "frequency": "Opportunity cards in the Feed",
+      "frequencyOptions": { "OFF": "Off", "LOW": "Fewer", "NORMAL": "Normal" },
+      "roles": "Roles you want",
+      "projectTypes": "Project types",
+      "categories": "Categories you follow",
+      "noCategories": "No categories available yet.",
+      "skills": "Your skills",
+      "skillsHint": "Comma separated, up to 20",
+      "privacy": "Privacy & notifications",
+      "allowInvitations": "Allow collaboration invitations",
+      "allowInvitationsDesc": "Project owners can invite you to their projects.",
+      "showInSuggestions": "Appear in suggested contributors",
+      "showInSuggestionsDesc": "Owners see only your public profile and the skills you list here.",
+      "notifyOnMatch": "Notify me about matching opportunities",
+      "notifyOnMatchDesc": "Sent when a project opens that matches your roles, skills or categories.",
+      "noSignals": "Add a role or a skill to get relevant recommendations.",
+      "saved": "Preferences saved",
+      "roleLabels": {
+        "CO_AUTHOR": "Co-author", "EDITOR": "Editor", "WRITER": "Writer",
+        "REVIEWER": "Reviewer", "RESEARCHER": "Researcher", "VIEWER": "Reader"
+      },
+      "projectTypeLabels": { "BOOK": "Books", "ARTICLE": "Articles" },
+      "suggestedTitle": "Suggested contributors",
+      "suggestedHint": "People who opted in and match this project's declared roles, skills or category.",
+      "declareNeeds": "Declare what you need first",
+      "declareNeedsDesc": "Add open roles or skills to the opportunity so we can match contributors.",
+      "noSuggestions": "No matches yet",
+      "noSuggestionsDesc": "New matches appear as more people set their collaboration preferences.",
+      "memberSince": "Member since {date}",
+      "articles": "articles",
+      "books": "books",
+      "viewProfile": "View profile",
+      "invite": "Invite",
+      "invited": "Invitation sent",
+      "invitedBadge": "Invited",
+      "matchReason": { "ROLE": "Role match", "SKILL": "Skill match", "CATEGORY": "Category match" }
     }
   }
 }

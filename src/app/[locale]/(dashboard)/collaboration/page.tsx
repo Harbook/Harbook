@@ -98,10 +98,15 @@ export default function CollaborationPage() {
         title={t("title")}
         description={t("subtitle")}
         actions={
-          <Button onClick={() => setCreateOpen(true)}>
-            <Plus className="me-2 h-4 w-4" aria-hidden="true" />
-            {t("createWorkspace")}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild size="sm" variant="outline">
+              <Link href="/collaboration/preferences">{t("discovery.pageTitle")}</Link>
+            </Button>
+            <Button onClick={() => setCreateOpen(true)}>
+              <Plus className="me-2 h-4 w-4" aria-hidden="true" />
+              {t("createWorkspace")}
+            </Button>
+          </div>
         }
       />
 

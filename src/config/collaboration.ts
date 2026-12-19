@@ -163,7 +163,9 @@ export const WITHDRAWAL_OPEN_STATUSES: readonly WithdrawalStatusValue[] = [
 export const OPPORTUNITY_STATUSES = ["DRAFT", "OPEN", "PAUSED", "CLOSED"] as const;
 export type OpportunityStatusValue = (typeof OPPORTUNITY_STATUSES)[number];
 
-export const OPPORTUNITY_INTERACTIONS = ["VIEWED", "DISMISSED", "NOT_INTERESTED"] as const;
+export const OPPORTUNITY_INTERACTIONS = [
+  "VIEWED", "DISMISSED", "NOT_INTERESTED", "SHOW_LESS", "HIDE_PROJECT",
+] as const;
 export type OpportunityInteractionValue = (typeof OPPORTUNITY_INTERACTIONS)[number];
 
 /** Feed frequency control: one opportunity every N posts, capped per screen. */
@@ -191,3 +193,19 @@ export const APPLICATION_DECISIONS = [
   "APPROVED", "SHORTLISTED", "CHANGES_REQUESTED", "INFO_REQUESTED", "REJECTED",
 ] as const;
 export type ApplicationDecisionValue = (typeof APPLICATION_DECISIONS)[number];
+
+export const COLLABORATION_FEED_FREQUENCIES = ["OFF", "LOW", "NORMAL"] as const;
+export type CollaborationFeedFrequencyValue = (typeof COLLABORATION_FEED_FREQUENCIES)[number];
+
+export const COLLABORATION_PROJECT_TYPES = ["BOOK", "ARTICLE"] as const;
+export type CollaborationProjectTypeValue = (typeof COLLABORATION_PROJECT_TYPES)[number];
+
+/** How often an opportunity card may appear in the timeline. */
+export const FEED_FREQUENCY_RULES: Record<CollaborationFeedFrequencyValue, { every: number; max: number }> = {
+  OFF: { every: 0, max: 0 },
+  LOW: { every: 8, max: 1 },
+  NORMAL: { every: FEED_OPPORTUNITY_EVERY, max: FEED_OPPORTUNITY_MAX },
+};
+
+/** "Show fewer like this" suppresses the same owner/category for this window. */
+export const SHOW_LESS_SUPPRESSION_DAYS = 14;

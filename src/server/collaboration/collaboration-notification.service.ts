@@ -61,20 +61,38 @@ const EVENT_TITLES: Record<string, string> = {
   "application.accepted": "Your application for “{project}” was accepted",
   "application.contributor_joined": "A new contributor joined “{project}”",
   "application.reviewer_assigned": "{actor} asked you to review an application in “{project}”",
+  "opportunity.matched": "A project matching your interests is open for collaboration: “{project}”",
+  "opportunity.deadline_approaching": "The application deadline for “{project}” is approaching",
 };
 
 /** Stale scheduled reminders must not fire after the work moved on. */
+/** Stale scheduled reminders must not fire after the work moved on. */
 async function shouldDeliver(payload: CollaborationEventPayload): Promise<boolean> {
-  if (payload.event !== "assignment.deadline_approaching") return true;
-  const assignmentId = payload.data?.assignmentId;
-  if (typeof assignmentId !== "string") return false;
-  const assignment = await prisma.chapterAssignment.findUnique({
-    where: { id: assignmentId },
-    select: { status: true, deadline: true },
-  });
-  if (!assignment || !assignment.deadline) return false;
-  if (assignment.status !== "PENDING" && assignment.status !== "IN_PROGRESS") return false;
-  return assignment.deadline.toISOString() === payload.data?.deadline;
+  if (payload.event === "assignment.deadline_approaching") {
+    const assignmentId = payload.data?.assignmentId;
+    if (typeof assignmentId !== "string") return false;
+    const assignment = await prisma.chapterAssignment.findUnique({
+      where: { id: assignmentId },
+      select: { status: true, deadline: true },
+    });
+    if (!assignment || !assignment.deadline) return false;
+    if (assignment.status !== "PENDING" && assignment.status !== "IN_PROGRESS") return false;
+    return assignment.deadline.toISOString() === payload.data?.deadline;
+  }
+
+  if (payload.event === "opportunity.deadline_approaching") {
+    const opportunityId = payload.data?.opportunityId;
+    if (typeof opportunityId !== "string") return false;
+    const opportunity = await prisma.collaborationOpportunity.findUnique({
+      where: { id: opportunityId },
+      select: { status: true, acceptingApplications: true, deadline: true },
+    });
+    if (!opportunity?.deadline) return false;
+    if (opportunity.status !== "OPEN" || !opportunity.acceptingApplications) return false;
+    return opportunity.deadline.toISOString() === payload.data?.deadline;
+  }
+
+  return true;
 }
 
 export const collaborationEventHandler: OutboxHandler<CollaborationEventPayload> = async ({ payload }) => {

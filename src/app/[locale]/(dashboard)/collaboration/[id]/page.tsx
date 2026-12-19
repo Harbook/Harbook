@@ -47,11 +47,12 @@ import { WithdrawalsPanel } from "@/components/collaboration/withdrawals-panel";
 import { RevenuePanel } from "@/components/collaboration/revenue-panel";
 import { OpportunityPanel } from "@/components/collaboration/opportunity-panel";
 import { ApplicationsInbox } from "@/components/collaboration/applications-inbox";
+import { SuggestedContributors } from "@/components/collaboration/suggested-contributors";
 
 type Tab =
   | "overview" | "content" | "assignments" | "branches" | "mergeRequests"
   | "discussions" | "attribution" | "readiness" | "withdrawals" | "revenue"
-  | "opportunity" | "applications" | "members" | "requests" | "activity" | "settings";
+  | "opportunity" | "applications" | "suggested" | "members" | "requests" | "activity" | "settings";
 
 export default function WorkspacePage() {
   const { id } = useParams<{ id: string }>();
@@ -101,6 +102,7 @@ export default function WorkspacePage() {
     { key: "revenue", label: t("tabs.revenue"), visible: overview.isOwner },
     { key: "opportunity", label: t("tabs.opportunity"), visible: overview.isOwner },
     { key: "applications", label: t("tabs.applications"), visible: caps.has("application.review") },
+    { key: "suggested", label: t("tabs.suggested"), visible: caps.has("members.invite") },
     { key: "withdrawals", label: t("tabs.withdrawals"), visible: true },
     { key: "members", label: t("tabs.members"), visible: true },
     { key: "requests", label: t("tabs.requests"), visible: caps.has("membership.review") },
@@ -249,6 +251,7 @@ export default function WorkspacePage() {
       {tab === "revenue" && <RevenuePanel workspaceId={id} overview={overview} />}
       {tab === "opportunity" && <OpportunityPanel workspaceId={id} overview={overview} />}
       {tab === "applications" && <ApplicationsInbox workspaceId={id} />}
+      {tab === "suggested" && <SuggestedContributors workspaceId={id} />}
       {tab === "readiness" && <ReadinessPanel workspaceId={id} />}
       {tab === "withdrawals" && (
         <WithdrawalsPanel workspaceId={id} overview={overview} initialRequestId={initialRequest} />

@@ -8,6 +8,9 @@ import { workspaceSettingsSchema } from "./collaboration.schemas";
 import type {
   createOpportunityRoleSchema, opportunityStatusSchema, updateOpportunityRoleSchema, upsertOpportunitySchema,
 } from "./collaboration-opportunity.schemas";
+import {
+  collectOpportunityAudience, queueOpportunityAudienceEvents,
+} from "./collaboration-discovery.service";
 
 const ROLE_INCLUDE = {
   chapter: { select: { id: true, title: true, orderIndex: true } },
@@ -86,6 +89,10 @@ export async function upsertOpportunity(
   }
 
   const goesLive = input.isPublic && input.acceptingApplications;
+  const audience = await collectOpportunityAudience(workspaceId, userId, {
+    goesLive,
+    hasDeadline: deadline !== null,
+  });
 
   return prisma.$transaction(async (tx) => {
     const existing = await tx.collaborationOpportunity.findUnique({
@@ -149,6 +156,14 @@ export async function upsertOpportunity(
         targets: [ctx.workspace.ownerId], data: { opportunityId: row.id },
       });
     }
+    await queueOpportunityAudienceEvents(tx, activity.id, {
+      workspaceId,
+      actorId: userId,
+      opportunityId: row.id,
+      deadline,
+      matchTargets: audience.matchTargets,
+      applicants: audience.applicants,
+    });
 
     return {
       id: row.id, title: row.title, summary: row.summary, description: row.description,
@@ -170,12 +185,10 @@ export async function setOpportunityStatus(
 
   const row = await prisma.collaborationOpportunity.findUnique({
     where: { workspaceId },
-    select: { id: true, publishedAt: true },
+    select: { id: true, publishedAt: true, deadline: true, isPublic: true, acceptingApplications: true },
   });
   if (!row) throw notFound("Opportunity not found");
 
-  // Opening requires at least one open role — counted directly, never read
-  // from an unloaded relation.
   if (input.status === "OPEN") {
     const openRoles = await prisma.opportunityRole.count({
       where: { opportunityId: row.id, isOpen: true },
@@ -184,6 +197,13 @@ export async function setOpportunityStatus(
       throw badRequest("Add at least one open role before opening the opportunity");
     }
   }
+
+  const goesLive =
+    input.status === "OPEN" && row.isPublic && row.acceptingApplications;
+  const audience = await collectOpportunityAudience(workspaceId, userId, {
+    goesLive,
+    hasDeadline: row.deadline !== null,
+  });
 
   return prisma.$transaction(async (tx) => {
     const result = await tx.collaborationOpportunity.update({
@@ -194,9 +214,17 @@ export async function setOpportunityStatus(
       },
       select: { id: true, status: true },
     });
-    await recordActivity(tx, {
+    const activity = await recordActivity(tx, {
       workspaceId, actorId: userId, type: "opportunity.status_changed",
       entityType: "opportunity", entityId: row.id, payload: { status: input.status },
+    });
+    await queueOpportunityAudienceEvents(tx, activity.id, {
+      workspaceId,
+      actorId: userId,
+      opportunityId: row.id,
+      deadline: row.deadline,
+      matchTargets: audience.matchTargets,
+      applicants: audience.applicants,
     });
     return result;
   });

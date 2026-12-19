@@ -2289,7 +2289,7 @@
       "projects": "المشاريع", "invitations": "الدعوات",
       "assignments": "مهامّي", "reviews": "بانتظار مراجعتي"
     },
-    "tabs": { "overview": "نظرة عامة", "content": "الفصول", "applications": "الطلبات", "assignments": "الإسنادات", "branches": "الفروع", "mergeRequests": "طلبات الدمج", "discussions": "النقاشات", "attribution": "المساهمات والحقوق", "readiness": "جاهزية النشر", "withdrawals": "طلبات السحب", "revenue": "الأرباح", "opportunity": "فرصة التعاون", "members": "المساهمون", "requests": "طلبات الانضمام", "activity": "النشاط", "settings": "الإعدادات" },
+    "tabs": { "overview": "نظرة عامة", "content": "الفصول", "applications": "الطلبات", "suggested": "مساهمون مقترحون", "assignments": "الإسنادات", "branches": "الفروع", "mergeRequests": "طلبات الدمج", "discussions": "النقاشات", "attribution": "المساهمات والحقوق", "readiness": "جاهزية النشر", "withdrawals": "طلبات السحب", "revenue": "الأرباح", "opportunity": "فرصة التعاون", "members": "المساهمون", "requests": "طلبات الانضمام", "activity": "النشاط", "settings": "الإعدادات" },
     "opportunities": {
       "openBadge": "مفتوح للتعاون",
       "browseTitle": "فرص التعاون",
@@ -2311,6 +2311,7 @@
       "fieldSummary": "ملخص قصير",
       "fieldDescription": "الوصف الكامل",
       "fieldSkills": "المهارات المطلوبة",
+      "showLess": "أظهر أقل من هذا",
       "commaSeparated": "مفصولة بفواصل",
       "fieldInstructions": "تعليمات للمتقدمين",
       "fieldDeadline": "آخر موعد للتقديم",
@@ -2482,6 +2483,51 @@
         "CHANGES_REQUESTED": "طلب تعديلات", "INFO_REQUESTED": "طلب معلومات",
         "REJECTED": "رفض"
       }
+    },
+    "discovery": {
+      "pageTitle": "تفضيلات التعاون",
+      "pageSubtitle": "أخبر Harbook بما تريد العمل عليه ليُظهر لك الفيد فرصًا مناسبة.",
+      "backToCollaboration": "العودة لمساحات العمل",
+      "title": "الاكتشاف",
+      "hint": "التفضيلات الصريحة أهم من سجل القراءة. يمكنك إيقاف الاكتشاف في أي وقت.",
+      "enabled": "مهتم بالتعاون",
+      "enabledDesc": "عند الإيقاف لن تظهر أي كروت تعاون في الفيد.",
+      "frequency": "كروت الفرص في الفيد",
+      "frequencyOptions": { "OFF": "إيقاف", "LOW": "أقل", "NORMAL": "عادي" },
+      "roles": "الأدوار التي تريدها",
+      "projectTypes": "أنواع المشاريع",
+      "categories": "التصنيفات التي تتابعها",
+      "noCategories": "لا توجد تصنيفات متاحة بعد.",
+      "skills": "مهاراتك",
+      "skillsHint": "مفصولة بفواصل، حتى ٢٠",
+      "privacy": "الخصوصية والإشعارات",
+      "allowInvitations": "السماح بدعوات التعاون",
+      "allowInvitationsDesc": "يمكن لملاك المشاريع دعوتك لمشاريعهم.",
+      "showInSuggestions": "الظهور في المساهمين المقترحین",
+      "showInSuggestionsDesc": "يرى الملاك ملفك العام والمهارات التي تدرجها هنا فقط.",
+      "notifyOnMatch": "أشعرني بالفرص المطابقة",
+      "notifyOnMatchDesc": "يُرسل عند فتح مشروع يطابق أدوارك أو مهاراتك أو تصنيفاتك.",
+      "noSignals": "أضف دورًا أو مهارة للحصول على ترشيحات مناسبة.",
+      "saved": "تم حفظ التفضيلات",
+      "roleLabels": {
+        "CO_AUTHOR": "مؤلف مشارك", "EDITOR": "محرر", "WRITER": "كاتب",
+        "REVIEWER": "مراجع", "RESEARCHER": "باحث", "VIEWER": "قارئ"
+      },
+      "projectTypeLabels": { "BOOK": "كتب", "ARTICLE": "مقالات" },
+      "suggestedTitle": "مساهمون مقترحون",
+      "suggestedHint": "أشخاص وافقوا على الظهور ويطابقون أدوار المشروع أو مهاراته أو تصنيفه.",
+      "declareNeeds": "حدّد احتياجاتك أولًا",
+      "declareNeedsDesc": "أضف أدوارًا مفتوحة أو مهارات للفرصة حتى نتمكن من المطابقة.",
+      "noSuggestions": "لا توجد مطابقات بعد",
+      "noSuggestionsDesc": "تظهر مطابقات جديدة عندما يضبط المزيد من الأشخاص تفضيلاتهم.",
+      "memberSince": "عضو منذ {date}",
+      "articles": "مقال",
+      "books": "كتاب",
+      "viewProfile": "عرض الملف",
+      "invite": "دعوة",
+      "invited": "تم إرسال الدعوة",
+      "invitedBadge": "تمت الدعوة",
+      "matchReason": { "ROLE": "مطابقة دور", "SKILL": "مطابقة مهارة", "CATEGORY": "مطابقة تصنيف" }
     }
   }
 }
