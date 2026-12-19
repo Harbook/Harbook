@@ -161,6 +161,7 @@ We currently do not have a formal bug bounty program, but we appreciate and ackn
 ### Recognition
 
 Security researchers who report valid vulnerabilities will be:
+
 - Credited in release notes (unless anonymity requested)
 - Listed in our Security Hall of Fame
 - Sent a thank-you gift (for critical vulnerabilities)

@@ -13,10 +13,7 @@ export default async function Image({
   params: Promise<{ locale: string; id: string }>;
 }) {
   const { id } = await params;
-  const [subject, branding] = await Promise.all([
-    ogPost(id),
-    getBranding().catch(() => null),
-  ]);
+  const [subject, branding] = await Promise.all([ogPost(id), getBranding().catch(() => null)]);
 
   const brand = latinSafe(branding?.appName);
 

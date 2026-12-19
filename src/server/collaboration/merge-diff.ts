@@ -46,8 +46,7 @@ export interface ConflictDescriptor {
 }
 
 export type MergeSegment =
-  | { kind: "node"; node: TiptapNode }
-  | { kind: "conflict"; conflict: ConflictDescriptor };
+  { kind: "node"; node: TiptapNode } | { kind: "conflict"; conflict: ConflictDescriptor };
 
 export interface MergePlan {
   segments: MergeSegment[];
@@ -76,8 +75,7 @@ function nodeText(node: TiptapNode): string {
 
 export function toBlocks(document: unknown): Block[] {
   const root = document as TiptapNode | null;
-  const children =
-    root && root.type === "doc" && Array.isArray(root.content) ? root.content : [];
+  const children = root && root.type === "doc" && Array.isArray(root.content) ? root.content : [];
   return children.map((node) => {
     const text = nodeText(node).replace(/\s+/g, " ").trim();
     return { key: `${node.type}:${fnv1a(text)}`, type: node.type, text, node };
@@ -213,7 +211,8 @@ export function diffDocuments(targetDocument: unknown, branchDocument: unknown):
     const before = target[index]!;
     const action = alignment.actions.get(index) ?? { kind: "keep" as const };
     if (action.kind === "keep") changes.push({ op: "unchanged", blockKey: before.key, before });
-    else if (action.kind === "delete") changes.push({ op: "removed", blockKey: before.key, before });
+    else if (action.kind === "delete")
+      changes.push({ op: "removed", blockKey: before.key, before });
     else changes.push({ op: "modified", blockKey: before.key, before, after: action.block });
   }
 
@@ -268,8 +267,14 @@ export function threeWayMerge(
     const ours = oursAlignment.actions.get(index) ?? { kind: "keep" as const };
     const theirs = theirsAlignment.actions.get(index) ?? { kind: "keep" as const };
 
-    const oursNode = ours.kind === "delete" ? null : ours.kind === "modify" ? ours.block.node : ancestor.node;
-    const theirsNode = theirs.kind === "delete" ? null : theirs.kind === "modify" ? theirs.block.node : ancestor.node;
+    const oursNode =
+      ours.kind === "delete" ? null : ours.kind === "modify" ? ours.block.node : ancestor.node;
+    const theirsNode =
+      theirs.kind === "delete"
+        ? null
+        : theirs.kind === "modify"
+          ? theirs.block.node
+          : ancestor.node;
 
     if (ours.kind === "keep" && theirs.kind === "keep") {
       segments.push({ kind: "node", node: ancestor.node });
