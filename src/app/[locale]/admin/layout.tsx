@@ -38,7 +38,7 @@ export default async function AdminLayout({
   // We need to look up the permissions array for that role.
   const roleKey = payload.role as keyof typeof ROLE_PERMISSIONS;
   const permissions = ROLE_PERMISSIONS[roleKey] ?? [];
-  
+
   if (!hasPermission(permissions, "admin:access")) {
     redirect({ href: "/dashboard", locale });
     return null;
@@ -49,9 +49,7 @@ export default async function AdminLayout({
       <AdminSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <AdminHeader />
-        <main className="min-w-0 flex-1 p-4 md:p-8">
-          {children}
-        </main>
+        <main className="min-w-0 flex-1 p-4 md:p-8">{children}</main>
       </div>
     </div>
   );

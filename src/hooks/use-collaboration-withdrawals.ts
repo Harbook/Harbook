@@ -19,7 +19,12 @@ export interface WithdrawalRow {
   reviewedBy: UserRef | null;
   chapter: { id: string; title: string; status: string; orderIndex: number } | null;
   contribution: {
-    id: string; kind: string; wordCount: number; voided: boolean; merged: boolean; user: UserRef;
+    id: string;
+    kind: string;
+    wordCount: number;
+    voided: boolean;
+    merged: boolean;
+    user: UserRef;
   } | null;
   reviewedAt: string | null;
   completedAt: string | null;
@@ -32,7 +37,11 @@ export interface WithdrawalRow {
 export interface WithdrawalDetail {
   request: WithdrawalRow;
   reviews: Array<{
-    id: string; decision: string; note: string | null; reviewer: UserRef; createdAt: string;
+    id: string;
+    decision: string;
+    note: string | null;
+    reviewer: UserRef;
+    createdAt: string;
   }>;
   execution: { effects: string[]; blockingReason: string | null; canComplete: boolean };
   viewer: { isRequester: boolean; canReview: boolean; canCancel: boolean; canComplete: boolean };
@@ -45,9 +54,10 @@ const detailKey = (id: string, requestId: string) =>
 export function useWithdrawals(workspaceId: string, enabled = true) {
   return useQuery({
     queryKey: listKey(workspaceId),
-    queryFn: () => api.getAll<WithdrawalRow>(
-      `/collaboration/workspaces/${workspaceId}/withdrawals`, { maxItems: 200 },
-    ),
+    queryFn: () =>
+      api.getAll<WithdrawalRow>(`/collaboration/workspaces/${workspaceId}/withdrawals`, {
+        maxItems: 200,
+      }),
     enabled,
   });
 }
@@ -55,9 +65,10 @@ export function useWithdrawals(workspaceId: string, enabled = true) {
 export function useWithdrawal(workspaceId: string, requestId: string | null) {
   return useQuery({
     queryKey: detailKey(workspaceId, requestId ?? ""),
-    queryFn: () => api.get<WithdrawalDetail>(
-      `/collaboration/workspaces/${workspaceId}/withdrawals/${requestId}`,
-    ),
+    queryFn: () =>
+      api.get<WithdrawalDetail>(
+        `/collaboration/workspaces/${workspaceId}/withdrawals/${requestId}`,
+      ),
     enabled: Boolean(requestId),
     refetchOnMount: "always",
   });
@@ -66,7 +77,8 @@ export function useWithdrawal(workspaceId: string, requestId: string | null) {
 export function useMyWithdrawals() {
   return useQuery({
     queryKey: ["collaboration", "my-withdrawals"],
-    queryFn: () => api.getPage<WithdrawalRow>("/collaboration/withdrawals", { query: { pageSize: 5 } }),
+    queryFn: () =>
+      api.getPage<WithdrawalRow>("/collaboration/withdrawals", { query: { pageSize: 5 } }),
   });
 }
 
@@ -77,7 +89,9 @@ function useInvalidate(workspaceId: string) {
     void queryClient.invalidateQueries({ queryKey: ["collaboration", "withdrawal", workspaceId] });
     void queryClient.invalidateQueries({ queryKey: ["collaboration", "my-withdrawals"] });
     void queryClient.invalidateQueries({ queryKey: ["collaboration", "workspace", workspaceId] });
-    void queryClient.invalidateQueries({ queryKey: ["collaboration", "contributions", workspaceId] });
+    void queryClient.invalidateQueries({
+      queryKey: ["collaboration", "contributions", workspaceId],
+    });
     void queryClient.invalidateQueries({ queryKey: ["collaboration", "credits", workspaceId] });
     void queryClient.invalidateQueries({ queryKey: ["collaboration", "chapters", workspaceId] });
     void queryClient.invalidateQueries({ queryKey: ["collaboration", "readiness", workspaceId] });
@@ -88,7 +102,10 @@ export function useCreateWithdrawal(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
     mutationFn: (input: {
-      type: WithdrawalTypeValue; chapterId?: string; contributionId?: string; reason: string;
+      type: WithdrawalTypeValue;
+      chapterId?: string;
+      contributionId?: string;
+      reason: string;
     }) => api.post(`/collaboration/workspaces/${workspaceId}/withdrawals`, input),
     onSuccess: invalidate,
   });
@@ -98,11 +115,14 @@ export function useReviewWithdrawal(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
     mutationFn: (input: {
-      requestId: string; action: "START_REVIEW" | "REQUEST_INFO" | "APPROVE" | "REJECT"; note?: string;
-    }) => api.post(
-      `/collaboration/workspaces/${workspaceId}/withdrawals/${input.requestId}/review`,
-      { action: input.action, note: input.note },
-    ),
+      requestId: string;
+      action: "START_REVIEW" | "REQUEST_INFO" | "APPROVE" | "REJECT";
+      note?: string;
+    }) =>
+      api.post(`/collaboration/workspaces/${workspaceId}/withdrawals/${input.requestId}/review`, {
+        action: input.action,
+        note: input.note,
+      }),
     onSuccess: invalidate,
   });
 }
@@ -111,10 +131,9 @@ export function useCancelWithdrawal(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
     mutationFn: (input: { requestId: string; note?: string }) =>
-      api.post(
-        `/collaboration/workspaces/${workspaceId}/withdrawals/${input.requestId}/cancel`,
-        { note: input.note },
-      ),
+      api.post(`/collaboration/workspaces/${workspaceId}/withdrawals/${input.requestId}/cancel`, {
+        note: input.note,
+      }),
     onSuccess: invalidate,
   });
 }
@@ -124,7 +143,8 @@ export function useCompleteWithdrawal(workspaceId: string) {
   return useMutation({
     mutationFn: (requestId: string) =>
       api.post<{ effects: string[] }>(
-        `/collaboration/workspaces/${workspaceId}/withdrawals/${requestId}/complete`, {},
+        `/collaboration/workspaces/${workspaceId}/withdrawals/${requestId}/complete`,
+        {},
       ),
     onSuccess: invalidate,
   });

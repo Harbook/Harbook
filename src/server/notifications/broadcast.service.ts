@@ -1,5 +1,8 @@
 import { prisma } from "@/server/database/prisma";
-import { createNotification, type NotificationType } from "@/server/notifications/notification.service";
+import {
+  createNotification,
+  type NotificationType,
+} from "@/server/notifications/notification.service";
 import { createLogger } from "@/server/core/logger";
 import { badRequest } from "@/server/core/errors";
 

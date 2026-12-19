@@ -14,21 +14,44 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar } from "@/components/ui/avatar";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
 import type { Capability, WithdrawalTypeValue } from "@/config/collaboration";
 import type { MemberOverview } from "@/hooks/use-collaboration";
 import { useContributions } from "@/hooks/use-collaboration-attribution";
 import { useWorkspaceChapters } from "@/hooks/use-collaboration-content";
 import {
-  useCancelWithdrawal, useCompleteWithdrawal, useCreateWithdrawal,
-  useReviewWithdrawal, useWithdrawal, useWithdrawals,
+  useCancelWithdrawal,
+  useCompleteWithdrawal,
+  useCreateWithdrawal,
+  useReviewWithdrawal,
+  useWithdrawal,
+  useWithdrawals,
 } from "@/hooks/use-collaboration-withdrawals";
 
-const STATUS_VARIANT: Record<string, "success" | "warning" | "destructive" | "secondary" | "outline"> = {
-  PENDING: "outline", UNDER_REVIEW: "warning", APPROVED: "success",
-  REJECTED: "destructive", CANCELLED: "secondary", COMPLETED: "success",
+const STATUS_VARIANT: Record<
+  string,
+  "success" | "warning" | "destructive" | "secondary" | "outline"
+> = {
+  PENDING: "outline",
+  UNDER_REVIEW: "warning",
+  APPROVED: "success",
+  REJECTED: "destructive",
+  CANCELLED: "secondary",
+  COMPLETED: "success",
 };
 
 export interface WithdrawalsPanelProps {
@@ -37,7 +60,11 @@ export interface WithdrawalsPanelProps {
   initialRequestId?: string | null;
 }
 
-export function WithdrawalsPanel({ workspaceId, overview, initialRequestId }: WithdrawalsPanelProps) {
+export function WithdrawalsPanel({
+  workspaceId,
+  overview,
+  initialRequestId,
+}: WithdrawalsPanelProps) {
   const t = useTranslations("collaboration.withdrawals");
   const tCommon = useTranslations("common");
   const tRoot = useTranslations();
@@ -72,7 +99,10 @@ export function WithdrawalsPanel({ workspaceId, overview, initialRequestId }: Wi
   const detail = useWithdrawal(workspaceId, openRequestId);
 
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   const myContributions = (contributions.data ?? []).filter(
     (row) => row.user.id === user?.id && !row.voidedAt,
@@ -91,15 +121,21 @@ export function WithdrawalsPanel({ workspaceId, overview, initialRequestId }: Wi
       });
       toast.success(t("created"));
       setOpen(false);
-      setReason(""); setTargetId("");
-    } catch (error) { onError(error); }
+      setReason("");
+      setTargetId("");
+    } catch (error) {
+      onError(error);
+    }
   };
 
   const act = (requestId: string, action: "START_REVIEW" | "APPROVE" | "REJECT") =>
-    review.mutate({ requestId, action }, {
-      onSuccess: () => toast.success(t("reviewed")),
-      onError,
-    });
+    review.mutate(
+      { requestId, action },
+      {
+        onSuccess: () => toast.success(t("reviewed")),
+        onError,
+      },
+    );
 
   if (requests.isLoading) return <LoadingState />;
   const items = requests.data ?? [];
@@ -108,7 +144,8 @@ export function WithdrawalsPanel({ workspaceId, overview, initialRequestId }: Wi
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold tracking-tight">
-          {t("title")} <span className="text-sm text-muted-foreground tabular-nums">({items.length})</span>
+          {t("title")}{" "}
+          <span className="text-sm tabular-nums text-muted-foreground">({items.length})</span>
         </h2>
         <Button size="sm" onClick={() => setOpen(true)}>
           <Plus className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
@@ -129,11 +166,17 @@ export function WithdrawalsPanel({ workspaceId, overview, initialRequestId }: Wi
               <Card>
                 <CardContent className="space-y-2 p-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Avatar src={request.requester.avatarUrl} name={request.requester.name ?? request.requester.username} size="xs" />
+                    <Avatar
+                      src={request.requester.avatarUrl}
+                      name={request.requester.name ?? request.requester.username}
+                      size="xs"
+                    />
                     <span className="text-xs font-medium">
                       {request.requester.name ?? request.requester.username}
                     </span>
-                    <Badge variant="outline" className="text-[10px]">{t(`type.${request.type}`)}</Badge>
+                    <Badge variant="outline" className="text-[10px]">
+                      {t(`type.${request.type}`)}
+                    </Badge>
                     <Badge variant={STATUS_VARIANT[request.status] ?? "outline"}>
                       {t(`status.${request.status}`)}
                     </Badge>
@@ -154,21 +197,37 @@ export function WithdrawalsPanel({ workspaceId, overview, initialRequestId }: Wi
                       {t("details")}
                     </Button>
                     {canReview && request.status === "PENDING" && (
-                      <Button size="sm" variant="outline" onClick={() => act(request.id, "START_REVIEW")} loading={review.isPending}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => act(request.id, "START_REVIEW")}
+                        loading={review.isPending}
+                      >
                         {t("startReview")}
                       </Button>
                     )}
-                    {canReview && (request.status === "PENDING" || request.status === "UNDER_REVIEW") && (
-                      <>
-                        <Button size="sm" onClick={() => act(request.id, "APPROVE")} loading={review.isPending}>
-                          <Check className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                          {t("approve")}
-                        </Button>
-                        <Button size="sm" variant="ghost" className="text-destructive" onClick={() => act(request.id, "REJECT")} disabled={review.isPending}>
-                          {t("reject")}
-                        </Button>
-                      </>
-                    )}
+                    {canReview &&
+                      (request.status === "PENDING" || request.status === "UNDER_REVIEW") && (
+                        <>
+                          <Button
+                            size="sm"
+                            onClick={() => act(request.id, "APPROVE")}
+                            loading={review.isPending}
+                          >
+                            <Check className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                            {t("approve")}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-destructive"
+                            onClick={() => act(request.id, "REJECT")}
+                            disabled={review.isPending}
+                          >
+                            {t("reject")}
+                          </Button>
+                        </>
+                      )}
                     {canReview && request.status === "APPROVED" && (
                       <Button size="sm" onClick={() => setCompleteTarget(request.id)}>
                         {t("complete")}
@@ -177,11 +236,18 @@ export function WithdrawalsPanel({ workspaceId, overview, initialRequestId }: Wi
                     {request.requester.id === user?.id &&
                       (request.status === "PENDING" || request.status === "UNDER_REVIEW") && (
                         <Button
-                          size="sm" variant="ghost" className="text-destructive"
-                          onClick={() => cancel.mutate({ requestId: request.id }, {
-                            onSuccess: () => toast.success(t("cancelled")),
-                            onError,
-                          })}
+                          size="sm"
+                          variant="ghost"
+                          className="text-destructive"
+                          onClick={() =>
+                            cancel.mutate(
+                              { requestId: request.id },
+                              {
+                                onSuccess: () => toast.success(t("cancelled")),
+                                onError,
+                              },
+                            )
+                          }
                           loading={cancel.isPending}
                         >
                           <X className="me-1 h-3.5 w-3.5" aria-hidden="true" />
@@ -199,9 +265,19 @@ export function WithdrawalsPanel({ workspaceId, overview, initialRequestId }: Wi
       {/* Create */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>{t("create")}</DialogTitle></DialogHeader>
-          <Select value={type} onValueChange={(value) => { setType(value as WithdrawalTypeValue); setTargetId(""); }}>
-            <SelectTrigger label={t("typeLabel")}><SelectValue /></SelectTrigger>
+          <DialogHeader>
+            <DialogTitle>{t("create")}</DialogTitle>
+          </DialogHeader>
+          <Select
+            value={type}
+            onValueChange={(value) => {
+              setType(value as WithdrawalTypeValue);
+              setTargetId("");
+            }}
+          >
+            <SelectTrigger label={t("typeLabel")}>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="CONTRIBUTION">{t("type.CONTRIBUTION")}</SelectItem>
               {canRequestChapter && <SelectItem value="CHAPTER">{t("type.CHAPTER")}</SelectItem>}
@@ -210,14 +286,19 @@ export function WithdrawalsPanel({ workspaceId, overview, initialRequestId }: Wi
 
           {type === "CONTRIBUTION" ? (
             myContributions.length === 0 ? (
-              <p className="py-3 text-center text-sm text-muted-foreground">{t("noOwnContributions")}</p>
+              <p className="py-3 text-center text-sm text-muted-foreground">
+                {t("noOwnContributions")}
+              </p>
             ) : (
               <Select value={targetId} onValueChange={setTargetId}>
-                <SelectTrigger label={t("contribution")}><SelectValue /></SelectTrigger>
+                <SelectTrigger label={t("contribution")}>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {myContributions.map((row) => (
                     <SelectItem key={row.id} value={row.id}>
-                      {row.kind}{row.chapter ? ` · ${row.chapter.title}` : ""}
+                      {row.kind}
+                      {row.chapter ? ` · ${row.chapter.title}` : ""}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -225,23 +306,33 @@ export function WithdrawalsPanel({ workspaceId, overview, initialRequestId }: Wi
             )
           ) : (
             <Select value={targetId} onValueChange={setTargetId}>
-              <SelectTrigger label={t("chapter")}><SelectValue /></SelectTrigger>
+              <SelectTrigger label={t("chapter")}>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 {availableChapters.map((chapter) => (
-                  <SelectItem key={chapter.id} value={chapter.id}>{chapter.title}</SelectItem>
+                  <SelectItem key={chapter.id} value={chapter.id}>
+                    {chapter.title}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           )}
 
           <Textarea
-            label={t("reason")} hint={t("reasonHint")} rows={4}
-            value={reason} onChange={(event) => setReason(event.target.value)}
+            label={t("reason")}
+            hint={t("reasonHint")}
+            rows={4}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
           />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>{tCommon("cancel")}</Button>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              {tCommon("cancel")}
+            </Button>
             <Button
-              onClick={() => void submit()} loading={create.isPending}
+              onClick={() => void submit()}
+              loading={create.isPending}
               disabled={!targetId || reason.trim().length < 10}
             >
               {t("submit")}
@@ -251,9 +342,14 @@ export function WithdrawalsPanel({ workspaceId, overview, initialRequestId }: Wi
       </Dialog>
 
       {/* Detail */}
-      <Dialog open={openRequestId !== null} onOpenChange={(value) => !value && setOpenRequestId(null)}>
+      <Dialog
+        open={openRequestId !== null}
+        onOpenChange={(value) => !value && setOpenRequestId(null)}
+      >
         <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>{t("details")}</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>{t("details")}</DialogTitle>
+          </DialogHeader>
           {detail.isLoading ? (
             <LoadingState />
           ) : detail.data ? (
@@ -266,17 +362,24 @@ export function WithdrawalsPanel({ workspaceId, overview, initialRequestId }: Wi
               </div>
               <p className="text-sm leading-7">{detail.data.request.reason}</p>
               {detail.data.request.reviewNote && (
-                <p className="rounded-md bg-muted/40 p-2 text-xs">{detail.data.request.reviewNote}</p>
+                <p className="rounded-md bg-muted/40 p-2 text-xs">
+                  {detail.data.request.reviewNote}
+                </p>
               )}
 
               <div className="space-y-1 border-t pt-3">
                 <p className="text-xs font-semibold">{t("effects")}</p>
                 {detail.data.execution.effects.map((effect) => (
-                  <p key={effect} className="text-[11px] text-muted-foreground">• {t(`effect.${effect}`)}</p>
+                  <p key={effect} className="text-[11px] text-muted-foreground">
+                    • {t(`effect.${effect}`)}
+                  </p>
                 ))}
                 {detail.data.execution.blockingReason && (
                   <p className="flex items-start gap-2 rounded-md border border-[hsl(var(--amber)/0.5)] bg-[hsl(var(--amber)/0.08)] p-2 text-[11px]">
-                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 amber-text" aria-hidden="true" />
+                    <AlertTriangle
+                      className="amber-text mt-0.5 h-3.5 w-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
                     {t(`blocking.${detail.data.execution.blockingReason}`)}
                   </p>
                 )}
@@ -287,7 +390,8 @@ export function WithdrawalsPanel({ workspaceId, overview, initialRequestId }: Wi
                   <p className="text-xs font-semibold">{t("history")}</p>
                   {detail.data.reviews.map((entry) => (
                     <p key={entry.id} className="text-[11px] text-muted-foreground">
-                      {entry.reviewer.name ?? entry.reviewer.username} · {t(`decision.${entry.decision}`)} ·{" "}
+                      {entry.reviewer.name ?? entry.reviewer.username} ·{" "}
+                      {t(`decision.${entry.decision}`)} ·{" "}
                       {formatRelativeTime(entry.createdAt, locale)}
                       {entry.note && ` — ${entry.note}`}
                     </p>
@@ -296,7 +400,7 @@ export function WithdrawalsPanel({ workspaceId, overview, initialRequestId }: Wi
               )}
 
               {detail.data.request.resolutionSummary && (
-                <p className="border-t pt-3 text-[11px] teal-text">
+                <p className="teal-text border-t pt-3 text-[11px]">
                   {t("resolved")}: {detail.data.request.resolutionSummary}
                 </p>
               )}
@@ -327,7 +431,9 @@ export function WithdrawalsPanel({ workspaceId, overview, initialRequestId }: Wi
             toast.success(t("completed"));
             setCompleteTarget(null);
             setOpenRequestId(null);
-          } catch (error) { onError(error); }
+          } catch (error) {
+            onError(error);
+          }
         }}
       />
     </div>

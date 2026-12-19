@@ -28,13 +28,16 @@ export interface AssetView {
 
 function activeProvider() {
   if (env.STORAGE_PROVIDER === "s3") {
-    if (!s3Provider.isConfigured()) throw serviceUnavailable("S3 storage is selected but not configured.");
+    if (!s3Provider.isConfigured())
+      throw serviceUnavailable("S3 storage is selected but not configured.");
     return s3Provider;
   }
   if (!cloudinaryProvider.isConfigured()) {
     // Graceful fallback so a partially configured install can still upload.
     if (s3Provider.isConfigured()) return s3Provider;
-    throw serviceUnavailable("No storage provider is configured. Add Cloudinary or S3 credentials.");
+    throw serviceUnavailable(
+      "No storage provider is configured. Add Cloudinary or S3 credentials.",
+    );
   }
   return cloudinaryProvider;
 }
@@ -51,7 +54,8 @@ async function toView(row: {
   height: number | null;
   createdAt: Date;
 }): Promise<AssetView> {
-  const needsSigning = row.provider === "s3" && !env.S3_PUBLIC_HOST && !row.mimeType.startsWith("image/");
+  const needsSigning =
+    row.provider === "s3" && !env.S3_PUBLIC_HOST && !row.mimeType.startsWith("image/");
   return {
     id: row.id,
     kind: row.kind,
