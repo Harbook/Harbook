@@ -8,40 +8,75 @@ import type { AutosaveStatus } from "@/hooks/use-autosave";
 import type { UserRef } from "@/hooks/use-collaboration";
 
 export interface WorkspaceChapterRow {
-  id: string; title: string; slug: string; orderIndex: number; status: string;
-  workflowStatus: string; description: string | null; isFreePreview: boolean;
-  wordCount: number; revisionCount: number; publishedAt: string | null; updatedAt: string;
+  id: string;
+  title: string;
+  slug: string;
+  orderIndex: number;
+  status: string;
+  workflowStatus: string;
+  description: string | null;
+  isFreePreview: boolean;
+  wordCount: number;
+  revisionCount: number;
+  publishedAt: string | null;
+  updatedAt: string;
   reviewers: Array<{ id: string; user: UserRef }>;
-  assignments: Array<{ id: string; status: string; priority: string; deadline: string | null; assignee: UserRef }>;
+  assignments: Array<{
+    id: string;
+    status: string;
+    priority: string;
+    deadline: string | null;
+    assignee: UserRef;
+  }>;
 }
 
 export interface WorkspaceChapterDetail extends WorkspaceChapterRow {
-  content: unknown; contentText: string; canEdit: boolean; capabilities: string[];
+  content: unknown;
+  contentText: string;
+  canEdit: boolean;
+  capabilities: string[];
   members: Array<{ id: string; builtinRole: string; user: UserRef }>;
 }
 
 export interface AssignmentRow {
-  id: string; title: string; description: string | null; deliverables: string | null;
-  instructions: string | null; deadline: string | null; priority: string; status: string;
-  submittedAt: string | null; completedAt: string | null; createdAt: string; updatedAt: string;
-  assignee: UserRef; assigner: UserRef; reviewer: UserRef | null;
+  id: string;
+  title: string;
+  description: string | null;
+  deliverables: string | null;
+  instructions: string | null;
+  deadline: string | null;
+  priority: string;
+  status: string;
+  submittedAt: string | null;
+  completedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  assignee: UserRef;
+  assigner: UserRef;
+  reviewer: UserRef | null;
   chapter: { id: string; title: string; orderIndex: number } | null;
   workspace?: { id: string; targetType: string; projectTitle: string | null };
 }
 
 export interface ChapterRevisionRow {
-  id: string; version: number; wordCount: number; note: string | null;
-  createdAt: string; createdBy: UserRef | null;
+  id: string;
+  version: number;
+  wordCount: number;
+  note: string | null;
+  createdAt: string;
+  createdBy: UserRef | null;
 }
 
 const chaptersKey = (id: string) => ["collaboration", "chapters", id] as const;
-const chapterKey = (id: string, chapterId: string) => ["collaboration", "chapter", id, chapterId] as const;
+const chapterKey = (id: string, chapterId: string) =>
+  ["collaboration", "chapter", id, chapterId] as const;
 const assignmentsKey = (id: string) => ["collaboration", "assignments", id] as const;
 
 export function useWorkspaceChapters(workspaceId: string, enabled = true) {
   return useQuery({
     queryKey: chaptersKey(workspaceId),
-    queryFn: () => api.getAll<WorkspaceChapterRow>(`/collaboration/workspaces/${workspaceId}/chapters`),
+    queryFn: () =>
+      api.getAll<WorkspaceChapterRow>(`/collaboration/workspaces/${workspaceId}/chapters`),
     enabled,
   });
 }
@@ -50,9 +85,11 @@ export function useWorkspaceChapter(workspaceId: string, chapterId: string) {
   return useQuery({
     queryKey: chapterKey(workspaceId, chapterId),
     queryFn: () =>
-      api.get<{ chapter: WorkspaceChapterDetail }>(
-        `/collaboration/workspaces/${workspaceId}/chapters/${chapterId}`,
-      ).then((d) => d.chapter),
+      api
+        .get<{ chapter: WorkspaceChapterDetail }>(
+          `/collaboration/workspaces/${workspaceId}/chapters/${chapterId}`,
+        )
+        .then((d) => d.chapter),
     refetchOnMount: "always",
   });
 }
@@ -60,7 +97,8 @@ export function useWorkspaceChapter(workspaceId: string, chapterId: string) {
 export function useWorkspaceAssignments(workspaceId: string, enabled = true) {
   return useQuery({
     queryKey: assignmentsKey(workspaceId),
-    queryFn: () => api.getAll<AssignmentRow>(`/collaboration/workspaces/${workspaceId}/assignments`),
+    queryFn: () =>
+      api.getAll<AssignmentRow>(`/collaboration/workspaces/${workspaceId}/assignments`),
     enabled,
   });
 }
@@ -97,7 +135,10 @@ export function useCreateChapter(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
     mutationFn: (input: { title: string; description?: string; isFreePreview?: boolean }) =>
-      api.post<{ chapter: { id: string } }>(`/collaboration/workspaces/${workspaceId}/chapters`, input),
+      api.post<{ chapter: { id: string } }>(
+        `/collaboration/workspaces/${workspaceId}/chapters`,
+        input,
+      ),
     onSuccess: invalidate,
   });
 }
@@ -105,7 +146,12 @@ export function useCreateChapter(workspaceId: string) {
 export function useUpdateChapter(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
-    mutationFn: (input: { chapterId: string; workflowStatus?: string; title?: string; description?: string | null }) =>
+    mutationFn: (input: {
+      chapterId: string;
+      workflowStatus?: string;
+      title?: string;
+      description?: string | null;
+    }) =>
       api.patch(`/collaboration/workspaces/${workspaceId}/chapters/${input.chapterId}`, {
         ...(input.workflowStatus ? { workflowStatus: input.workflowStatus } : {}),
         ...(input.title !== undefined ? { title: input.title } : {}),
@@ -119,7 +165,9 @@ export function useSetChapterReviewers(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
     mutationFn: (input: { chapterId: string; userIds: string[] }) =>
-      api.put(`/collaboration/workspaces/${workspaceId}/chapters/${input.chapterId}/reviewers`, { userIds: input.userIds }),
+      api.put(`/collaboration/workspaces/${workspaceId}/chapters/${input.chapterId}/reviewers`, {
+        userIds: input.userIds,
+      }),
     onSuccess: invalidate,
   });
 }
@@ -127,7 +175,8 @@ export function useSetChapterReviewers(workspaceId: string) {
 export function useArchiveChapter(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
-    mutationFn: (chapterId: string) => api.del(`/collaboration/workspaces/${workspaceId}/chapters/${chapterId}`),
+    mutationFn: (chapterId: string) =>
+      api.del(`/collaboration/workspaces/${workspaceId}/chapters/${chapterId}`),
     onSuccess: invalidate,
   });
 }
@@ -136,9 +185,15 @@ export function useCreateAssignment(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
     mutationFn: (input: {
-      chapterId?: string | null; assigneeId: string; reviewerId?: string | null; title: string;
-      description?: string; deliverables?: string; instructions?: string;
-      deadline?: string | null; priority?: string;
+      chapterId?: string | null;
+      assigneeId: string;
+      reviewerId?: string | null;
+      title: string;
+      description?: string;
+      deliverables?: string;
+      instructions?: string;
+      deadline?: string | null;
+      priority?: string;
     }) => api.post(`/collaboration/workspaces/${workspaceId}/assignments`, input),
     onSuccess: invalidate,
   });
@@ -148,9 +203,13 @@ export function useTransitionAssignment(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
     mutationFn: (input: { assignmentId: string; status: string; note?: string }) =>
-      api.post(`/collaboration/workspaces/${workspaceId}/assignments/${input.assignmentId}/status`, {
-        status: input.status, note: input.note,
-      }),
+      api.post(
+        `/collaboration/workspaces/${workspaceId}/assignments/${input.assignmentId}/status`,
+        {
+          status: input.status,
+          note: input.note,
+        },
+      ),
     onSuccess: invalidate,
   });
 }
@@ -168,9 +227,13 @@ export function useSnapshotChapter(workspaceId: string, chapterId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (note?: string) =>
-      api.post(`/collaboration/workspaces/${workspaceId}/chapters/${chapterId}/revisions`, { note }),
+      api.post(`/collaboration/workspaces/${workspaceId}/chapters/${chapterId}/revisions`, {
+        note,
+      }),
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["collaboration", "revisions", workspaceId, chapterId] }),
+      queryClient.invalidateQueries({
+        queryKey: ["collaboration", "revisions", workspaceId, chapterId],
+      }),
   });
 }
 
@@ -178,11 +241,17 @@ export function useRestoreChapterRevision(workspaceId: string, chapterId: string
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (version: number) =>
-      api.post<{ chapter: { content: unknown; title: string; updatedAt: string; wordCount: number } }>(
-        `/collaboration/workspaces/${workspaceId}/chapters/${chapterId}/revisions/restore`, { version },
-      ).then((d) => d.chapter),
+      api
+        .post<{
+          chapter: { content: unknown; title: string; updatedAt: string; wordCount: number };
+        }>(`/collaboration/workspaces/${workspaceId}/chapters/${chapterId}/revisions/restore`, {
+          version,
+        })
+        .then((d) => d.chapter),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["collaboration", "revisions", workspaceId, chapterId] });
+      void queryClient.invalidateQueries({
+        queryKey: ["collaboration", "revisions", workspaceId, chapterId],
+      });
       void queryClient.invalidateQueries({ queryKey: chaptersKey(workspaceId) });
     },
   });
@@ -193,8 +262,12 @@ export function useRestoreChapterRevision(workspaceId: string, chapterId: string
  * editor: waits for in-flight saves, latches on 409, never loops on status.
  */
 export function useChapterAutosave(options: {
-  workspaceId: string; chapterId: string; content: unknown; title: string;
-  updatedAt: string | null; enabled: boolean;
+  workspaceId: string;
+  chapterId: string;
+  content: unknown;
+  title: string;
+  updatedAt: string | null;
+  enabled: boolean;
 }) {
   const { workspaceId, chapterId, content, title, updatedAt, enabled } = options;
   const [status, setStatus] = useState<AutosaveStatus>("idle");
@@ -213,11 +286,17 @@ export function useChapterAutosave(options: {
 
   payload.current = { content, title };
   const signature = useMemo(
-    () => (content && typeof content === "object" ? JSON.stringify({ c: content, t: title.trim() }) : null),
+    () =>
+      content && typeof content === "object"
+        ? JSON.stringify({ c: content, t: title.trim() })
+        : null,
     [content, title],
   );
 
-  useEffect(() => { version.current = updatedAt; setToken(updatedAt); }, [updatedAt]);
+  useEffect(() => {
+    version.current = updatedAt;
+    setToken(updatedAt);
+  }, [updatedAt]);
 
   useEffect(() => {
     if (!signature || seeded.current) return;
@@ -226,12 +305,19 @@ export function useChapterAutosave(options: {
   }, [signature]);
 
   const persist = useCallback(async () => {
-    if (inFlight.current) { try { await inFlight.current; } catch { /* reported */ } }
+    if (inFlight.current) {
+      try {
+        await inFlight.current;
+      } catch {
+        /* reported */
+      }
+    }
     if (conflicted.current) return;
     const current = payload.current;
-    const sig = current.content && typeof current.content === "object"
-      ? JSON.stringify({ c: current.content, t: current.title.trim() })
-      : null;
+    const sig =
+      current.content && typeof current.content === "object"
+        ? JSON.stringify({ c: current.content, t: current.title.trim() })
+        : null;
     if (!sig || sig === lastSaved.current) {
       setStatus((p) => (p === "pending" ? "saved" : p));
       return;
@@ -267,7 +353,11 @@ export function useChapterAutosave(options: {
       }
     })();
     inFlight.current = task;
-    try { await task; } finally { inFlight.current = null; }
+    try {
+      await task;
+    } finally {
+      inFlight.current = null;
+    }
   }, [workspaceId, chapterId]);
 
   useEffect(() => {
@@ -276,7 +366,9 @@ export function useChapterAutosave(options: {
     setStatus("pending");
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => void persist(), AUTOSAVE_DEBOUNCE_MS);
-    return () => { if (timer.current) clearTimeout(timer.current); };
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
   }, [enabled, signature, persist]);
 
   const saveNow = useCallback(async () => {

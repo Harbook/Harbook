@@ -13,21 +13,16 @@ interface RecommendationsSectionProps {
   locale: string;
 }
 
-export function RecommendationsSection({
-  type,
-  contentId,
-  locale,
-}: RecommendationsSectionProps) {
+export function RecommendationsSection({ type, contentId, locale }: RecommendationsSectionProps) {
   const t = useTranslations("common");
 
   const { data } = useQuery({
     queryKey: ["recommendations", type, contentId],
     queryFn: () =>
       api
-        .get<{ recommendations: (ArticleCardData | BookCardData)[] }>(
-          "/recommendations",
-          { query: { type, id: contentId, limit: 12 } },
-        )
+        .get<{ recommendations: (ArticleCardData | BookCardData)[] }>("/recommendations", {
+          query: { type, id: contentId, limit: 12 },
+        })
         .then((res) => res.recommendations),
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
@@ -36,30 +31,18 @@ export function RecommendationsSection({
     return null;
   }
 
-  const title = type === "article" 
-    ? t("similarArticles") 
-    : t("similarBooks");
+  const title = type === "article" ? t("similarArticles") : t("similarBooks");
 
-  const subtitle = type === "article"
-    ? t("similarArticlesDesc")
-    : t("similarBooksDesc");
+  const subtitle = type === "article" ? t("similarArticlesDesc") : t("similarBooksDesc");
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <RecommendationCarousel title={title} subtitle={subtitle}>
         {data.map((item) =>
           type === "article" ? (
-            <ArticleCard
-              key={item.id}
-              article={item as ArticleCardData}
-              locale={locale}
-            />
+            <ArticleCard key={item.id} article={item as ArticleCardData} locale={locale} />
           ) : (
-            <BookCard
-              key={item.id}
-              book={item as BookCardData}
-              locale={locale}
-            />
+            <BookCard key={item.id} book={item as BookCardData} locale={locale} />
           ),
         )}
       </RecommendationCarousel>

@@ -1,7 +1,13 @@
 import type { NextRequest } from "next/server";
 import { withApi } from "@/server/core/middleware";
 import { created } from "@/server/core/response";
-import { emailSchema, parseBody, passwordSchema, usernameSchema, z } from "@/server/core/validation";
+import {
+  emailSchema,
+  parseBody,
+  passwordSchema,
+  usernameSchema,
+  z,
+} from "@/server/core/validation";
 import { register } from "@/server/auth/auth.service";
 import { setAuthCookies } from "@/server/auth/session.service";
 
