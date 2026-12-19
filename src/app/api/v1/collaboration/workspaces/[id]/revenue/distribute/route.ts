@@ -7,8 +7,15 @@ import { distributeWorkspaceOrders } from "@/server/collaboration/revenue-share.
 
 type Params = { id: string };
 
-export const POST = withApi<Params>(async (req: NextRequest, { auth, params }) => {
-  const { id } = parseParams(params, idParamSchema);
-  const { limit } = await parseBody(req, distributeRevenueSchema);
-  return ok(await distributeWorkspaceOrders(id, auth!.userId, limit));
-}, { auth: true, requireVerifiedEmail: true, rateLimit: { limit: 6, windowSeconds: 60, name: "collab:revenue-distribute" } });
+export const POST = withApi<Params>(
+  async (req: NextRequest, { auth, params }) => {
+    const { id } = parseParams(params, idParamSchema);
+    const { limit } = await parseBody(req, distributeRevenueSchema);
+    return ok(await distributeWorkspaceOrders(id, auth!.userId, limit));
+  },
+  {
+    auth: true,
+    requireVerifiedEmail: true,
+    rateLimit: { limit: 6, windowSeconds: 60, name: "collab:revenue-distribute" },
+  },
+);

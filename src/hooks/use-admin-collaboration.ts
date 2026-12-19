@@ -24,7 +24,13 @@ export interface AdminWorkspaceRow {
   id: string;
   targetType: "BOOK" | "ARTICLE";
   owner: UserRef;
-  content: { id: string; title: string; slug: string; status: string; coverImageUrl: string | null } | null;
+  content: {
+    id: string;
+    title: string;
+    slug: string;
+    status: string;
+    coverImageUrl: string | null;
+  } | null;
   memberCount: number;
   mergeRequestCount: number;
   withdrawalCount: number;
@@ -36,15 +42,32 @@ export interface AdminWorkspaceRow {
 export interface AdminWorkspaceDetail {
   workspace: AdminWorkspaceRow;
   publicationApprovedAt: string | null;
-  members: Array<{ id: string; user: UserRef; builtinRole: string; customRole: { name: string } | null; joinedAt: string }>;
+  members: Array<{
+    id: string;
+    user: UserRef;
+    builtinRole: string;
+    customRole: { name: string } | null;
+    joinedAt: string;
+  }>;
   mergeRequests: Array<{
-    id: string; number: number; title: string; status: string;
-    requiredApprovals: number; approvals: number; conflicts: number;
-    author: UserRef; createdAt: string; mergedAt: string | null;
+    id: string;
+    number: number;
+    title: string;
+    status: string;
+    requiredApprovals: number;
+    approvals: number;
+    conflicts: number;
+    author: UserRef;
+    createdAt: string;
+    mergedAt: string | null;
   }>;
   withdrawals: Array<{
-    id: string; type: string; status: string; targetSummary: string | null;
-    requester: UserRef; createdAt: string;
+    id: string;
+    type: string;
+    status: string;
+    targetSummary: string | null;
+    requester: UserRef;
+    createdAt: string;
   }>;
   revenueRules: Array<{ id: string; user: UserRef; shareBps: number; isActive: boolean }>;
   activity: Array<{ id: string; type: string; actor: UserRef | null; createdAt: string }>;
@@ -68,7 +91,10 @@ export interface AdminWithdrawalRow {
 export function useAdminCollaborationStats() {
   return useQuery({
     queryKey: ["admin", "collaboration", "stats"],
-    queryFn: () => api.get<{ stats: AdminCollaborationStats }>("/admin/collaboration/stats").then((d) => d.stats),
+    queryFn: () =>
+      api
+        .get<{ stats: AdminCollaborationStats }>("/admin/collaboration/stats")
+        .then((d) => d.stats),
     refetchInterval: 60_000,
   });
 }
@@ -76,9 +102,15 @@ export function useAdminCollaborationStats() {
 export function useAdminWorkspaces(query: { page: number; q?: string; archived?: boolean }) {
   return useQuery({
     queryKey: ["admin", "collaboration", "workspaces", query],
-    queryFn: () => api.getPage<AdminWorkspaceRow>("/admin/collaboration/workspaces", {
-      query: { page: query.page, pageSize: 15, q: query.q || undefined, archived: query.archived || undefined },
-    }),
+    queryFn: () =>
+      api.getPage<AdminWorkspaceRow>("/admin/collaboration/workspaces", {
+        query: {
+          page: query.page,
+          pageSize: 15,
+          q: query.q || undefined,
+          archived: query.archived || undefined,
+        },
+      }),
   });
 }
 
@@ -93,17 +125,19 @@ export function useAdminWorkspaceDetail(id: string | null) {
 export function useAdminWithdrawals(page: number) {
   return useQuery({
     queryKey: ["admin", "collaboration", "withdrawals", page],
-    queryFn: () => api.getPage<AdminWithdrawalRow>("/admin/collaboration/withdrawals", {
-      query: { page, pageSize: 15 },
-    }),
+    queryFn: () =>
+      api.getPage<AdminWithdrawalRow>("/admin/collaboration/withdrawals", {
+        query: { page, pageSize: 15 },
+      }),
   });
 }
 
 export function useAdminRevenueDistributions(page: number) {
   return useQuery({
     queryKey: ["admin", "collaboration", "revenue", page],
-    queryFn: () => api.getPage<RevenueDistribution>("/admin/collaboration/revenue", {
-      query: { page, pageSize: 15 },
-    }),
+    queryFn: () =>
+      api.getPage<RevenueDistribution>("/admin/collaboration/revenue", {
+        query: { page, pageSize: 15 },
+      }),
   });
 }

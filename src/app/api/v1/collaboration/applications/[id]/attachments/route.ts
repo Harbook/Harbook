@@ -7,8 +7,11 @@ import { attachAsset } from "@/server/collaboration/application.service";
 
 type Params = { id: string };
 
-export const POST = withApi<Params>(async (req: NextRequest, { auth, params }) => {
-  const { id } = parseParams(params, idParamSchema);
-  const input = await parseBody(req, attachAssetSchema);
-  return created({ attachment: await attachAsset(auth!.userId, id, input.assetId, input.label) });
-}, { auth: true, rateLimit: { limit: 20, windowSeconds: 300, name: "collab:application-attach" } });
+export const POST = withApi<Params>(
+  async (req: NextRequest, { auth, params }) => {
+    const { id } = parseParams(params, idParamSchema);
+    const input = await parseBody(req, attachAssetSchema);
+    return created({ attachment: await attachAsset(auth!.userId, id, input.assetId, input.label) });
+  },
+  { auth: true, rateLimit: { limit: 20, windowSeconds: 300, name: "collab:application-attach" } },
+);

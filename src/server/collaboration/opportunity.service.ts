@@ -2,11 +2,20 @@ import type { Prisma } from "@prisma/client";
 import type { z } from "@/server/core/validation";
 import { prisma } from "@/server/database/prisma";
 import { badRequest, conflict, notFound } from "@/server/core/errors";
-import { getWorkspaceContext, MEMBER_USER_SELECT, recordActivity, requireCapability, requireWorkspaceChapter } from "./collaboration.core";
+import {
+  getWorkspaceContext,
+  MEMBER_USER_SELECT,
+  recordActivity,
+  requireCapability,
+  requireWorkspaceChapter,
+} from "./collaboration.core";
 import { queueCollaborationEvent } from "./collaboration.events";
 import { workspaceSettingsSchema } from "./collaboration.schemas";
 import type {
-  createOpportunityRoleSchema, opportunityStatusSchema, updateOpportunityRoleSchema, upsertOpportunitySchema,
+  createOpportunityRoleSchema,
+  opportunityStatusSchema,
+  updateOpportunityRoleSchema,
+  upsertOpportunitySchema,
 } from "./collaboration-opportunity.schemas";
 
 const ROLE_INCLUDE = {
@@ -75,7 +84,9 @@ export async function getWorkspaceOpportunity(workspaceId: string, userId: strin
  * explicit owner action — never a silent governance change.
  */
 export async function upsertOpportunity(
-  workspaceId: string, userId: string, input: z.infer<typeof upsertOpportunitySchema>,
+  workspaceId: string,
+  userId: string,
+  input: z.infer<typeof upsertOpportunitySchema>,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "opportunity.manage");
@@ -138,23 +149,35 @@ export async function upsertOpportunity(
     }
 
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId,
+      workspaceId,
+      actorId: userId,
       type: existing ? "opportunity.updated" : "opportunity.created",
-      entityType: "opportunity", entityId: row.id,
+      entityType: "opportunity",
+      entityId: row.id,
       payload: { status: row.status, isPublic: row.isPublic },
     });
     if (goesLive) {
       await queueCollaborationEvent(tx, activity.id, {
-        event: "opportunity.published", workspaceId, actorId: userId,
-        targets: [ctx.workspace.ownerId], data: { opportunityId: row.id },
+        event: "opportunity.published",
+        workspaceId,
+        actorId: userId,
+        targets: [ctx.workspace.ownerId],
+        data: { opportunityId: row.id },
       });
     }
 
     return {
-      id: row.id, title: row.title, summary: row.summary, description: row.description,
-      status: row.status, isPublic: row.isPublic, acceptingApplications: row.acceptingApplications,
-      deadline: row.deadline?.toISOString() ?? null, maxContributors: row.maxContributors,
-      skills: row.skills, instructions: row.instructions,
+      id: row.id,
+      title: row.title,
+      summary: row.summary,
+      description: row.description,
+      status: row.status,
+      isPublic: row.isPublic,
+      acceptingApplications: row.acceptingApplications,
+      deadline: row.deadline?.toISOString() ?? null,
+      maxContributors: row.maxContributors,
+      skills: row.skills,
+      instructions: row.instructions,
       publishedAt: row.publishedAt?.toISOString() ?? null,
       updatedAt: row.updatedAt.toISOString(),
       roles: row.roles.map(mapRole),
@@ -163,7 +186,9 @@ export async function upsertOpportunity(
 }
 
 export async function setOpportunityStatus(
-  workspaceId: string, userId: string, input: z.infer<typeof opportunityStatusSchema>,
+  workspaceId: string,
+  userId: string,
+  input: z.infer<typeof opportunityStatusSchema>,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "opportunity.manage");
@@ -195,8 +220,12 @@ export async function setOpportunityStatus(
       select: { id: true, status: true },
     });
     await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "opportunity.status_changed",
-      entityType: "opportunity", entityId: row.id, payload: { status: input.status },
+      workspaceId,
+      actorId: userId,
+      type: "opportunity.status_changed",
+      entityType: "opportunity",
+      entityId: row.id,
+      payload: { status: input.status },
     });
     return result;
   });
@@ -211,7 +240,9 @@ async function requireRole(workspaceId: string, roleId: string) {
 }
 
 export async function createOpportunityRole(
-  workspaceId: string, userId: string, input: z.infer<typeof createOpportunityRoleSchema>,
+  workspaceId: string,
+  userId: string,
+  input: z.infer<typeof createOpportunityRoleSchema>,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "opportunity.manage");
@@ -254,8 +285,12 @@ export async function createOpportunityRole(
       include: ROLE_INCLUDE,
     });
     await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "opportunity.role_added",
-      entityType: "opportunity_role", entityId: created.id, payload: { title: created.title },
+      workspaceId,
+      actorId: userId,
+      type: "opportunity.role_added",
+      entityType: "opportunity_role",
+      entityId: created.id,
+      payload: { title: created.title },
     });
     return created;
   });
@@ -263,7 +298,9 @@ export async function createOpportunityRole(
 }
 
 export async function updateOpportunityRole(
-  workspaceId: string, userId: string, roleId: string,
+  workspaceId: string,
+  userId: string,
+  roleId: string,
   input: z.infer<typeof updateOpportunityRoleSchema>,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
@@ -279,7 +316,9 @@ export async function updateOpportunityRole(
       data: {
         ...(input.title !== undefined ? { title: input.title } : {}),
         ...(input.description !== undefined ? { description: input.description } : {}),
-        ...(input.expectedContribution !== undefined ? { expectedContribution: input.expectedContribution } : {}),
+        ...(input.expectedContribution !== undefined
+          ? { expectedContribution: input.expectedContribution }
+          : {}),
         ...(input.skills !== undefined ? { skills: input.skills } : {}),
         ...(input.slots !== undefined ? { slots: input.slots } : {}),
         ...(input.isOpen !== undefined ? { isOpen: input.isOpen } : {}),
@@ -288,8 +327,11 @@ export async function updateOpportunityRole(
       include: ROLE_INCLUDE,
     });
     await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "opportunity.role_updated",
-      entityType: "opportunity_role", entityId: roleId,
+      workspaceId,
+      actorId: userId,
+      type: "opportunity.role_updated",
+      entityType: "opportunity_role",
+      entityId: roleId,
     });
     return updated;
   });
@@ -300,13 +342,18 @@ export async function deleteOpportunityRole(workspaceId: string, userId: string,
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "opportunity.manage");
   const existing = await requireRole(workspaceId, roleId);
-  if (existing.filledCount > 0) throw conflict("This role already has contributors; close it instead");
+  if (existing.filledCount > 0)
+    throw conflict("This role already has contributors; close it instead");
 
   await prisma.$transaction(async (tx) => {
     await tx.opportunityRole.delete({ where: { id: roleId } });
     await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "opportunity.role_removed",
-      entityType: "opportunity_role", entityId: roleId, payload: { title: existing.title },
+      workspaceId,
+      actorId: userId,
+      type: "opportunity.role_removed",
+      entityType: "opportunity_role",
+      entityId: roleId,
+      payload: { title: existing.title },
     });
   });
   return { id: roleId, deleted: true as const };
