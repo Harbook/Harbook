@@ -13,7 +13,11 @@ import {
   BorderStyle,
 } from "docx";
 import { createLogger } from "@/server/core/logger";
-import type { ExportDocument, RenderOptions, TiptapNode } from "@/server/formatting/renderer.service";
+import type {
+  ExportDocument,
+  RenderOptions,
+  TiptapNode,
+} from "@/server/formatting/renderer.service";
 
 const logger = createLogger("formatting:docx");
 
@@ -82,7 +86,12 @@ function inlineRuns(nodes: TiptapNode[] | undefined, base: RunStyle = {}): TextR
 }
 
 // ✅ NEW: Function to convert Tiptap JSON blocks to DOCX Paragraphs using the helpers above
-function renderTiptapBlockToDocx(block: TiptapNode, rtl: boolean, bodySize: number, lineSpacing: number): Paragraph[] {
+function renderTiptapBlockToDocx(
+  block: TiptapNode,
+  rtl: boolean,
+  bodySize: number,
+  lineSpacing: number,
+): Paragraph[] {
   const alignment = rtl ? AlignmentType.RIGHT : AlignmentType.LEFT;
   const paragraphs: Paragraph[] = [];
 
@@ -93,7 +102,7 @@ function renderTiptapBlockToDocx(block: TiptapNode, rtl: boolean, bodySize: numb
         alignment,
         spacing: { after: 140, line: lineSpacing },
         children: inlineRuns(block.content, {}),
-      })
+      }),
     );
   } else if (block.type === "heading") {
     const raw = Number(block.attrs?.level);
@@ -104,9 +113,12 @@ function renderTiptapBlockToDocx(block: TiptapNode, rtl: boolean, bodySize: numb
         bidirectional: rtl,
         alignment,
         spacing: { after: 200 },
-        border: level === 1 ? { bottom: { style: BorderStyle.SINGLE, size: 6, color: "D9D4C8", space: 6 } } : undefined,
+        border:
+          level === 1
+            ? { bottom: { style: BorderStyle.SINGLE, size: 6, color: "D9D4C8", space: 6 } }
+            : undefined,
         children: inlineRuns(block.content, { bold: true }),
-      })
+      }),
     );
   } else if (block.type === "bulletList" || block.type === "orderedList") {
     // Simplified list handling for DOCX (nested lists require deeper recursion, this handles top-level)
@@ -120,7 +132,7 @@ function renderTiptapBlockToDocx(block: TiptapNode, rtl: boolean, bodySize: numb
               spacing: { after: 140, line: lineSpacing },
               bullet: { level: 0 },
               children: inlineRuns(item.content, {}),
-            })
+            }),
           );
         }
       }
@@ -133,7 +145,7 @@ function renderTiptapBlockToDocx(block: TiptapNode, rtl: boolean, bodySize: numb
         spacing: { after: 140, line: lineSpacing },
         indent: { start: 720 }, // 0.5 inch indent
         children: inlineRuns(block.content, { italics: true }),
-      })
+      }),
     );
   } else if (block.type === "codeBlock") {
     paragraphs.push(
@@ -143,21 +155,23 @@ function renderTiptapBlockToDocx(block: TiptapNode, rtl: boolean, bodySize: numb
         spacing: { after: 140, line: lineSpacing },
         style: "Code",
         children: inlineRuns(block.content, { code: true }),
-      })
+      }),
     );
   } else if (block.type === "horizontalRule") {
     paragraphs.push(
       new Paragraph({
         alignment: AlignmentType.CENTER,
         children: [new TextRun({ text: "────────────────", color: "D9D4C8" })],
-      })
+      }),
     );
   }
 
   return paragraphs;
 }
 
-async function fetchImage(url: string): Promise<{ data: Buffer; type: "png" | "jpg" | "gif" | "bmp" } | null> {
+async function fetchImage(
+  url: string,
+): Promise<{ data: Buffer; type: "png" | "jpg" | "gif" | "bmp" } | null> {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15_000);
@@ -166,7 +180,14 @@ async function fetchImage(url: string): Promise<{ data: Buffer; type: "png" | "j
     if (!response.ok) return null;
 
     const mime = (response.headers.get("content-type") ?? "").split(";")[0]!.trim();
-    const type = mime === "image/png" ? "png" : mime === "image/gif" ? "gif" : mime === "image/bmp" ? "bmp" : "jpg";
+    const type =
+      mime === "image/png"
+        ? "png"
+        : mime === "image/gif"
+          ? "gif"
+          : mime === "image/bmp"
+            ? "bmp"
+            : "jpg";
     const data = Buffer.from(await response.arrayBuffer());
     if (data.byteLength > 6 * 1024 * 1024) return null;
     return { data, type };
@@ -176,7 +197,10 @@ async function fetchImage(url: string): Promise<{ data: Buffer; type: "png" | "j
   }
 }
 
-export async function renderDocx(document: ExportDocument, options: RenderOptions = {}): Promise<DocxResult> {
+export async function renderDocx(
+  document: ExportDocument,
+  options: RenderOptions = {},
+): Promise<DocxResult> {
   const rtl = /^(ar|he|fa|ur)/i.test(document.language);
   const bodySize = Math.round((options.fontSizePt ?? 11) * 2);
   const lineSpacing = Math.round((options.lineHeight ?? 1.6) * 240);
@@ -192,7 +216,13 @@ export async function renderDocx(document: ExportDocument, options: RenderOption
       children.push(
         new Paragraph({
           alignment: AlignmentType.CENTER,
-          children: [new ImageRun({ data: cover.data, transformation: { width: 320, height: 480 }, type: cover.type })],
+          children: [
+            new ImageRun({
+              data: cover.data,
+              transformation: { width: 320, height: 480 },
+              type: cover.type,
+            }),
+          ],
         }),
       );
       paragraphCount += 1;
@@ -213,7 +243,14 @@ export async function renderDocx(document: ExportDocument, options: RenderOption
       new Paragraph({
         alignment: AlignmentType.CENTER,
         spacing: { after: 160 },
-        children: [new TextRun({ text: document.subtitle, italics: true, size: bodySize * 1.15, color: "5B5B66" })],
+        children: [
+          new TextRun({
+            text: document.subtitle,
+            italics: true,
+            size: bodySize * 1.15,
+            color: "5B5B66",
+          }),
+        ],
       }),
     );
     paragraphCount += 1;
@@ -305,7 +342,9 @@ export async function renderDocx(document: ExportDocument, options: RenderOption
     customProperties: [{ name: "Publisher", value: "Harbook" }],
     styles: {
       default: {
-        document: { run: { size: bodySize, font: options.fontFamily === "sans" ? "Calibri" : "Cambria" } },
+        document: {
+          run: { size: bodySize, font: options.fontFamily === "sans" ? "Calibri" : "Cambria" },
+        },
       },
     },
     sections: [
@@ -318,7 +357,9 @@ export async function renderDocx(document: ExportDocument, options: RenderOption
             children: [
               new Paragraph({
                 alignment: AlignmentType.CENTER,
-                children: [new TextRun({ children: [PageNumber.CURRENT], size: 18, color: "8A8A94" })],
+                children: [
+                  new TextRun({ children: [PageNumber.CURRENT], size: 18, color: "8A8A94" }),
+                ],
               }),
             ],
           }),

@@ -4,7 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  BookOpen, CalendarClock, ChevronLeft, FileText, Layers, Rocket, Sparkles, Users,
+  BookOpen,
+  CalendarClock,
+  ChevronLeft,
+  FileText,
+  Layers,
+  Rocket,
+  Sparkles,
+  Users,
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useAuth } from "@/hooks/use-auth";
@@ -18,7 +25,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { APPLICATION_TERMINAL_STATUSES } from "@/config/collaboration";
 import { useMyApplications } from "@/hooks/use-collaboration-applications";
 import {
-  useOpportunityDetail, useOpportunityInteraction,
+  useOpportunityDetail,
+  useOpportunityInteraction,
 } from "@/hooks/use-collaboration-opportunities";
 import { ApplicationComposer } from "@/components/collaboration/application-composer";
 
@@ -59,9 +67,7 @@ export default function OpportunityDetailPage() {
 
   // An existing live application supersedes the apply CTA.
   const existingApplication = (myApplications.data?.items ?? []).find(
-    (row) =>
-      row.opportunity.id === data.id &&
-      !APPLICATION_TERMINAL_STATUSES.includes(row.status),
+    (row) => row.opportunity.id === data.id && !APPLICATION_TERMINAL_STATUSES.includes(row.status),
   );
 
   const isInsider = data.viewer.isOwner || data.viewer.isMember;
@@ -98,17 +104,20 @@ export default function OpportunityDetailPage() {
               <img
                 src={data.project.coverImageUrl}
                 alt=""
-                className="h-44 w-30 shrink-0 rounded-xl object-cover shadow-lg"
+                className="w-30 h-44 shrink-0 rounded-xl object-cover shadow-lg"
               />
             ) : (
-              <span className="aurora flex h-44 w-30 shrink-0 items-center justify-center rounded-xl">
-                <Icon className="h-8 w-8 ink-text" aria-hidden="true" />
+              <span className="aurora w-30 flex h-44 shrink-0 items-center justify-center rounded-xl">
+                <Icon className="ink-text h-8 w-8" aria-hidden="true" />
               </span>
             )}
             <div className="min-w-0 flex-1 space-y-3">
               <h1 className="text-balance text-3xl font-bold tracking-tight">{data.title}</h1>
               <p className="text-pretty leading-8 text-muted-foreground">{data.summary}</p>
-              <Link href={`/authors/${data.owner.username}`} className="inline-flex items-center gap-2">
+              <Link
+                href={`/authors/${data.owner.username}`}
+                className="inline-flex items-center gap-2"
+              >
                 <Avatar
                   src={data.owner.avatarUrl}
                   name={data.owner.name ?? data.owner.username}
@@ -124,7 +133,7 @@ export default function OpportunityDetailPage() {
                   <Users className="h-3.5 w-3.5" aria-hidden="true" />
                   {tOpp("contributors", { count: data.memberCount })}
                 </span>
-                <span className="inline-flex items-center gap-1 tabular-nums teal-text">
+                <span className="teal-text inline-flex items-center gap-1 tabular-nums">
                   <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                   {tOpp("openSlots", { count: data.openSlots })}
                 </span>
@@ -135,7 +144,10 @@ export default function OpportunityDetailPage() {
                   </span>
                 )}
                 {projectHref && (
-                  <Link href={projectHref} className="ms-auto font-medium text-primary hover:underline">
+                  <Link
+                    href={projectHref}
+                    className="ms-auto font-medium text-primary hover:underline"
+                  >
                     {tCommon("preview")}
                   </Link>
                 )}
@@ -144,7 +156,9 @@ export default function OpportunityDetailPage() {
           </div>
 
           {data.description && (
-            <p className="whitespace-pre-wrap border-t pt-4 text-sm leading-8">{data.description}</p>
+            <p className="whitespace-pre-wrap border-t pt-4 text-sm leading-8">
+              {data.description}
+            </p>
           )}
         </CardContent>
       </Card>
@@ -164,7 +178,9 @@ export default function OpportunityDetailPage() {
                         {tOpp(`granted.${role.grantedRole}`)}
                       </Badge>
                       {role.chapter && (
-                        <Badge variant="secondary" className="text-[10px]">{role.chapter.title}</Badge>
+                        <Badge variant="secondary" className="text-[10px]">
+                          {role.chapter.title}
+                        </Badge>
                       )}
                       <span className="ms-auto text-[11px] tabular-nums text-muted-foreground">
                         {tOpp("slotsLeft", { count: role.slotsLeft })}
@@ -182,7 +198,9 @@ export default function OpportunityDetailPage() {
                     {role.skills.length > 0 && (
                       <div className="flex flex-wrap gap-1 pt-1">
                         {role.skills.map((skill) => (
-                          <Badge key={skill} variant="outline" className="text-[10px]">#{skill}</Badge>
+                          <Badge key={skill} variant="outline" className="text-[10px]">
+                            #{skill}
+                          </Badge>
                         ))}
                       </div>
                     )}
@@ -216,7 +234,9 @@ export default function OpportunityDetailPage() {
 
               {!user ? (
                 <Button asChild className="w-full">
-                  <Link href={`/login?next=${encodeURIComponent(pathname)}`}>{tCommon("login")}</Link>
+                  <Link href={`/login?next=${encodeURIComponent(pathname)}`}>
+                    {tCommon("login")}
+                  </Link>
                 </Button>
               ) : isInsider ? (
                 <Button asChild variant="outline" className="w-full">

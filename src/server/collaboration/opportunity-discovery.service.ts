@@ -19,17 +19,30 @@ const OPPORTUNITY_INCLUDE = {
   },
   workspace: {
     select: {
-      id: true, targetType: true, ownerId: true, bookId: true, articleId: true, settings: true,
+      id: true,
+      targetType: true,
+      ownerId: true,
+      bookId: true,
+      articleId: true,
+      settings: true,
       owner: { select: MEMBER_USER_SELECT },
       book: {
         select: {
-          id: true, title: true, slug: true, coverImageUrl: true, categoryId: true,
+          id: true,
+          title: true,
+          slug: true,
+          coverImageUrl: true,
+          categoryId: true,
           category: { select: { id: true, slug: true, name: true } },
         },
       },
       article: {
         select: {
-          id: true, title: true, slug: true, coverImageUrl: true, categoryId: true,
+          id: true,
+          title: true,
+          slug: true,
+          coverImageUrl: true,
+          categoryId: true,
           category: { select: { id: true, slug: true, name: true } },
         },
       },
@@ -43,7 +56,9 @@ const OPPORTUNITY_INCLUDE = {
   },
 } satisfies Prisma.CollaborationOpportunityInclude;
 
-type OpportunityRow = Prisma.CollaborationOpportunityGetPayload<{ include: typeof OPPORTUNITY_INCLUDE }>;
+type OpportunityRow = Prisma.CollaborationOpportunityGetPayload<{
+  include: typeof OPPORTUNITY_INCLUDE;
+}>;
 
 function openSlots(row: OpportunityRow): number {
   return row.roles.reduce((sum, role) => sum + Math.max(0, role.slots - role.filledCount), 0);
@@ -67,7 +82,12 @@ function mapCard(row: OpportunityRow, score: number) {
     publishedAt: row.publishedAt?.toISOString() ?? null,
     targetType: row.workspace.targetType,
     project: content
-      ? { id: content.id, title: content.title, slug: content.slug, coverImageUrl: content.coverImageUrl }
+      ? {
+          id: content.id,
+          title: content.title,
+          slug: content.slug,
+          coverImageUrl: content.coverImageUrl,
+        }
       : null,
     category: content?.category ?? null,
     owner: row.workspace.owner,
@@ -97,8 +117,11 @@ interface ViewerSignals {
 async function loadSignals(viewerId: string | null): Promise<ViewerSignals> {
   if (!viewerId) {
     return {
-      followed: new Set(), memberWorkspaceIds: new Set(),
-      roles: new Set(), categoryIds: new Set(), dismissed: new Set(),
+      followed: new Set(),
+      memberWorkspaceIds: new Set(),
+      roles: new Set(),
+      categoryIds: new Set(),
+      dismissed: new Set(),
     };
   }
   const [follows, memberships, books, articles, interactions] = await Promise.all([
@@ -109,11 +132,13 @@ async function loadSignals(viewerId: string | null): Promise<ViewerSignals> {
     }),
     prisma.book.findMany({
       where: { authorId: viewerId, categoryId: { not: null } },
-      select: { categoryId: true }, take: 50,
+      select: { categoryId: true },
+      take: 50,
     }),
     prisma.article.findMany({
       where: { authorId: viewerId, categoryId: { not: null } },
-      select: { categoryId: true }, take: 50,
+      select: { categoryId: true },
+      take: 50,
     }),
     prisma.opportunityInteraction.findMany({
       where: { userId: viewerId, kind: { in: [...DISMISS_KINDS] } },
@@ -126,7 +151,9 @@ async function loadSignals(viewerId: string | null): Promise<ViewerSignals> {
     memberWorkspaceIds: new Set(memberships.map((row) => row.workspaceId)),
     roles: new Set(memberships.map((row) => row.builtinRole)),
     categoryIds: new Set(
-      [...books, ...articles].map((row) => row.categoryId).filter((id): id is string => Boolean(id)),
+      [...books, ...articles]
+        .map((row) => row.categoryId)
+        .filter((id): id is string => Boolean(id)),
     ),
     dismissed: new Set(interactions.map((row) => row.opportunityId)),
   };
@@ -174,7 +201,9 @@ export async function listPublicOpportunities(
         ? { workspaceId: { notIn: [...signals.memberWorkspaceIds] } }
         : {}),
       ...(signals.dismissed.size ? { id: { notIn: [...signals.dismissed] } } : {}),
-      ...(query.role ? { roles: { some: { isOpen: true, grantedRole: query.role as never } } } : {}),
+      ...(query.role
+        ? { roles: { some: { isOpen: true, grantedRole: query.role as never } } }
+        : {}),
       ...(query.q
         ? {
             OR: [
@@ -192,7 +221,11 @@ export async function listPublicOpportunities(
   const ranked = candidates
     .filter(hasCapacity)
     .map((row) => ({ row, score: scoreOpportunity(row, signals, now) }))
-    .sort((a, b) => b.score - a.score || (b.row.publishedAt?.getTime() ?? 0) - (a.row.publishedAt?.getTime() ?? 0));
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        (b.row.publishedAt?.getTime() ?? 0) - (a.row.publishedAt?.getTime() ?? 0),
+    );
 
   // Feed modules stay small so they never dominate the timeline.
   const limit = query.context === "feed" ? Math.min(pageSize, 6) : pageSize;
@@ -201,7 +234,9 @@ export async function listPublicOpportunities(
 
   return paginatedResult(
     slice.map((entry) => mapCard(entry.row, entry.score)),
-    ranked.length, page, limit,
+    ranked.length,
+    page,
+    limit,
   );
 }
 
@@ -255,18 +290,29 @@ export async function getPublicOpportunity(opportunityId: string, viewerId: stri
       isMember,
       hasPendingRequest: pending !== null,
       canRequest:
-        Boolean(viewerId) && !isMember && !isOwner &&
-        row.acceptingApplications && row.status === "OPEN" &&
-        settings.membership.allowJoinRequests && hasCapacity(row),
+        Boolean(viewerId) &&
+        !isMember &&
+        !isOwner &&
+        row.acceptingApplications &&
+        row.status === "OPEN" &&
+        settings.membership.allowJoinRequests &&
+        hasCapacity(row),
     },
     project: content
-      ? { id: content.id, title: content.title, slug: content.slug, coverImageUrl: content.coverImageUrl }
+      ? {
+          id: content.id,
+          title: content.title,
+          slug: content.slug,
+          coverImageUrl: content.coverImageUrl,
+        }
       : null,
   };
 }
 
 export async function recordOpportunityInteraction(
-  userId: string, opportunityId: string, kind: OpportunityInteractionValue,
+  userId: string,
+  opportunityId: string,
+  kind: OpportunityInteractionValue,
 ) {
   const row = await prisma.collaborationOpportunity.findUnique({
     where: { id: opportunityId },

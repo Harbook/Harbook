@@ -66,7 +66,10 @@ export function ResetPasswordForm() {
           <CardDescription>{tRoot("errors.generic")}</CardDescription>
         </CardHeader>
         <CardContent className="text-center">
-          <Link href="/forgot-password" className="text-sm font-medium text-primary hover:underline">
+          <Link
+            href="/forgot-password"
+            className="text-sm font-medium text-primary hover:underline"
+          >
             {t("sendResetLink")}
           </Link>
         </CardContent>
@@ -114,7 +117,10 @@ export function ResetPasswordForm() {
       </CardHeader>
       <CardContent className="space-y-4">
         {rootError && (
-          <div role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <div
+            role="alert"
+            className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
             <p>{rootError}</p>
             {errorDetail && <p className="mt-1 text-xs opacity-80">{errorDetail}</p>}
           </div>

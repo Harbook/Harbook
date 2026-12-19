@@ -11,7 +11,11 @@ export interface MessageComposerProps {
   sending?: boolean;
 }
 
-export function MessageComposer({ onSend, disabled = false, sending = false }: MessageComposerProps) {
+export function MessageComposer({
+  onSend,
+  disabled = false,
+  sending = false,
+}: MessageComposerProps) {
   const t = useTranslations("messages");
   const [body, setBody] = useState("");
 
