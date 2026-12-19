@@ -47,7 +47,8 @@ function mapInbox(row: InboxRow) {
 
 /** Read-only queue for owners and authorized reviewers. Decisions land in F3. */
 export async function listWorkspaceApplications(
-  workspaceId: string, userId: string,
+  workspaceId: string,
+  userId: string,
   query: PaginationQuery & { status?: string; roleId?: string },
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
@@ -62,7 +63,11 @@ export async function listWorkspaceApplications(
 
   const [rows, total] = await Promise.all([
     prisma.collaborationApplication.findMany({
-      where, skip, take, orderBy: { lastActivityAt: "desc" }, include: INBOX_INCLUDE,
+      where,
+      skip,
+      take,
+      orderBy: { lastActivityAt: "desc" },
+      include: INBOX_INCLUDE,
     }),
     prisma.collaborationApplication.count({ where }),
   ]);
@@ -80,7 +85,9 @@ export async function listWorkspaceApplications(
 }
 
 export async function getWorkspaceApplication(
-  workspaceId: string, userId: string, applicationId: string,
+  workspaceId: string,
+  userId: string,
+  applicationId: string,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "application.review");
@@ -94,8 +101,15 @@ export async function getWorkspaceApplication(
       proposals: {
         orderBy: { version: "desc" },
         select: {
-          id: true, version: true, title: true, content: true, contentText: true,
-          wordCount: true, outline: true, note: true, createdAt: true,
+          id: true,
+          version: true,
+          title: true,
+          content: true,
+          contentText: true,
+          wordCount: true,
+          outline: true,
+          note: true,
+          createdAt: true,
         },
       },
       attachments: {
@@ -129,18 +143,29 @@ export async function getWorkspaceApplication(
     role: row.role,
     opportunity: row.opportunity,
     proposals: row.proposals.map((proposal) => ({
-      id: proposal.id, version: proposal.version, title: proposal.title,
-      content: proposal.content, contentText: proposal.contentText,
-      wordCount: proposal.wordCount, outline: proposal.outline, note: proposal.note,
+      id: proposal.id,
+      version: proposal.version,
+      title: proposal.title,
+      content: proposal.content,
+      contentText: proposal.contentText,
+      wordCount: proposal.wordCount,
+      outline: proposal.outline,
+      note: proposal.note,
       createdAt: proposal.createdAt.toISOString(),
     })),
     attachments: row.attachments.map((attachment) => ({
-      id: attachment.id, label: attachment.label, url: attachment.asset.url,
-      mimeType: attachment.asset.mimeType, sizeBytes: attachment.asset.sizeBytes,
+      id: attachment.id,
+      label: attachment.label,
+      url: attachment.asset.url,
+      mimeType: attachment.asset.mimeType,
+      sizeBytes: attachment.asset.sizeBytes,
     })),
     timeline: row.events.map((event) => ({
-      id: event.id, type: event.type, actor: event.actor,
-      payload: event.payload, createdAt: event.createdAt.toISOString(),
+      id: event.id,
+      type: event.type,
+      actor: event.actor,
+      payload: event.payload,
+      createdAt: event.createdAt.toISOString(),
     })),
     submittedAt: row.submittedAt?.toISOString() ?? null,
     decisionNote: row.decisionNote,

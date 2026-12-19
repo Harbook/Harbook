@@ -13,12 +13,28 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Avatar } from "@/components/ui/avatar";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { CREDIT_KINDS, type CreditKindValue } from "@/config/collaboration";
 import type { MemberOverview } from "@/hooks/use-collaboration";
 import {
-  useCreateCredit, useCredits, useDeleteCredit, useSuggestCredits, useUpdateCredit,
+  useCreateCredit,
+  useCredits,
+  useDeleteCredit,
+  useSuggestCredits,
+  useUpdateCredit,
 } from "@/hooks/use-collaboration-attribution";
 
 export interface CreditsPanelProps {
@@ -47,7 +63,10 @@ export function CreditsPanel({ workspaceId, overview }: CreditsPanelProps) {
   const canManage = credits.data?.canManage ?? false;
 
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   const submit = async () => {
     try {
@@ -58,15 +77,21 @@ export function CreditsPanel({ workspaceId, overview }: CreditsPanelProps) {
       });
       toast.success(t("added"));
       setOpen(false);
-      setDisplayName(""); setNote(""); setMemberId("none");
-    } catch (error) { onError(error); }
+      setDisplayName("");
+      setNote("");
+      setMemberId("none");
+    } catch (error) {
+      onError(error);
+    }
   };
 
   const runSuggest = async () => {
     try {
       const result = await suggest.mutateAsync();
       toast.success(t("suggested", { count: result.created }));
-    } catch (error) { onError(error); }
+    } catch (error) {
+      onError(error);
+    }
   };
 
   if (credits.isLoading) return <LoadingState />;
@@ -79,7 +104,12 @@ export function CreditsPanel({ workspaceId, overview }: CreditsPanelProps) {
           <h2 className="text-sm font-semibold">{t("title")}</h2>
           {canManage && (
             <div className="flex gap-2">
-              <Button size="sm" variant="outline" onClick={() => void runSuggest()} loading={suggest.isPending}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void runSuggest()}
+                loading={suggest.isPending}
+              >
                 <Sparkles className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                 {t("suggest")}
               </Button>
@@ -98,7 +128,10 @@ export function CreditsPanel({ workspaceId, overview }: CreditsPanelProps) {
         ) : (
           <ul className="space-y-2">
             {items.map((credit) => (
-              <li key={credit.id} className="flex flex-wrap items-center gap-2 rounded-lg border p-3">
+              <li
+                key={credit.id}
+                className="flex flex-wrap items-center gap-2 rounded-lg border p-3"
+              >
                 <Avatar
                   src={credit.user?.avatarUrl ?? null}
                   name={credit.displayName ?? "—"}
@@ -120,13 +153,18 @@ export function CreditsPanel({ workspaceId, overview }: CreditsPanelProps) {
                     }
                   />
                 ) : (
-                  <Badge variant={credit.isPublic ? "success" : "secondary"} className="text-[10px]">
+                  <Badge
+                    variant={credit.isPublic ? "success" : "secondary"}
+                    className="text-[10px]"
+                  >
                     {credit.isPublic ? t("public") : t("private")}
                   </Badge>
                 )}
                 {canManage && (
                   <Button
-                    size="sm" variant="ghost" className="h-7 text-destructive"
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 text-destructive"
                     onClick={() => remove.mutate(credit.id, { onError })}
                     aria-label={tCommon("delete")}
                   >
@@ -140,9 +178,13 @@ export function CreditsPanel({ workspaceId, overview }: CreditsPanelProps) {
 
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogContent className="max-w-md">
-            <DialogHeader><DialogTitle>{t("add")}</DialogTitle></DialogHeader>
+            <DialogHeader>
+              <DialogTitle>{t("add")}</DialogTitle>
+            </DialogHeader>
             <Select value={memberId} onValueChange={setMemberId}>
-              <SelectTrigger label={t("member")}><SelectValue /></SelectTrigger>
+              <SelectTrigger label={t("member")}>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">{t("externalName")}</SelectItem>
                 {overview.members.map((member) => (
@@ -154,23 +196,35 @@ export function CreditsPanel({ workspaceId, overview }: CreditsPanelProps) {
             </Select>
             {memberId === "none" && (
               <Input
-                label={t("displayName")} value={displayName}
+                label={t("displayName")}
+                value={displayName}
                 onChange={(event) => setDisplayName(event.target.value)}
               />
             )}
             <Select value={kind} onValueChange={(value) => setKind(value as CreditKindValue)}>
-              <SelectTrigger label={t("kindLabel")}><SelectValue /></SelectTrigger>
+              <SelectTrigger label={t("kindLabel")}>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 {CREDIT_KINDS.map((value) => (
-                  <SelectItem key={value} value={value}>{t(`kind.${value}`)}</SelectItem>
+                  <SelectItem key={value} value={value}>
+                    {t(`kind.${value}`)}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <Input label={t("note")} value={note} onChange={(event) => setNote(event.target.value)} />
+            <Input
+              label={t("note")}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+            />
             <DialogFooter>
-              <Button variant="outline" onClick={() => setOpen(false)}>{tCommon("cancel")}</Button>
+              <Button variant="outline" onClick={() => setOpen(false)}>
+                {tCommon("cancel")}
+              </Button>
               <Button
-                onClick={() => void submit()} loading={create.isPending}
+                onClick={() => void submit()}
+                loading={create.isPending}
                 disabled={memberId === "none" && !displayName.trim()}
               >
                 {tCommon("save")}
