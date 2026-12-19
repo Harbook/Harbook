@@ -1985,7 +1985,8 @@
       "contributionRecord": "تسجيل المساهمات",
       "creditManage": "إدارة حقوق المساهمين",
       "withdrawalReview": "مراجعة طلبات السحب",
-      "revenueManage": "إدارة توزيع الأرباح"
+      "revenueManage": "إدارة توزيع الأرباح",
+      "opportunityManage": "إدارة فرص التعاون"
     },
     "activity": {
       "workspaceCreated": "فعّل التعاون على هذا المشروع",
@@ -2056,7 +2057,13 @@
       "withdrawalCompleted": "نفّذ عملية سحب",
       "revenueRuleUpdated": "عدّل حصة أرباح",
       "revenueRuleRemoved": "أزال حصة أرباح",
-      "revenueDistributed": "وزّع الأرباح على المساهمين"
+      "revenueDistributed": "وزّع الأرباح على المساهمين",
+      "opportunityCreated": "أنشأ فرصة تعاون",
+      "opportunityUpdated": "حدّث فرصة التعاون",
+      "opportunityStatusChanged": "غيّر حالة الفرصة",
+      "opportunityRoleAdded": "أضاف دورًا مفتوحًا",
+      "opportunityRoleUpdated": "حدّث دورًا مفتوحًا",
+      "opportunityRoleRemoved": "أزال دورًا مفتوحًا"
     },
     "mergeRequestsComingSoon": "الفصول والإسنادات والمحرر التعاوني وسجل المراجعات الدائم تعمل الآن. الفروع وطلبات الدمج ومقارنة المحتوى تصل في المرحلة القادمة.",
     "chapters": {
@@ -2250,7 +2257,6 @@
         "REJECTED": "مرفوض", "CANCELLED": "ملغي", "COMPLETED": "مكتمل"
       }
     },
-    "tabs": { "overview": "نظرة عامة", "content": "الفصول", "assignments": "الإسنادات", "branches": "الفروع", "mergeRequests": "طلبات الدمج", "discussions": "النقاشات", "attribution": "المساهمات والحقوق", "readiness": "جاهزية النشر", "withdrawals": "طلبات السحب", "revenue": "الأرباح", "members": "المساهمون", "requests": "طلبات الانضمام", "activity": "النشاط", "settings": "الإعدادات" },
     "revenue": {
       "title": "توزيع الأرباح", "allocated": "موزَّع", "authorKeeps": "يحتفظ به المؤلف",
       "policy": "تُدفع الحصص من صافي أرباح المؤلف بعد انتهاء نافذة الاسترجاع وتحرير الأموال. كل تحويل قيد مالي موثّق — ولا يُدفع مرتين أبدًا.",
@@ -2271,6 +2277,63 @@
       "title": "التعاون", "open": "فتح مساحات العمل",
       "projects": "المشاريع", "invitations": "الدعوات",
       "assignments": "مهامّي", "reviews": "بانتظار مراجعتي"
+    },
+    "tabs": { "overview": "نظرة عامة", "content": "الفصول", "assignments": "الإسنادات", "branches": "الفروع", "mergeRequests": "طلبات الدمج", "discussions": "النقاشات", "attribution": "المساهمات والحقوق", "readiness": "جاهزية النشر", "withdrawals": "طلبات السحب", "revenue": "الأرباح", "opportunity": "فرصة التعاون", "members": "المساهمون", "requests": "طلبات الانضمام", "activity": "النشاط", "settings": "الإعدادات" },
+    "opportunities": {
+      "openBadge": "مفتوح للتعاون",
+      "browseTitle": "فرص التعاون",
+      "browseDesc": "كتب ومقالات تبحث عن مؤلفين مشاركين ومحررين وباحثين ومراجعين.",
+      "sideTitle": "فرص تعاون مفتوحة",
+      "browseAll": "تصفح كل الفرص",
+      "emptyBrowse": "لا توجد فرص مفتوحة",
+      "emptyBrowseDesc": "تظهر المشاريع هنا عندما يفتحها ملاكها للمساهمين.",
+      "viewAndApply": "عرض والتقديم",
+      "dismiss": "غير مهتم",
+      "contributors": "{count} مساهم",
+      "openSlots": "{count} مكان متاح",
+      "slotsLeft": "متبقٍ {count}",
+      "manageTitle": "فرصة التعاون",
+      "manageHint": "نشر الفرصة يجعل المشروع قابلًا للاكتشاف في الفيد. ولا يمنح أي وصول لمساحة العمل.",
+      "ownerOnly": "مالك المشروع فقط يدير الفرصة.",
+      "saved": "تم حفظ الفرصة",
+      "fieldTitle": "عنوان الفرصة",
+      "fieldSummary": "ملخص قصير",
+      "fieldDescription": "الوصف الكامل",
+      "fieldSkills": "المهارات المطلوبة",
+      "commaSeparated": "مفصولة بفواصل",
+      "fieldInstructions": "تعليمات للمتقدمين",
+      "fieldDeadline": "آخر موعد للتقديم",
+      "fieldCapacity": "الحد الأقصى للمساهمين",
+      "fieldPublic": "ظاهرة في الفيد",
+      "fieldPublicHint": "المعلومات المعتمدة فقط هي العامة — وليس مساحة العمل.",
+      "fieldAccepting": "قبول الطلبات",
+      "fieldAcceptingHint": "يفعّل أيضًا طلبات الانضمام ليصلك المتقدمون.",
+      "openRoles": "الأدوار المفتوحة",
+      "addRole": "إضافة دور",
+      "roleAdded": "تم إضافة الدور",
+      "noRoles": "لا توجد أدوار بعد",
+      "noRolesDesc": "أضف دورًا مفتوحًا واحدًا على الأقل قبل فتح الفرصة.",
+      "roleTitle": "مسمى الدور",
+      "roleDescription": "وصف الدور",
+      "grantedRole": "الدور الممنوح عند القبول",
+      "roleChapter": "الفصل",
+      "wholeProject": "المشروع كاملًا",
+      "expectedContribution": "المساهمة المتوقعة",
+      "slots": "الأماكن المتاحة",
+      "roleOpen": "مفتوح",
+      "applyTitle": "طلب التعاون",
+      "applyHint": "إرسال الطلب لا يمنح صلاحية تحرير أبدًا. المالك يراجع كل طلب.",
+      "applyMessage": "لماذا تريد التعاون، وماذا ستقدّم؟",
+      "requestCollaborate": "طلب التعاون",
+      "requestSent": "تم إرسال الطلب لمالك المشروع",
+      "requestPending": "طلبك قيد المراجعة",
+      "applicationsClosed": "هذا المشروع لا يستقبل طلبات حاليًا.",
+      "openWorkspace": "فتح مساحة العمل",
+      "status": { "DRAFT": "مسودة", "OPEN": "مفتوحة", "PAUSED": "موقوفة", "CLOSED": "مغلقة" },
+      "granted": {
+        "CO_AUTHOR": "مؤلف مشارك", "EDITOR": "محرر", "WRITER": "كاتب",
+        "REVIEWER": "مراجع", "RESEARCHER": "باحث", "VIEWER": "مشاهد"
+      }
     }
   }
 }

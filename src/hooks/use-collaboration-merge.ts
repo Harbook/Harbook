@@ -36,7 +36,7 @@ export interface MergeRequestRow {
   decisions: Array<{ decision: string; note: string | null; reviewer: UserRef; updatedAt: string }>;
 }
 
-export interface DiffBlock { key: string; type: string; text: string; node: unknown }
+export interface DiffBlock { key: string; type: string; text: string; node?: unknown }
 export interface BlockChange { op: "added" | "removed" | "modified" | "moved" | "unchanged"; blockKey: string; before?: DiffBlock; after?: DiffBlock }
 export interface DocumentDiff {
   changes: BlockChange[];

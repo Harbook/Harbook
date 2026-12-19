@@ -24,6 +24,7 @@ export const CAPABILITIES = [
   "credit.manage",
   "withdrawal.review",
   "revenue.manage",
+  "opportunity.manage",
   "publish",
 ] as const;
 
@@ -56,6 +57,7 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
   "credit.manage": "creditManage",
   "withdrawal.review": "withdrawalReview",
   "revenue.manage": "revenueManage",
+  "opportunity.manage": "opportunityManage",
   "publish": "publish"
 };
 
@@ -152,3 +154,13 @@ export type WithdrawalStatusValue = (typeof WITHDRAWAL_STATUSES)[number];
 export const WITHDRAWAL_OPEN_STATUSES: readonly WithdrawalStatusValue[] = [
   "PENDING", "UNDER_REVIEW", "APPROVED",
 ];
+
+export const OPPORTUNITY_STATUSES = ["DRAFT", "OPEN", "PAUSED", "CLOSED"] as const;
+export type OpportunityStatusValue = (typeof OPPORTUNITY_STATUSES)[number];
+
+export const OPPORTUNITY_INTERACTIONS = ["VIEWED", "DISMISSED", "NOT_INTERESTED"] as const;
+export type OpportunityInteractionValue = (typeof OPPORTUNITY_INTERACTIONS)[number];
+
+/** Feed frequency control: one opportunity every N posts, capped per screen. */
+export const FEED_OPPORTUNITY_EVERY = 5;
+export const FEED_OPPORTUNITY_MAX = 2;

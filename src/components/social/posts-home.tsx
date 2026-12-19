@@ -33,6 +33,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { OpportunityCard } from "@/components/collaboration/opportunity-card";
+import {
+  useFeedOpportunities, useOpportunityInteraction,
+  type OpportunityCardData,
+} from "@/hooks/use-collaboration-opportunities";
+import { FEED_OPPORTUNITY_EVERY, FEED_OPPORTUNITY_MAX } from "@/config/collaboration";
 
 type Sort = "recent" | "popular";
 
@@ -83,6 +89,43 @@ export function PostsHome() {
   }, [feed.data]);
 
   const total = feed.data?.pages[0]?.meta.total ?? 0;
+
+  // ---------------- Collaboration opportunities (recommendation module) ----------------
+  const opportunities = useFeedOpportunities();
+  const interaction = useOpportunityInteraction();
+  const [dismissedIds, setDismissedIds] = useState<string[]>([]);
+
+  const visibleOpportunities = useMemo(
+    () => (opportunities.data?.items ?? []).filter((item) => !dismissedIds.includes(item.id)),
+    [opportunities.data, dismissedIds],
+  );
+
+  const dismissOpportunity = (opportunityId: string) => {
+    setDismissedIds((previous) => [...previous, opportunityId]);
+    interaction.mutate({ id: opportunityId, kind: "DISMISSED" });
+  };
+
+  /**
+   * Interleave a bounded number of opportunity cards into the existing
+   * timeline. Post ranking, pagination and dedup stay untouched.
+   */
+  const timeline = useMemo(() => {
+    const entries: Array<
+      | { kind: "post"; id: string; post: PostCardData }
+      | { kind: "opportunity"; id: string; opportunity: OpportunityCardData }
+    > = [];
+    let slot = 0;
+    posts.forEach((post, index) => {
+      entries.push({ kind: "post", id: post.id, post });
+      const due = (index + 1) % FEED_OPPORTUNITY_EVERY === 0;
+      if (due && slot < FEED_OPPORTUNITY_MAX && slot < visibleOpportunities.length) {
+        const opportunity = visibleOpportunities[slot]!;
+        entries.push({ kind: "opportunity", id: opportunity.id, opportunity });
+        slot += 1;
+      }
+    });
+    return entries;
+  }, [posts, visibleOpportunities]);
 
   // ----------------------------- Trending -----------------------------
   const trending = useQuery({
@@ -361,9 +404,17 @@ export function PostsHome() {
           ) : (
             <>
               <div className="space-y-4">
-                {posts.map((post) => (
-                  <PostCard key={post.id} post={post} />
-                ))}
+                {timeline.map((entry) =>
+                  entry.kind === "post" ? (
+                    <PostCard key={`post-${entry.id}`} post={entry.post} />
+                  ) : (
+                    <OpportunityCard
+                      key={`opportunity-${entry.id}`}
+                      opportunity={entry.opportunity}
+                      onDismiss={dismissOpportunity}
+                    />
+                  ),
+                )}
               </div>
 
               <div ref={sentinelRef} aria-hidden="true" className="h-1" />
@@ -423,7 +474,6 @@ export function PostsHome() {
                 )}
               </CardContent>
             </Card>
-
             <Card>
               <CardContent className="space-y-3 p-4">
                 <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
@@ -448,6 +498,38 @@ export function PostsHome() {
                     ))}
                   </ul>
                 )}
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="space-y-3 p-4">
+                <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  <Users className="h-3.5 w-3.5 teal-text" aria-hidden="true" />
+                  {t("collaboration.opportunities.sideTitle")}
+                </h2>
+                {visibleOpportunities.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    {t("collaboration.opportunities.emptyBrowseDesc")}
+                  </p>
+                ) : (
+                  <ul className="space-y-2">
+                    {visibleOpportunities.slice(0, 3).map((item) => (
+                      <li key={item.id}>
+                        <Link
+                          href={`/opportunities/${item.id}`}
+                          className="block rounded-md p-2 transition-colors hover:bg-accent"
+                        >
+                          <p className="truncate text-xs font-semibold">{item.title}</p>
+                          <p className="mt-0.5 line-clamp-2 text-[11px] leading-5 text-muted-foreground">
+                            {item.summary}
+                          </p>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <Button asChild size="sm" variant="outline" className="w-full">
+                  <Link href="/opportunities">{t("collaboration.opportunities.browseAll")}</Link>
+                </Button>
               </CardContent>
             </Card>
           </div>

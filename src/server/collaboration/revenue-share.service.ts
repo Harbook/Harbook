@@ -246,16 +246,35 @@ export async function distributeOrder(orderId: string): Promise<DistributionOutc
     where: { userId_currencyCode: { userId: order.sellerId, currencyCode: order.currencyCode } },
     select: { id: true, availableCents: true },
   });
-  if (!sellerWallet || sellerWallet.availableCents < total) {
-    // No partial payment, no row: a later scan retries when funds return.
-    logger.warn({ orderId, total }, "Revenue share skipped: insufficient seller balance");
+  if (!sellerWallet) {
+    logger.warn({ orderId, total }, "Revenue share skipped: no seller wallet");
+    return { status: "FAILED", reason: "insufficientBalance" };
+  }
+
+  // CHANGE (money-safety): outstanding payout requests already reserve part of
+  // the available balance. Distributing into reserved funds would leave the
+  // seller unable to settle an approved payout.
+  const reserved = await prisma.payout.aggregate({
+    where: { walletId: sellerWallet.id, status: { in: ["REQUESTED", "APPROVED", "PROCESSING"] } },
+    _sum: { amountCents: true },
+  });
+  const spendable = sellerWallet.availableCents - (reserved._sum.amountCents ?? 0);
+  if (spendable < total) {
+    logger.warn({ orderId, total, spendable }, "Revenue share skipped: spendable balance too low");
     return { status: "FAILED", reason: "insufficientBalance" };
   }
 
   try {
     await prisma.$transaction(async (tx) => {
       const wallet = await tx.walletAccount.findUnique({ where: { id: sellerWallet.id } });
-      if (!wallet || wallet.availableCents < total) throw conflict("Seller balance changed");
+      if (!wallet) throw conflict("Seller wallet changed");
+      const reservedNow = await tx.payout.aggregate({
+        where: { walletId: wallet.id, status: { in: ["REQUESTED", "APPROVED", "PROCESSING"] } },
+        _sum: { amountCents: true },
+      });
+      if (wallet.availableCents - (reservedNow._sum.amountCents ?? 0) < total) {
+        throw conflict("Seller spendable balance changed");
+      }
 
       const distribution = await tx.revenueShareDistribution.create({
         data: {
@@ -447,7 +466,9 @@ export async function listDistributions(
   workspaceId: string, userId: string, query: PaginationQuery & { status?: string },
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
-  requireCapability(ctx, "content.read");
+  // Money per order is manager-only. Contributors still see their own share
+  // as ADJUSTMENT entries in their wallet ledger.
+  requireCapability(ctx, "revenue.manage");
   const { page, pageSize, skip, take } = getPagination(query);
 
   const where: Prisma.RevenueShareDistributionWhereInput = {

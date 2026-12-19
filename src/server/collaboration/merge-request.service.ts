@@ -1,4 +1,4 @@
-import type { MergeRequestStatus, Prisma, ReviewDecision } from "@prisma/client";
+import { Prisma, type MergeRequestStatus, type ReviewDecision } from "@prisma/client";
 import type { z } from "@/server/core/validation";
 import { prisma } from "@/server/database/prisma";
 import { badRequest, conflict, forbidden, notFound } from "@/server/core/errors";
@@ -11,7 +11,7 @@ import {
   recordActivity, requireCapability,
 } from "./collaboration.core";
 import { queueCollaborationEvent } from "./collaboration.events";
-import { diffDocuments } from "./merge-diff";
+import { compactDiff, diffDocuments } from "./merge-diff";
 import { computeMergePlan, loadBranchTarget, resolvePlan, sanitizeSingleNode } from "./merge-engine.service";
 import { syncBookWords } from "./branch.service";
 import type {
@@ -231,7 +231,7 @@ export async function getMergeRequest(workspaceId: string, userId: string, mrId:
     target: { kind: target.kind, id: target.id, title: target.title, updatedAt: target.updatedAt.toISOString() },
     targetChanged: targetChanged(row.baseUpdatedAt),
     branchTitle: branch.title,
-    diff,
+    diff: compactDiff(diff),
     titleChange: branch.title && branch.title !== target.title
       ? { before: target.title, after: branch.title }
       : null,
@@ -402,7 +402,9 @@ export async function resolveMergeConflict(
         oursText: conflictDescriptor.oursText,
         theirsText: conflictDescriptor.theirsText,
         resolution: input.resolution,
-        resolvedNode: (resolvedNode ?? undefined) as Prisma.InputJsonValue | undefined,
+        resolvedNode: resolvedNode
+          ? (resolvedNode as unknown as Prisma.InputJsonValue)
+          : Prisma.DbNull,
         resolvedById: userId,
         resolvedAt: new Date(),
       },
@@ -411,7 +413,9 @@ export async function resolveMergeConflict(
         oursText: conflictDescriptor.oursText,
         theirsText: conflictDescriptor.theirsText,
         resolution: input.resolution,
-        resolvedNode: (resolvedNode ?? undefined) as Prisma.InputJsonValue | undefined,
+        resolvedNode: resolvedNode
+          ? (resolvedNode as unknown as Prisma.InputJsonValue)
+          : Prisma.DbNull,
         resolvedById: userId,
         resolvedAt: new Date(),
       },

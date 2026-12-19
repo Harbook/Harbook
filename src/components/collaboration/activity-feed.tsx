@@ -78,6 +78,12 @@ const ACTIVITY_KEYS: Record<string, string> = {
   "revenue.rule_updated": "revenueRuleUpdated",
   "revenue.rule_removed": "revenueRuleRemoved",
   "revenue.distributed": "revenueDistributed",
+  "opportunity.created": "opportunityCreated",
+  "opportunity.updated": "opportunityUpdated",
+  "opportunity.status_changed": "opportunityStatusChanged",
+  "opportunity.role_added": "opportunityRoleAdded",
+  "opportunity.role_updated": "opportunityRoleUpdated",
+  "opportunity.role_removed": "opportunityRoleRemoved",
 };
 
 export function ActivityFeed({ items }: { items: ActivityItem[] }) {

@@ -369,7 +369,9 @@ model User {
   revenueShareRulesCreated RevenueShareRule[]     @relation("RevenueShareCreator")
   revenueShareSales      RevenueShareDistribution[] @relation("RevenueShareSeller")
   revenueSharePayouts    RevenueSharePayout[]     @relation("RevenueSharePayoutRecipient")
-
+  opportunitiesCreated     CollaborationOpportunity[] @relation("OpportunityCreator")
+  opportunityInteractions  OpportunityInteraction[]   @relation("OpportunityInteractor")
+  
   @@index([status])
   @@index([roleId])
   @@index([createdAt])
@@ -706,6 +708,7 @@ model Chapter {
   contributions ContributionRecord[]
   credits       ContributorCredit[]
   withdrawalRequests WithdrawalRequest[]
+  opportunityRoles OpportunityRole[]
   publishedAt   DateTime?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
@@ -1605,6 +1608,7 @@ model CollaborationWorkspace {
   withdrawalRequests WithdrawalRequest[]
   revenueShareRules         RevenueShareRule[]
   revenueShareDistributions RevenueShareDistribution[]
+  opportunity CollaborationOpportunity?
 
   @@index([ownerId])
 }
@@ -1620,6 +1624,7 @@ model WorkspaceCustomRole {
   workspace   CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   members     WorkspaceMember[]
   invitations WorkspaceInvitation[]
+  opportunityRoles OpportunityRole[]
 
   @@unique([workspaceId, name])
 }
@@ -2346,4 +2351,91 @@ model RevenueSharePayout {
 
   @@index([distributionId])
   @@index([userId, createdAt])
+}
+
+// ============================================================
+// Feed Discovery F1 — collaboration opportunities.
+// Additive only. One opportunity per workspace, many open roles.
+// ============================================================
+
+enum OpportunityStatus {
+  DRAFT
+  OPEN
+  PAUSED
+  CLOSED
+}
+
+enum OpportunityInteractionKind {
+  VIEWED
+  DISMISSED
+  NOT_INTERESTED
+}
+
+model CollaborationOpportunity {
+  id                    String            @id @default(cuid())
+  workspaceId           String            @unique
+  title                 String
+  summary               String
+  description           String?
+  status                OpportunityStatus @default(DRAFT)
+  /// Public discovery is NOT public workspace access.
+  isPublic              Boolean           @default(false)
+  acceptingApplications Boolean           @default(false)
+  deadline              DateTime?
+  maxContributors       Int?
+  skills                String[]
+  instructions          String?
+  createdById           String
+  publishedAt           DateTime?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+
+  workspace CollaborationWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy User                 @relation("OpportunityCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  roles        OpportunityRole[]
+  interactions OpportunityInteraction[]
+
+  @@index([status, isPublic, acceptingApplications])
+  @@index([publishedAt])
+}
+
+/// An open position. `grantedRole` is the membership the applicant gets
+/// AFTER acceptance — never on submission.
+model OpportunityRole {
+  id                   String               @id @default(cuid())
+  opportunityId        String
+  title                String
+  description          String?
+  grantedRole          WorkspaceBuiltinRole @default(WRITER)
+  customRoleId         String?
+  chapterId            String?
+  expectedContribution String?
+  skills               String[]
+  slots                Int                  @default(1)
+  filledCount          Int                  @default(0)
+  isOpen               Boolean              @default(true)
+  sortOrder            Int                  @default(0)
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+
+  opportunity CollaborationOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  chapter     Chapter?                 @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  customRole  WorkspaceCustomRole?     @relation(fields: [customRoleId], references: [id], onDelete: SetNull)
+
+  @@index([opportunityId, isOpen])
+  @@index([chapterId])
+}
+
+model OpportunityInteraction {
+  id            String                     @id @default(cuid())
+  userId        String
+  opportunityId String
+  kind          OpportunityInteractionKind
+  createdAt     DateTime                   @default(now())
+
+  user        User                     @relation("OpportunityInteractor", fields: [userId], references: [id], onDelete: Cascade)
+  opportunity CollaborationOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, opportunityId, kind])
+  @@index([userId, kind])
 }

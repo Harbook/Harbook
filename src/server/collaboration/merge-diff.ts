@@ -325,3 +325,26 @@ export function buildMergedDocument(
     unresolved,
   };
 }
+
+/** Wire projection: the review UI renders text/type only. Dropping the raw
+ *  node JSON cuts the MR payload dramatically on long chapters. Conflict
+ *  nodes are still sent separately because resolution needs them. */
+export interface WireBlock { key: string; type: string; text: string }
+export interface WireChange { op: DiffOp; blockKey: string; before?: WireBlock; after?: WireBlock }
+export interface WireDiff { changes: WireChange[]; stats: DocumentDiff["stats"] }
+
+function wire(block: Block): WireBlock {
+  return { key: block.key, type: block.type, text: block.text };
+}
+
+export function compactDiff(diff: DocumentDiff): WireDiff {
+  return {
+    stats: diff.stats,
+    changes: diff.changes.map((change) => ({
+      op: change.op,
+      blockKey: change.blockKey,
+      ...(change.before ? { before: wire(change.before) } : {}),
+      ...(change.after ? { after: wire(change.after) } : {}),
+    })),
+  };
+}

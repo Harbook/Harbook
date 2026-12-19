@@ -82,14 +82,20 @@ export async function listMergeRequestComments(
   await requireMergeRequest(workspaceId, mrId);
   const { page, pageSize, skip, take } = getPagination(query);
 
+  // One anchor filter object — spreading `anchor` repeatedly would silently
+  // overwrite the blockKey condition with the state condition.
+  const anchorFilter: Prisma.CommentAnchorWhereInput = {
+    ...(query.blockKey ? { blockKey: query.blockKey } : {}),
+    ...(query.state === "open" ? { resolvedAt: null } : {}),
+    ...(query.state === "resolved" ? { resolvedAt: { not: null } } : {}),
+  };
+
   const where: Prisma.CommentWhereInput = {
     targetType: "MERGE_REQUEST",
     targetId: mrId,
     parentId: null,
     status: { not: "DELETED" },
-    ...(query.blockKey ? { anchor: { is: { blockKey: query.blockKey } } } : {}),
-    ...(query.state === "open" ? { anchor: { is: { resolvedAt: null } } } : {}),
-    ...(query.state === "resolved" ? { anchor: { is: { resolvedAt: { not: null } } } } : {}),
+    ...(Object.keys(anchorFilter).length > 0 ? { anchor: { is: anchorFilter } } : {}),
   };
 
   const [roots, total] = await Promise.all([

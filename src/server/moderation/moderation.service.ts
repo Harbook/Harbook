@@ -193,7 +193,9 @@ async function applyAction(tx: Prisma.TransactionClient, input: ModerationInput)
     if (action === "HIDE" || action === "DELETE") {
       await tx.chapter.update({ where: { id: targetId }, data: { status: "UNPUBLISHED" } });
     } else if (action === "UNHIDE" || action === "RESTORE") {
-      await tx.chapter.update({ where: { id: targetId }, data: { status: "PUBLISHED" } });
+      // Never auto-publish: restoring a collaborative chapter returns it to
+      // UNPUBLISHED so the normal publication gate still applies.
+      await tx.chapter.update({ where: { id: targetId }, data: { status: "UNPUBLISHED" } });
     }
     return;
   }

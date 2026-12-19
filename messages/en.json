@@ -1985,7 +1985,8 @@
       "contributionRecord": "Record contributions",
       "creditManage": "Manage contributor credits",
       "withdrawalReview": "Review withdrawal requests",
-      "revenueManage": "Manage revenue sharing"
+      "revenueManage": "Manage revenue sharing",
+      "opportunityManage": "Manage collaboration opportunities"
     },
     "activity": {
       "workspaceCreated": "enabled collaboration on this project",
@@ -2056,7 +2057,13 @@
       "withdrawalCompleted": "executed a withdrawal",
       "revenueRuleUpdated": "updated a revenue share",
       "revenueRuleRemoved": "removed a revenue share",
-      "revenueDistributed": "distributed revenue to contributors"
+      "revenueDistributed": "distributed revenue to contributors",
+      "opportunityCreated": "created a collaboration opportunity",
+      "opportunityUpdated": "updated the collaboration opportunity",
+      "opportunityStatusChanged": "changed the opportunity status",
+      "opportunityRoleAdded": "added an open role",
+      "opportunityRoleUpdated": "updated an open role",
+      "opportunityRoleRemoved": "removed an open role"
     },
     "mergeRequestsComingSoon": "Chapters, assignments, the collaborative editor and immutable revision history are live. Branches, Merge Requests and content comparison arrive in the next milestone.",
     "chapters": {
@@ -2250,7 +2257,6 @@
         "REJECTED": "Rejected", "CANCELLED": "Cancelled", "COMPLETED": "Completed"
       }
     },
-    "tabs": { "overview": "Overview", "content": "Chapters", "assignments": "Assignments", "branches": "Branches", "mergeRequests": "Merge Requests", "discussions": "Discussions", "attribution": "Attribution", "readiness": "Readiness", "withdrawals": "Withdrawals", "revenue": "Revenue", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
     "revenue": {
       "title": "Revenue sharing", "allocated": "allocated", "authorKeeps": "author keeps",
       "policy": "Shares are paid from the author's net earnings AFTER the refund window releases the funds. Every transfer is a ledger entry — nothing is paid twice.",
@@ -2271,6 +2277,63 @@
       "title": "Collaboration", "open": "Open workspaces",
       "projects": "Projects", "invitations": "Invitations",
       "assignments": "My tasks", "reviews": "Awaiting my review"
+    },
+    "tabs": { "overview": "Overview", "content": "Chapters", "assignments": "Assignments", "branches": "Branches", "mergeRequests": "Merge Requests", "discussions": "Discussions", "attribution": "Attribution", "readiness": "Readiness", "withdrawals": "Withdrawals", "revenue": "Revenue", "opportunity": "Opportunity", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
+    "opportunities": {
+      "openBadge": "Open for collaboration",
+      "browseTitle": "Collaboration opportunities",
+      "browseDesc": "Books and articles looking for co-authors, editors, researchers and reviewers.",
+      "sideTitle": "Open collaborations",
+      "browseAll": "Browse all opportunities",
+      "emptyBrowse": "No open opportunities",
+      "emptyBrowseDesc": "Projects appear here when their owners open them for collaborators.",
+      "viewAndApply": "View & apply",
+      "dismiss": "Not interested",
+      "contributors": "{count} contributors",
+      "openSlots": "{count} open spots",
+      "slotsLeft": "{count} left",
+      "manageTitle": "Collaboration opportunity",
+      "manageHint": "Publishing an opportunity makes the project discoverable in the Feed. It never grants access to the workspace.",
+      "ownerOnly": "Only the project owner manages the opportunity.",
+      "saved": "Opportunity saved",
+      "fieldTitle": "Opportunity title",
+      "fieldSummary": "Short summary",
+      "fieldDescription": "Full description",
+      "fieldSkills": "Skills wanted",
+      "commaSeparated": "Comma separated",
+      "fieldInstructions": "Instructions for applicants",
+      "fieldDeadline": "Application deadline",
+      "fieldCapacity": "Maximum contributors",
+      "fieldPublic": "Discoverable in the Feed",
+      "fieldPublicHint": "Only the approved project info is public — never the workspace.",
+      "fieldAccepting": "Accepting applications",
+      "fieldAcceptingHint": "Also enables join requests so applicants can reach you.",
+      "openRoles": "Open roles",
+      "addRole": "Add role",
+      "roleAdded": "Role added",
+      "noRoles": "No roles yet",
+      "noRolesDesc": "Add at least one open role before opening the opportunity.",
+      "roleTitle": "Role title",
+      "roleDescription": "Role description",
+      "grantedRole": "Role granted on acceptance",
+      "roleChapter": "Chapter",
+      "wholeProject": "Whole project",
+      "expectedContribution": "Expected contribution",
+      "slots": "Available spots",
+      "roleOpen": "Open",
+      "applyTitle": "Request to collaborate",
+      "applyHint": "Submitting a request never grants editing access. The owner reviews every request.",
+      "applyMessage": "Why do you want to collaborate, and what would you contribute?",
+      "requestCollaborate": "Request to collaborate",
+      "requestSent": "Request sent to the project owner",
+      "requestPending": "Your request is pending review",
+      "applicationsClosed": "This project is not accepting applications right now.",
+      "openWorkspace": "Open workspace",
+      "status": { "DRAFT": "Draft", "OPEN": "Open", "PAUSED": "Paused", "CLOSED": "Closed" },
+      "granted": {
+        "CO_AUTHOR": "Co-author", "EDITOR": "Editor", "WRITER": "Writer",
+        "REVIEWER": "Reviewer", "RESEARCHER": "Researcher", "VIEWER": "Viewer"
+      }
     }
   }
 }

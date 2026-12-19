@@ -53,6 +53,7 @@ const EVENT_TITLES: Record<string, string> = {
   "withdrawal.completed": "A withdrawal request in “{project}” was completed",
   "revenue.rule_updated": "{actor} updated your revenue share in “{project}”",
   "revenue.distributed": "Revenue from “{project}” was distributed to contributors",
+  "opportunity.published": "“{project}” is now open for collaborators",
 };
 
 /** Stale scheduled reminders must not fire after the work moved on. */
