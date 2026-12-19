@@ -87,6 +87,9 @@ const ACTIVITY_KEYS: Record<string, string> = {
   "application.submitted": "applicationSubmitted",
   "application.resubmitted": "applicationResubmitted",
   "application.withdrawn": "applicationWithdrawn",
+  "application.reviewed": "applicationReviewed",
+  "application.accepted": "applicationAccepted",
+  "application.reviewer_assigned": "applicationReviewerAssigned",
 };
 
 export function ActivityFeed({ items }: { items: ActivityItem[] }) {

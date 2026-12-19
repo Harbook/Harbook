@@ -190,6 +190,31 @@ export function WorkspaceSettingsPanel({ workspaceId, overview }: WorkspaceSetti
               setSettings((s) => ({ ...s, attribution: { ...s.attribution, showAcknowledgements: value } }))
             }
           />
+          <Input
+            label={t("applicationApprovals")}
+            type="number" min="1" max="5"
+            value={String(settings.applicationReview.requiredApprovals)}
+            onChange={(event) =>
+              setSettings((s) => ({
+                ...s,
+                applicationReview: {
+                  ...s.applicationReview,
+                  requiredApprovals: Math.min(5, Math.max(1, Number(event.target.value) || 1)),
+                },
+              }))
+            }
+          />
+          <Switch
+            label={t("applicationOwnerApproval")}
+            description={t("applicationOwnerApprovalHint")}
+            checked={settings.applicationReview.ownerApprovalRequired}
+            onCheckedChange={(value) =>
+              setSettings((s) => ({
+                ...s,
+                applicationReview: { ...s.applicationReview, ownerApprovalRequired: value },
+              }))
+            }
+          />
           <p className="text-[11px] text-muted-foreground">{t("enforcementNote")}</p>
           <Button onClick={() => void save()} loading={updateSettings.isPending}>{tCommon("save")}</Button>
         </CardContent>

@@ -4,6 +4,7 @@ import { notFound } from "@/server/core/errors";
 import { getPagination, paginatedResult } from "@/server/core/pagination";
 import type { PaginationQuery } from "@/types/api.types";
 import { getWorkspaceContext, MEMBER_USER_SELECT, requireCapability } from "./collaboration.core";
+import { computeDecisionStats, latestProposalVersion } from "./application-review.service";
 
 const INBOX_INCLUDE = {
   applicant: { select: MEMBER_USER_SELECT },
@@ -45,7 +46,6 @@ function mapInbox(row: InboxRow) {
   };
 }
 
-/** Read-only queue for owners and authorized reviewers. Decisions land in F3. */
 export async function listWorkspaceApplications(
   workspaceId: string, userId: string,
   query: PaginationQuery & { status?: string; roleId?: string },
@@ -79,6 +79,10 @@ export async function listWorkspaceApplications(
   };
 }
 
+/**
+ * Full review payload. Internal notes and reviewer decisions are included
+ * ONLY here — the applicant-facing endpoint never reads them.
+ */
 export async function getWorkspaceApplication(
   workspaceId: string, userId: string, applicationId: string,
 ) {
@@ -89,8 +93,14 @@ export async function getWorkspaceApplication(
     where: { id: applicationId, workspaceId },
     include: {
       applicant: { select: { ...MEMBER_USER_SELECT, bio: true, createdAt: true } },
-      role: { select: { id: true, title: true, grantedRole: true, chapterId: true } },
-      opportunity: { select: { id: true, title: true } },
+      role: {
+        select: {
+          id: true, title: true, grantedRole: true, chapterId: true,
+          slots: true, filledCount: true, isOpen: true,
+          chapter: { select: { id: true, title: true } },
+        },
+      },
+      opportunity: { select: { id: true, title: true, maxContributors: true, status: true } },
       proposals: {
         orderBy: { version: "desc" },
         select: {
@@ -105,16 +115,44 @@ export async function getWorkspaceApplication(
         orderBy: { createdAt: "asc" },
         include: { actor: { select: MEMBER_USER_SELECT } },
       },
+      reviewerAssignments: {
+        include: {
+          user: { select: MEMBER_USER_SELECT },
+          assignedBy: { select: MEMBER_USER_SELECT },
+        },
+      },
+      notes: {
+        where: { deletedAt: null },
+        orderBy: { createdAt: "asc" },
+        include: { author: { select: MEMBER_USER_SELECT } },
+      },
     },
   });
   if (!row) throw notFound("Application not found");
 
-  const publicWorks = await prisma.article.count({
-    where: { authorId: row.applicantId, status: "PUBLISHED" },
+  const version = await latestProposalVersion(applicationId);
+  const reviews = await prisma.applicationReview.findMany({
+    where: { applicationId, proposalVersion: version },
+    orderBy: { updatedAt: "desc" },
+    include: { reviewer: { select: MEMBER_USER_SELECT } },
   });
-  const publicBooks = await prisma.book.count({
-    where: { authorId: row.applicantId, status: "PUBLISHED" },
-  });
+  const stats = computeDecisionStats(reviews, ctx.workspace.ownerId, ctx.settings.applicationReview);
+
+  const [publicArticles, publicBooks, activeMembers, pastReviews] = await Promise.all([
+    prisma.article.count({ where: { authorId: row.applicantId, status: "PUBLISHED" } }),
+    prisma.book.count({ where: { authorId: row.applicantId, status: "PUBLISHED" } }),
+    prisma.workspaceMember.count({ where: { workspaceId, status: "ACTIVE" } }),
+    prisma.applicationReview.findMany({
+      where: { applicationId, proposalVersion: { lt: version } },
+      orderBy: [{ proposalVersion: "desc" }, { updatedAt: "desc" }],
+      include: { reviewer: { select: MEMBER_USER_SELECT } },
+      take: 50,
+    }),
+  ]);
+
+  const isTerminal = ["ACCEPTED", "REJECTED", "WITHDRAWN", "EXPIRED"].includes(row.status);
+  const canReview = !isTerminal && row.status !== "DRAFT" && row.applicantId !== userId;
+  const canAccept = canReview && ctx.capabilities.has("members.manage") && stats.satisfied;
 
   return {
     id: row.id,
@@ -125,9 +163,15 @@ export async function getWorkspaceApplication(
     proposedChapterTitle: row.proposedChapterTitle,
     references: Array.isArray(row.references) ? row.references : [],
     applicant: row.applicant,
-    applicantPortfolio: { articles: publicWorks, books: publicBooks },
+    applicantPortfolio: { articles: publicArticles, books: publicBooks },
     role: row.role,
     opportunity: row.opportunity,
+    capacity: {
+      maxContributors: row.opportunity.maxContributors,
+      activeMembers,
+      roleSlots: row.role?.slots ?? null,
+      roleFilled: row.role?.filledCount ?? null,
+    },
     proposals: row.proposals.map((proposal) => ({
       id: proposal.id, version: proposal.version, title: proposal.title,
       content: proposal.content, contentText: proposal.contentText,
@@ -142,9 +186,38 @@ export async function getWorkspaceApplication(
       id: event.id, type: event.type, actor: event.actor,
       payload: event.payload, createdAt: event.createdAt.toISOString(),
     })),
+    latestVersion: version,
+    reviews: reviews.map((review) => ({
+      id: review.id, reviewer: review.reviewer, decision: review.decision,
+      note: review.note, proposalVersion: review.proposalVersion,
+      createdAt: review.createdAt.toISOString(), updatedAt: review.updatedAt.toISOString(),
+    })),
+    pastReviews: pastReviews.map((review) => ({
+      id: review.id, reviewer: review.reviewer, decision: review.decision,
+      note: review.note, proposalVersion: review.proposalVersion,
+      createdAt: review.createdAt.toISOString(), updatedAt: review.updatedAt.toISOString(),
+    })),
+    notes: row.notes.map((note) => ({
+      id: note.id, author: note.author, body: note.body,
+      createdAt: note.createdAt.toISOString(),
+    })),
+    reviewers: row.reviewerAssignments.map((assignment) => ({
+      id: assignment.id, user: assignment.user, assignedBy: assignment.assignedBy,
+      createdAt: assignment.createdAt.toISOString(),
+    })),
+    stats,
     submittedAt: row.submittedAt?.toISOString() ?? null,
+    decidedAt: row.decidedAt?.toISOString() ?? null,
     decisionNote: row.decisionNote,
-    /** F3 wires the decision actions; F2 is inspection only. */
-    canDecide: false,
+    resultingMemberId: row.resultingMemberId,
+    chapterAssignmentId: row.chapterAssignmentId,
+    viewer: {
+      isApplicant: row.applicantId === userId,
+      canReview,
+      canAccept,
+      canManageReviewers: ctx.capabilities.has("application.review") && !isTerminal,
+      canWriteNotes: ctx.capabilities.has("application.review"),
+      isOwner: ctx.isOwner,
+    },
   };
 }

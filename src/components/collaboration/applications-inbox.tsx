@@ -150,7 +150,13 @@ export function ApplicationsInbox({ workspaceId }: ApplicationsInboxProps) {
                   ))}
                 </ul>
               )}
-
+              <div className="border-t pt-3">
+                <Button asChild size="sm" className="w-full">
+                  <Link href={`/collaboration/${workspaceId}/applications/${detail.data.id}`}>
+                    {t("openFullReview")}
+                  </Link>
+                </Button>
+              </div>
               <div className="border-t pt-3">
                 <ApplicationTimeline
                   items={detail.data.timeline.map((event) => ({

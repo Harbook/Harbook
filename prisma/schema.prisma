@@ -375,7 +375,11 @@ model User {
   applicationsDecided   CollaborationApplication[] @relation("ApplicationDecider")
   proposalsCreated      ContributionProposal[]     @relation("ProposalAuthor")
   applicationEvents     ApplicationEvent[]         @relation("ApplicationEventActor")
-
+  applicationReviews        ApplicationReview[]             @relation("ApplicationReviewAuthor")
+  applicationNotes          ApplicationNote[]               @relation("ApplicationNoteAuthor")
+  applicationReviewRequests ApplicationReviewerAssignment[] @relation("ApplicationReviewerUser")
+  applicationReviewAssigned ApplicationReviewerAssignment[] @relation("ApplicationReviewerAssigner")
+  
   @@index([status])
   @@index([roleId])
   @@index([createdAt])
@@ -2503,6 +2507,9 @@ model CollaborationApplication {
   proposals         ContributionProposal[]
   attachments       ApplicationAttachment[]
   events            ApplicationEvent[]
+  reviews             ApplicationReview[]
+  notes               ApplicationNote[]
+  reviewerAssignments ApplicationReviewerAssignment[]
 
   @@unique([opportunityId, applicantId, activeKey])
   @@index([workspaceId, status])
@@ -2557,4 +2564,68 @@ model ApplicationEvent {
   actor       User?                    @relation("ApplicationEventActor", fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([applicationId, createdAt])
+}
+
+// ============================================================
+// Feed Discovery F3 — application review, internal notes, acceptance.
+// Reviews are versioned so a resubmission never inherits old decisions,
+// while every previous decision stays in history.
+// ============================================================
+
+enum ApplicationDecision {
+  APPROVED
+  CHANGES_REQUESTED
+  REJECTED
+  SHORTLISTED
+  INFO_REQUESTED
+}
+
+model ApplicationReview {
+  id              String              @id @default(cuid())
+  applicationId   String
+  reviewerId      String
+  /// Only decisions on the LATEST proposal version count toward acceptance.
+  proposalVersion Int
+  decision        ApplicationDecision
+  /// Internal reviewer note — never exposed to the applicant.
+  note            String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  application CollaborationApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  reviewer    User                     @relation("ApplicationReviewAuthor", fields: [reviewerId], references: [id], onDelete: Cascade)
+
+  @@unique([applicationId, reviewerId, proposalVersion])
+  @@index([applicationId, proposalVersion])
+}
+
+/// Reviewer-only discussion. Applicants never read this table.
+model ApplicationNote {
+  id            String    @id @default(cuid())
+  applicationId String
+  authorId      String
+  body          String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  application CollaborationApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  author      User                     @relation("ApplicationNoteAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, createdAt])
+}
+
+model ApplicationReviewerAssignment {
+  id            String   @id @default(cuid())
+  applicationId String
+  userId        String
+  assignedById  String
+  createdAt     DateTime @default(now())
+
+  application CollaborationApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  user       User @relation("ApplicationReviewerUser", fields: [userId], references: [id], onDelete: Cascade)
+  assignedBy User @relation("ApplicationReviewerAssigner", fields: [assignedById], references: [id], onDelete: Cascade)
+
+  @@unique([applicationId, userId])
+  @@index([userId])
 }

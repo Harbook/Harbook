@@ -36,6 +36,12 @@ export const workspaceSettingsSchema = z
         showAcknowledgements: z.boolean().default(true),
       })
       .default({}),
+    applicationReview: z
+      .object({
+        requiredApprovals: z.number().int().min(1).max(5).default(1),
+        ownerApprovalRequired: z.boolean().default(true),
+      })
+      .default({}),
   })
   .default({});
 

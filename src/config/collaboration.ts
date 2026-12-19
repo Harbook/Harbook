@@ -106,6 +106,7 @@ export interface WorkspaceSettings {
   publication: { ownerApprovalRequired: boolean };
   discussions: { allowEveryoneMention: boolean };
   attribution: { showEditors: boolean; showResearchers: boolean; showAcknowledgements: boolean };
+  applicationReview: { requiredApprovals: number; ownerApprovalRequired: boolean };
 }
 
 export const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
@@ -115,6 +116,7 @@ export const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
   publication: { ownerApprovalRequired: true },
   discussions: { allowEveryoneMention: false },
   attribution: { showEditors: true, showResearchers: true, showAcknowledgements: true },
+  applicationReview: { requiredApprovals: 1, ownerApprovalRequired: true },
 };
 
 export const CONTRIBUTION_KINDS = [
@@ -184,3 +186,8 @@ export const APPLICATION_TERMINAL_STATUSES: readonly ApplicationStatusValue[] = 
 ];
 
 export const MAX_APPLICATION_ATTACHMENTS = 5;
+
+export const APPLICATION_DECISIONS = [
+  "APPROVED", "SHORTLISTED", "CHANGES_REQUESTED", "INFO_REQUESTED", "REJECTED",
+] as const;
+export type ApplicationDecisionValue = (typeof APPLICATION_DECISIONS)[number];
