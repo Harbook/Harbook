@@ -11,7 +11,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/components/ui/dropdown";
 import { StoryViewer } from "@/components/stories/story-viewer";
 import { cn } from "@/lib/utils";
 
