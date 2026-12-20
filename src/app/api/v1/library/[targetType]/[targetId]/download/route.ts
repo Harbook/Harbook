@@ -2,7 +2,11 @@ import type { NextRequest } from "next/server";
 import { withApi } from "@/server/core/middleware";
 import { created, ok } from "@/server/core/response";
 import { parseBody, parseParams, z } from "@/server/core/validation";
-import { requestDownload, availableFormats, type DownloadFormat } from "@/server/library/library-download.service";
+import {
+  requestDownload,
+  availableFormats,
+  type DownloadFormat,
+} from "@/server/library/library-download.service";
 
 type Params = { targetType: string; targetId: string };
 

@@ -107,7 +107,10 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
     onError: (error) => {
       setLocalLiked(post.viewerLiked);
       setLocalLikeCount(post.likeCount);
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -135,7 +138,10 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
       void queryClient.invalidateQueries({ queryKey: ["posts"] });
     },
     onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -226,10 +232,7 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
               key={`${src}-${index}`}
               type="button"
               onClick={() => openImage(index)}
-              className={cn(
-                "relative block overflow-hidden",
-                isLarge && "row-span-2",
-              )}
+              className={cn("relative block overflow-hidden", isLarge && "row-span-2")}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -259,7 +262,11 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
         {/* Header */}
         <header className="flex items-start justify-between gap-3">
           <Link href={authorHref} className="flex min-w-0 items-center gap-3">
-            <Avatar src={post.author.avatarUrl} name={post.author.name ?? post.author.username} size="md" />
+            <Avatar
+              src={post.author.avatarUrl}
+              name={post.author.name ?? post.author.username}
+              size="md"
+            />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">
                 {post.author.name ?? post.author.username}
@@ -280,12 +287,20 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
             {canDelete && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={tCommon("actions")}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    aria-label={tCommon("actions")}
+                  >
                     <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem className="text-destructive" onClick={() => setDeleteOpen(true)}>
+                  <DropdownMenuItem
+                    className="text-destructive"
+                    onClick={() => setDeleteOpen(true)}
+                  >
                     <Trash2 className="me-2 h-4 w-4" aria-hidden="true" />
                     {t("deletePost")}
                   </DropdownMenuItem>
@@ -346,10 +361,7 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
                 : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
           >
-            <Heart
-              className={cn("h-4 w-4", localLiked && "fill-current")}
-              aria-hidden="true"
-            />
+            <Heart className={cn("h-4 w-4", localLiked && "fill-current")} aria-hidden="true" />
             <span className="tabular-nums">{localLikeCount}</span>
           </button>
 
@@ -375,10 +387,7 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
                 : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
           >
-            <Bookmark
-              className={cn("h-4 w-4", bookmarked && "fill-current")}
-              aria-hidden="true"
-            />
+            <Bookmark className={cn("h-4 w-4", bookmarked && "fill-current")} aria-hidden="true" />
           </button>
 
           <div className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-sm text-muted-foreground">
@@ -398,7 +407,11 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
         {/* Comments section */}
         {showComments && (
           <div className="border-t pt-4">
-            <CommentList targetType="POST" targetId={post.id} targetLabel={post.body.slice(0, 80)} />
+            <CommentList
+              targetType="POST"
+              targetId={post.id}
+              targetLabel={post.body.slice(0, 80)}
+            />
           </div>
         )}
       </article>

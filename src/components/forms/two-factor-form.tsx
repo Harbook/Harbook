@@ -8,12 +8,7 @@ import { useSearchParams } from "next/navigation";
 import { KeyRound, Mail, ShieldCheck } from "lucide-react";
 import { z } from "zod";
 import { Link, useRouter } from "@/i18n/navigation";
-import {
-  authErrorKey,
-  normalizeNextPath,
-  TWO_FACTOR_STORAGE_KEY,
-  useAuth,
-} from "@/hooks/use-auth";
+import { authErrorKey, normalizeNextPath, TWO_FACTOR_STORAGE_KEY, useAuth } from "@/hooks/use-auth";
 import { ApiClientError } from "@/lib/api-client";
 import { EMAIL_CODE_RESEND_COOLDOWN_SECONDS } from "@/config/constants";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
@@ -83,11 +78,7 @@ export function TwoFactorForm() {
   const schema = useMemo(
     () =>
       z.object({
-        code: z
-          .string()
-          .trim()
-          .min(6, t("invalidCode"))
-          .max(20),
+        code: z.string().trim().min(6, t("invalidCode")).max(20),
       }),
     [t],
   );
@@ -153,7 +144,10 @@ export function TwoFactorForm() {
       </CardHeader>
       <CardContent className="space-y-4">
         {rootError && (
-          <div role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <div
+            role="alert"
+            className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
             {rootError}
           </div>
         )}
@@ -186,9 +180,7 @@ export function TwoFactorForm() {
             disabled={sendingEmail || cooldown > 0}
             className="text-sm font-medium text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {cooldown > 0
-              ? t("resendIn", { seconds: cooldown })
-              : t("sendEmailCode")}
+            {cooldown > 0 ? t("resendIn", { seconds: cooldown }) : t("sendEmailCode")}
           </button>
         </div>
 

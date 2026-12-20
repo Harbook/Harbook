@@ -5,11 +5,17 @@ import { badRequest, conflict, forbidden, notFound } from "@/server/core/errors"
 import { getPagination, paginatedResult } from "@/server/core/pagination";
 import type { PaginationQuery } from "@/types/api.types";
 import {
-  getWorkspaceContext, MEMBER_USER_SELECT, recordActivity, requireCapability, requireWorkspaceChapter,
+  getWorkspaceContext,
+  MEMBER_USER_SELECT,
+  recordActivity,
+  requireCapability,
+  requireWorkspaceChapter,
 } from "./collaboration.core";
 import { queueCollaborationEvent } from "./collaboration.events";
 import type {
-  assignmentStatusSchema, createAssignmentSchema, updateAssignmentSchema,
+  assignmentStatusSchema,
+  createAssignmentSchema,
+  updateAssignmentSchema,
 } from "./collaboration-content.schemas";
 import { recordContribution } from "./contribution.service";
 
@@ -24,7 +30,9 @@ const ASSIGNMENT_INCLUDE = {
   chapter: { select: { id: true, title: true, orderIndex: true } },
   workspace: {
     select: {
-      id: true, targetType: true, archivedAt: true,
+      id: true,
+      targetType: true,
+      archivedAt: true,
       book: { select: { id: true, title: true } },
       article: { select: { id: true, title: true } },
     },
@@ -51,11 +59,28 @@ const CHAPTER_STATE: Partial<Record<AssignmentStatus, string>> = {
 };
 
 function mapAssignment(row: {
-  id: string; title: string; description: string | null; deliverables: string | null;
-  instructions: string | null; deadline: Date | null; priority: string; status: string;
-  submittedAt: Date | null; completedAt: Date | null; createdAt: Date; updatedAt: Date;
-  assignee: unknown; assigner: unknown; reviewer: unknown; chapter: unknown;
-  workspace?: { id: string; targetType: string; book: { title: string } | null; article: { title: string } | null };
+  id: string;
+  title: string;
+  description: string | null;
+  deliverables: string | null;
+  instructions: string | null;
+  deadline: Date | null;
+  priority: string;
+  status: string;
+  submittedAt: Date | null;
+  completedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+  assignee: unknown;
+  assigner: unknown;
+  reviewer: unknown;
+  chapter: unknown;
+  workspace?: {
+    id: string;
+    targetType: string;
+    book: { title: string } | null;
+    article: { title: string } | null;
+  };
 }) {
   return {
     id: row.id,
@@ -103,7 +128,8 @@ export async function createAssignment(workspaceId: string, userId: string, inpu
   if (input.chapterId) await requireWorkspaceChapter(workspaceId, input.chapterId);
 
   const deadline = input.deadline ? new Date(input.deadline) : null;
-  if (deadline && deadline.getTime() <= Date.now()) throw badRequest("Deadline must be in the future");
+  if (deadline && deadline.getTime() <= Date.now())
+    throw badRequest("Deadline must be in the future");
 
   return prisma.$transaction(async (tx) => {
     const assignment = await tx.chapterAssignment.create({
@@ -126,21 +152,41 @@ export async function createAssignment(workspaceId: string, userId: string, inpu
     if (input.chapterId) {
       await tx.chapterCollaboration.upsert({
         where: { chapterId: input.chapterId },
-        create: { workspaceId, chapterId: input.chapterId, workflowStatus: "ASSIGNED", createdById: userId },
+        create: {
+          workspaceId,
+          chapterId: input.chapterId,
+          workflowStatus: "ASSIGNED",
+          createdById: userId,
+        },
         update: {},
       });
     }
 
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "assignment.created",
-      entityType: "assignment", entityId: assignment.id,
-      payload: { assigneeId: input.assigneeId, chapterId: input.chapterId ?? null, title: input.title },
+      workspaceId,
+      actorId: userId,
+      type: "assignment.created",
+      entityType: "assignment",
+      entityId: assignment.id,
+      payload: {
+        assigneeId: input.assigneeId,
+        chapterId: input.chapterId ?? null,
+        title: input.title,
+      },
     });
     const targets = [input.assigneeId, ...(input.reviewerId ? [input.reviewerId] : [])];
-    const data = { assignmentId: assignment.id, chapterId: input.chapterId ?? null, title: input.title };
+    const data = {
+      assignmentId: assignment.id,
+      chapterId: input.chapterId ?? null,
+      title: input.title,
+    };
 
     await queueCollaborationEvent(tx, activity.id, {
-      event: "assignment.created", workspaceId, actorId: userId, targets, data,
+      event: "assignment.created",
+      workspaceId,
+      actorId: userId,
+      targets,
+      data,
     });
 
     // Scheduled reminder via the outbox's availableAt — no extra cron needed.
@@ -148,9 +194,12 @@ export async function createAssignment(workspaceId: string, userId: string, inpu
       const fireAt = new Date(deadline.getTime() - REMINDER_LEAD_MS);
       if (fireAt.getTime() > Date.now()) {
         await queueCollaborationEvent(
-          tx, activity.id,
+          tx,
+          activity.id,
           {
-            event: "assignment.deadline_approaching", workspaceId, actorId: userId,
+            event: "assignment.deadline_approaching",
+            workspaceId,
+            actorId: userId,
             targets: [input.assigneeId],
             data: { ...data, deadline: deadline.toISOString() },
           },
@@ -166,7 +215,8 @@ export async function createAssignment(workspaceId: string, userId: string, inpu
 }
 
 export async function listWorkspaceAssignments(
-  workspaceId: string, userId: string,
+  workspaceId: string,
+  userId: string,
   query: PaginationQuery & { status?: string; chapterId?: string; assigneeId?: string },
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
@@ -182,7 +232,9 @@ export async function listWorkspaceAssignments(
 
   const [rows, total] = await Promise.all([
     prisma.chapterAssignment.findMany({
-      where, skip, take,
+      where,
+      skip,
+      take,
       orderBy: [{ deadline: "asc" }, { createdAt: "desc" }],
       include: ASSIGNMENT_INCLUDE,
     }),
@@ -192,16 +244,23 @@ export async function listWorkspaceAssignments(
 }
 
 /** Cross-workspace "my work" list for the collaboration dashboard. */
-export async function listMyAssignments(userId: string, query: PaginationQuery & { status?: string }) {
+export async function listMyAssignments(
+  userId: string,
+  query: PaginationQuery & { status?: string },
+) {
   const { page, pageSize, skip, take } = getPagination(query);
   const where = {
     assigneeId: userId,
     workspace: { archivedAt: null },
-    ...(query.status ? { status: query.status as AssignmentStatus } : { status: { notIn: ["CANCELLED" as const] } }),
+    ...(query.status
+      ? { status: query.status as AssignmentStatus }
+      : { status: { notIn: ["CANCELLED" as const] } }),
   };
   const [rows, total] = await Promise.all([
     prisma.chapterAssignment.findMany({
-      where, skip, take,
+      where,
+      skip,
+      take,
       orderBy: [{ deadline: "asc" }, { createdAt: "desc" }],
       include: ASSIGNMENT_INCLUDE,
     }),
@@ -211,13 +270,18 @@ export async function listMyAssignments(userId: string, query: PaginationQuery &
 }
 
 async function requireAssignment(workspaceId: string, assignmentId: string) {
-  const assignment = await prisma.chapterAssignment.findFirst({ where: { id: assignmentId, workspaceId } });
+  const assignment = await prisma.chapterAssignment.findFirst({
+    where: { id: assignmentId, workspaceId },
+  });
   if (!assignment) throw notFound("Assignment not found");
   return assignment;
 }
 
 export async function updateAssignment(
-  workspaceId: string, userId: string, assignmentId: string, input: UpdateInput,
+  workspaceId: string,
+  userId: string,
+  assignmentId: string,
+  input: UpdateInput,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "chapter.assign");
@@ -227,8 +291,10 @@ export async function updateAssignment(
   }
   if (input.reviewerId) await assertMember(workspaceId, input.reviewerId, "Reviewer");
 
-  const deadline = input.deadline === undefined ? undefined : input.deadline ? new Date(input.deadline) : null;
-  if (deadline && deadline.getTime() <= Date.now()) throw badRequest("Deadline must be in the future");
+  const deadline =
+    input.deadline === undefined ? undefined : input.deadline ? new Date(input.deadline) : null;
+  if (deadline && deadline.getTime() <= Date.now())
+    throw badRequest("Deadline must be in the future");
 
   return prisma.$transaction(async (tx) => {
     const updated = await tx.chapterAssignment.update({
@@ -245,23 +311,34 @@ export async function updateAssignment(
       include: ASSIGNMENT_INCLUDE,
     });
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "assignment.updated",
-      entityType: "assignment", entityId: assignmentId,
+      workspaceId,
+      actorId: userId,
+      type: "assignment.updated",
+      entityType: "assignment",
+      entityId: assignmentId,
     });
     await queueCollaborationEvent(tx, activity.id, {
-      event: "assignment.updated", workspaceId, actorId: userId,
+      event: "assignment.updated",
+      workspaceId,
+      actorId: userId,
       targets: [existing.assigneeId, ...(updated.reviewerId ? [updated.reviewerId] : [])],
       data: { assignmentId, chapterId: existing.chapterId },
     });
     if (deadline && deadline.getTime() - REMINDER_LEAD_MS > Date.now()) {
       await queueCollaborationEvent(
-        tx, activity.id,
+        tx,
+        activity.id,
         {
-          event: "assignment.deadline_approaching", workspaceId, actorId: userId,
+          event: "assignment.deadline_approaching",
+          workspaceId,
+          actorId: userId,
           targets: [existing.assigneeId],
           data: { assignmentId, chapterId: existing.chapterId, deadline: deadline.toISOString() },
         },
-        { availableAt: new Date(deadline.getTime() - REMINDER_LEAD_MS), idempotencyKey: `collab:deadline:${assignmentId}:${deadline.getTime()}` },
+        {
+          availableAt: new Date(deadline.getTime() - REMINDER_LEAD_MS),
+          idempotencyKey: `collab:deadline:${assignmentId}:${deadline.getTime()}`,
+        },
       );
     }
     return mapAssignment(updated);
@@ -269,7 +346,10 @@ export async function updateAssignment(
 }
 
 export async function transitionAssignment(
-  workspaceId: string, userId: string, assignmentId: string, input: StatusInput,
+  workspaceId: string,
+  userId: string,
+  assignmentId: string,
+  input: StatusInput,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   const existing = await requireAssignment(workspaceId, assignmentId);
@@ -295,11 +375,15 @@ export async function transitionAssignment(
   }
 
   const event =
-    next === "SUBMITTED" ? "assignment.submitted"
-      : next === "CHANGES_REQUESTED" ? "assignment.changes_requested"
-      : next === "COMPLETED" ? "assignment.completed"
-      : next === "CANCELLED" ? "assignment.cancelled"
-      : "assignment.updated";
+    next === "SUBMITTED"
+      ? "assignment.submitted"
+      : next === "CHANGES_REQUESTED"
+        ? "assignment.changes_requested"
+        : next === "COMPLETED"
+          ? "assignment.completed"
+          : next === "CANCELLED"
+            ? "assignment.cancelled"
+            : "assignment.updated";
 
   return prisma.$transaction(async (tx) => {
     const updated = await tx.chapterAssignment.update({
@@ -327,16 +411,21 @@ export async function transitionAssignment(
       await tx.chapterCollaboration.upsert({
         where: { chapterId: existing.chapterId },
         create: {
-          workspaceId, chapterId: existing.chapterId,
-          workflowStatus: chapterState as never, createdById: userId,
+          workspaceId,
+          chapterId: existing.chapterId,
+          workflowStatus: chapterState as never,
+          createdById: userId,
         },
         update: { workflowStatus: chapterState as never },
       });
     }
 
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: `assignment.${next.toLowerCase()}`,
-      entityType: "assignment", entityId: assignmentId,
+      workspaceId,
+      actorId: userId,
+      type: `assignment.${next.toLowerCase()}`,
+      entityType: "assignment",
+      entityId: assignmentId,
       payload: { note: input.note ?? null, chapterId: existing.chapterId },
     });
 
@@ -346,7 +435,10 @@ export async function transitionAssignment(
         : [existing.assigneeId, ...(existing.reviewerId ? [existing.reviewerId] : [])];
 
     await queueCollaborationEvent(tx, activity.id, {
-      event, workspaceId, actorId: userId, targets,
+      event,
+      workspaceId,
+      actorId: userId,
+      targets,
       data: { assignmentId, chapterId: existing.chapterId, note: input.note ?? null },
     });
     return mapAssignment(updated);

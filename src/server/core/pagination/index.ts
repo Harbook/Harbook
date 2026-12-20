@@ -45,8 +45,7 @@ export interface Cursor {
 export function encodeCursor(cursor: { id: string; createdAt: Date | string }): string {
   const payload: Cursor = {
     id: cursor.id,
-    createdAt:
-      cursor.createdAt instanceof Date ? cursor.createdAt.toISOString() : cursor.createdAt,
+    createdAt: cursor.createdAt instanceof Date ? cursor.createdAt.toISOString() : cursor.createdAt,
   };
   return Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
 }
