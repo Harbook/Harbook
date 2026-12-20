@@ -2693,6 +2693,14 @@ model Story {
   mediaUrl        String
   backgroundColor String?
   textOverlay     String?
+  // Free-form placement for textOverlay, in percent of the media container.
+  // x=0 → left edge, x=100 → right edge, y=0 → top, y=100 → bottom.
+  // No clamping is enforced server-side: the client decides, and values
+  // outside [0,100] are valid (e.g. text partially off-screen).
+  textPosX        Float   @default(50)
+  textPosY        Float   @default(50)
+  textScale       Float   @default(1)
+  textRotation    Float   @default(0)   // degrees, -180..180
   visibility      StoryVisibility @default(FOLLOWERS)
   createdAt       DateTime        @default(now())
   expiresAt       DateTime

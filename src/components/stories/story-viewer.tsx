@@ -18,6 +18,10 @@ interface StoryData {
   mediaUrl: string;
   backgroundColor: string | null;
   textOverlay: string | null;
+  textPosX: number;
+  textPosY: number;
+  textScale: number;
+  textRotation: number;
   createdAt: string;
   expiresAt: string;
   viewed: boolean;
@@ -289,7 +293,15 @@ export function StoryViewer({ stories, author, onClose }: StoryViewerProps) {
           )}
 
           {current.textOverlay && (
-            <p className="absolute bottom-32 start-0 end-0 px-6 text-center text-lg font-semibold text-white drop-shadow-lg">
+            <p
+              className="pointer-events-none absolute max-w-[90%] -translate-x-1/2 -translate-y-1/2 whitespace-pre-wrap text-center text-lg font-semibold text-white drop-shadow-lg"
+              style={{
+                left: `${current.textPosX}%`,
+                top: `${current.textPosY}%`,
+                transform: `translate(-50%, -50%) scale(${current.textScale}) rotate(${current.textRotation}deg)`,
+                transformOrigin: "center",
+              }}
+            >
               {current.textOverlay}
             </p>
           )}

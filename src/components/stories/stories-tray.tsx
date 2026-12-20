@@ -21,6 +21,10 @@ interface StoryAuthorGroup {
     mediaUrl: string;
     backgroundColor: string | null;
     textOverlay: string | null;
+    textPosX: number;
+    textPosY: number;
+    textScale: number;
+    textRotation: number;
     createdAt: string;
     expiresAt: string;
     viewed: boolean;

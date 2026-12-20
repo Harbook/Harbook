@@ -14,6 +14,10 @@ export interface StoryView {
   mediaUrl: string;
   backgroundColor: string | null;
   textOverlay: string | null;
+  textPosX: number;
+  textPosY: number;
+  textScale: number;
+  textRotation: number;
   createdAt: string;
   expiresAt: string;
   viewed: boolean;
@@ -33,6 +37,10 @@ export async function createStory(
     backgroundColor?: string | null;
     textOverlay?: string | null;
     visibility?: "PUBLIC" | "FOLLOWERS" | "PRIVATE";
+    textPosX?: number;
+    textPosY?: number;
+    textScale?: number;
+    textRotation?: number;
   },
 ): Promise<StoryView> {
   if (!input.mediaUrl.trim()) {
@@ -59,6 +67,16 @@ export async function createStory(
       backgroundColor: input.backgroundColor?.trim() || null,
       textOverlay: input.textOverlay?.trim() || null,
       visibility: input.visibility ?? "FOLLOWERS",
+      // Clamp defensively server-side only on scale; positions and rotation
+      // stay free (no bounds) so the user can place text anywhere.
+      textPosX: typeof input.textPosX === "number" ? input.textPosX : 50,
+      textPosY: typeof input.textPosY === "number" ? input.textPosY : 50,
+      textScale:
+        typeof input.textScale === "number"
+          ? Math.min(8, Math.max(0.25, input.textScale))
+          : 1,
+      textRotation:
+        typeof input.textRotation === "number" ? input.textRotation : 0,
       expiresAt,
     },
     include: {
@@ -279,6 +297,10 @@ function mapStory(
     createdAt: Date;
     expiresAt: Date;
     author: { id: string; username: string; name: string | null; avatarUrl: string | null };
+    textPosX: number;
+    textPosY: number;
+    textScale: number;
+    textRotation: number;
   },
   viewed: boolean,
 ): StoryView {
@@ -290,6 +312,10 @@ function mapStory(
     mediaUrl: row.mediaUrl,
     backgroundColor: row.backgroundColor,
     textOverlay: row.textOverlay,
+    textPosX: row.textPosX,
+    textPosY: row.textPosY,
+    textScale: row.textScale,
+    textRotation: row.textRotation,
     createdAt: row.createdAt.toISOString(),
     expiresAt: row.expiresAt.toISOString(),
     viewed,

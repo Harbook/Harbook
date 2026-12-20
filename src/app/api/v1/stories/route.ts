@@ -18,6 +18,10 @@ export const POST = withApi(
       backgroundColor: body.backgroundColor,
       textOverlay: body.textOverlay,
       visibility: body.visibility,
+      textPosX: typeof body.textPosX === "number" ? body.textPosX : undefined,
+      textPosY: typeof body.textPosY === "number" ? body.textPosY : undefined,
+      textScale: typeof body.textScale === "number" ? body.textScale : undefined,
+      textRotation: typeof body.textRotation === "number" ? body.textRotation : undefined,
     });
     return created(story);
   },

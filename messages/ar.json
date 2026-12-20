@@ -1112,7 +1112,9 @@
     "storyVisibilityLabel": "من يمكنه رؤية القصة؟",
     "storyVisibilityPublic": "عام",
     "storyVisibilityFollowers": "المتابعون",
-    "storyVisibilityPrivate": "خاص"
+    "storyVisibilityPrivate": "خاص",
+    "textGestureHint": "اسحب · اقرص بإصبعين للتكبير · Shift+عجلة للدوران",
+    "resetText": "إعادة ضبط"
   },
   "comments": {
     "comments": "التعليقات",
