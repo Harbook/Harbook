@@ -5,12 +5,24 @@ import { paginationQuerySchema } from "@/server/core/validation";
 const tiptapDocument = z.record(z.unknown());
 
 export const CHAPTER_WORKFLOW_STATUSES = [
-  "NOT_STARTED", "ASSIGNED", "DRAFT", "IN_PROGRESS", "SUBMITTED_FOR_REVIEW",
-  "CHANGES_REQUESTED", "APPROVED", "PUBLISHED", "ARCHIVED",
+  "NOT_STARTED",
+  "ASSIGNED",
+  "DRAFT",
+  "IN_PROGRESS",
+  "SUBMITTED_FOR_REVIEW",
+  "CHANGES_REQUESTED",
+  "APPROVED",
+  "PUBLISHED",
+  "ARCHIVED",
 ] as const;
 
 export const ASSIGNMENT_STATUSES = [
-  "PENDING", "IN_PROGRESS", "SUBMITTED", "CHANGES_REQUESTED", "COMPLETED", "CANCELLED",
+  "PENDING",
+  "IN_PROGRESS",
+  "SUBMITTED",
+  "CHANGES_REQUESTED",
+  "COMPLETED",
+  "CANCELLED",
 ] as const;
 
 export const ASSIGNMENT_PRIORITIES = ["LOW", "NORMAL", "HIGH", "URGENT"] as const;

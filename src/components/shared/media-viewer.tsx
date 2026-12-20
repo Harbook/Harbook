@@ -177,7 +177,7 @@ export function MediaViewer({ images, initialIndex = 0, open, onClose }: MediaVi
       onWheel={handleWheel}
     >
       {/* Top bar */}
-      <div className="absolute start-0 end-0 top-0 z-10 flex items-center justify-between bg-gradient-to-b from-black/60 to-transparent p-4">
+      <div className="absolute end-0 start-0 top-0 z-10 flex items-center justify-between bg-gradient-to-b from-black/60 to-transparent p-4">
         <div className="text-sm text-white/80">
           {currentIndex + 1} / {images.length}
         </div>
@@ -265,7 +265,9 @@ export function MediaViewer({ images, initialIndex = 0, open, onClose }: MediaVi
             disabled={currentIndex === images.length - 1}
             className={cn(
               "absolute end-4 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-3 text-white transition-all",
-              currentIndex === images.length - 1 ? "cursor-not-allowed opacity-30" : "hover:bg-black/70",
+              currentIndex === images.length - 1
+                ? "cursor-not-allowed opacity-30"
+                : "hover:bg-black/70",
             )}
             aria-label="Next image"
           >

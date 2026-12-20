@@ -16,10 +16,10 @@ const schema = z.object({
   supportEmail: z.string().email().optional(),
 });
 
-export const GET = withApi(
-  async () => ok({ branding: await getBranding(true) }),
-  { auth: true, permissions: ["admin:settings"] },
-);
+export const GET = withApi(async () => ok({ branding: await getBranding(true) }), {
+  auth: true,
+  permissions: ["admin:settings"],
+});
 
 export const PATCH = withApi(
   async (req: NextRequest, { auth }) => {
@@ -27,5 +27,9 @@ export const PATCH = withApi(
     const branding = await updateBranding(input, auth!.userId);
     return ok({ branding });
   },
-  { auth: true, permissions: ["admin:settings"], rateLimit: { limit: 30, windowSeconds: 60, name: "admin:branding" } },
+  {
+    auth: true,
+    permissions: ["admin:settings"],
+    rateLimit: { limit: 30, windowSeconds: 60, name: "admin:branding" },
+  },
 );

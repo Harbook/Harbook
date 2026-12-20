@@ -6,8 +6,11 @@ import { listOpportunitiesSchema } from "@/server/collaboration/collaboration-op
 import { listPublicOpportunities } from "@/server/collaboration/opportunity-discovery.service";
 
 /** Public, relevance-ranked collaboration opportunities for the Feed. */
-export const GET = withApi(async (req: NextRequest, { auth }) => {
-  const query = parseQuery(req, listOpportunitiesSchema);
-  const result = await listPublicOpportunities(auth?.userId ?? null, query);
-  return paginated(result.items, result.meta);
-}, { auth: false });
+export const GET = withApi(
+  async (req: NextRequest, { auth }) => {
+    const query = parseQuery(req, listOpportunitiesSchema);
+    const result = await listPublicOpportunities(auth?.userId ?? null, query);
+    return paginated(result.items, result.meta);
+  },
+  { auth: false },
+);

@@ -22,7 +22,7 @@ jobs:
     name: 🤖 Automated Review
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -72,9 +72,9 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const fs = require('fs');
-            
+
             let comment = '## 🤖 Harbook Bot Review Report\n\n';
-            
+
             // Lint
             const lintCode = '${{ steps.lint.outputs.exit_code }}';
             if (lintCode === '0') {
@@ -86,7 +86,7 @@ jobs:
                 comment += '<details><summary>View errors</summary>\n\n```\n' + output.slice(0, 2000) + '\n```\n</details>\n';
               } catch {}
             }
-            
+
             // TypeCheck
             const typecheckCode = '${{ steps.typecheck.outputs.exit_code }}';
             if (typecheckCode === '0') {
@@ -98,7 +98,7 @@ jobs:
                 comment += '<details><summary>View errors</summary>\n\n```\n' + output.slice(0, 2000) + '\n```\n</details>\n';
               } catch {}
             }
-            
+
             // Tests
             const testCode = '${{ steps.test.outputs.exit_code }}';
             if (testCode === '0') {
@@ -110,7 +110,7 @@ jobs:
                 comment += '<details><summary>View output</summary>\n\n```\n' + output.slice(0, 2000) + '\n```\n</details>\n';
               } catch {}
             }
-            
+
             // Build
             const buildCode = '${{ steps.build.outputs.exit_code }}';
             if (buildCode === '0') {
@@ -122,7 +122,7 @@ jobs:
                 comment += '<details><summary>View errors</summary>\n\n```\n' + output.slice(0, 2000) + '\n```\n</details>\n';
               } catch {}
             }
-            
+
             comment += '\n### Summary\n';
             const allPassed = lintCode === '0' && typecheckCode === '0' && testCode === '0' && buildCode === '0';
             if (allPassed) {
@@ -130,9 +130,9 @@ jobs:
             } else {
               summary += '❌ **Some checks failed.** Please fix the issues above.\n';
             }
-            
+
             comment += summary;
-            
+
             github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,
@@ -147,7 +147,7 @@ jobs:
     name: 📏 PR Size Analysis
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
-    
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -159,15 +159,15 @@ jobs:
         run: |
           BASE_SHA=${{ github.event.pull_request.base.sha }}
           HEAD_SHA=${{ github.event.pull_request.head.sha }}
-          
+
           ADDED=$(git diff --numstat $BASE_SHA...$HEAD_SHA | awk '{sum+=$1} END {print sum+0}')
           DELETED=$(git diff --numstat $BASE_SHA...$HEAD_SHA | awk '{sum+=$2} END {print sum+0}')
           FILES=$(git diff --name-only $BASE_SHA...$HEAD_SHA | wc -l)
-          
+
           echo "added=$ADDED" >> $GITHUB_OUTPUT
           echo "deleted=$DELETED" >> $GITHUB_OUTPUT
           echo "files=$FILES" >> $GITHUB_OUTPUT
-          
+
           TOTAL=$((ADDED + DELETED))
           if [ $TOTAL -lt 100 ]; then
             SIZE="XS"
@@ -185,7 +185,7 @@ jobs:
             SIZE="XL"
             LABEL="size/xl"
           fi
-          
+
           echo "size=$SIZE" >> $GITHUB_OUTPUT
           echo "label=$LABEL" >> $GITHUB_OUTPUT
 
@@ -199,14 +199,14 @@ jobs:
             const added = '${{ steps.size.outputs.added }}';
             const deleted = '${{ steps.size.outputs.deleted }}';
             const files = '${{ steps.size.outputs.files }}';
-            
+
             // Remove existing size labels
             const labels = await github.rest.issues.listLabelsOnIssue({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number
             });
-            
+
             for (const label of labels.data) {
               if (label.name.startsWith('size/')) {
                 await github.rest.issues.removeLabel({
@@ -217,7 +217,7 @@ jobs:
                 });
               }
             }
-            
+
             // Add new size label
             try {
               await github.rest.issues.addLabels({
@@ -251,7 +251,7 @@ jobs:
                 labels: [label]
               });
             }
-            
+
             // Comment if PR is too large
             if (size === 'XL') {
               await github.rest.issues.createComment({
@@ -272,7 +272,7 @@ jobs:
       github.event_name == 'pull_request' &&
       github.actor == 'dependabot[bot]' &&
       contains(github.event.pull_request.labels.*.name, 'dependencies')
-    
+
     steps:
       - name: Enable auto-merge
         uses: actions/github-script@v9
@@ -280,11 +280,11 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const pr = context.payload.pull_request;
-            
+
             // Check if PR is from dependabot and is a patch/minor update
             const title = pr.title;
             const isPatch = title.includes('bump') && (title.includes('patch') || !title.includes('major'));
-            
+
             if (isPatch) {
               await github.rest.pulls.merge({
                 owner: context.repo.owner,

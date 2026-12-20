@@ -42,10 +42,10 @@ export function TwoFactorNudge() {
       {/* Decorative background blurs */}
       <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-warning/10 blur-3xl" />
       <div className="absolute -bottom-12 -left-12 h-48 w-48 rounded-full bg-primary/10 blur-3xl" />
-      
+
       <button
         onClick={handleDismiss}
-        className="absolute right-3 top-3 rounded-full p-1.5 text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors z-10"
+        className="absolute right-3 top-3 z-10 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
         aria-label={tCommon("cancel" as never) || "Close"}
       >
         <X className="h-4 w-4" />
@@ -54,33 +54,31 @@ export function TwoFactorNudge() {
       <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:gap-6">
         {/* Attractive Avatar with Warning Shield */}
         <div className="relative shrink-0">
-          <AvatarWithShield 
-            src={user.avatarUrl} 
-            name={user.name ?? user.username} 
-            size="lg" 
-            isSecure={false} 
+          <AvatarWithShield
+            src={user.avatarUrl}
+            name={user.name ?? user.username}
+            size="lg"
+            isSecure={false}
           />
-          <div className="absolute -top-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md ring-2 ring-background animate-pulse">
+          <div className="absolute -right-1 -top-1 flex h-6 w-6 animate-pulse items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md ring-2 ring-background">
             <Sparkles className="h-3 w-3" />
           </div>
         </div>
 
         {/* Content */}
         <div className="flex-1 text-center sm:text-start">
-          <div className="flex items-center justify-center gap-2 sm:justify-start mb-1.5">
+          <div className="mb-1.5 flex items-center justify-center gap-2 sm:justify-start">
             <Lock className="h-4 w-4 text-warning" />
-            <h3 className="text-lg font-bold tracking-tight text-foreground">
-              {t("twoFactor")}
-            </h3>
+            <h3 className="text-lg font-bold tracking-tight text-foreground">{t("twoFactor")}</h3>
           </div>
-          <p className="text-sm text-muted-foreground max-w-xl leading-relaxed">
+          <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
             {t("twoFactorDesc")}
           </p>
         </div>
 
         {/* Action */}
-        <div className="shrink-0 w-full sm:w-auto">
-          <Button asChild variant="default" className="w-full sm:w-auto shadow-sm font-semibold">
+        <div className="w-full shrink-0 sm:w-auto">
+          <Button asChild variant="default" className="w-full font-semibold shadow-sm sm:w-auto">
             <Link href="/settings">
               <ShieldCheck className="me-2 h-4 w-4" />
               {t("setup" as never) || "Enable 2FA"}

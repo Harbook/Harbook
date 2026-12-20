@@ -47,7 +47,7 @@ export function StoryViewer({ stories, author, onClose }: StoryViewerProps) {
   const { user } = useAuth();
   const locale = useLocale();
   const t = useTranslations("social");
-  
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -217,18 +217,13 @@ export function StoryViewer({ stories, author, onClose }: StoryViewerProps) {
         onPointerLeave={handlePointerUp}
       >
         {/* Progress bars */}
-        <div className="absolute start-0 end-0 top-0 z-20 flex gap-1 p-2">
+        <div className="absolute end-0 start-0 top-0 z-20 flex gap-1 p-2">
           {stories.map((_, i) => (
             <div key={i} className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/30">
               <div
                 className="h-full rounded-full bg-white transition-[width] duration-100"
                 style={{
-                  width:
-                    i < currentIndex
-                      ? "100%"
-                      : i === currentIndex
-                        ? `${progress}%`
-                        : "0%",
+                  width: i < currentIndex ? "100%" : i === currentIndex ? `${progress}%` : "0%",
                 }}
               />
             </div>
@@ -236,7 +231,7 @@ export function StoryViewer({ stories, author, onClose }: StoryViewerProps) {
         </div>
 
         {/* Header */}
-        <div className="absolute start-0 end-0 top-5 z-20 flex items-center gap-3 px-4 pt-2">
+        <div className="absolute end-0 start-0 top-5 z-20 flex items-center gap-3 px-4 pt-2">
           <Link href={`/authors/${author.username}`} onClick={onClose}>
             <Avatar src={author.avatarUrl} name={author.name ?? author.username} size="sm" />
           </Link>
@@ -285,11 +280,7 @@ export function StoryViewer({ stories, author, onClose }: StoryViewerProps) {
             />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={current.mediaUrl}
-              alt=""
-              className="max-h-full max-w-full object-contain"
-            />
+            <img src={current.mediaUrl} alt="" className="max-h-full max-w-full object-contain" />
           )}
 
           {current.textOverlay && (
@@ -309,7 +300,7 @@ export function StoryViewer({ stories, author, onClose }: StoryViewerProps) {
 
         {/* Bottom bar */}
         <div
-          className="absolute start-0 end-0 bottom-0 z-20 flex items-center gap-2 p-4"
+          className="absolute bottom-0 end-0 start-0 z-20 flex items-center gap-2 p-4"
           onClick={(e) => e.stopPropagation()}
         >
           {isOwn ? (
