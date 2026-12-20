@@ -37,15 +37,13 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OpportunityCard } from "@/components/collaboration/opportunity-card";
 import {
-  useFeedOpportunities, useOpportunityInteraction,
+  useFeedOpportunities,
+  useOpportunityInteraction,
   type OpportunityCardData,
 } from "@/hooks/use-collaboration-opportunities";
 import { FEED_FREQUENCY_RULES } from "@/config/collaboration";
 import { useCollaborationPreferences } from "@/hooks/use-collaboration-discovery";
-import {
-  useFeedArticles,
-  useFeedBooks,
-} from "@/hooks/use-feed-content";
+import { useFeedArticles, useFeedBooks } from "@/hooks/use-feed-content";
 
 type Sort = "recent" | "popular";
 
@@ -180,8 +178,7 @@ export function PostsHome() {
     posts.forEach((post, index) => {
       entries.push({ kind: "post", id: post.id, post });
 
-      const opportunityDue =
-        OPPORTUNITY_EVERY > 0 && (index + 1) % OPPORTUNITY_EVERY === 0;
+      const opportunityDue = OPPORTUNITY_EVERY > 0 && (index + 1) % OPPORTUNITY_EVERY === 0;
       if (
         opportunityDue &&
         opportunitySlot < MAX_OPPORTUNITIES &&
@@ -197,11 +194,7 @@ export function PostsHome() {
       }
 
       const contentDue = CONTENT_EVERY > 0 && (index + 1) % CONTENT_EVERY === 0;
-      if (
-        contentDue &&
-        contentSlot < MAX_CONTENT &&
-        contentSlot < contentPool.length
-      ) {
+      if (contentDue && contentSlot < MAX_CONTENT && contentSlot < contentPool.length) {
         const content = contentPool[contentSlot]!;
         entries.push(content);
         contentSlot += 1;
@@ -238,7 +231,9 @@ export function PostsHome() {
   const categories = useQuery({
     queryKey: ["categories", "active"],
     queryFn: async () => {
-      const data = await api.get<{ categories?: CategoryOption[] } | CategoryOption[]>("/categories");
+      const data = await api.get<{ categories?: CategoryOption[] } | CategoryOption[]>(
+        "/categories",
+      );
       return Array.isArray(data) ? data : (data.categories ?? []);
     },
     staleTime: 5 * 60_000,
@@ -379,16 +374,26 @@ export function PostsHome() {
                   </Link>
                   <dl className="grid grid-cols-3 gap-1 border-t pt-3 text-center">
                     <div>
-                      <dt className="text-[10px] uppercase text-muted-foreground">{t("profile.posts")}</dt>
+                      <dt className="text-[10px] uppercase text-muted-foreground">
+                        {t("profile.posts")}
+                      </dt>
                       <dd className="text-sm font-bold tabular-nums">{stats.data?.posts ?? "—"}</dd>
                     </div>
                     <div>
-                      <dt className="text-[10px] uppercase text-muted-foreground">{t("common.followers")}</dt>
-                      <dd className="text-sm font-bold tabular-nums">{stats.data?.followers ?? "—"}</dd>
+                      <dt className="text-[10px] uppercase text-muted-foreground">
+                        {t("common.followers")}
+                      </dt>
+                      <dd className="text-sm font-bold tabular-nums">
+                        {stats.data?.followers ?? "—"}
+                      </dd>
                     </div>
                     <div>
-                      <dt className="text-[10px] uppercase text-muted-foreground">{t("common.following")}</dt>
-                      <dd className="text-sm font-bold tabular-nums">{stats.data?.following ?? "—"}</dd>
+                      <dt className="text-[10px] uppercase text-muted-foreground">
+                        {t("common.following")}
+                      </dt>
+                      <dd className="text-sm font-bold tabular-nums">
+                        {stats.data?.following ?? "—"}
+                      </dd>
                     </div>
                   </dl>
                 </CardContent>
@@ -470,11 +475,16 @@ export function PostsHome() {
         >
           <header className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("social.publicTimeline")}</h1>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                {t("social.publicTimeline")}
+              </h1>
               <p className="mt-1 text-sm text-muted-foreground">{t("social.publicFeedDesc")}</p>
             </div>
             <Button variant="outline" size="icon" aria-label={t("common.retry")} onClick={refresh}>
-              <RefreshCw className={cn("h-4 w-4", (feed.isFetching || isRefreshing) && "animate-spin")} aria-hidden="true" />
+              <RefreshCw
+                className={cn("h-4 w-4", (feed.isFetching || isRefreshing) && "animate-spin")}
+                aria-hidden="true"
+              />
             </Button>
           </header>
 
@@ -575,18 +585,10 @@ export function PostsHome() {
                       );
                     case "article":
                       return (
-                        <FeedArticleCard
-                          key={`article-${entry.id}`}
-                          article={entry.article}
-                        />
+                        <FeedArticleCard key={`article-${entry.id}`} article={entry.article} />
                       );
                     case "book":
-                      return (
-                        <FeedBookCard
-                          key={`book-${entry.id}`}
-                          book={entry.book}
-                        />
-                      );
+                      return <FeedBookCard key={`book-${entry.id}`} book={entry.book} />;
                   }
                 })}
               </div>
@@ -620,7 +622,7 @@ export function PostsHome() {
             <Card>
               <CardContent className="space-y-3 p-4">
                 <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                  <TrendingUp className="h-3.5 w-3.5 teal-text" aria-hidden="true" />
+                  <TrendingUp className="teal-text h-3.5 w-3.5" aria-hidden="true" />
                   {t("social.trending")}
                 </h2>
                 {trending.isLoading ? (
@@ -646,7 +648,8 @@ export function PostsHome() {
                             {truncate(item.body, 90)}
                           </p>
                           <p className="mt-1 text-[10px] tabular-nums text-muted-foreground">
-                            {item.likeCount} {t("common.likes")} · {item.commentCount} {t("common.comments")}
+                            {item.likeCount} {t("common.likes")} · {item.commentCount}{" "}
+                            {t("common.comments")}
                           </p>
                         </Link>
                       </li>
@@ -660,7 +663,7 @@ export function PostsHome() {
             <Card>
               <CardContent className="space-y-3 p-4">
                 <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                  <Users className="h-3.5 w-3.5 amber-text" aria-hidden="true" />
+                  <Users className="amber-text h-3.5 w-3.5" aria-hidden="true" />
                   {t("social.whoToFollow")}
                 </h2>
                 {suggestedAuthors.length === 0 ? (
@@ -669,11 +672,22 @@ export function PostsHome() {
                   <ul className="space-y-3">
                     {suggestedAuthors.map((author) => (
                       <li key={author.id} className="flex items-center gap-2">
-                        <Link href={`/authors/${author.username}`} className="flex min-w-0 flex-1 items-center gap-2">
-                          <Avatar src={author.avatarUrl} name={author.name ?? author.username} size="sm" />
+                        <Link
+                          href={`/authors/${author.username}`}
+                          className="flex min-w-0 flex-1 items-center gap-2"
+                        >
+                          <Avatar
+                            src={author.avatarUrl}
+                            name={author.name ?? author.username}
+                            size="sm"
+                          />
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-medium">{author.name ?? author.username}</p>
-                            <p className="truncate text-[10px] text-muted-foreground">@{author.username}</p>
+                            <p className="truncate text-xs font-medium">
+                              {author.name ?? author.username}
+                            </p>
+                            <p className="truncate text-[10px] text-muted-foreground">
+                              @{author.username}
+                            </p>
                           </div>
                         </Link>
                         <FollowButton userId={author.id} size="sm" showIcon={false} />
@@ -689,7 +703,7 @@ export function PostsHome() {
               <Card>
                 <CardContent className="space-y-3 p-4">
                   <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                    <BookOpen className="h-3.5 w-3.5 ink-text" aria-hidden="true" />
+                    <BookOpen className="ink-text h-3.5 w-3.5" aria-hidden="true" />
                     {t("nav.discover", { defaultValue: "Discover" })}
                   </h2>
                   <ul className="space-y-3">
@@ -715,7 +729,7 @@ export function PostsHome() {
               <Card>
                 <CardContent className="space-y-3 p-4">
                   <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                    <Users className="h-3.5 w-3.5 teal-text" aria-hidden="true" />
+                    <Users className="teal-text h-3.5 w-3.5" aria-hidden="true" />
                     {t("collaboration.opportunities.sideTitle")}
                   </h2>
                   <ul className="space-y-2">

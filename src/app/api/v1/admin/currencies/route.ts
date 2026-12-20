@@ -121,7 +121,11 @@ export const POST = withApi(
     invalidateCurrencySupportCache();
     return created({ currency });
   },
-  { auth: true, permissions: ["admin:finance"], rateLimit: { limit: 20, windowSeconds: 60, name: "admin:currencies:create" } },
+  {
+    auth: true,
+    permissions: ["admin:finance"],
+    rateLimit: { limit: 20, windowSeconds: 60, name: "admin:currencies:create" },
+  },
 );
 
 export const PATCH = withApi(
@@ -149,7 +153,11 @@ export const PATCH = withApi(
     invalidateCurrencySupportCache();
     return ok({ currency: updated });
   },
-  { auth: true, permissions: ["admin:finance"], rateLimit: { limit: 60, windowSeconds: 60, name: "admin:currencies:update" } },
+  {
+    auth: true,
+    permissions: ["admin:finance"],
+    rateLimit: { limit: 60, windowSeconds: 60, name: "admin:currencies:update" },
+  },
 );
 
 export const DELETE = withApi(

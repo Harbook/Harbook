@@ -7,7 +7,14 @@ import { acceptApplication } from "@/server/collaboration/application-review.ser
 type Params = { id: string; applicationId: string };
 const paramsSchema = idParamSchema.extend({ applicationId: z.string().min(1).max(64) });
 
-export const POST = withApi<Params>(async (_req: NextRequest, { auth, params }) => {
-  const { id, applicationId } = parseParams(params, paramsSchema);
-  return ok(await acceptApplication(id, auth!.userId, applicationId));
-}, { auth: true, requireVerifiedEmail: true, rateLimit: { limit: 20, windowSeconds: 60, name: "collab:application-accept" } });
+export const POST = withApi<Params>(
+  async (_req: NextRequest, { auth, params }) => {
+    const { id, applicationId } = parseParams(params, paramsSchema);
+    return ok(await acceptApplication(id, auth!.userId, applicationId));
+  },
+  {
+    auth: true,
+    requireVerifiedEmail: true,
+    rateLimit: { limit: 20, windowSeconds: 60, name: "collab:application-accept" },
+  },
+);
