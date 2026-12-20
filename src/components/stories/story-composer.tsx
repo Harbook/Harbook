@@ -4,8 +4,17 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import {
-  X, ImagePlus, Type, Palette, Sparkles, Globe, Users, Lock, Shield,
-  RotateCw, Move,
+  X,
+  ImagePlus,
+  Type,
+  Palette,
+  Sparkles,
+  Globe,
+  Users,
+  Lock,
+  Shield,
+  RotateCw,
+  Move,
 } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
@@ -230,12 +239,30 @@ export function StoryComposer({ onClose, onCreated }: StoryComposerProps) {
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
       const step = e.shiftKey ? 5 : 1;
       switch (e.key) {
-        case "ArrowLeft":  e.preventDefault(); setTextPosX((v) => v - step); break;
-        case "ArrowRight": e.preventDefault(); setTextPosX((v) => v + step); break;
-        case "ArrowUp":    e.preventDefault(); setTextPosY((v) => v - step); break;
-        case "ArrowDown":  e.preventDefault(); setTextPosY((v) => v + step); break;
-        case "[":          e.preventDefault(); setTextRotation((v) => v - 2); break;
-        case "]":          e.preventDefault(); setTextRotation((v) => v + 2); break;
+        case "ArrowLeft":
+          e.preventDefault();
+          setTextPosX((v) => v - step);
+          break;
+        case "ArrowRight":
+          e.preventDefault();
+          setTextPosX((v) => v + step);
+          break;
+        case "ArrowUp":
+          e.preventDefault();
+          setTextPosY((v) => v - step);
+          break;
+        case "ArrowDown":
+          e.preventDefault();
+          setTextPosY((v) => v + step);
+          break;
+        case "[":
+          e.preventDefault();
+          setTextRotation((v) => v - 2);
+          break;
+        case "]":
+          e.preventDefault();
+          setTextRotation((v) => v + 2);
+          break;
       }
     };
     window.addEventListener("keydown", onKey);
@@ -321,7 +348,9 @@ export function StoryComposer({ onClose, onCreated }: StoryComposerProps) {
             <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
               <span className="inline-flex items-center gap-1">
                 <Move className="h-3 w-3" aria-hidden="true" />
-                {t("textGestureHint", { defaultValue: "Drag · Pinch to resize · Shift+wheel rotates" })}
+                {t("textGestureHint", {
+                  defaultValue: "Drag · Pinch to resize · Shift+wheel rotates",
+                })}
               </span>
               <button
                 type="button"
@@ -338,9 +367,17 @@ export function StoryComposer({ onClose, onCreated }: StoryComposerProps) {
         {/* Tabs */}
         <div className="flex shrink-0 border-t">
           {[
-            { key: "media" as const, icon: ImagePlus, label: t("media", { defaultValue: "Media" }) },
+            {
+              key: "media" as const,
+              icon: ImagePlus,
+              label: t("media", { defaultValue: "Media" }),
+            },
             { key: "text" as const, icon: Type, label: t("text", { defaultValue: "Text" }) },
-            { key: "bg" as const, icon: Palette, label: t("background", { defaultValue: "Background" }) },
+            {
+              key: "bg" as const,
+              icon: Palette,
+              label: t("background", { defaultValue: "Background" }),
+            },
           ].map((tab) => (
             <button
               key={tab.key}
@@ -363,11 +400,7 @@ export function StoryComposer({ onClose, onCreated }: StoryComposerProps) {
         <div className="min-h-0 flex-1 overflow-y-auto border-t p-4 sm:p-5">
           {activeTab === "media" && (
             <div className="space-y-3">
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => setPickerOpen((v) => !v)}
-              >
+              <Button variant="outline" className="w-full" onClick={() => setPickerOpen((v) => !v)}>
                 <ImagePlus className="me-2 h-4 w-4" aria-hidden="true" />
                 {mediaUrl
                   ? t("changeImage", { defaultValue: "Change Image" })
@@ -449,7 +482,7 @@ export function StoryComposer({ onClose, onCreated }: StoryComposerProps) {
                     className={cn(
                       "aspect-square rounded-lg border-2 transition-all",
                       bgPreset.value === preset.value
-                        ? "border-primary scale-105 shadow-md"
+                        ? "scale-105 border-primary shadow-md"
                         : "border-transparent hover:border-primary/50",
                     )}
                     style={{ background: preset.value }}
@@ -461,7 +494,9 @@ export function StoryComposer({ onClose, onCreated }: StoryComposerProps) {
 
           {activeTab === "bg" && mediaUrl && (
             <p className="py-8 text-center text-sm text-muted-foreground">
-              {t("bgDisabledWithImage", { defaultValue: "Background is disabled when an image is selected" })}
+              {t("bgDisabledWithImage", {
+                defaultValue: "Background is disabled when an image is selected",
+              })}
             </p>
           )}
         </div>

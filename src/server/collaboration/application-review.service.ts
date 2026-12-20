@@ -9,12 +9,16 @@ import {
   type BuiltinRole,
 } from "@/config/collaboration";
 import {
-  getWorkspaceContext, MEMBER_USER_SELECT, membersWithCapability,
-  recordActivity, requireCapability,
+  getWorkspaceContext,
+  MEMBER_USER_SELECT,
+  membersWithCapability,
+  recordActivity,
+  requireCapability,
 } from "./collaboration.core";
 import { queueCollaborationEvent } from "./collaboration.events";
 import type {
-  createApplicationNoteSchema, submitApplicationReviewSchema,
+  createApplicationNoteSchema,
+  submitApplicationReviewSchema,
 } from "./collaboration-application-review.schemas";
 
 const TERMINAL = APPLICATION_TERMINAL_STATUSES as unknown as ApplicationStatus[];
@@ -72,8 +76,14 @@ async function requireApplication(workspaceId: string, applicationId: string) {
       applicant: { select: MEMBER_USER_SELECT },
       role: {
         select: {
-          id: true, title: true, grantedRole: true, customRoleId: true,
-          chapterId: true, slots: true, filledCount: true, isOpen: true,
+          id: true,
+          title: true,
+          grantedRole: true,
+          customRoleId: true,
+          chapterId: true,
+          slots: true,
+          filledCount: true,
+          isOpen: true,
         },
       },
       opportunity: { select: { id: true, title: true, maxContributors: true, status: true } },
@@ -83,7 +93,11 @@ async function requireApplication(workspaceId: string, applicationId: string) {
   return row;
 }
 
-function assertReviewable(status: ApplicationStatus, applicantId: string, reviewerId: string): void {
+function assertReviewable(
+  status: ApplicationStatus,
+  applicantId: string,
+  reviewerId: string,
+): void {
   // PRD §15: an applicant can never review their own application.
   if (applicantId === reviewerId) throw forbidden("You cannot review your own application");
   if (TERMINAL.includes(status)) throw conflict("This application is already closed");
@@ -100,7 +114,9 @@ function nextStatus(stats: ApplicationDecisionStats, shortlisted: boolean): Appl
 // ----------------------------- Review -----------------------------
 
 export async function reviewApplication(
-  workspaceId: string, userId: string, applicationId: string,
+  workspaceId: string,
+  userId: string,
+  applicationId: string,
   input: z.infer<typeof submitApplicationReviewSchema>,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
@@ -116,11 +132,15 @@ export async function reviewApplication(
     await tx.applicationReview.upsert({
       where: {
         applicationId_reviewerId_proposalVersion: {
-          applicationId, reviewerId: userId, proposalVersion: version,
+          applicationId,
+          reviewerId: userId,
+          proposalVersion: version,
         },
       },
       create: {
-        applicationId, reviewerId: userId, proposalVersion: version,
+        applicationId,
+        reviewerId: userId,
+        proposalVersion: version,
         decision: input.decision as ApplicationDecision,
         note: input.note?.trim() || null,
       },
@@ -148,29 +168,33 @@ export async function reviewApplication(
         ...(feedback ? { decisionNote: feedback } : {}),
         // A rejection is terminal: release the active-application slot so the
         // applicant may apply again later, and record who decided.
-        ...(rejected
-          ? { activeKey: null, decidedAt: new Date(), decidedById: userId }
-          : {}),
+        ...(rejected ? { activeKey: null, decidedAt: new Date(), decidedById: userId } : {}),
       },
       select: { id: true, status: true },
     });
 
     await tx.applicationEvent.create({
       data: {
-        applicationId, actorId: userId,
+        applicationId,
+        actorId: userId,
         type: `review.${input.decision.toLowerCase()}`,
         payload: { version, decision: input.decision, hasFeedback: feedback !== null },
       },
     });
 
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "application.reviewed",
-      entityType: "application", entityId: applicationId,
+      workspaceId,
+      actorId: userId,
+      type: "application.reviewed",
+      entityType: "application",
+      entityId: applicationId,
       payload: { decision: input.decision, version },
     });
 
     await queueCollaborationEvent(tx, activity.id, {
-      event: "application.reviewed", workspaceId, actorId: userId,
+      event: "application.reviewed",
+      workspaceId,
+      actorId: userId,
       targets: [application.applicantId],
       data: { applicationId, audience: "applicant", decision: input.decision },
     });
@@ -198,7 +222,9 @@ export interface AcceptanceResult {
  * Grant both capabilities to a custom role to delegate acceptance.
  */
 export async function acceptApplication(
-  workspaceId: string, userId: string, applicationId: string,
+  workspaceId: string,
+  userId: string,
+  applicationId: string,
 ): Promise<AcceptanceResult> {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "application.review");
@@ -225,7 +251,11 @@ export async function acceptApplication(
     where: { applicationId, proposalVersion: version },
     select: { reviewerId: true, decision: true },
   });
-  const stats = computeDecisionStats(reviews, ctx.workspace.ownerId, ctx.settings.applicationReview);
+  const stats = computeDecisionStats(
+    reviews,
+    ctx.workspace.ownerId,
+    ctx.settings.applicationReview,
+  );
   if (!stats.satisfied) {
     throw forbidden(
       `Acceptance needs ${stats.requiredApprovals} approval(s)` +
@@ -333,7 +363,9 @@ export async function acceptApplication(
 
     await tx.applicationEvent.create({
       data: {
-        applicationId, actorId: userId, type: "accepted",
+        applicationId,
+        actorId: userId,
+        type: "accepted",
         payload: {
           memberId: member.id,
           assignmentId,
@@ -344,20 +376,28 @@ export async function acceptApplication(
     });
 
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "application.accepted",
-      entityType: "application", entityId: applicationId,
+      workspaceId,
+      actorId: userId,
+      type: "application.accepted",
+      entityType: "application",
+      entityId: applicationId,
       payload: { applicantId: application.applicantId, memberId: member.id, assignmentId },
     });
 
     await queueCollaborationEvent(tx, activity.id, {
-      event: "application.accepted", workspaceId, actorId: userId,
+      event: "application.accepted",
+      workspaceId,
+      actorId: userId,
       targets: [application.applicantId],
       data: { applicationId, audience: "applicant" },
     });
     await queueCollaborationEvent(
-      tx, activity.id,
+      tx,
+      activity.id,
       {
-        event: "application.contributor_joined", workspaceId, actorId: userId,
+        event: "application.contributor_joined",
+        workspaceId,
+        actorId: userId,
         targets: [...new Set([...notifyTargets, ctx.workspace.ownerId])],
         data: { applicationId, audience: "workspace" },
       },
@@ -379,7 +419,11 @@ export async function acceptApplication(
 
 // ----------------------------- Internal notes -----------------------------
 
-export async function listApplicationNotes(workspaceId: string, userId: string, applicationId: string) {
+export async function listApplicationNotes(
+  workspaceId: string,
+  userId: string,
+  applicationId: string,
+) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "application.review");
   await requireApplication(workspaceId, applicationId);
@@ -398,7 +442,9 @@ export async function listApplicationNotes(workspaceId: string, userId: string, 
 }
 
 export async function addApplicationNote(
-  workspaceId: string, userId: string, applicationId: string,
+  workspaceId: string,
+  userId: string,
+  applicationId: string,
   input: z.infer<typeof createApplicationNoteSchema>,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
@@ -410,13 +456,18 @@ export async function addApplicationNote(
     include: { author: { select: MEMBER_USER_SELECT } },
   });
   return {
-    id: row.id, author: row.author, body: row.body,
+    id: row.id,
+    author: row.author,
+    body: row.body,
     createdAt: row.createdAt.toISOString(),
   };
 }
 
 export async function deleteApplicationNote(
-  workspaceId: string, userId: string, applicationId: string, noteId: string,
+  workspaceId: string,
+  userId: string,
+  applicationId: string,
+  noteId: string,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "application.review");
@@ -438,7 +489,9 @@ export async function deleteApplicationNote(
 // ----------------------------- Reviewer assignment -----------------------------
 
 export async function listApplicationReviewers(
-  workspaceId: string, userId: string, applicationId: string,
+  workspaceId: string,
+  userId: string,
+  applicationId: string,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "application.review");
@@ -453,13 +506,18 @@ export async function listApplicationReviewers(
     },
   });
   return rows.map((row) => ({
-    id: row.id, user: row.user, assignedBy: row.assignedBy,
+    id: row.id,
+    user: row.user,
+    assignedBy: row.assignedBy,
     createdAt: row.createdAt.toISOString(),
   }));
 }
 
 export async function assignApplicationReviewer(
-  workspaceId: string, userId: string, applicationId: string, targetUserId: string,
+  workspaceId: string,
+  userId: string,
+  applicationId: string,
+  targetUserId: string,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "application.review");
@@ -476,7 +534,10 @@ export async function assignApplicationReviewer(
     include: { customRole: { select: { permissions: true } } },
   });
   if (!member || member.status !== "ACTIVE") throw badRequest("Reviewer must be an active member");
-  const caps = resolveCapabilities(member.builtinRole as BuiltinRole, member.customRole?.permissions);
+  const caps = resolveCapabilities(
+    member.builtinRole as BuiltinRole,
+    member.customRole?.permissions,
+  );
   if (!caps.has("application.review")) {
     throw badRequest("This member does not have application review authority");
   }
@@ -492,11 +553,17 @@ export async function assignApplicationReviewer(
       },
     });
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "application.reviewer_assigned",
-      entityType: "application", entityId: applicationId, payload: { userId: targetUserId },
+      workspaceId,
+      actorId: userId,
+      type: "application.reviewer_assigned",
+      entityType: "application",
+      entityId: applicationId,
+      payload: { userId: targetUserId },
     });
     await queueCollaborationEvent(tx, activity.id, {
-      event: "application.reviewer_assigned", workspaceId, actorId: userId,
+      event: "application.reviewer_assigned",
+      workspaceId,
+      actorId: userId,
       targets: [targetUserId],
       data: { applicationId, audience: "workspace" },
     });
@@ -504,13 +571,18 @@ export async function assignApplicationReviewer(
   });
 
   return {
-    id: row.id, user: row.user, assignedBy: row.assignedBy,
+    id: row.id,
+    user: row.user,
+    assignedBy: row.assignedBy,
     createdAt: row.createdAt.toISOString(),
   };
 }
 
 export async function unassignApplicationReviewer(
-  workspaceId: string, userId: string, applicationId: string, targetUserId: string,
+  workspaceId: string,
+  userId: string,
+  applicationId: string,
+  targetUserId: string,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "application.review");
@@ -537,8 +609,9 @@ export async function listEligibleReviewers(workspaceId: string, userId: string)
   });
   return members
     .filter((member) =>
-      resolveCapabilities(member.builtinRole as BuiltinRole, member.customRole?.permissions)
-        .has("application.review"),
+      resolveCapabilities(member.builtinRole as BuiltinRole, member.customRole?.permissions).has(
+        "application.review",
+      ),
     )
     .map((member) => ({ ...member.user, builtinRole: member.builtinRole }));
 }

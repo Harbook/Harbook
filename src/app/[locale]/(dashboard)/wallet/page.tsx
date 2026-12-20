@@ -24,7 +24,12 @@ interface WalletSettings {
 export default function WalletPage() {
   const t = useTranslations("wallet");
 
-  const { data: walletsData, isLoading, isError, refetch } = useQuery({
+  const {
+    data: walletsData,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["wallet", "list"],
     queryFn: () => api.get<{ wallets: WalletData[] }>("/wallet").then((d) => d.wallets),
   });
@@ -42,7 +47,8 @@ export default function WalletPage() {
    */
   const { data: settings } = useQuery({
     queryKey: ["wallet", "settings"],
-    queryFn: () => api.get<{ settings: WalletSettings }>("/wallet/settings").then((d) => d.settings),
+    queryFn: () =>
+      api.get<{ settings: WalletSettings }>("/wallet/settings").then((d) => d.settings),
     staleTime: 60_000,
   });
 
@@ -105,7 +111,10 @@ export default function WalletPage() {
                 </Link>
               </div>
               <div className="p-0">
-                <LedgerTable entries={ledgerData?.items ?? []} currencyCode={activeWallet.currencyCode} />
+                <LedgerTable
+                  entries={ledgerData?.items ?? []}
+                  currencyCode={activeWallet.currencyCode}
+                />
               </div>
             </CardContent>
           </Card>

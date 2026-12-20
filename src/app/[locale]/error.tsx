@@ -35,11 +35,13 @@ export default function LocaleError({
           <Logo showText />
 
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[hsl(var(--vermillion)/0.14)]">
-            <AlertTriangle className="h-7 w-7 vermillion-text" aria-hidden="true" />
+            <AlertTriangle className="vermillion-text h-7 w-7" aria-hidden="true" />
           </span>
 
           <h1 className="text-balance text-2xl font-bold tracking-tight">{t("unexpectedTitle")}</h1>
-          <p className="text-pretty text-sm leading-7 text-muted-foreground">{t("unexpectedBody")}</p>
+          <p className="text-pretty text-sm leading-7 text-muted-foreground">
+            {t("unexpectedBody")}
+          </p>
 
           {error.digest && (
             <code className="rounded bg-muted px-3 py-1 font-mono text-[11px] text-muted-foreground">
