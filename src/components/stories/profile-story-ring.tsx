@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown";
 import { StoryViewer } from "@/components/stories/story-viewer";
+import { MediaViewer } from "@/components/shared/media-viewer";
 import { cn } from "@/lib/utils";
 
 interface ProfileStory {
@@ -41,7 +42,9 @@ interface ProfileStoryRingProps {
  * - Solid muted ring when all stories are viewed
  * - No ring when there are no active stories
  *
- * Clicking opens a menu: "View story" or "View profile picture".
+ * Clicking behavior:
+ * - Has active stories: opens a menu (View story / View profile picture)
+ * - No active stories: opens the profile picture directly in a lightbox
  */
 export function ProfileStoryRing({
   username,
@@ -51,7 +54,8 @@ export function ProfileStoryRing({
   className,
 }: ProfileStoryRingProps) {
   const t = useTranslations("social");
-  const [viewerOpen, setViewerOpen] = useState(false);
+  const [storyViewerOpen, setStoryViewerOpen] = useState(false);
+  const [imageViewerOpen, setImageViewerOpen] = useState(false);
 
   const storiesQuery = useQuery({
     queryKey: ["stories", "profile", username],
@@ -71,53 +75,86 @@ export function ProfileStoryRing({
       ? "bg-gradient-to-tr from-[hsl(var(--amber))] via-[hsl(var(--vermillion))] to-[hsl(var(--teal))] p-[3px]"
       : "bg-muted p-[3px]";
 
+  const triggerClasses = cn(
+    "relative shrink-0 rounded-full transition-transform hover:scale-105 active:scale-95",
+    ringClass,
+    className,
+  );
+
+  const avatarInner = (
+    <span className="flex items-center justify-center overflow-hidden rounded-full bg-card ring-2 ring-card">
+      <Avatar src={avatarUrl} name={name} size={size} />
+    </span>
+  );
+
+  // No active stories: clicking opens the profile picture directly
+  if (!hasStories) {
+    return (
+      <>
+        <button
+          type="button"
+          className={triggerClasses}
+          aria-label={name}
+          disabled={!avatarUrl}
+          onClick={() => {
+            if (avatarUrl) setImageViewerOpen(true);
+          }}
+        >
+          {avatarInner}
+        </button>
+
+        <MediaViewer
+          images={avatarUrl ? [avatarUrl] : []}
+          initialIndex={0}
+          open={imageViewerOpen}
+          onClose={() => setImageViewerOpen(false)}
+        />
+      </>
+    );
+  }
+
+  // Has active stories: clicking opens a menu
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className={cn(
-              "relative shrink-0 rounded-full transition-transform hover:scale-105 active:scale-95",
-              ringClass,
-              className,
-            )}
-            aria-label={hasStories ? t("viewStory", { defaultValue: "View story" }) : name}
+            className={triggerClasses}
+            aria-label={t("viewStory", { defaultValue: "View story" })}
           >
-            <span className="flex items-center justify-center overflow-hidden rounded-full bg-card ring-2 ring-card">
-              <Avatar src={avatarUrl} name={name} size={size} />
-            </span>
+            {avatarInner}
           </button>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent align="start">
-          {hasStories && (
-            <DropdownMenuItem onClick={() => setViewerOpen(true)}>
-              <Eye className="me-2 h-4 w-4" aria-hidden="true" />
-              {t("viewStory", { defaultValue: "View story" })}
-            </DropdownMenuItem>
-          )}
-          <DropdownMenuItem asChild>
-            <a
-              href={avatarUrl ?? undefined}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={!avatarUrl ? "pointer-events-none opacity-50" : undefined}
-            >
+          <DropdownMenuItem onClick={() => setStoryViewerOpen(true)}>
+            <Eye className="me-2 h-4 w-4" aria-hidden="true" />
+            {t("viewStory", { defaultValue: "View story" })}
+          </DropdownMenuItem>
+          {avatarUrl && (
+            <DropdownMenuItem onClick={() => setImageViewerOpen(true)}>
               <ImageIcon className="me-2 h-4 w-4" aria-hidden="true" />
               {t("viewProfilePicture", { defaultValue: "View profile picture" })}
-            </a>
-          </DropdownMenuItem>
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {viewerOpen && stories.length > 0 && (
+      {storyViewerOpen && (
         <StoryViewer
           stories={stories}
           author={stories[0]!.author}
-          onClose={() => setViewerOpen(false)}
+          onClose={() => setStoryViewerOpen(false)}
         />
       )}
+
+      <MediaViewer
+        images={avatarUrl ? [avatarUrl] : []}
+        initialIndex={0}
+        open={imageViewerOpen}
+        onClose={() => setImageViewerOpen(false)}
+      />
     </>
   );
 }

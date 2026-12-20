@@ -3,7 +3,6 @@ import { withApi } from "@/server/core/middleware";
 import { ok } from "@/server/core/response";
 import { parseParams, z } from "@/server/core/validation";
 import { prisma } from "@/server/database/prisma";
-import { PostVisibility } from "@prisma/client";
 
 type Params = { username: string };
 const paramsSchema = z.object({ username: z.string().min(1).max(30) });
@@ -12,8 +11,12 @@ const paramsSchema = z.object({ username: z.string().min(1).max(30) });
  * GET /api/v1/profiles/:username/stories
  *
  * Returns active (non-expired) stories for a public author profile.
- * Only returns stories if the viewer is the author themselves or follows them.
- * Guest viewers get nothing (stories are followers-only by design).
+ *
+ * Visibility rules:
+ * - The author always sees their own stories (all visibilities).
+ * - A follower sees PUBLIC and FOLLOWERS stories.
+ * - A non-follower (authenticated) sees PUBLIC stories only.
+ * - A guest (unauthenticated) sees PUBLIC stories only.
  */
 export const GET = withApi<Params>(
   async (req: NextRequest, { auth, params }) => {
@@ -29,11 +32,11 @@ export const GET = withApi<Params>(
       return ok({ stories: [] });
     }
 
-    // Determine visibility
+    // Determine relationship between viewer and author
     const isOwn = auth?.userId === author.id;
-    let canView = isOwn;
+    let isFollowing = false;
 
-    if (!canView && auth?.userId) {
+    if (!isOwn && auth?.userId) {
       const follow = await prisma.follow.findUnique({
         where: {
           followerId_followingId: {
@@ -43,18 +46,25 @@ export const GET = withApi<Params>(
         },
         select: { id: true },
       });
-      canView = follow !== null;
+      isFollowing = follow !== null;
     }
 
-    if (!canView) {
-      return ok({ stories: [] });
-    }
+    // Build the visibility filter based on the relationship
+    // - Own profile: no filter (all visibilities)
+    // - Follower: PUBLIC + FOLLOWERS
+    // - Non-follower / guest: PUBLIC only
+    const visibilityFilter = isOwn
+      ? {}
+      : isFollowing
+        ? { visibility: { in: ["PUBLIC", "FOLLOWERS"] as Array<"PUBLIC" | "FOLLOWERS"> } }
+        : { visibility: "PUBLIC" as const };
 
-    // Fetch active stories
+    // Fetch active stories that the viewer is allowed to see
     const stories = await prisma.story.findMany({
       where: {
         authorId: author.id,
         expiresAt: { gt: new Date() },
+        ...visibilityFilter,
       },
       orderBy: { createdAt: "desc" },
       select: {
@@ -63,12 +73,13 @@ export const GET = withApi<Params>(
         mediaUrl: true,
         backgroundColor: true,
         textOverlay: true,
+        visibility: true,
         createdAt: true,
         expiresAt: true,
       },
     });
 
-    // If viewer is authenticated, mark which stories they've seen
+    // If the viewer is authenticated, mark which stories they have already seen
     let viewedIds = new Set<string>();
     if (auth?.userId && stories.length > 0) {
       const views = await prisma.storyView.findMany({

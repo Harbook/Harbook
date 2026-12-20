@@ -3,7 +3,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Calendar, PencilLine } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { FollowButton } from "@/components/social/follow-button";
 import { ShareMenu } from "@/components/shared/share-menu";

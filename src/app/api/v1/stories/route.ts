@@ -4,9 +4,9 @@ import { ok, created } from "@/server/core/response";
 import { createStory, getStoriesTray } from "@/server/stories/story.service";
 
 export const GET = withApi(async (req: NextRequest, { auth }) => {
-  if (!auth) return ok([]);
+  if (!auth) return ok({ items: [] });
   const tray = await getStoriesTray(auth.userId);
-  return ok(tray);
+  return ok({ items: tray });
 });
 
 export const POST = withApi(
@@ -17,6 +17,7 @@ export const POST = withApi(
       mediaUrl: body.mediaUrl,
       backgroundColor: body.backgroundColor,
       textOverlay: body.textOverlay,
+      visibility: body.visibility,
     });
     return created(story);
   },

@@ -1096,6 +1096,8 @@
     "retry": "إعادة المحاولة",
     "noStoriesYet": "تابع أشخاصًا لمشاهدة قصصهم هنا",
     "viewersList": "قائمة المشاهدين قريبًا",
+    "viewStory": "عرض القصة",
+    "viewProfilePicture": "عرض صورة الملف الشخصي",
     "replyPlaceholder": "اكتب ردًا...",
     "createStory": "إنشاء قصة",
     "storyPublished": "تم نشر القصة",
@@ -1105,7 +1107,12 @@
     "addImage": "إضافة صورة",
     "changeImage": "تغيير الصورة",
     "removeImage": "إزالة",
-    "publishStory": "نشر القصة"
+    "publishStory": "نشر القصة",
+    "uploadImage": "رفع صورة",
+    "storyVisibilityLabel": "من يمكنه رؤية القصة؟",
+    "storyVisibilityPublic": "عام",
+    "storyVisibilityFollowers": "المتابعون",
+    "storyVisibilityPrivate": "خاص"
   },
   "comments": {
     "comments": "التعليقات",

@@ -1095,6 +1095,8 @@
     "storiesLoadError": "Could not load stories",
     "retry": "Retry",
     "noStoriesYet": "Follow people to see their stories here",
+    "viewStory": "View story",
+    "viewProfilePicture": "View profile picture",
     "viewersList": "Viewers list coming soon",
     "replyPlaceholder": "Reply...",
     "createStory": "Create Story",
@@ -1105,7 +1107,12 @@
     "addImage": "Add Image",
     "changeImage": "Change Image",
     "removeImage": "Remove",
-    "publishStory": "Publish Story"
+    "publishStory": "Publish Story",
+    "uploadImage": "Upload Image",
+    "storyVisibilityLabel": "Who can see this?",
+    "storyVisibilityPublic": "Public",
+    "storyVisibilityFollowers": "Followers",
+    "storyVisibilityPrivate": "Private"
   },
   "comments": {
     "comments": "Comments",

@@ -32,6 +32,7 @@ export async function createStory(
     mediaUrl: string;
     backgroundColor?: string | null;
     textOverlay?: string | null;
+    visibility?: "PUBLIC" | "FOLLOWERS" | "PRIVATE";
   },
 ): Promise<StoryView> {
   if (!input.mediaUrl.trim()) {
@@ -57,6 +58,7 @@ export async function createStory(
       mediaUrl: input.mediaUrl.trim(),
       backgroundColor: input.backgroundColor?.trim() || null,
       textOverlay: input.textOverlay?.trim() || null,
+      visibility: input.visibility ?? "FOLLOWERS",
       expiresAt,
     },
     include: {
@@ -64,7 +66,7 @@ export async function createStory(
     },
   });
 
-  logger.info({ storyId: story.id, authorId }, "Story created");
+  logger.info({ storyId: story.id, authorId, visibility: story.visibility }, "Story created");
   return mapStory(story, false);
 }
 
@@ -92,14 +94,20 @@ export async function getStoriesTray(viewerId: string): Promise<StoryAuthorGroup
     where: { followerId: viewerId },
     select: { followingId: true },
   });
-  const authorIds = [viewerId, ...followingRows.map((r) => r.followingId)];
-
-  if (authorIds.length === 0) return [];
+  const followingIds = followingRows.map((r) => r.followingId);
+  const followingSet = new Set(followingIds);
 
   const stories = await prisma.story.findMany({
     where: {
-      authorId: { in: authorIds },
       expiresAt: { gt: new Date() },
+      OR: [
+        { authorId: viewerId },
+        {
+          authorId: { in: followingIds },
+          visibility: { in: ["PUBLIC", "FOLLOWERS"] },
+        },
+        { visibility: "PUBLIC" },
+      ],
     },
     orderBy: { createdAt: "asc" },
     include: {
@@ -107,27 +115,23 @@ export async function getStoriesTray(viewerId: string): Promise<StoryAuthorGroup
     },
   });
 
-  // Which stories has the viewer already seen?
+  if (stories.length === 0) return [];
+
   const viewedRows = await prisma.storyView.findMany({
-    where: {
-      viewerId,
-      storyId: { in: stories.map((s) => s.id) },
-    },
+    where: { viewerId, storyId: { in: stories.map((s) => s.id) } },
     select: { storyId: true },
   });
   const viewedSet = new Set(viewedRows.map((r) => r.storyId));
 
-  // Group by author
-  const grouped = new Map<string, { author: StoryAuthorGroup["author"]; stories: StoryView[]; hasUnviewed: boolean }>();
+  const grouped = new Map<
+    string,
+    { author: StoryAuthorGroup["author"]; stories: StoryView[]; hasUnviewed: boolean }
+  >();
 
   for (const story of stories) {
     const key = story.authorId;
     if (!grouped.has(key)) {
-      grouped.set(key, {
-        author: story.author,
-        stories: [],
-        hasUnviewed: false,
-      });
+      grouped.set(key, { author: story.author, stories: [], hasUnviewed: false });
     }
     const group = grouped.get(key)!;
     const viewed = viewedSet.has(story.id);
@@ -135,7 +139,17 @@ export async function getStoriesTray(viewerId: string): Promise<StoryAuthorGroup
     if (!viewed) group.hasUnviewed = true;
   }
 
-  return Array.from(grouped.values());
+  return Array.from(grouped.values()).sort((a, b) => {
+    const aOwn = a.author.id === viewerId ? 0 : 1;
+    const bOwn = b.author.id === viewerId ? 0 : 1;
+    if (aOwn !== bOwn) return aOwn - bOwn;
+
+    const aFollowed = followingSet.has(a.author.id) ? 0 : 1;
+    const bFollowed = followingSet.has(b.author.id) ? 0 : 1;
+    if (aFollowed !== bFollowed) return aFollowed - bFollowed;
+
+    return 0;
+  });
 }
 
 /**

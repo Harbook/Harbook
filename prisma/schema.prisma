@@ -2678,15 +2678,23 @@ enum StoryMediaType {
   VIDEO
 }
 
+
+enum StoryVisibility {
+  PUBLIC
+  FOLLOWERS
+  PRIVATE
+}
+
 model Story {
-  id              String         @id @default(cuid())
+  id              String          @id @default(cuid())
   authorId        String
-  author          User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  author          User            @relation(fields: [authorId], references: [id], onDelete: Cascade)
   mediaType       StoryMediaType
   mediaUrl        String
   backgroundColor String?
   textOverlay     String?
-  createdAt       DateTime       @default(now())
+  visibility      StoryVisibility @default(FOLLOWERS)
+  createdAt       DateTime        @default(now())
   expiresAt       DateTime
 
   views           StoryView[]
@@ -2694,7 +2702,9 @@ model Story {
 
   @@index([authorId, expiresAt])
   @@index([expiresAt])
+  @@index([visibility, expiresAt])
 }
+
 
 model StoryView {
   id       String   @id @default(cuid())
