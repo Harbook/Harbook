@@ -40,7 +40,12 @@ export interface RecentActivityProps {
   locale: string;
 }
 
-export async function RecentActivity({ drafts, sales, notifications, locale }: RecentActivityProps) {
+export async function RecentActivity({
+  drafts,
+  sales,
+  notifications,
+  locale,
+}: RecentActivityProps) {
   const t = await getTranslations("dashboard");
   const tEditor = await getTranslations("editor");
   const tCommon = await getTranslations("common");
@@ -51,7 +56,7 @@ export async function RecentActivity({ drafts, sales, notifications, locale }: R
         <CardContent className="p-0">
           <div className="flex items-center justify-between border-b px-5 py-3.5">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <FileText className="h-4 w-4 ink-text" aria-hidden="true" />
+              <FileText className="ink-text h-4 w-4" aria-hidden="true" />
               {t("recentDrafts")}
             </h2>
             <Link href="/editor" className="text-xs font-medium text-primary hover:underline">
@@ -59,15 +64,23 @@ export async function RecentActivity({ drafts, sales, notifications, locale }: R
             </Link>
           </div>
           {drafts.length === 0 ? (
-            <p className="px-5 py-8 text-center text-xs text-muted-foreground">{tEditor("emptyDrafts")}</p>
+            <p className="px-5 py-8 text-center text-xs text-muted-foreground">
+              {tEditor("emptyDrafts")}
+            </p>
           ) : (
             <ul className="divide-y">
               {drafts.map((draft) => (
                 <li key={draft.id}>
-                  <Link href={`/editor/${draft.id}`} className="block px-5 py-3 transition-colors hover:bg-accent">
+                  <Link
+                    href={`/editor/${draft.id}`}
+                    className="block px-5 py-3 transition-colors hover:bg-accent"
+                  >
                     <p className="truncate text-sm font-medium">{draft.title}</p>
                     <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
-                      <Badge variant={draft.publishedAt ? "success" : "secondary"} className="text-[9px]">
+                      <Badge
+                        variant={draft.publishedAt ? "success" : "secondary"}
+                        className="text-[9px]"
+                      >
                         {draft.publishedAt ? tCommon("published") : tCommon("draft")}
                       </Badge>
                       <span className="tabular-nums">{draft.wordCount}</span>
@@ -86,7 +99,7 @@ export async function RecentActivity({ drafts, sales, notifications, locale }: R
         <CardContent className="p-0">
           <div className="flex items-center justify-between border-b px-5 py-3.5">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <Receipt className="h-4 w-4 teal-text" aria-hidden="true" />
+              <Receipt className="teal-text h-4 w-4" aria-hidden="true" />
               {t("recentSales")}
             </h2>
             <Link href="/earnings" className="text-xs font-medium text-primary hover:underline">
@@ -100,10 +113,12 @@ export async function RecentActivity({ drafts, sales, notifications, locale }: R
               {sales.map((sale) => (
                 <li key={sale.id} className="flex items-center justify-between gap-3 px-5 py-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{truncate(sale.productTitle, 32)}</p>
+                    <p className="truncate text-sm font-medium">
+                      {truncate(sale.productTitle, 32)}
+                    </p>
                     <p className="font-mono text-[11px] text-muted-foreground">{sale.number}</p>
                   </div>
-                  <span className="shrink-0 text-sm font-semibold tabular-nums teal-text">
+                  <span className="teal-text shrink-0 text-sm font-semibold tabular-nums">
                     {formatCurrency(sale.netCents, sale.currencyCode, locale)}
                   </span>
                 </li>
@@ -117,10 +132,13 @@ export async function RecentActivity({ drafts, sales, notifications, locale }: R
         <CardContent className="p-0">
           <div className="flex items-center justify-between border-b px-5 py-3.5">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <Bell className="h-4 w-4 amber-text" aria-hidden="true" />
+              <Bell className="amber-text h-4 w-4" aria-hidden="true" />
               {t("activity")}
             </h2>
-            <Link href="/notifications" className="text-xs font-medium text-primary hover:underline">
+            <Link
+              href="/notifications"
+              className="text-xs font-medium text-primary hover:underline"
+            >
               {tCommon("viewAll")}
             </Link>
           </div>
@@ -137,7 +155,9 @@ export async function RecentActivity({ drafts, sales, notifications, locale }: R
                     <div className="min-w-0">
                       <p className="text-sm leading-snug">{notification.title}</p>
                       {notification.body && (
-                        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{notification.body}</p>
+                        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                          {notification.body}
+                        </p>
                       )}
                       <p className="mt-0.5 text-[11px] text-muted-foreground">
                         {formatRelativeTime(notification.createdAt, locale)}

@@ -2,7 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertTriangle, CheckCircle2, Heart, MessageSquare, PencilLine, Plus, RotateCcw, Trash2 } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Heart,
+  MessageSquare,
+  PencilLine,
+  Plus,
+  RotateCcw,
+  Trash2,
+} from "lucide-react";
 import { ApiClientError } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
 import { formatRelativeTime } from "@/lib/format";
@@ -14,11 +23,24 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
 import {
-  useCreateThread, useDeleteDiscussionComment, useDiscussionChannels, useDiscussionThread,
-  useDiscussionThreads, useEditDiscussionComment, useReplyToThread, useResolveThread, useToggleReaction,
+  useCreateThread,
+  useDeleteDiscussionComment,
+  useDiscussionChannels,
+  useDiscussionThread,
+  useDiscussionThreads,
+  useEditDiscussionComment,
+  useReplyToThread,
+  useResolveThread,
+  useToggleReaction,
   type DiscussionComment,
 } from "@/hooks/use-collaboration-discussions";
 import { CommentBody } from "./comment-body";
@@ -31,7 +53,11 @@ export interface DiscussionsPanelProps {
   initialThreadId?: string | null;
 }
 
-export function DiscussionsPanel({ workspaceId, chapterId, initialThreadId }: DiscussionsPanelProps) {
+export function DiscussionsPanel({
+  workspaceId,
+  chapterId,
+  initialThreadId,
+}: DiscussionsPanelProps) {
   const t = useTranslations("collaboration");
   const tCommon = useTranslations("common");
   const tRoot = useTranslations();
@@ -62,7 +88,10 @@ export function DiscussionsPanel({ workspaceId, chapterId, initialThreadId }: Di
   const create = useCreateThread(workspaceId);
 
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   const activeChannel = channels.data?.channels.find((channel) => channel.id === channelId);
   const canPost = chapterId ? true : (activeChannel?.canPost ?? false);
@@ -74,7 +103,9 @@ export function DiscussionsPanel({ workspaceId, chapterId, initialThreadId }: Di
       setComposeOpen(false);
       setOpenThreadId(result.threadId);
       toast.success(t("discussions.created"));
-    } catch (error) { onError(error); }
+    } catch (error) {
+      onError(error);
+    }
   };
 
   if (!chapterId && channels.isLoading) return <LoadingState />;
@@ -97,7 +128,9 @@ export function DiscussionsPanel({ workspaceId, chapterId, initialThreadId }: Di
               )}
             >
               {t(`discussions.channels.${channel.key}`, { defaultMessage: channel.name })}
-              <span className="ms-1.5 rounded-full bg-muted px-1.5 text-[11px] tabular-nums">{channel.threadCount}</span>
+              <span className="ms-1.5 rounded-full bg-muted px-1.5 text-[11px] tabular-nums">
+                {channel.threadCount}
+              </span>
             </button>
           ))}
         </div>
@@ -106,7 +139,12 @@ export function DiscussionsPanel({ workspaceId, chapterId, initialThreadId }: Di
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-1">
           {(["open", "resolved", "all"] as const).map((value) => (
-            <Button key={value} size="sm" variant={state === value ? "default" : "outline"} onClick={() => setState(value)}>
+            <Button
+              key={value}
+              size="sm"
+              variant={state === value ? "default" : "outline"}
+              onClick={() => setState(value)}
+            >
               {t(`discussions.state.${value}`)}
             </Button>
           ))}
@@ -124,7 +162,11 @@ export function DiscussionsPanel({ workspaceId, chapterId, initialThreadId }: Di
       ) : threads.isError ? (
         <ErrorState onRetry={() => void threads.refetch()} />
       ) : (threads.data?.items.length ?? 0) === 0 ? (
-        <EmptyState icon={MessageSquare} title={t("discussions.empty")} description={t("discussions.emptyDesc")} />
+        <EmptyState
+          icon={MessageSquare}
+          title={t("discussions.empty")}
+          description={t("discussions.emptyDesc")}
+        />
       ) : (
         <ul className="space-y-2">
           {(threads.data?.items ?? []).map((thread) => (
@@ -132,9 +174,17 @@ export function DiscussionsPanel({ workspaceId, chapterId, initialThreadId }: Di
               <Card className="ink-card-hover">
                 <CardContent className="space-y-2 p-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Avatar src={thread.comment.author.avatarUrl} name={thread.comment.author.name ?? thread.comment.author.username} size="xs" />
-                    <span className="text-xs font-medium">{thread.comment.author.name ?? thread.comment.author.username}</span>
-                    <span className="text-[11px] text-muted-foreground">{formatRelativeTime(thread.createdAt, locale)}</span>
+                    <Avatar
+                      src={thread.comment.author.avatarUrl}
+                      name={thread.comment.author.name ?? thread.comment.author.username}
+                      size="xs"
+                    />
+                    <span className="text-xs font-medium">
+                      {thread.comment.author.name ?? thread.comment.author.username}
+                    </span>
+                    <span className="text-[11px] text-muted-foreground">
+                      {formatRelativeTime(thread.createdAt, locale)}
+                    </span>
                     {thread.resolvedAt && (
                       <Badge variant="success" className="gap-1 text-[10px]">
                         <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
@@ -147,7 +197,11 @@ export function DiscussionsPanel({ workspaceId, chapterId, initialThreadId }: Di
                         {t("discussions.outdated")}
                       </Badge>
                     )}
-                    {thread.chapterTitle && <Badge variant="outline" className="text-[10px]">{thread.chapterTitle}</Badge>}
+                    {thread.chapterTitle && (
+                      <Badge variant="outline" className="text-[10px]">
+                        {thread.chapterTitle}
+                      </Badge>
+                    )}
                   </div>
                   <CommentBody body={thread.comment.body} />
                   <Button size="sm" variant="ghost" onClick={() => setOpenThreadId(thread.id)}>
@@ -163,11 +217,25 @@ export function DiscussionsPanel({ workspaceId, chapterId, initialThreadId }: Di
 
       <Dialog open={composeOpen} onOpenChange={setComposeOpen}>
         <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>{t("discussions.new")}</DialogTitle></DialogHeader>
-          <MentionTextarea workspaceId={workspaceId} value={draft} onChange={setDraft} rows={5} autoFocus />
+          <DialogHeader>
+            <DialogTitle>{t("discussions.new")}</DialogTitle>
+          </DialogHeader>
+          <MentionTextarea
+            workspaceId={workspaceId}
+            value={draft}
+            onChange={setDraft}
+            rows={5}
+            autoFocus
+          />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setComposeOpen(false)}>{tCommon("cancel")}</Button>
-            <Button onClick={() => void submit()} loading={create.isPending} disabled={!draft.trim()}>
+            <Button variant="outline" onClick={() => setComposeOpen(false)}>
+              {tCommon("cancel")}
+            </Button>
+            <Button
+              onClick={() => void submit()}
+              loading={create.isPending}
+              disabled={!draft.trim()}
+            >
               {tCommon("create")}
             </Button>
           </DialogFooter>
@@ -185,8 +253,16 @@ export function DiscussionsPanel({ workspaceId, chapterId, initialThreadId }: Di
 }
 
 function ThreadDialog({
-  workspaceId, threadId, viewerId, onClose,
-}: { workspaceId: string; threadId: string | null; viewerId: string | null; onClose(): void }) {
+  workspaceId,
+  threadId,
+  viewerId,
+  onClose,
+}: {
+  workspaceId: string;
+  threadId: string | null;
+  viewerId: string | null;
+  onClose(): void;
+}) {
   const t = useTranslations("collaboration");
   const tCommon = useTranslations("common");
   const tRoot = useTranslations();
@@ -205,13 +281,18 @@ function ThreadDialog({
   const [editBody, setEditBody] = useState("");
 
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   const send = async () => {
     try {
       await reply.mutateAsync(body.trim());
       setBody("");
-    } catch (error) { onError(error); }
+    } catch (error) {
+      onError(error);
+    }
   };
 
   const saveEdit = async () => {
@@ -219,25 +300,47 @@ function ThreadDialog({
     try {
       await edit.mutateAsync({ commentId: editingId, body: editBody.trim() });
       setEditingId(null);
-    } catch (error) { onError(error); }
+    } catch (error) {
+      onError(error);
+    }
   };
 
   const data = thread.data;
 
   const renderComment = (comment: DiscussionComment, isRoot: boolean) => (
-    <div key={comment.id} className={cn("space-y-2 rounded-lg border p-3", !isRoot && "ms-6 bg-muted/20")}>
+    <div
+      key={comment.id}
+      className={cn("space-y-2 rounded-lg border p-3", !isRoot && "ms-6 bg-muted/20")}
+    >
       <div className="flex flex-wrap items-center gap-2">
-        <Avatar src={comment.author.avatarUrl} name={comment.author.name ?? comment.author.username} size="xs" />
-        <span className="text-xs font-medium">{comment.author.name ?? comment.author.username}</span>
-        <span className="text-[11px] text-muted-foreground">{formatRelativeTime(comment.createdAt, locale)}</span>
+        <Avatar
+          src={comment.author.avatarUrl}
+          name={comment.author.name ?? comment.author.username}
+          size="xs"
+        />
+        <span className="text-xs font-medium">
+          {comment.author.name ?? comment.author.username}
+        </span>
+        <span className="text-[11px] text-muted-foreground">
+          {formatRelativeTime(comment.createdAt, locale)}
+        </span>
       </div>
 
       {editingId === comment.id ? (
         <div className="space-y-2">
-          <MentionTextarea workspaceId={workspaceId} value={editBody} onChange={setEditBody} rows={3} />
+          <MentionTextarea
+            workspaceId={workspaceId}
+            value={editBody}
+            onChange={setEditBody}
+            rows={3}
+          />
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => void saveEdit()} loading={edit.isPending}>{tCommon("save")}</Button>
-            <Button size="sm" variant="outline" onClick={() => setEditingId(null)}>{tCommon("cancel")}</Button>
+            <Button size="sm" onClick={() => void saveEdit()} loading={edit.isPending}>
+              {tCommon("save")}
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setEditingId(null)}>
+              {tCommon("cancel")}
+            </Button>
           </div>
         </div>
       ) : (
@@ -246,21 +349,38 @@ function ThreadDialog({
 
       <div className="flex flex-wrap items-center gap-1">
         <Button
-          size="sm" variant="ghost"
+          size="sm"
+          variant="ghost"
           className={cn("h-7 gap-1", comment.viewerLiked && "text-primary")}
           onClick={() => react.mutate(comment.id, { onError })}
         >
-          <Heart className={cn("h-3.5 w-3.5", comment.viewerLiked && "fill-current")} aria-hidden="true" />
+          <Heart
+            className={cn("h-3.5 w-3.5", comment.viewerLiked && "fill-current")}
+            aria-hidden="true"
+          />
           <span className="tabular-nums">{comment.likeCount}</span>
         </Button>
         {viewerId === comment.author.id && (
-          <Button size="sm" variant="ghost" className="h-7" onClick={() => { setEditingId(comment.id); setEditBody(comment.body); }}>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7"
+            onClick={() => {
+              setEditingId(comment.id);
+              setEditBody(comment.body);
+            }}
+          >
             <PencilLine className="me-1 h-3.5 w-3.5" aria-hidden="true" />
             {tCommon("edit")}
           </Button>
         )}
         {(viewerId === comment.author.id || data?.canModerate) && (
-          <Button size="sm" variant="ghost" className="h-7 text-destructive" onClick={() => remove.mutate(comment.id, { onError })}>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 text-destructive"
+            onClick={() => remove.mutate(comment.id, { onError })}
+          >
             <Trash2 className="me-1 h-3.5 w-3.5" aria-hidden="true" />
             {tCommon("delete")}
           </Button>
@@ -306,9 +426,15 @@ function ThreadDialog({
                   loading={resolve.isPending}
                 >
                   {data.resolvedAt ? (
-                    <><RotateCcw className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />{t("discussions.reopen")}</>
+                    <>
+                      <RotateCcw className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                      {t("discussions.reopen")}
+                    </>
                   ) : (
-                    <><CheckCircle2 className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />{t("discussions.resolve")}</>
+                    <>
+                      <CheckCircle2 className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                      {t("discussions.resolve")}
+                    </>
                   )}
                 </Button>
               )}

@@ -59,7 +59,11 @@ export async function verifyTwoFactorChallenge(
       issuer: "harbook",
       audience: CHALLENGE_AUDIENCE,
     });
-    if (payload.typ !== "2fa" || typeof payload.sub !== "string" || typeof payload.jti !== "string") {
+    if (
+      payload.typ !== "2fa" ||
+      typeof payload.sub !== "string" ||
+      typeof payload.jti !== "string"
+    ) {
       return null;
     }
     return { userId: payload.sub, rememberMe: payload.rm === true, jti: payload.jti };
@@ -145,7 +149,11 @@ export async function enable(
  * Also revokes every other session: lowering security must not leave
  * stale sessions alive on other devices.
  */
-export async function disable(userId: string, password: string, keepSessionId?: string): Promise<void> {
+export async function disable(
+  userId: string,
+  password: string,
+  keepSessionId?: string,
+): Promise<void> {
   const user = await authRepository.findById(userId);
   if (!user) throw unauthorized();
   if (!user.twoFactorEnabled) return;

@@ -14,11 +14,7 @@ export async function generateMetadata({
   return { title: `${t("title")} — ${t("subtitle")}`, robots: { index: false, follow: false } };
 }
 
-export default async function EditProfilePage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function EditProfilePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
 

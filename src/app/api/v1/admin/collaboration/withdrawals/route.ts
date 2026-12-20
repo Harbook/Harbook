@@ -9,8 +9,11 @@ const querySchema = paginationQuerySchema.extend({
   status: z.enum(WITHDRAWAL_STATUSES).optional(),
 });
 
-export const GET = withApi(async (req: NextRequest) => {
-  const query = parseQuery(req, querySchema);
-  const result = await listAdminWithdrawals(query);
-  return paginated(result.items, result.meta);
-}, { auth: true, permissions: ["admin:moderation"] });
+export const GET = withApi(
+  async (req: NextRequest) => {
+    const query = parseQuery(req, querySchema);
+    const result = await listAdminWithdrawals(query);
+    return paginated(result.items, result.meta);
+  },
+  { auth: true, permissions: ["admin:moderation"] },
+);

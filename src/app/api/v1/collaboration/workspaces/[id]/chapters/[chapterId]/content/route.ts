@@ -8,8 +8,11 @@ import { saveChapterContent } from "@/server/collaboration/chapter-content.servi
 type Params = { id: string; chapterId: string };
 const paramsSchema = idParamSchema.extend({ chapterId: z.string().min(1).max(64) });
 
-export const PATCH = withApi<Params>(async (req: NextRequest, { auth, params }) => {
-  const { id, chapterId } = parseParams(params, paramsSchema);
-  const input = await parseBody(req, chapterContentSchema, { maxBytes: 4_000_000 });
-  return ok(await saveChapterContent(id, auth!.userId, chapterId, input));
-}, { auth: true, rateLimit: { limit: 240, windowSeconds: 60, name: "collab:chapter-content" } });
+export const PATCH = withApi<Params>(
+  async (req: NextRequest, { auth, params }) => {
+    const { id, chapterId } = parseParams(params, paramsSchema);
+    const input = await parseBody(req, chapterContentSchema, { maxBytes: 4_000_000 });
+    return ok(await saveChapterContent(id, auth!.userId, chapterId, input));
+  },
+  { auth: true, rateLimit: { limit: 240, windowSeconds: 60, name: "collab:chapter-content" } },
+);

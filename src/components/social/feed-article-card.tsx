@@ -45,18 +45,12 @@ export function FeedArticleCard({ article, compact = false }: FeedArticleCardPro
           {article.coverImageUrl ? (
             <div className="shrink-0 overflow-hidden rounded-md">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={article.coverImageUrl}
-                alt=""
-                className="h-12 w-16 object-cover"
-              />
+              <img src={article.coverImageUrl} alt="" className="h-12 w-16 object-cover" />
             </div>
           ) : null}
           <div className="min-w-0 flex-1">
             <p className="line-clamp-2 text-xs font-semibold">{article.title}</p>
-            <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
-              {authorName}
-            </p>
+            <p className="mt-0.5 truncate text-[10px] text-muted-foreground">{authorName}</p>
           </div>
         </div>
       </Link>
@@ -100,18 +94,9 @@ export function FeedArticleCard({ article, compact = false }: FeedArticleCardPro
         </div>
 
         <div className="flex items-center justify-between border-t pt-3">
-          <Link
-            href={`/authors/${article.authorUsername}`}
-            className="flex items-center gap-2"
-          >
-            <Avatar
-              src={article.authorAvatarUrl}
-              name={authorName}
-              size="xs"
-            />
-            <span className="truncate text-[11px] text-muted-foreground">
-              {authorName}
-            </span>
+          <Link href={`/authors/${article.authorUsername}`} className="flex items-center gap-2">
+            <Avatar src={article.authorAvatarUrl} name={authorName} size="xs" />
+            <span className="truncate text-[11px] text-muted-foreground">{authorName}</span>
           </Link>
           <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
             <span className="inline-flex items-center gap-1 tabular-nums">
