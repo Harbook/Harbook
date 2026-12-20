@@ -6,7 +6,10 @@ import { publicCreditsSchema } from "@/server/collaboration/collaboration-attrib
 import { listPublicCredits } from "@/server/collaboration/credit.service";
 
 /** Public credits shown on the published book/article page. */
-export const GET = withApi(async (req: NextRequest) => {
-  const { targetType, targetId } = parseQuery(req, publicCreditsSchema);
-  return ok(await listPublicCredits(targetType, targetId));
-}, { auth: false });
+export const GET = withApi(
+  async (req: NextRequest) => {
+    const { targetType, targetId } = parseQuery(req, publicCreditsSchema);
+    return ok(await listPublicCredits(targetType, targetId));
+  },
+  { auth: false },
+);

@@ -52,7 +52,6 @@ const VISIBILITY_OPTIONS: Array<{
   { value: "PRIVATE", icon: Lock },
 ];
 
-
 /** Maximum text overlay length. */
 const MAX_TEXT_LENGTH = 200;
 
@@ -69,7 +68,7 @@ export function StoryComposer({ onClose, onCreated }: StoryComposerProps) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"media" | "text" | "bg">("media");
   const [visibility, setVisibility] = useState<StoryVisibility>("FOLLOWERS");
-  
+
   const mutation = useMutation({
     mutationFn: () => {
       // Sanitize the media URL before sending
@@ -94,9 +93,7 @@ export function StoryComposer({ onClose, onCreated }: StoryComposerProps) {
       );
     },
   });
-  const canPublish = Boolean(
-    (mediaUrl && sanitizeImageUrl(mediaUrl)) || textOverlay.trim()
-  );
+  const canPublish = Boolean((mediaUrl && sanitizeImageUrl(mediaUrl)) || textOverlay.trim());
 
   const handleMediaChange = useCallback((url: string | null) => {
     setMediaUrl(url);
@@ -131,11 +128,7 @@ export function StoryComposer({ onClose, onCreated }: StoryComposerProps) {
           >
             {mediaUrl && sanitizeImageUrl(mediaUrl) ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={mediaUrl}
-                alt=""
-                className="h-full w-full object-contain"
-              />
+              <img src={mediaUrl} alt="" className="h-full w-full object-contain" />
             ) : null}
             {textOverlay && (
               <p
@@ -161,9 +154,17 @@ export function StoryComposer({ onClose, onCreated }: StoryComposerProps) {
         {/* Tabs */}
         <div className="flex shrink-0 border-t">
           {[
-            { key: "media" as const, icon: ImagePlus, label: t("media", { defaultValue: "Media" }) },
+            {
+              key: "media" as const,
+              icon: ImagePlus,
+              label: t("media", { defaultValue: "Media" }),
+            },
             { key: "text" as const, icon: Type, label: t("text", { defaultValue: "Text" }) },
-            { key: "bg" as const, icon: Palette, label: t("background", { defaultValue: "Background" }) },
+            {
+              key: "bg" as const,
+              icon: Palette,
+              label: t("background", { defaultValue: "Background" }),
+            },
           ].map((tab) => (
             <button
               key={tab.key}
@@ -187,11 +188,7 @@ export function StoryComposer({ onClose, onCreated }: StoryComposerProps) {
           {/* Media tab */}
           {activeTab === "media" && (
             <div className="space-y-3">
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => setPickerOpen((v) => !v)}
-              >
+              <Button variant="outline" className="w-full" onClick={() => setPickerOpen((v) => !v)}>
                 <ImagePlus className="me-2 h-4 w-4" aria-hidden="true" />
                 {mediaUrl
                   ? t("changeImage", { defaultValue: "Change Image" })
@@ -276,7 +273,7 @@ export function StoryComposer({ onClose, onCreated }: StoryComposerProps) {
                     className={cn(
                       "aspect-square rounded-lg border-2 transition-all",
                       bgPreset.value === preset.value
-                        ? "border-primary scale-105 shadow-md"
+                        ? "scale-105 border-primary shadow-md"
                         : "border-transparent hover:border-primary/50",
                     )}
                     style={{ background: preset.value }}
@@ -288,7 +285,9 @@ export function StoryComposer({ onClose, onCreated }: StoryComposerProps) {
 
           {activeTab === "bg" && mediaUrl && (
             <p className="py-8 text-center text-sm text-muted-foreground">
-              {t("bgDisabledWithImage", { defaultValue: "Background is disabled when an image is selected" })}
+              {t("bgDisabledWithImage", {
+                defaultValue: "Background is disabled when an image is selected",
+              })}
             </p>
           )}
         </div>

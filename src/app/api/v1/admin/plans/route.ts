@@ -35,7 +35,10 @@ const createSchema = z.object({
 
 export const GET = withApi(
   async (req: NextRequest) => {
-    const query = parseQuery(req, paginationQuerySchema.extend({ activeOnly: z.coerce.boolean().optional() }));
+    const query = parseQuery(
+      req,
+      paginationQuerySchema.extend({ activeOnly: z.coerce.boolean().optional() }),
+    );
     const result = await listPlans(query);
     return paginated(result.items, result.meta);
   },
@@ -48,5 +51,9 @@ export const POST = withApi(
     const plan = await createPlan(input);
     return created({ plan });
   },
-  { auth: true, permissions: ["admin:finance"], rateLimit: { limit: 30, windowSeconds: 60, name: "admin:plans:create" } },
+  {
+    auth: true,
+    permissions: ["admin:finance"],
+    rateLimit: { limit: 30, windowSeconds: 60, name: "admin:plans:create" },
+  },
 );

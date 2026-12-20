@@ -6,9 +6,7 @@ import { paginationQuerySchema, parseQuery, z } from "@/server/core/validation";
 import { getPagination, paginatedResult } from "@/server/core/pagination";
 
 const querySchema = paginationQuerySchema.extend({
-  status: z
-    .enum(["TRIALING", "ACTIVE", "PAST_DUE", "UNPAID", "CANCELED", "INCOMPLETE"])
-    .optional(),
+  status: z.enum(["TRIALING", "ACTIVE", "PAST_DUE", "UNPAID", "CANCELED", "INCOMPLETE"]).optional(),
   userId: z.string().min(1).max(64).optional(),
   planId: z.string().min(1).max(64).optional(),
   interval: z.enum(["MONTH", "YEAR"]).optional(),

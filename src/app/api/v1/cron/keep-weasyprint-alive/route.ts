@@ -9,10 +9,15 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   if (!env.WEASYPRINT_BASE_URL) return NextResponse.json({ skipped: true });
 
   try {
-    const res = await fetch(`${env.WEASYPRINT_BASE_URL}/health`, { signal: AbortSignal.timeout(10_000) });
+    const res = await fetch(`${env.WEASYPRINT_BASE_URL}/health`, {
+      signal: AbortSignal.timeout(10_000),
+    });
     return NextResponse.json({ ok: res.ok });
   } catch (error) {
-    return NextResponse.json({ ok: false, error: error instanceof Error ? error.message : "failed" });
+    return NextResponse.json({
+      ok: false,
+      error: error instanceof Error ? error.message : "failed",
+    });
   }
 }
 
