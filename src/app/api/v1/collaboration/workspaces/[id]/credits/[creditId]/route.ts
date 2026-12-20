@@ -8,13 +8,19 @@ import { deleteCredit, updateCredit } from "@/server/collaboration/credit.servic
 type Params = { id: string; creditId: string };
 const paramsSchema = idParamSchema.extend({ creditId: z.string().min(1).max(64) });
 
-export const PATCH = withApi<Params>(async (req: NextRequest, { auth, params }) => {
-  const { id, creditId } = parseParams(params, paramsSchema);
-  const input = await parseBody(req, updateCreditSchema);
-  return ok({ credit: await updateCredit(id, auth!.userId, creditId, input) });
-}, { auth: true });
+export const PATCH = withApi<Params>(
+  async (req: NextRequest, { auth, params }) => {
+    const { id, creditId } = parseParams(params, paramsSchema);
+    const input = await parseBody(req, updateCreditSchema);
+    return ok({ credit: await updateCredit(id, auth!.userId, creditId, input) });
+  },
+  { auth: true },
+);
 
-export const DELETE = withApi<Params>(async (_req: NextRequest, { auth, params }) => {
-  const { id, creditId } = parseParams(params, paramsSchema);
-  return ok(await deleteCredit(id, auth!.userId, creditId));
-}, { auth: true });
+export const DELETE = withApi<Params>(
+  async (_req: NextRequest, { auth, params }) => {
+    const { id, creditId } = parseParams(params, paramsSchema);
+    return ok(await deleteCredit(id, auth!.userId, creditId));
+  },
+  { auth: true },
+);

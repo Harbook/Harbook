@@ -71,7 +71,11 @@ export const POST = withApi(
 export const DELETE = withApi(
   async (req: NextRequest, { auth }) => {
     const { subscriptionId, immediately } = await parseBody(req, cancelSchema);
-    const subscription = await cancelSubscription(subscriptionId, auth!.userId, immediately ?? false);
+    const subscription = await cancelSubscription(
+      subscriptionId,
+      auth!.userId,
+      immediately ?? false,
+    );
     return ok({ subscription });
   },
   { auth: true, rateLimit: { limit: 5, windowSeconds: 60, name: "subscriptions:cancel" } },

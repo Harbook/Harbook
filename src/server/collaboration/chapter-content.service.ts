@@ -7,7 +7,11 @@ import { processDocument } from "@/server/editor/document.service";
 import { SNAPSHOT_EVERY_N_SAVES } from "@/config/constants";
 import type { PaginationQuery } from "@/types/api.types";
 import {
-  getWorkspaceContext, MEMBER_USER_SELECT, recordActivity, requireCapability, requireWorkspaceChapter,
+  getWorkspaceContext,
+  MEMBER_USER_SELECT,
+  recordActivity,
+  requireCapability,
+  requireWorkspaceChapter,
 } from "./collaboration.core";
 import { queueCollaborationEvent } from "./collaboration.events";
 import { recordContribution } from "./contribution.service";
@@ -17,12 +21,16 @@ function assertEditable(ctx: Awaited<ReturnType<typeof getWorkspaceContext>>): v
   requireCapability(ctx, "content.edit");
   const canBypass = ctx.capabilities.has("mr.merge");
   if (!ctx.settings.editing.directEditingEnabled && !canBypass) {
-    throw forbidden("Direct editing is disabled for this workspace. Contributions must go through a Merge Request.");
+    throw forbidden(
+      "Direct editing is disabled for this workspace. Contributions must go through a Merge Request.",
+    );
   }
   // CHANGE (M3): now that the merge engine exists, the mandatory-MR policy
   // is actually enforced instead of only being stored.
   if (ctx.settings.editing.mergeRequestsRequired && !canBypass) {
-    throw forbidden("This workspace requires a Merge Request. Create a branch and submit your changes for review.");
+    throw forbidden(
+      "This workspace requires a Merge Request. Create a branch and submit your changes for review.",
+    );
   }
 }
 
@@ -38,8 +46,13 @@ async function nextVersion(chapterId: string): Promise<number> {
 async function snapshot(
   tx: Prisma.TransactionClient,
   input: {
-    workspaceId: string; chapterId: string; userId: string; note?: string | null;
-    content: Prisma.InputJsonValue; contentText: string; wordCount: number;
+    workspaceId: string;
+    chapterId: string;
+    userId: string;
+    note?: string | null;
+    content: Prisma.InputJsonValue;
+    contentText: string;
+    wordCount: number;
   },
 ) {
   const version = await nextVersion(input.chapterId);
@@ -66,17 +79,23 @@ async function snapshot(
     sourceKey: `chapter-revision:${revision.id}`,
   });
   const activity = await recordActivity(tx, {
-    workspaceId: input.workspaceId, actorId: input.userId, type: "chapter.revision_created",
-    entityType: "chapter", entityId: input.chapterId,
-    payload: { version, note: revision.id ? input.note ?? null : null },
+    workspaceId: input.workspaceId,
+    actorId: input.userId,
+    type: "chapter.revision_created",
+    entityType: "chapter",
+    entityId: input.chapterId,
+    payload: { version, note: revision.id ? (input.note ?? null) : null },
   });
   const reviewers = await tx.chapterReviewer.findMany({
     where: { chapterId: input.chapterId },
     select: { userId: true },
   });
   await queueCollaborationEvent(tx, activity.id, {
-    event: "chapter.revision_created", workspaceId: input.workspaceId, actorId: input.userId,
-    targets: reviewers.map((r) => r.userId), data: { chapterId: input.chapterId, version },
+    event: "chapter.revision_created",
+    workspaceId: input.workspaceId,
+    actorId: input.userId,
+    targets: reviewers.map((r) => r.userId),
+    data: { chapterId: input.chapterId, version },
   });
   return revision;
 }
@@ -95,7 +114,9 @@ export interface ChapterAutosaveResult {
  * and snapshots every N saves. Mirrors the single-writer editor contract.
  */
 export async function saveChapterContent(
-  workspaceId: string, userId: string, chapterId: string,
+  workspaceId: string,
+  userId: string,
+  chapterId: string,
   input: { content: unknown; title?: string; expectedUpdatedAt?: string },
 ): Promise<ChapterAutosaveResult> {
   const ctx = await getWorkspaceContext(workspaceId, userId);
@@ -132,14 +153,23 @@ export async function saveChapterContent(
     });
     await tx.chapterCollaboration.upsert({
       where: { chapterId },
-      create: { workspaceId, chapterId, workflowStatus: "IN_PROGRESS", saveCount, createdById: userId },
+      create: {
+        workspaceId,
+        chapterId,
+        workflowStatus: "IN_PROGRESS",
+        saveCount,
+        createdById: userId,
+      },
       update: { saveCount, workflowStatus: { set: "IN_PROGRESS" } },
     });
 
     let snapshotVersion: number | null = null;
     if (shouldSnapshot) {
       const revision = await snapshot(tx, {
-        workspaceId, chapterId, userId, note: "Autosave",
+        workspaceId,
+        chapterId,
+        userId,
+        note: "Autosave",
         content: processed.content as unknown as Prisma.InputJsonValue,
         contentText: processed.contentText,
         wordCount: processed.wordCount,
@@ -160,7 +190,10 @@ export async function saveChapterContent(
 }
 
 export async function createChapterSnapshot(
-  workspaceId: string, userId: string, chapterId: string, note?: string,
+  workspaceId: string,
+  userId: string,
+  chapterId: string,
+  note?: string,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   assertEditable(ctx);
@@ -173,7 +206,10 @@ export async function createChapterSnapshot(
 
   return prisma.$transaction((tx) =>
     snapshot(tx, {
-      workspaceId, chapterId, userId, note: note ?? "Manual snapshot",
+      workspaceId,
+      chapterId,
+      userId,
+      note: note ?? "Manual snapshot",
       content: chapter.content as Prisma.InputJsonValue,
       contentText: chapter.contentText,
       wordCount: chapter.wordCount,
@@ -182,7 +218,10 @@ export async function createChapterSnapshot(
 }
 
 export async function listChapterRevisions(
-  workspaceId: string, userId: string, chapterId: string, query: PaginationQuery,
+  workspaceId: string,
+  userId: string,
+  chapterId: string,
+  query: PaginationQuery,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "content.read");
@@ -192,10 +231,15 @@ export async function listChapterRevisions(
   const [rows, total] = await Promise.all([
     prisma.chapterRevision.findMany({
       where: { chapterId },
-      skip, take,
+      skip,
+      take,
       orderBy: { version: "desc" },
       select: {
-        id: true, version: true, wordCount: true, note: true, createdAt: true,
+        id: true,
+        version: true,
+        wordCount: true,
+        note: true,
+        createdAt: true,
         createdBy: { select: MEMBER_USER_SELECT },
       },
     }),
@@ -203,16 +247,25 @@ export async function listChapterRevisions(
   ]);
   return paginatedResult(
     rows.map((r) => ({
-      id: r.id, version: r.version, wordCount: r.wordCount, note: r.note,
-      createdAt: r.createdAt.toISOString(), createdBy: r.createdBy,
+      id: r.id,
+      version: r.version,
+      wordCount: r.wordCount,
+      note: r.note,
+      createdAt: r.createdAt.toISOString(),
+      createdBy: r.createdBy,
     })),
-    total, page, pageSize,
+    total,
+    page,
+    pageSize,
   );
 }
 
 /** Restoration creates a NEW revision — history is never rewritten. */
 export async function restoreChapterRevision(
-  workspaceId: string, userId: string, chapterId: string, version: number,
+  workspaceId: string,
+  userId: string,
+  chapterId: string,
+  version: number,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   assertEditable(ctx);
@@ -231,7 +284,10 @@ export async function restoreChapterRevision(
 
   const updated = await prisma.$transaction(async (tx) => {
     await snapshot(tx, {
-      workspaceId, chapterId, userId, note: `Before restoring v${version}`,
+      workspaceId,
+      chapterId,
+      userId,
+      note: `Before restoring v${version}`,
       content: current.content as Prisma.InputJsonValue,
       contentText: current.contentText,
       wordCount: current.wordCount,
@@ -243,11 +299,22 @@ export async function restoreChapterRevision(
         contentText: revision.contentText,
         wordCount: revision.wordCount,
       },
-      select: { id: true, title: true, content: true, contentText: true, wordCount: true, updatedAt: true },
+      select: {
+        id: true,
+        title: true,
+        content: true,
+        contentText: true,
+        wordCount: true,
+        updatedAt: true,
+      },
     });
     await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "chapter.revision_restored",
-      entityType: "chapter", entityId: chapterId, payload: { version },
+      workspaceId,
+      actorId: userId,
+      type: "chapter.revision_restored",
+      entityType: "chapter",
+      entityId: chapterId,
+      payload: { version },
     });
     return row;
   });

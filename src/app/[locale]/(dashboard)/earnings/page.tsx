@@ -15,7 +15,14 @@ import { formatCurrency, formatDate } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 
 interface RevenueSummary {
@@ -60,10 +67,10 @@ export default function EarningsPage() {
   const revenue = useQuery({
     queryKey: ["earnings", "revenue", days],
     queryFn: () =>
-      api.get<{ summary: RevenueSummary; timeSeries: Array<{ date: string; revenue: number; orders: number }> }>(
-        "/analytics/revenue",
-        { query: { days } },
-      ),
+      api.get<{
+        summary: RevenueSummary;
+        timeSeries: Array<{ date: string; revenue: number; orders: number }>;
+      }>("/analytics/revenue", { query: { days } }),
   });
 
   const wallets = useQuery({
@@ -73,7 +80,8 @@ export default function EarningsPage() {
 
   const sales = useQuery({
     queryKey: ["earnings", "sales", page],
-    queryFn: () => api.getPage<SaleRow>("/orders", { query: { role: "seller", page, pageSize: 15 } }),
+    queryFn: () =>
+      api.getPage<SaleRow>("/orders", { query: { role: "seller", page, pageSize: 15 } }),
   });
 
   const summary = revenue.data?.summary;
@@ -99,25 +107,25 @@ export default function EarningsPage() {
         <StatCard
           label={t("netRevenue")}
           value={summary ? formatCurrency(summary.totalRevenue, currency, locale) : undefined}
-          icon={<DollarSign className="h-5 w-5 teal-text" />}
+          icon={<DollarSign className="teal-text h-5 w-5" />}
           loading={revenue.isLoading}
         />
         <StatCard
           label={t("orders")}
           value={summary?.totalOrders}
-          icon={<Receipt className="h-5 w-5 ink-text" />}
+          icon={<Receipt className="ink-text h-5 w-5" />}
           loading={revenue.isLoading}
         />
         <StatCard
           label={t("platformFees")}
           value={summary ? formatCurrency(summary.platformFees, currency, locale) : undefined}
-          icon={<TrendingUp className="h-5 w-5 amber-text" />}
+          icon={<TrendingUp className="amber-text h-5 w-5" />}
           loading={revenue.isLoading}
         />
         <StatCard
           label={t("refunds")}
           value={summary ? formatCurrency(summary.totalRefunds, currency, locale) : undefined}
-          icon={<Receipt className="h-5 w-5 vermillion-text" />}
+          icon={<Receipt className="vermillion-text h-5 w-5" />}
           loading={revenue.isLoading}
         />
       </div>
@@ -158,7 +166,9 @@ export default function EarningsPage() {
                   type="button"
                   onClick={() => setDays(option)}
                   className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                    days === option ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"
+                    days === option
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-secondary text-secondary-foreground"
                   }`}
                 >
                   {option}d
@@ -206,13 +216,21 @@ export default function EarningsPage() {
                     <TableRow key={sale.id}>
                       <TableCell>
                         <p className="font-mono text-xs">{sale.number}</p>
-                        <p className="truncate text-xs text-muted-foreground">{sale.product.title}</p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {sale.product.title}
+                        </p>
                       </TableCell>
-                      <TableCell className="text-sm">{sale.buyer.name ?? sale.buyer.username}</TableCell>
+                      <TableCell className="text-sm">
+                        {sale.buyer.name ?? sale.buyer.username}
+                      </TableCell>
                       <TableCell>
                         <Badge
                           variant={
-                            sale.status === "PAID" ? "success" : sale.status === "REFUNDED" ? "destructive" : "secondary"
+                            sale.status === "PAID"
+                              ? "success"
+                              : sale.status === "REFUNDED"
+                                ? "destructive"
+                                : "secondary"
                           }
                         >
                           {sale.status}
@@ -224,7 +242,7 @@ export default function EarningsPage() {
                       <TableCell className="text-end tabular-nums text-muted-foreground">
                         −{formatCurrency(sale.platformFeeCents, sale.currencyCode, locale)}
                       </TableCell>
-                      <TableCell className="text-end font-semibold tabular-nums teal-text">
+                      <TableCell className="teal-text text-end font-semibold tabular-nums">
                         {formatCurrency(sale.sellerNetCents, sale.currencyCode, locale)}
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
@@ -267,12 +285,16 @@ function StatCard({
       <CardContent className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</p>
+            <p className="truncate text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              {label}
+            </p>
             <p className="mt-2 text-2xl font-bold tabular-nums">
               {loading ? <Skeleton className="h-7 w-20" /> : (value ?? "—")}
             </p>
           </div>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary">{icon}</span>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary">
+            {icon}
+          </span>
         </div>
       </CardContent>
     </Card>
