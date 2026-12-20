@@ -1,0 +1,283 @@
+import { prisma } from "@/server/database/prisma";
+import { badRequest, forbidden, notFound } from "@/server/core/errors";
+import { createLogger } from "@/server/core/logger";
+
+const logger = createLogger("stories");
+const STORY_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
+const MAX_STORIES_PER_USER = 10;
+
+export interface StoryView {
+  id: string;
+  authorId: string;
+  author: { id: string; username: string; name: string | null; avatarUrl: string | null };
+  mediaType: string;
+  mediaUrl: string;
+  backgroundColor: string | null;
+  textOverlay: string | null;
+  createdAt: string;
+  expiresAt: string;
+  viewed: boolean;
+}
+
+export interface StoryAuthorGroup {
+  author: { id: string; username: string; name: string | null; avatarUrl: string | null };
+  stories: StoryView[];
+  hasUnviewed: boolean;
+}
+
+export async function createStory(
+  authorId: string,
+  input: {
+    mediaType: "IMAGE" | "VIDEO";
+    mediaUrl: string;
+    backgroundColor?: string | null;
+    textOverlay?: string | null;
+  },
+): Promise<StoryView> {
+  if (!input.mediaUrl.trim()) {
+    throw badRequest("Media URL is required", { field: "mediaUrl" });
+  }
+
+  // Enforce limit per user
+  const activeCount = await prisma.story.count({
+    where: { authorId, expiresAt: { gt: new Date() } },
+  });
+
+  if (activeCount >= MAX_STORIES_PER_USER) {
+    throw badRequest(`You can have at most ${MAX_STORIES_PER_USER} active stories`);
+  }
+
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + STORY_DURATION_MS);
+
+  const story = await prisma.story.create({
+    data: {
+      authorId,
+      mediaType: input.mediaType,
+      mediaUrl: input.mediaUrl.trim(),
+      backgroundColor: input.backgroundColor?.trim() || null,
+      textOverlay: input.textOverlay?.trim() || null,
+      expiresAt,
+    },
+    include: {
+      author: { select: { id: true, username: true, name: true, avatarUrl: true } },
+    },
+  });
+
+  logger.info({ storyId: story.id, authorId }, "Story created");
+  return mapStory(story, false);
+}
+
+export async function deleteStory(storyId: string, viewerId: string, permissions: string[]): Promise<void> {
+  const story = await prisma.story.findUnique({
+    where: { id: storyId },
+    select: { id: true, authorId: true },
+  });
+
+  if (!story) throw notFound("Story not found");
+  if (story.authorId !== viewerId && !permissions.includes("admin:content")) {
+    throw forbidden();
+  }
+
+  await prisma.story.delete({ where: { id: storyId } });
+  logger.info({ storyId, actor: viewerId }, "Story deleted");
+}
+
+/**
+ * Returns stories from followed authors + own stories.
+ * Groups them by author for the tray display.
+ */
+export async function getStoriesTray(viewerId: string): Promise<StoryAuthorGroup[]> {
+  const followingRows = await prisma.follow.findMany({
+    where: { followerId: viewerId },
+    select: { followingId: true },
+  });
+  const authorIds = [viewerId, ...followingRows.map((r) => r.followingId)];
+
+  if (authorIds.length === 0) return [];
+
+  const stories = await prisma.story.findMany({
+    where: {
+      authorId: { in: authorIds },
+      expiresAt: { gt: new Date() },
+    },
+    orderBy: { createdAt: "asc" },
+    include: {
+      author: { select: { id: true, username: true, name: true, avatarUrl: true } },
+    },
+  });
+
+  // Which stories has the viewer already seen?
+  const viewedRows = await prisma.storyView.findMany({
+    where: {
+      viewerId,
+      storyId: { in: stories.map((s) => s.id) },
+    },
+    select: { storyId: true },
+  });
+  const viewedSet = new Set(viewedRows.map((r) => r.storyId));
+
+  // Group by author
+  const grouped = new Map<string, { author: StoryAuthorGroup["author"]; stories: StoryView[]; hasUnviewed: boolean }>();
+
+  for (const story of stories) {
+    const key = story.authorId;
+    if (!grouped.has(key)) {
+      grouped.set(key, {
+        author: story.author,
+        stories: [],
+        hasUnviewed: false,
+      });
+    }
+    const group = grouped.get(key)!;
+    const viewed = viewedSet.has(story.id);
+    group.stories.push(mapStory(story, viewed));
+    if (!viewed) group.hasUnviewed = true;
+  }
+
+  return Array.from(grouped.values());
+}
+
+/**
+ * Returns stories of a specific author (for opening their story ring).
+ */
+export async function getStoriesByAuthor(
+  authorUsername: string,
+  viewerId: string | null,
+): Promise<StoryView[]> {
+  const author = await prisma.user.findUnique({
+    where: { username: authorUsername },
+    select: { id: true },
+  });
+  if (!author) throw notFound("Author not found");
+
+  // Visibility: own stories always visible; others only if following or public
+  // For now, stories are visible to followers + self (same as FOLLOWERS posts)
+  if (viewerId !== author.id) {
+    const follows = viewerId
+      ? await prisma.follow.findUnique({
+          where: { followerId_followingId: { followerId: viewerId, followingId: author.id } },
+          select: { id: true },
+        })
+      : null;
+    if (!follows) throw notFound("No stories available");
+  }
+
+  const stories = await prisma.story.findMany({
+    where: { authorId: author.id, expiresAt: { gt: new Date() } },
+    orderBy: { createdAt: "asc" },
+    include: {
+      author: { select: { id: true, username: true, name: true, avatarUrl: true } },
+    },
+  });
+
+  const viewedSet = viewerId
+    ? new Set(
+        (
+          await prisma.storyView.findMany({
+            where: { viewerId, storyId: { in: stories.map((s) => s.id) } },
+            select: { storyId: true },
+          })
+        ).map((r) => r.storyId),
+      )
+    : new Set<string>();
+
+  return stories.map((s) => mapStory(s, viewedSet.has(s.id)));
+}
+
+export async function markViewed(storyId: string, viewerId: string): Promise<void> {
+  const story = await prisma.story.findUnique({
+    where: { id: storyId },
+    select: { id: true, expiresAt: true },
+  });
+  if (!story || story.expiresAt <= new Date()) return;
+
+  await prisma.storyView.upsert({
+    where: { storyId_viewerId: { storyId, viewerId } },
+    update: {},
+    create: { storyId, viewerId },
+  });
+}
+
+export async function reactToStory(
+  storyId: string,
+  userId: string,
+  emoji: string,
+): Promise<void> {
+  const story = await prisma.story.findUnique({
+    where: { id: storyId },
+    select: { id: true, expiresAt: true },
+  });
+  if (!story || story.expiresAt <= new Date()) throw notFound("Story expired");
+
+  await prisma.storyReaction.upsert({
+    where: { storyId_userId: { storyId, userId } },
+    update: { emoji },
+    create: { storyId, userId, emoji },
+  });
+}
+
+/** Who viewed a story — visible only to the story author. */
+export async function getStoryViewers(
+  storyId: string,
+  authorId: string,
+): Promise<Array<{ id: string; username: string; name: string | null; avatarUrl: string | null; viewedAt: string }>> {
+  const story = await prisma.story.findUnique({
+    where: { id: storyId },
+    select: { authorId: true },
+  });
+  if (!story) throw notFound("Story not found");
+  if (story.authorId !== authorId) throw forbidden();
+
+  const rows = await prisma.storyView.findMany({
+    where: { storyId },
+    orderBy: { viewedAt: "desc" },
+    include: {
+      viewer: { select: { id: true, username: true, name: true, avatarUrl: true } },
+    },
+  });
+
+  return rows.map((r) => ({
+    ...r.viewer,
+    viewedAt: r.viewedAt.toISOString(),
+  }));
+}
+
+/** Admin/job: purge expired stories. */
+export async function purgeExpiredStories(): Promise<number> {
+  const result = await prisma.story.deleteMany({
+    where: { expiresAt: { lte: new Date() } },
+  });
+  if (result.count > 0) {
+    logger.info({ purged: result.count }, "Expired stories purged");
+  }
+  return result.count;
+}
+
+function mapStory(
+  row: {
+    id: string;
+    authorId: string;
+    mediaType: string;
+    mediaUrl: string;
+    backgroundColor: string | null;
+    textOverlay: string | null;
+    createdAt: Date;
+    expiresAt: Date;
+    author: { id: string; username: string; name: string | null; avatarUrl: string | null };
+  },
+  viewed: boolean,
+): StoryView {
+  return {
+    id: row.id,
+    authorId: row.authorId,
+    author: row.author,
+    mediaType: row.mediaType,
+    mediaUrl: row.mediaUrl,
+    backgroundColor: row.backgroundColor,
+    textOverlay: row.textOverlay,
+    createdAt: row.createdAt.toISOString(),
+    expiresAt: row.expiresAt.toISOString(),
+    viewed,
+  };
+}

@@ -46,6 +46,7 @@ import {
   useFeedArticles,
   useFeedBooks,
 } from "@/hooks/use-feed-content";
+import { StoriesTray } from "@/components/stories/stories-tray";
 
 type Sort = "recent" | "popular";
 
@@ -468,6 +469,8 @@ export function PostsHome() {
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
         >
+          <StoriesTray />
+          
           <header className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("social.publicTimeline")}</h1>

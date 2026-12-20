@@ -25,3 +25,5 @@ Disallow: /
 
 User-agent: CCBot
 Disallow: /
+
+Sitemap: https://harbook.vercel.app/sitemap.xml

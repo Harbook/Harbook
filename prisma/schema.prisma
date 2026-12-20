@@ -380,6 +380,9 @@ model User {
   applicationReviewRequests ApplicationReviewerAssignment[] @relation("ApplicationReviewerUser")
   applicationReviewAssigned ApplicationReviewerAssignment[] @relation("ApplicationReviewerAssigner")
   collaborationPreference UserCollaborationPreference?
+  stories         Story[]
+  storyViews      StoryView[]
+  storyReactions  StoryReaction[]
   @@index([status])
   @@index([roleId])
   @@index([createdAt])
@@ -2664,4 +2667,56 @@ model UserCollaborationPreference {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([isEnabled, showInSuggestions, allowInvitations])
+}
+
+// ============================================================
+// Stories — 24-hour ephemeral content (Instagram-style)
+// ============================================================
+
+enum StoryMediaType {
+  IMAGE
+  VIDEO
+}
+
+model Story {
+  id              String         @id @default(cuid())
+  authorId        String
+  author          User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  mediaType       StoryMediaType
+  mediaUrl        String
+  backgroundColor String?
+  textOverlay     String?
+  createdAt       DateTime       @default(now())
+  expiresAt       DateTime
+
+  views           StoryView[]
+  reactions       StoryReaction[]
+
+  @@index([authorId, expiresAt])
+  @@index([expiresAt])
+}
+
+model StoryView {
+  id       String   @id @default(cuid())
+  storyId  String
+  story    Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  viewerId String
+  viewer   User     @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+  viewedAt DateTime @default(now())
+
+  @@unique([storyId, viewerId])
+  @@index([viewerId])
+}
+
+model StoryReaction {
+  id        String   @id @default(cuid())
+  storyId   String
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emoji     String
+  createdAt DateTime @default(now())
+
+  @@unique([storyId, userId])
+  @@index([storyId])
 }

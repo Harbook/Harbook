@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <defs>
+    <!-- تدرج لوني هادئ للخلفية -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC" />
+      <stop offset="100%" stop-color="#EFF3F8" />
+    </linearGradient>
+
+    <!-- لون داكن صريح للأيقونة -->
+    <linearGradient id="iconGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+
+    <!-- ظل ناعم للبطاقة -->
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#0F172A" flood-opacity="0.06" />
+    </filter>
+  </defs>
+
+  <!-- الخلفية الأساسية -->
+  <rect width="800" height="600" fill="url(#bgGrad)" />
+
+  <!-- شبكة نقاط خفيفة -->
+  <pattern id="dotGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.2" fill="#CBD5E1" opacity="0.6" />
+  </pattern>
+  <rect width="800" height="600" fill="url(#dotGrid)" />
+
+  <!-- الإطار المتقطع للـ Placeholder -->
+  <rect x="32" y="32" width="736" height="536" rx="24" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="10 8" fill="#FFFFFF" fill-opacity="0.95" filter="url(#softShadow)" />
+
+  <!-- مجموعة الشعار في المنتصف -->
+  <g transform="translate(400, 255)">
+    <!-- هالة خفيفة خلف الدائرة -->
+    <circle cx="0" cy="0" r="158" fill="#F1F5F9" />
+    
+    <!-- الدائرة الخارجية الواسعة -->
+    <circle cx="0" cy="0" r="136" stroke="url(#iconGrad)" stroke-width="8" fill="#FFFFFF" />
+
+    <!-- قناع لقص قاعدة الجسم داخل الدائرة -->
+    <clipPath id="logoCircleClip">
+      <circle cx="0" cy="0" r="132" />
+    </clipPath>
+
+    <g clip-path="url(#logoCircleClip)">
+      <!-- 1. جسم القط (متجه قليلاً لليمين بعيداً عن الكتاب) -->
+      <path d="
+        M -12 136
+        L -4 62
+        C -2 48, 10 44, 26 44
+        C 42 44, 54 48, 56 62
+        L 66 136 Z" fill="url(#iconGrad)" />
+
+      <!-- 2. الذراع اليمنى (ممدودة للأمام بحركة رفض/طرد واضحة) -->
+      <path d="M 46 62 C 68 56, 86 58, 102 68" stroke="url(#iconGrad)" stroke-width="14" stroke-linecap="round" fill="none" />
+      <circle cx="104" cy="69" r="8.5" fill="url(#iconGrad)" />
+
+      <!-- 3. الذراع اليسرى (مرفوعة عالياً للخلف بقوس واسع بعيد عن الرأس) -->
+      <path d="M 4 60 C -26 52, -48 28, -50 -6" stroke="url(#iconGrad)" stroke-width="14" stroke-linecap="round" fill="none" />
+
+      <!-- 4. رأس القط (واضح ومستقل تماماً في الجهة اليمنى) -->
+      <g transform="translate(26, 8)">
+        <path d="
+          M -38 -50
+          C -34 -50, -23 -43, -17 -38
+          C -11 -41, -5 -42, 0 -42
+          C 5 -42, 11 -41, 17 -38
+          C 23 -43, 34 -50, 38 -50
+          C 42 -50, 44 -34, 41 -22
+          C 47 -13, 50 -2, 50 9
+          C 50 33, 30 50, 0 50
+          C -30 50, -50 33, -50 9
+          C -50 -2, -47 -13, -41 -22
+          C -44 -34, -42 -50, -38 -50 Z" fill="url(#iconGrad)" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" />
+      </g>
+
+      <!-- 5. الكتاب يطير للخلف في المساحة الفارغة أعلى اليسار -->
+      <g transform="translate(-68, -46) rotate(-35) scale(0.68)">
+        <!-- عازل أبيض نظيف -->
+        <path d="
+          M -46 -19
+          Q -22 -13, 0 -3
+          Q 22 -13, 46 -19
+          L 41 25
+          Q 20 33, 4 38
+          Q 0 40, -4 38
+          Q -20 33, -41 25 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round" />
+
+        <!-- الغلاف الخارجي للكتاب -->
+        <path d="
+          M -44 -17
+          Q -22 -11, 0 -1
+          Q 22 -11, 44 -17
+          L 39 24
+          Q 20 31, 4 36
+          Q 0 38, -4 36
+          Q -20 31, -39 24 Z" fill="url(#iconGrad)" />
+
+        <!-- الصفحة اليسرى -->
+        <path d="
+          M -37 -10
+          Q -19 -4, -4 4
+          L -4 29
+          Q -19 23, -34 17 Z" fill="#FFFFFF" />
+
+        <!-- الصفحة اليمنى -->
+        <path d="
+          M 37 -10
+          Q 19 -4, 4 4
+          L 4 29
+          Q 19 23, 34 17 Z" fill="#FFFFFF" />
+      </g>
+
+      <!-- 6. كف اليد اليسرى في نهاية الذراع (تُطلق الكتاب) -->
+      <circle cx="-50" cy="-10" r="9.5" fill="url(#iconGrad)" stroke="#FFFFFF" stroke-width="2.5" />
+    </g>
+  </g>
+
+  <!-- اسم المنصة -->
+  <text x="400" y="448" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="36" font-weight="800" letter-spacing="-0.5" fill="#0F172A">
+    Harbook
+  </text>
+
+  <!-- خط زخرفي سفلي -->
+  <rect x="335" y="468" width="130" height="6" rx="3" fill="#CBD5E1" />
+</svg>
