@@ -7,8 +7,12 @@ import { processDocument } from "@/server/editor/document.service";
 import { contentRepository } from "@/server/content/content.repository";
 import type { PaginationQuery } from "@/types/api.types";
 import {
-  getWorkspaceContext, MEMBER_USER_SELECT, membersWithCapability,
-  recordActivity, requireCapability, requireWorkspaceChapter,
+  getWorkspaceContext,
+  MEMBER_USER_SELECT,
+  membersWithCapability,
+  recordActivity,
+  requireCapability,
+  requireWorkspaceChapter,
 } from "./collaboration.core";
 import { queueCollaborationEvent } from "./collaboration.events";
 import { loadBranchTarget } from "./merge-engine.service";
@@ -50,7 +54,9 @@ function mapBranch(row: BranchRow) {
 }
 
 export async function listBranches(
-  workspaceId: string, userId: string, query: PaginationQuery & { status?: string; mine?: boolean },
+  workspaceId: string,
+  userId: string,
+  query: PaginationQuery & { status?: string; mine?: boolean },
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "content.read");
@@ -63,14 +69,22 @@ export async function listBranches(
   };
 
   const [rows, total] = await Promise.all([
-    prisma.documentBranch.findMany({ where, skip, take, orderBy: { updatedAt: "desc" }, include: BRANCH_INCLUDE }),
+    prisma.documentBranch.findMany({
+      where,
+      skip,
+      take,
+      orderBy: { updatedAt: "desc" },
+      include: BRANCH_INCLUDE,
+    }),
     prisma.documentBranch.count({ where }),
   ]);
   return paginatedResult(rows.map(mapBranch), total, page, pageSize);
 }
 
 export async function createBranch(
-  workspaceId: string, userId: string, input: z.infer<typeof createBranchSchema>,
+  workspaceId: string,
+  userId: string,
+  input: z.infer<typeof createBranchSchema>,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "branch.create");
@@ -114,12 +128,18 @@ export async function createBranch(
       include: BRANCH_INCLUDE,
     });
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "branch.created",
-      entityType: "branch", entityId: created.id,
+      workspaceId,
+      actorId: userId,
+      type: "branch.created",
+      entityType: "branch",
+      entityId: created.id,
       payload: { name: created.name, chapterId: created.chapterId, articleId: created.articleId },
     });
     await queueCollaborationEvent(tx, activity.id, {
-      event: "branch.created", workspaceId, actorId: userId, targets,
+      event: "branch.created",
+      workspaceId,
+      actorId: userId,
+      targets,
       data: { branchId: created.id, name: created.name, chapterId: created.chapterId },
     });
     return created;
@@ -138,7 +158,10 @@ export async function getBranch(workspaceId: string, userId: string, branchId: s
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "content.read");
   const branch = await requireBranch(workspaceId, branchId);
-  const row = await prisma.documentBranch.findUnique({ where: { id: branchId }, include: BRANCH_INCLUDE });
+  const row = await prisma.documentBranch.findUnique({
+    where: { id: branchId },
+    include: BRANCH_INCLUDE,
+  });
   if (!row) throw notFound("Branch not found");
 
   const target = await loadBranchTarget(branch);
@@ -159,7 +182,10 @@ export async function getBranch(workspaceId: string, userId: string, branchId: s
 }
 
 export async function saveBranchContent(
-  workspaceId: string, userId: string, branchId: string, input: z.infer<typeof branchContentSchema>,
+  workspaceId: string,
+  userId: string,
+  branchId: string,
+  input: z.infer<typeof branchContentSchema>,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "content.edit");
@@ -215,8 +241,11 @@ export async function abandonBranch(workspaceId: string, userId: string, branchI
   await prisma.$transaction(async (tx) => {
     await tx.documentBranch.update({ where: { id: branchId }, data: { status: "ABANDONED" } });
     await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "branch.abandoned",
-      entityType: "branch", entityId: branchId,
+      workspaceId,
+      actorId: userId,
+      type: "branch.abandoned",
+      entityType: "branch",
+      entityId: branchId,
     });
   });
   return { id: branchId, status: "ABANDONED" as const };

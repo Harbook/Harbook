@@ -6,7 +6,10 @@ import { getPublicOpportunity } from "@/server/collaboration/opportunity-discove
 
 type Params = { id: string };
 
-export const GET = withApi<Params>(async (_req: NextRequest, { auth, params }) => {
-  const { id } = parseParams(params, idParamSchema);
-  return ok(await getPublicOpportunity(id, auth?.userId ?? null));
-}, { auth: false });
+export const GET = withApi<Params>(
+  async (_req: NextRequest, { auth, params }) => {
+    const { id } = parseParams(params, idParamSchema);
+    return ok(await getPublicOpportunity(id, auth?.userId ?? null));
+  },
+  { auth: false },
+);

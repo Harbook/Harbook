@@ -19,21 +19,27 @@ export interface WalletSummaryProps {
   canRequestPayout?: boolean;
 }
 
-export function WalletSummary({ wallet, onRequestPayout, canRequestPayout = true }: WalletSummaryProps) {
+export function WalletSummary({
+  wallet,
+  onRequestPayout,
+  canRequestPayout = true,
+}: WalletSummaryProps) {
   const t = useTranslations("wallet");
   const locale = useLocale();
 
   return (
     <Card className="relative overflow-hidden">
-      <div className="absolute inset-0 aurora opacity-40" aria-hidden="true" />
+      <div className="aurora absolute inset-0 opacity-40" aria-hidden="true" />
       <div className="relative p-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[hsl(var(--teal)/0.15)]">
-              <Wallet className="h-6 w-6 teal-text" aria-hidden="true" />
+              <Wallet className="teal-text h-6 w-6" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">{wallet.currencyCode}</p>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                {wallet.currencyCode}
+              </p>
               <p className="text-3xl font-bold tabular-nums">
                 {formatCurrency(wallet.availableCents, wallet.currencyCode, locale)}
               </p>
@@ -61,7 +67,7 @@ export function WalletSummary({ wallet, onRequestPayout, canRequestPayout = true
             </div>
           </div>
           <div className="flex items-start gap-2">
-            <TrendingUp className="mt-0.5 h-4 w-4 teal-text" aria-hidden="true" />
+            <TrendingUp className="teal-text mt-0.5 h-4 w-4" aria-hidden="true" />
             <div>
               <p className="text-xs text-muted-foreground">{t("lifetime")}</p>
               <p className="text-lg font-semibold tabular-nums">

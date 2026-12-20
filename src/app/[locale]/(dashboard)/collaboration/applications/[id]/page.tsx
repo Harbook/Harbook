@@ -18,12 +18,24 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { TiptapEditor } from "@/components/editor/tiptap-editor";
 import { EditorToolbar } from "@/components/editor/toolbar";
-import { ApplicationStatusBadge, ApplicationTimeline } from "@/components/collaboration/application-status";
 import {
-  useAddProposal, useMyApplication, useSubmitApplication, useWithdrawApplication,
+  ApplicationStatusBadge,
+  ApplicationTimeline,
+} from "@/components/collaboration/application-status";
+import {
+  useAddProposal,
+  useMyApplication,
+  useSubmitApplication,
+  useWithdrawApplication,
 } from "@/hooks/use-collaboration-applications";
 
 export default function MyApplicationPage() {
@@ -42,11 +54,17 @@ export default function MyApplicationPage() {
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [resubmitOpen, setResubmitOpen] = useState(false);
   const [title, setTitle] = useState("");
-  const [content, setContent] = useState<unknown>({ type: "doc", content: [{ type: "paragraph" }] });
+  const [content, setContent] = useState<unknown>({
+    type: "doc",
+    content: [{ type: "paragraph" }],
+  });
   const [editor, setEditor] = useState<import("@tiptap/react").Editor | null>(null);
 
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   if (detail.isLoading) return <LoadingState />;
   if (detail.isError || !detail.data) return <ErrorState onRetry={() => void detail.refetch()} />;
@@ -54,7 +72,9 @@ export default function MyApplicationPage() {
 
   const openResubmit = () => {
     setTitle(application.latestProposal?.title ?? "");
-    setContent(application.latestProposal?.content ?? { type: "doc", content: [{ type: "paragraph" }] });
+    setContent(
+      application.latestProposal?.content ?? { type: "doc", content: [{ type: "paragraph" }] },
+    );
     setResubmitOpen(true);
   };
 
@@ -63,7 +83,9 @@ export default function MyApplicationPage() {
       await addProposal.mutateAsync({ title: title.trim(), content });
       toast.success(t("resubmitted"));
       setResubmitOpen(false);
-    } catch (error) { onError(error); }
+    } catch (error) {
+      onError(error);
+    }
   };
 
   return (
@@ -87,7 +109,7 @@ export default function MyApplicationPage() {
           {application.status === "CHANGES_REQUESTED" && application.decisionNote && (
             <Card className="border-[hsl(var(--amber)/0.5)]">
               <CardContent className="space-y-2 p-5">
-                <p className="text-sm font-semibold amber-text">{t("reviewerFeedback")}</p>
+                <p className="amber-text text-sm font-semibold">{t("reviewerFeedback")}</p>
                 <p className="whitespace-pre-wrap text-sm leading-7">{application.decisionNote}</p>
               </CardContent>
             </Card>
@@ -98,16 +120,22 @@ export default function MyApplicationPage() {
               <h2 className="text-sm font-semibold">{t("yourSubmission")}</h2>
               <div className="space-y-3 text-sm leading-7">
                 <div>
-                  <p className="text-xs font-semibold uppercase text-muted-foreground">{t("composer.message")}</p>
+                  <p className="text-xs font-semibold uppercase text-muted-foreground">
+                    {t("composer.message")}
+                  </p>
                   <p className="whitespace-pre-wrap">{application.message}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase text-muted-foreground">{t("composer.contribution")}</p>
+                  <p className="text-xs font-semibold uppercase text-muted-foreground">
+                    {t("composer.contribution")}
+                  </p>
                   <p className="whitespace-pre-wrap">{application.proposedContribution}</p>
                 </div>
                 {application.experience && (
                   <div>
-                    <p className="text-xs font-semibold uppercase text-muted-foreground">{t("composer.experience")}</p>
+                    <p className="text-xs font-semibold uppercase text-muted-foreground">
+                      {t("composer.experience")}
+                    </p>
                     <p className="whitespace-pre-wrap">{application.experience}</p>
                   </div>
                 )}
@@ -144,7 +172,9 @@ export default function MyApplicationPage() {
                   {application.references.map((reference, index) => (
                     <li key={`${reference.url}-${index}`}>
                       <a
-                        href={reference.url} target="_blank" rel="noopener noreferrer"
+                        href={reference.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"
                       >
                         <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -168,7 +198,9 @@ export default function MyApplicationPage() {
                   {application.attachments.map((attachment) => (
                     <li key={attachment.id} className="flex items-center gap-2 text-xs">
                       <a
-                        href={attachment.url} target="_blank" rel="noopener noreferrer"
+                        href={attachment.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="min-w-0 flex-1 truncate text-primary hover:underline"
                       >
                         {attachment.label ?? attachment.url.split("/").pop()}
@@ -222,10 +254,13 @@ export default function MyApplicationPage() {
               <div className="flex flex-col gap-2 border-t pt-3">
                 {application.canSubmit && (
                   <Button
-                    size="sm" onClick={() => submit.mutate(undefined, {
-                      onSuccess: () => toast.success(t("composer.submitted")),
-                      onError,
-                    })}
+                    size="sm"
+                    onClick={() =>
+                      submit.mutate(undefined, {
+                        onSuccess: () => toast.success(t("composer.submitted")),
+                        onError,
+                      })
+                    }
                     loading={submit.isPending}
                   >
                     <Rocket className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
@@ -240,11 +275,18 @@ export default function MyApplicationPage() {
                 )}
                 {application.status === "ACCEPTED" && (
                   <Button asChild size="sm">
-                    <Link href={`/collaboration/${application.workspace.id}`}>{t("openWorkspace")}</Link>
+                    <Link href={`/collaboration/${application.workspace.id}`}>
+                      {t("openWorkspace")}
+                    </Link>
                   </Button>
                 )}
                 {application.canWithdraw && (
-                  <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setWithdrawOpen(true)}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="text-destructive"
+                    onClick={() => setWithdrawOpen(true)}
+                  >
                     <X className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                     {t("withdraw")}
                   </Button>
@@ -274,20 +316,34 @@ export default function MyApplicationPage() {
             await withdraw.mutateAsync();
             toast.success(t("withdrawn"));
             setWithdrawOpen(false);
-          } catch (error) { onError(error); }
+          } catch (error) {
+            onError(error);
+          }
         }}
       />
 
       <Dialog open={resubmitOpen} onOpenChange={setResubmitOpen}>
         <DialogContent className="max-w-2xl">
-          <DialogHeader><DialogTitle>{t("resubmit")}</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>{t("resubmit")}</DialogTitle>
+          </DialogHeader>
           <p className="text-xs text-muted-foreground">{t("resubmitHint")}</p>
-          <Input label={t("composer.proposalTitle")} value={title} onChange={(event) => setTitle(event.target.value)} />
+          <Input
+            label={t("composer.proposalTitle")}
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+          />
           <EditorToolbar editor={editor} />
           <TiptapEditor content={content} onChange={setContent} onReady={setEditor} />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setResubmitOpen(false)}>{tCommon("cancel")}</Button>
-            <Button onClick={() => void doResubmit()} loading={addProposal.isPending} disabled={!title.trim()}>
+            <Button variant="outline" onClick={() => setResubmitOpen(false)}>
+              {tCommon("cancel")}
+            </Button>
+            <Button
+              onClick={() => void doResubmit()}
+              loading={addProposal.isPending}
+              disabled={!title.trim()}
+            >
               <Save className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
               {t("resubmit")}
             </Button>

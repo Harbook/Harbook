@@ -34,7 +34,9 @@ export function OpportunityCard({ opportunity, onDismiss }: OpportunityCardProps
           </Badge>
           {onDismiss && (
             <Button
-              variant="ghost" size="icon" className="h-7 w-7"
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
               aria-label={t("dismiss")}
               onClick={() => onDismiss(opportunity.id)}
             >
@@ -54,7 +56,7 @@ export function OpportunityCard({ opportunity, onDismiss }: OpportunityCardProps
               />
             ) : (
               <span className="aurora flex h-24 w-16 items-center justify-center rounded-md">
-                <Icon className="h-6 w-6 ink-text" aria-hidden="true" />
+                <Icon className="ink-text h-6 w-6" aria-hidden="true" />
               </span>
             )}
           </Link>
@@ -102,7 +104,7 @@ export function OpportunityCard({ opportunity, onDismiss }: OpportunityCardProps
             <Users className="h-3.5 w-3.5" aria-hidden="true" />
             {t("contributors", { count: opportunity.memberCount })}
           </span>
-          <span className="tabular-nums teal-text">
+          <span className="teal-text tabular-nums">
             {t("openSlots", { count: opportunity.openSlots })}
           </span>
           {opportunity.deadline && (
