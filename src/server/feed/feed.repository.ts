@@ -47,7 +47,10 @@ export const feedRepository = {
       })),
       skipDuplicates: true,
     });
-    logger.debug({ postId, inserted: result.count, requested: recipients.length }, "Feed items inserted");
+    logger.debug(
+      { postId, inserted: result.count, requested: recipients.length },
+      "Feed items inserted",
+    );
     return result.count;
   },
 

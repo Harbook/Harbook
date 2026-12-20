@@ -8,8 +8,11 @@ import { saveBranchContent } from "@/server/collaboration/branch.service";
 type Params = { id: string; branchId: string };
 const paramsSchema = idParamSchema.extend({ branchId: z.string().min(1).max(64) });
 
-export const PATCH = withApi<Params>(async (req: NextRequest, { auth, params }) => {
-  const { id, branchId } = parseParams(params, paramsSchema);
-  const input = await parseBody(req, branchContentSchema, { maxBytes: 4_000_000 });
-  return ok(await saveBranchContent(id, auth!.userId, branchId, input));
-}, { auth: true, rateLimit: { limit: 240, windowSeconds: 60, name: "collab:branch-content" } });
+export const PATCH = withApi<Params>(
+  async (req: NextRequest, { auth, params }) => {
+    const { id, branchId } = parseParams(params, paramsSchema);
+    const input = await parseBody(req, branchContentSchema, { maxBytes: 4_000_000 });
+    return ok(await saveBranchContent(id, auth!.userId, branchId, input));
+  },
+  { auth: true, rateLimit: { limit: 240, windowSeconds: 60, name: "collab:branch-content" } },
+);

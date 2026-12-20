@@ -16,7 +16,9 @@ let cached: S3Client | null = null;
 
 function client(): S3Client {
   if (!env.S3_BUCKET || !env.S3_ACCESS_KEY_ID || !env.S3_SECRET_ACCESS_KEY) {
-    throw serviceUnavailable("S3 storage is not configured. Add bucket, access key and secret key.");
+    throw serviceUnavailable(
+      "S3 storage is not configured. Add bucket, access key and secret key.",
+    );
   }
   if (!cached) {
     cached = new S3Client({
@@ -65,7 +67,14 @@ export const s3Provider = {
       ? `https://${env.S3_PUBLIC_HOST}/${key}`
       : `${(env.S3_ENDPOINT ?? `https://s3.${env.S3_REGION}.amazonaws.com`).replace(/\/$/, "")}/${env.S3_BUCKET}/${key}`;
 
-    return { key, url, bytes: buffer.byteLength, width: null, height: null, mimeType: options.mimeType };
+    return {
+      key,
+      url,
+      bytes: buffer.byteLength,
+      width: null,
+      height: null,
+      mimeType: options.mimeType,
+    };
   },
 
   async destroy(key: string): Promise<void> {

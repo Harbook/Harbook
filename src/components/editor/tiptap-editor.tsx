@@ -49,7 +49,8 @@ export function TiptapEditor({
     if (!content || typeof content !== "object") return emptyDocument();
     const candidate = content as Record<string, unknown>;
     if (candidate.type !== "doc") return emptyDocument();
-    if (!Array.isArray(candidate.content)) return { ...candidate, content: [{ type: "paragraph" }] };
+    if (!Array.isArray(candidate.content))
+      return { ...candidate, content: [{ type: "paragraph" }] };
     return candidate;
   }, [content]);
 
