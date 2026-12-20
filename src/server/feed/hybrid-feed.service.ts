@@ -3,6 +3,7 @@ import { getPagination, paginatedResult } from "@/server/core/pagination";
 import { rankPosts } from "@/server/feed/feed-ranking.service";
 import { createLogger } from "@/server/core/logger";
 import { FANOUT_FOLLOWER_LIMIT } from "@/config/constants";
+import { PostVisibility } from "@prisma/client";
 import type { Paginated, PaginationQuery } from "@/types/api.types";
 import type { PostView } from "@/server/social/post.service";
 
@@ -24,22 +25,11 @@ const POST_SELECT = {
   book: { select: { id: true, slug: true, title: true } },
 } as const;
 
-/**
- * Hybrid feed:
- *
- * 1. Fanned-out posts for accounts with < FANOUT_FOLLOWER_LIMIT followers
- *    live in the `feedItem` table — O(1) per viewer.
- * 2. Posts from "celebrity" authors (follower count >= threshold) are pulled
- *    at query time from `post` and merged with the fanned-out ones.
- * 3. The merged list is ranked per-viewer using affinity + novelty signals.
- */
 export async function getHybridFeed(
   viewerId: string,
   query: PaginationQuery,
 ): Promise<Paginated<PostView>> {
   const { page, pageSize, skip, take } = getPagination(query);
-
-  // Pull more than we need so ranking has a good candidate pool.
   const fetchSize = Math.min(take * 3, 60);
 
   const [fanoutItems, followingRows] = await Promise.all([
@@ -47,16 +37,33 @@ export async function getHybridFeed(
       where: { recipientId: viewerId },
       orderBy: { score: "desc" },
       take: fetchSize,
-      include: {
-        post: {
-          select: POST_SELECT,
-        },
-      },
+      include: { post: { select: POST_SELECT } },
     }),
-    prisma.follow.findMany({ where: { followerId: viewerId }, select: { followingId: true } }),
+    prisma.follow.findMany({
+      where: { followerId: viewerId },
+      select: { followingId: true },
+    }),
   ]);
 
   const followingIds = followingRows.map((row) => row.followingId);
+
+  // Direct pull: catches FOLLOWERS posts whose fanout hasn't run yet,
+  // and serves as a reliable fallback for any lost fanout events.
+  const directFollowPosts =
+    followingIds.length === 0
+      ? []
+      : await prisma.post.findMany({
+          where: {
+            authorId: { in: followingIds },
+            deletedAt: null,
+            visibility: {
+              in: [PostVisibility.PUBLIC, PostVisibility.FOLLOWERS],
+            },
+          },
+          orderBy: { publishedAt: "desc" },
+          take: fetchSize,
+          select: POST_SELECT,
+        });
 
   // Celebrity pull: authors with >= FANOUT_FOLLOWER_LIMIT followers.
   const celebrityAuthors =
@@ -65,13 +72,15 @@ export async function getHybridFeed(
       : await prisma.user.findMany({
           where: {
             id: { in: followingIds },
-            followers: { some: {} }, // ensure relation exists
+            followers: { some: {} },
           },
           select: { id: true, _count: { select: { followers: true } } },
         });
 
   const celebrityIds = new Set(
-    celebrityAuthors.filter((u) => u._count.followers >= FANOUT_FOLLOWER_LIMIT).map((u) => u.id),
+    celebrityAuthors
+      .filter((u) => u._count.followers >= FANOUT_FOLLOWER_LIMIT)
+      .map((u) => u.id),
   );
 
   const celebrityPosts =
@@ -80,7 +89,7 @@ export async function getHybridFeed(
       : await prisma.post.findMany({
           where: {
             authorId: { in: Array.from(celebrityIds) },
-            visibility: { in: ["PUBLIC", "FOLLOWERS"] },
+            visibility: { in: [PostVisibility.PUBLIC, PostVisibility.FOLLOWERS] },
             deletedAt: null,
           },
           orderBy: { publishedAt: "desc" },
@@ -92,13 +101,18 @@ export async function getHybridFeed(
     .map((item) => item.post)
     .filter((post): post is NonNullable<typeof post> => post !== null);
 
-  const dedupe = new Map<string, typeof fanoutPosts[number]>();
-  for (const post of [...fanoutPosts, ...celebrityPosts]) {
+  // Merge all sources with deduplication
+  const dedupe = new Map<string, NonNullable<typeof fanoutPosts[number]>>();
+  for (const post of [
+    ...fanoutPosts,
+    ...directFollowPosts,
+    ...celebrityPosts,
+  ]) {
     if (!dedupe.has(post.id)) dedupe.set(post.id, post);
   }
   const merged = Array.from(dedupe.values());
 
-  // Build per-reader affinity: log(1 + interactions) for each author.
+  // Build per-reader affinity
   const interactions = await prisma.like.groupBy({
     by: ["targetId"],
     where: {
@@ -107,6 +121,7 @@ export async function getHybridFeed(
     },
     _count: true,
   });
+
   const interactionCounts = new Map<string, number>();
   for (const row of interactions) {
     interactionCounts.set(row.targetId, row._count);
@@ -114,12 +129,19 @@ export async function getHybridFeed(
 
   const affinityByAuthor = new Map<string, number>();
   for (const authorId of followingIds) {
-    affinityByAuthor.set(authorId, 1 + Math.log10(1 + (interactionCounts.get(authorId) ?? 0)));
+    affinityByAuthor.set(
+      authorId,
+      1 + Math.log10(1 + (interactionCounts.get(authorId) ?? 0)),
+    );
   }
 
   const recentlySeen = new Set(
-    fanoutItems.slice(0, 20).map((item) => item.post?.authorId).filter((id): id is string => Boolean(id)),
+    fanoutItems
+      .slice(0, 20)
+      .map((item) => item.post?.authorId)
+      .filter((id): id is string => Boolean(id)),
   );
+
   const novelAuthors = new Set(
     followingIds.filter((id) => !recentlySeen.has(id)),
   );
@@ -135,7 +157,9 @@ export async function getHybridFeed(
               where: {
                 userId: viewerId,
                 targetType: "POST",
-                targetId: { in: ranked.slice(skip, skip + take).map((post) => post.id) },
+                targetId: {
+                  in: ranked.slice(skip, skip + take).map((p) => p.id),
+                },
               },
               select: { targetId: true },
             })
@@ -143,6 +167,7 @@ export async function getHybridFeed(
         );
 
   const pagePosts = ranked.slice(skip, skip + take);
+
   const items: PostView[] = pagePosts.map((post) => ({
     id: post.id,
     body: post.body,

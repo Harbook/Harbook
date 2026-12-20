@@ -41,6 +41,9 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(appUrl),
+    verification: {
+      google: "P35JDmEamWQodm36Ipa9vRXkV4TDwUHk6AdpLr-f0m4",
+    },
     title: { default: branding.appName, template: `%s | ${branding.appName}` },
     description: branding.tagline,
     keywords: [

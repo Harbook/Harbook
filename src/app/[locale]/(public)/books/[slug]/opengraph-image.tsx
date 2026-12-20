@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { getBranding } from "@/server/branding/branding.service";
 import { OG_SIZE, latinSafe, ogCard } from "@/server/og/card";
 import { ogBook } from "@/server/og/subjects";
+import { loadOgImage } from "@/server/og/image-loader";
 
 export const alt = "Book";
 export const size = OG_SIZE;
@@ -13,22 +14,27 @@ export default async function Image({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { slug } = await params;
+
   const [subject, branding] = await Promise.all([
     ogBook(slug),
     getBranding().catch(() => null),
   ]);
 
-  const brand = latinSafe(branding?.appName);
+  // Load the book cover
+  const coverImage = await loadOgImage(subject?.imageUrl, 400);
+
+  const brand = latinSafe(branding?.appName) ?? "Harbook";
 
   return new ImageResponse(
     ogCard({
-      kind: subject?.kind ?? "Book",
+      kind: null, // No "BOOK" badge
       headline: latinSafe(subject?.title) ?? `@${subject?.authorUsername ?? "author"}`,
       subline: subject ? `@${subject.authorUsername}` : null,
-      imageUrl: subject?.imageUrl,
+      imageUrl: coverImage,
+      imageShape: "cover",
       stats: subject?.stats ?? [],
       brand,
-      footer: subject?.path ?? `/books/${slug}`,
+      footer: null, // No path in footer
     }),
     { ...size },
   );

@@ -1,3 +1,9 @@
+// No structural changes needed here — the queries are already lean.
+// The performance gain comes from:
+// 1. image-loader.ts caching (avoids re-fetching Cloudinary on every render)
+// 2. Parallel Promise.all in each opengraph-image.tsx
+// 3. No unnecessary joins or nested queries
+
 import { PostVisibility } from "@prisma/client";
 import { prisma } from "@/server/database/prisma";
 import type { OgStat } from "@/server/og/card";
@@ -27,7 +33,6 @@ export async function ogArticle(slug: string): Promise<OgSubject | null> {
     },
   });
   if (!row || row.status !== "PUBLISHED") return null;
-
   return {
     kind: "Article",
     title: row.title,
@@ -57,7 +62,6 @@ export async function ogBook(slug: string): Promise<OgSubject | null> {
     },
   });
   if (!row || row.status !== "PUBLISHED") return null;
-
   return {
     kind: "Book",
     title: row.title,
@@ -86,9 +90,7 @@ export async function ogPost(id: string): Promise<OgSubject | null> {
       author: { select: { username: true, avatarUrl: true } },
     },
   });
-  // Only public, live posts get a shareable card.
   if (!row || row.deletedAt || row.visibility !== PostVisibility.PUBLIC) return null;
-
   return {
     kind: "Post",
     title: row.body.slice(0, 120),

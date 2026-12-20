@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import {
@@ -25,6 +25,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useDebounce } from "@/hooks/use-debounce";
 import { cn, truncate } from "@/lib/utils";
 import { FollowButton, PostCard, PostComposer, type PostCardData } from "@/components/social";
+import { FeedArticleCard } from "@/components/social/feed-article-card";
+import { FeedBookCard } from "@/components/social/feed-book-card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { Avatar } from "@/components/ui/avatar";
@@ -40,6 +42,11 @@ import {
 } from "@/hooks/use-collaboration-opportunities";
 import { FEED_FREQUENCY_RULES } from "@/config/collaboration";
 import { useCollaborationPreferences } from "@/hooks/use-collaboration-discovery";
+import {
+  useFeedArticles,
+  useFeedBooks,
+} from "@/hooks/use-feed-content";
+
 type Sort = "recent" | "popular";
 
 interface CategoryOption {
@@ -49,11 +56,35 @@ interface CategoryOption {
 }
 
 /**
- * CHANGE (social-home): the full social timeline experience.
- * - Guests: read every public post, open threads, like/comment via login.
- * - Members: composer (text + images), personalised sidebar and stats.
- * Data comes from the public GET /api/v1/posts endpoint.
+ * Skeleton that matches the actual PostCard layout.
+ * Shows avatar, name, text lines, and media placeholder.
  */
+function PostSkeleton() {
+  return (
+    <div className="ink-card space-y-3 p-5">
+      <div className="flex items-center gap-3">
+        <Skeleton className="h-10 w-10 rounded-full" />
+        <div className="flex-1 space-y-1.5">
+          <Skeleton className="h-3.5 w-32" />
+          <Skeleton className="h-2.5 w-24" />
+        </div>
+      </div>
+      <div className="space-y-2">
+        <Skeleton className="h-3 w-full" />
+        <Skeleton className="h-3 w-4/5" />
+        <Skeleton className="h-3 w-3/5" />
+      </div>
+      <Skeleton className="h-52 w-full rounded-xl" />
+      <div className="flex gap-4 border-t pt-3">
+        <Skeleton className="h-8 w-16" />
+        <Skeleton className="h-8 w-16" />
+        <Skeleton className="h-8 w-16" />
+        <Skeleton className="h-8 w-16" />
+      </div>
+    </div>
+  );
+}
+
 export function PostsHome() {
   const t = useTranslations();
   const { user } = useAuth();
@@ -65,8 +96,16 @@ export function PostsHome() {
   const q = debouncedSearch.trim();
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const feedContainerRef = useRef<HTMLDivElement | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [pullDistance, setPullDistance] = useState(0);
+  const touchStartY = useRef(0);
+  const isPulling = useRef(false);
 
-  // ----------------------------- Timeline -----------------------------
+  const feedArticles = useFeedArticles(Boolean(user));
+  const feedBooks = useFeedBooks(Boolean(user));
+
+  // Feed query
   const feed = useInfiniteQuery({
     queryKey: ["posts", "public", sort, q],
     queryFn: ({ pageParam }) =>
@@ -77,7 +116,6 @@ export function PostsHome() {
     getNextPageParam: (last) => (last.meta.hasNext ? last.meta.page + 1 : undefined),
   });
 
-  // De-duplicate: shifting pages can repeat a post between requests.
   const posts = useMemo(() => {
     const map = new Map<string, PostCardData>();
     for (const page of feed.data?.pages ?? []) {
@@ -90,7 +128,7 @@ export function PostsHome() {
 
   const total = feed.data?.pages[0]?.meta.total ?? 0;
 
-  // ---------------- Collaboration opportunities (recommendation module) ----------------
+  // Collaboration opportunities
   const discoveryPreferences = useCollaborationPreferences(Boolean(user));
   const feedRules = FEED_FREQUENCY_RULES[discoveryPreferences.data?.feedFrequency ?? "NORMAL"];
   const opportunities = useFeedOpportunities(feedRules.max > 0);
@@ -108,35 +146,85 @@ export function PostsHome() {
   };
 
   /**
-   * Interleave a bounded number of opportunity cards into the existing
-   * timeline. Post ranking, pagination and dedup stay untouched.
+   * Interleave a bounded number of opportunity and content cards into the
+   * existing timeline. Post ranking, pagination and dedup stay untouched.
    */
   const timeline = useMemo(() => {
-    const entries: Array<
+    type Entry =
       | { kind: "post"; id: string; post: PostCardData }
       | { kind: "opportunity"; id: string; opportunity: OpportunityCardData }
+      | { kind: "article"; id: string; article: FeedArticleCard }
+      | { kind: "book"; id: string; book: FeedBookCard };
+
+    const entries: Entry[] = [];
+    let opportunitySlot = 0;
+    let contentSlot = 0;
+
+    const contentPool: Array<
+      | { kind: "article"; id: string; article: FeedArticleCard }
+      | { kind: "book"; id: string; book: FeedBookCard }
     > = [];
-    let slot = 0;
+
+    for (const article of feedArticles.data ?? []) {
+      contentPool.push({ kind: "article", id: article.id, article });
+    }
+    for (const book of feedBooks.data ?? []) {
+      contentPool.push({ kind: "book", id: book.id, book });
+    }
+
+    const OPPORTUNITY_EVERY = feedRules.every > 0 ? feedRules.every : 5;
+    const CONTENT_EVERY = 8;
+    const MAX_OPPORTUNITIES = feedRules.max > 0 ? feedRules.max : 3;
+    const MAX_CONTENT = 4;
+
     posts.forEach((post, index) => {
       entries.push({ kind: "post", id: post.id, post });
-      const due = feedRules.every > 0 && (index + 1) % feedRules.every === 0;
-      if (due && slot < feedRules.max && slot < visibleOpportunities.length) {
-        const opportunity = visibleOpportunities[slot]!;
-        entries.push({ kind: "opportunity", id: opportunity.id, opportunity });
-        slot += 1;
+
+      const opportunityDue =
+        OPPORTUNITY_EVERY > 0 && (index + 1) % OPPORTUNITY_EVERY === 0;
+      if (
+        opportunityDue &&
+        opportunitySlot < MAX_OPPORTUNITIES &&
+        opportunitySlot < visibleOpportunities.length
+      ) {
+        const opportunity = visibleOpportunities[opportunitySlot]!;
+        entries.push({
+          kind: "opportunity",
+          id: opportunity.id,
+          opportunity,
+        });
+        opportunitySlot += 1;
+      }
+
+      const contentDue = CONTENT_EVERY > 0 && (index + 1) % CONTENT_EVERY === 0;
+      if (
+        contentDue &&
+        contentSlot < MAX_CONTENT &&
+        contentSlot < contentPool.length
+      ) {
+        const content = contentPool[contentSlot]!;
+        entries.push(content);
+        contentSlot += 1;
       }
     });
-    return entries;
-  }, [posts, visibleOpportunities, feedRules.every, feedRules.max]);
 
-  // ----------------------------- Trending -----------------------------
+    return entries;
+  }, [
+    posts,
+    visibleOpportunities,
+    feedArticles.data,
+    feedBooks.data,
+    feedRules.every,
+    feedRules.max,
+  ]);
+
+  // Trending
   const trending = useQuery({
     queryKey: ["posts", "trending"],
     queryFn: () => api.getPage<PostCardData>("/feed/trending", { query: { pageSize: 5, days: 7 } }),
     staleTime: 60_000,
   });
 
-  // Suggested authors are derived from trending content — no extra endpoint.
   const suggestedAuthors = useMemo(() => {
     const map = new Map<string, PostCardData["author"]>();
     for (const item of trending.data?.items ?? []) {
@@ -146,7 +234,7 @@ export function PostsHome() {
     return Array.from(map.values()).slice(0, 5);
   }, [trending.data, user?.id]);
 
-  // ----------------------------- Categories -----------------------------
+  // Categories
   const categories = useQuery({
     queryKey: ["categories", "active"],
     queryFn: async () => {
@@ -156,7 +244,7 @@ export function PostsHome() {
     staleTime: 5 * 60_000,
   });
 
-  // ----------------------------- Viewer stats -----------------------------
+  // Viewer stats
   const stats = useQuery({
     queryKey: ["posts", "viewer-stats", user?.id],
     queryFn: async () => {
@@ -175,7 +263,7 @@ export function PostsHome() {
     staleTime: 30_000,
   });
 
-  // ----------------------------- Infinite scroll -----------------------------
+  // Infinite scroll
   const hasNextPage = feed.hasNextPage;
   const isFetchingNextPage = feed.isFetchingNextPage;
   const fetchNextPage = feed.fetchNextPage;
@@ -189,17 +277,60 @@ export function PostsHome() {
           void fetchNextPage();
         }
       },
-      { rootMargin: "320px" },
+      { rootMargin: "400px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
+  // Pull-to-refresh (mobile)
+  const handleTouchStart = useCallback((event: React.TouchEvent) => {
+    if (feedContainerRef.current?.scrollTop === 0) {
+      touchStartY.current = event.touches[0]!.clientY;
+      isPulling.current = true;
+    }
+  }, []);
+
+  const handleTouchMove = useCallback((event: React.TouchEvent) => {
+    if (!isPulling.current) return;
+    const diff = event.touches[0]!.clientY - touchStartY.current;
+    if (diff > 0 && feedContainerRef.current?.scrollTop === 0) {
+      setPullDistance(Math.min(diff * 0.5, 100));
+    }
+  }, []);
+
+  const handleTouchEnd = useCallback(async () => {
+    if (pullDistance > 60) {
+      setIsRefreshing(true);
+      await feed.refetch();
+      setIsRefreshing(false);
+    }
+    isPulling.current = false;
+    setPullDistance(0);
+  }, [pullDistance, feed]);
+
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ["posts"] });
+    void queryClient.invalidateQueries({ queryKey: ["feed"] });
   };
 
-  // ----------------------------- Navigation -----------------------------
+  // Combine articles and books for sidebar
+  const sidebarContent = useMemo(() => {
+    const items: Array<
+      | { kind: "article"; id: string; data: FeedArticleCard }
+      | { kind: "book"; id: string; data: FeedBookCard }
+    > = [];
+    for (const article of feedArticles.data ?? []) {
+      items.push({ kind: "article", id: article.id, data: article });
+    }
+    for (const book of feedBooks.data ?? []) {
+      items.push({ kind: "book", id: book.id, data: book });
+    }
+    // Shuffle for variety
+    return items.sort(() => Math.random() - 0.5).slice(0, 4);
+  }, [feedArticles.data, feedBooks.data]);
+
+  // Navigation links
   const quickLinks = [
     { href: "/posts", label: t("nav.home"), icon: Home },
     { href: "/explore", label: t("nav.explore"), icon: Compass },
@@ -233,7 +364,7 @@ export function PostsHome() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[236px_minmax(0,1fr)] xl:grid-cols-[236px_minmax(0,1fr)_300px]">
-        {/* ---------------- Start sidebar ---------------- */}
+        {/* Left sidebar */}
         <aside className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
           <div className="max-h-[calc(100dvh-7rem)] space-y-4 overflow-y-auto pb-4">
             {user ? (
@@ -329,20 +460,27 @@ export function PostsHome() {
           </div>
         </aside>
 
-        {/* ---------------- Timeline ---------------- */}
-        <main className="min-w-0 space-y-5">
+        {/* Main feed */}
+        <main
+          ref={feedContainerRef}
+          className="min-w-0 space-y-5"
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+        >
           <header className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("social.publicTimeline")}</h1>
               <p className="mt-1 text-sm text-muted-foreground">{t("social.publicFeedDesc")}</p>
             </div>
             <Button variant="outline" size="icon" aria-label={t("common.retry")} onClick={refresh}>
-              <RefreshCw className={cn("h-4 w-4", feed.isFetching && "animate-spin")} aria-hidden="true" />
+              <RefreshCw className={cn("h-4 w-4", (feed.isFetching || isRefreshing) && "animate-spin")} aria-hidden="true" />
             </Button>
           </header>
 
           {user && <PostComposer onPosted={refresh} />}
 
+          {/* Search and sort */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative min-w-[200px] flex-1">
               <Search
@@ -384,10 +522,27 @@ export function PostsHome() {
             )}
           </div>
 
+          {/* Pull-to-refresh indicator */}
+          {(pullDistance > 0 || isRefreshing) && (
+            <div
+              className="flex items-center justify-center py-2"
+              style={{ height: `${pullDistance || 40}px` }}
+            >
+              <RefreshCw
+                className={cn(
+                  "h-5 w-5 text-muted-foreground transition-transform",
+                  (pullDistance > 60 || isRefreshing) && "animate-spin",
+                )}
+                aria-hidden="true"
+              />
+            </div>
+          )}
+
+          {/* Feed content */}
           {feed.isLoading ? (
             <div className="space-y-4">
               {Array.from({ length: 3 }).map((_, index) => (
-                <Skeleton key={index} className="h-44 w-full" />
+                <PostSkeleton key={index} />
               ))}
             </div>
           ) : feed.isError ? (
@@ -406,27 +561,50 @@ export function PostsHome() {
           ) : (
             <>
               <div className="space-y-4">
-                {timeline.map((entry) =>
-                  entry.kind === "post" ? (
-                    <PostCard key={`post-${entry.id}`} post={entry.post} />
-                  ) : (
-                    <OpportunityCard
-                      key={`opportunity-${entry.id}`}
-                      opportunity={entry.opportunity}
-                      onDismiss={dismissOpportunity}
-                    />
-                  ),
-                )}
+                {timeline.map((entry) => {
+                  switch (entry.kind) {
+                    case "post":
+                      return <PostCard key={`post-${entry.id}`} post={entry.post} />;
+                    case "opportunity":
+                      return (
+                        <OpportunityCard
+                          key={`opportunity-${entry.id}`}
+                          opportunity={entry.opportunity}
+                          onDismiss={dismissOpportunity}
+                        />
+                      );
+                    case "article":
+                      return (
+                        <FeedArticleCard
+                          key={`article-${entry.id}`}
+                          article={entry.article}
+                        />
+                      );
+                    case "book":
+                      return (
+                        <FeedBookCard
+                          key={`book-${entry.id}`}
+                          book={entry.book}
+                        />
+                      );
+                  }
+                })}
               </div>
 
+              {/* Infinite scroll sentinel */}
               <div ref={sentinelRef} aria-hidden="true" className="h-1" />
 
-              {feed.hasNextPage && (
+              {isFetchingNextPage && (
+                <div className="space-y-4">
+                  <PostSkeleton />
+                </div>
+              )}
+
+              {feed.hasNextPage && !isFetchingNextPage && (
                 <Button
                   variant="outline"
                   className="w-full"
                   onClick={() => void feed.fetchNextPage()}
-                  loading={feed.isFetchingNextPage}
                 >
                   {t("social.loadMore")}
                 </Button>
@@ -435,9 +613,10 @@ export function PostsHome() {
           )}
         </main>
 
-        {/* ---------------- End sidebar ---------------- */}
+        {/* Right sidebar */}
         <aside className="hidden xl:sticky xl:top-24 xl:block xl:self-start">
           <div className="max-h-[calc(100dvh-7rem)] space-y-4 overflow-y-auto pb-4">
+            {/* Trending */}
             <Card>
               <CardContent className="space-y-3 p-4">
                 <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
@@ -476,6 +655,8 @@ export function PostsHome() {
                 )}
               </CardContent>
             </Card>
+
+            {/* Who to follow */}
             <Card>
               <CardContent className="space-y-3 p-4">
                 <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
@@ -502,19 +683,43 @@ export function PostsHome() {
                 )}
               </CardContent>
             </Card>
-            <Card>
-              <CardContent className="space-y-3 p-4">
-                <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                  <Users className="h-3.5 w-3.5 teal-text" aria-hidden="true" />
-                  {t("collaboration.opportunities.sideTitle")}
-                </h2>
-                {visibleOpportunities.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">
-                    {t("collaboration.opportunities.emptyBrowseDesc")}
-                  </p>
-                ) : (
+
+            {/* Discover content - articles and books in sidebar instead of breaking feed */}
+            {sidebarContent.length > 0 && (
+              <Card>
+                <CardContent className="space-y-3 p-4">
+                  <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                    <BookOpen className="h-3.5 w-3.5 ink-text" aria-hidden="true" />
+                    {t("nav.discover", { defaultValue: "Discover" })}
+                  </h2>
+                  <ul className="space-y-3">
+                    {sidebarContent.map((item) => (
+                      <li key={item.id}>
+                        {item.kind === "article" ? (
+                          <FeedArticleCard article={item.data} />
+                        ) : (
+                          <FeedBookCard book={item.data} />
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  <Button asChild size="sm" variant="outline" className="w-full">
+                    <Link href="/explore">{t("common.viewAll")}</Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Opportunities */}
+            {visibleOpportunities.length > 0 && (
+              <Card>
+                <CardContent className="space-y-3 p-4">
+                  <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                    <Users className="h-3.5 w-3.5 teal-text" aria-hidden="true" />
+                    {t("collaboration.opportunities.sideTitle")}
+                  </h2>
                   <ul className="space-y-2">
-                    {visibleOpportunities.slice(0, 3).map((item) => (
+                    {visibleOpportunities.slice(0, 2).map((item) => (
                       <li key={item.id}>
                         <Link
                           href={`/opportunities/${item.id}`}
@@ -528,12 +733,12 @@ export function PostsHome() {
                       </li>
                     ))}
                   </ul>
-                )}
-                <Button asChild size="sm" variant="outline" className="w-full">
-                  <Link href="/opportunities">{t("collaboration.opportunities.browseAll")}</Link>
-                </Button>
-              </CardContent>
-            </Card>
+                  <Button asChild size="sm" variant="outline" className="w-full">
+                    <Link href="/opportunities">{t("collaboration.opportunities.browseAll")}</Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
           </div>
         </aside>
       </div>

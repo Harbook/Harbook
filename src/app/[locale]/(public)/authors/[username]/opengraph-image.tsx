@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
-import { getPublicProfile } from "@/server/users/profile.service";
 import { getBranding } from "@/server/branding/branding.service";
+import { getPublicProfile } from "@/server/users/profile.service";
 import { OG_SIZE, latinSafe, ogCard } from "@/server/og/card";
+import { loadOgImages } from "@/server/og/image-loader";
 
 export const alt = "Author profile";
 export const size = OG_SIZE;
@@ -13,18 +14,35 @@ export default async function Image({
   params: Promise<{ locale: string; username: string }>;
 }) {
   const { username } = await params;
+
+  // Fetch profile and branding in parallel
   const [profile, branding] = await Promise.all([
     getPublicProfile(username).catch(() => null),
     getBranding().catch(() => null),
   ]);
 
+  // Load images in parallel (avatar + cover)
+  const images = await loadOgImages({
+    avatar: profile?.avatarUrl,
+    cover: profile?.coverUrl,
+  });
+
+  const brand = latinSafe(branding?.appName) ?? "Harbook";
+
   return new ImageResponse(
     ogCard({
-      kind: "Author",
+      // No "AUTHOR" badge
+      kind: null,
       headline: `@${username}`,
-      subline: profile ? "Author profile" : "Profile not found",
-      imageUrl: profile?.avatarUrl,
-      imageShape: "avatar",
+      // No "Author profile" subline — show name if available
+      subline: profile?.name ? latinSafe(profile.name) : null,
+      // Avatar shown next to headline
+      avatarUrl: images.avatar,
+      // Cover as background
+      coverImageUrl: images.cover,
+      // No separate main image for authors
+      imageUrl: null,
+      // Stats
       stats: profile
         ? [
             { label: "Articles", value: profile.stats.articles },
@@ -33,8 +51,9 @@ export default async function Image({
             { label: "Followers", value: profile.stats.followers },
           ]
         : [],
-      brand: latinSafe(branding?.appName),
-      footer: `/authors/${username}`,
+      brand,
+      // No footer path
+      footer: null,
     }),
     { ...size },
   );

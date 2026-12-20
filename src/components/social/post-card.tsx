@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { Heart, MessageSquare, MoreHorizontal, Trash2 } from "lucide-react";
+import { Bookmark, Heart, MessageSquare, MoreHorizontal, Trash2 } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
 import {
@@ -18,14 +18,15 @@ import {
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { ShareMenu } from "@/components/shared/share-menu";
 import { CommentList } from "@/components/social/comment-list";
+import { MediaViewer } from "@/components/shared/media-viewer";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { formatRelativeTime } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export interface PostCardData {
   id: string;
   body: string;
-  /** CHANGE (social-home): attached media (image URLs or { url } objects). */
   media?: unknown[];
   visibility: string;
   likeCount: number;
@@ -40,20 +41,19 @@ export interface PostCardData {
 
 export interface PostCardProps {
   post: PostCardData;
-  /** Optional external handler; when omitted the card toggles its own thread. */
   onCommentsClick?(): void;
-  /** Permalink page opens the thread immediately. */
   defaultCommentsOpen?: boolean;
 }
 
 /**
- * CHANGE (social-home): normalise attached media into displayable image URLs.
- * Accepts plain strings or objects exposing a `url` field, and only keeps
- * http(s) or root-relative sources so nothing unsafe reaches the <img> tag.
+ * Extracts image and video URLs from the media array.
+ * Supports plain strings and objects with a `url` field.
  */
-function mediaUrls(media: unknown[] | undefined, limit = 4): string[] {
-  if (!Array.isArray(media)) return [];
-  const urls: string[] = [];
+function extractMedia(media: unknown[] | undefined): { images: string[]; videos: string[] } {
+  if (!Array.isArray(media)) return { images: [], videos: [] };
+  const images: string[] = [];
+  const videos: string[] = [];
+
   for (const item of media) {
     const raw =
       typeof item === "string"
@@ -63,12 +63,16 @@ function mediaUrls(media: unknown[] | undefined, limit = 4): string[] {
           : null;
     if (typeof raw !== "string") continue;
     const value = raw.trim();
-    if (!value) continue;
-    if (!/^(https?:\/\/|\/)/i.test(value)) continue;
-    urls.push(value);
-    if (urls.length >= limit) break;
+    if (!value || !/^(https?:\/\/|\/)/i.test(value)) continue;
+
+    if (/\.(mp4|webm|mov|avi)(\?|$)/i.test(value)) {
+      videos.push(value);
+    } else {
+      images.push(value);
+    }
   }
-  return urls;
+
+  return { images, videos };
 }
 
 export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }: PostCardProps) {
@@ -87,8 +91,11 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
   const [localLiked, setLocalLiked] = useState(post.viewerLiked);
   const [localLikeCount, setLocalLikeCount] = useState(post.likeCount);
   const [localShareCount, setLocalShareCount] = useState(post.shareCount);
+  const [bookmarked, setBookmarked] = useState(false);
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [viewerIndex, setViewerIndex] = useState(0);
 
-  const images = mediaUrls(post.media);
+  const { images, videos } = extractMedia(post.media);
 
   const likeMutation = useMutation({
     mutationFn: () =>
@@ -104,15 +111,20 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
     },
   });
 
-  /**
-   * Sharing is a public, fire-and-forget counter. Failures stay silent so the
-   * share sheet is never interrupted by a toast.
-   */
   const shareMutation = useMutation({
     mutationFn: () => api.post<{ shareCount: number }>(`/posts/${post.id}/share`, {}),
     onMutate: () => setLocalShareCount((count) => count + 1),
     onSuccess: (data) => setLocalShareCount(data.shareCount),
     onError: () => setLocalShareCount(post.shareCount),
+  });
+
+  const bookmarkMutation = useMutation({
+    mutationFn: () =>
+      bookmarked
+        ? api.del("/bookmarks", { body: { targetType: "POST", targetId: post.id } })
+        : api.post("/bookmarks", { targetType: "POST", targetId: post.id }),
+    onMutate: () => setBookmarked((value) => !value),
+    onError: () => setBookmarked((value) => !value),
   });
 
   const deleteMutation = useMutation({
@@ -146,8 +158,6 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
     setShowComments((value) => !value);
   };
 
-  // CHANGE (social-home): guests are routed to login instead of hitting a
-  // dead disabled button, and they return to this exact page afterwards.
   const handleLike = () => {
     if (!user) {
       router.push(`/login?next=${encodeURIComponent(pathname)}`);
@@ -156,9 +166,97 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
     likeMutation.mutate();
   };
 
+  const handleBookmark = () => {
+    if (!user) {
+      router.push(`/login?next=${encodeURIComponent(pathname)}`);
+      return;
+    }
+    bookmarkMutation.mutate();
+  };
+
+  const openImage = (index: number) => {
+    setViewerIndex(index);
+    setViewerOpen(true);
+  };
+
+  /**
+   * Smart grid layout based on image count:
+   * 1 image  -> full width
+   * 2 images -> side by side
+   * 3 images -> 1 large + 2 small
+   * 4+ images -> 2x2 grid with "+N" overlay
+   */
+  const renderImageGrid = () => {
+    if (images.length === 0) return null;
+
+    const displayImages = images.slice(0, 4);
+    const hasMore = images.length > 4;
+
+    if (images.length === 1) {
+      return (
+        <button
+          type="button"
+          onClick={() => openImage(0)}
+          className="block w-full overflow-hidden rounded-xl border"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={images[0]}
+            alt=""
+            loading="lazy"
+            className="max-h-[600px] w-full object-cover transition-opacity hover:opacity-90"
+          />
+        </button>
+      );
+    }
+
+    return (
+      <div
+        className={cn(
+          "grid overflow-hidden rounded-xl border",
+          images.length === 2 ? "grid-cols-2 gap-0.5" : "grid-cols-2 grid-rows-2 gap-0.5",
+        )}
+      >
+        {displayImages.map((src, index) => {
+          const isLarge = images.length === 3 && index === 0;
+          const showOverlay = index === 3 && hasMore;
+
+          return (
+            <button
+              key={`${src}-${index}`}
+              type="button"
+              onClick={() => openImage(index)}
+              className={cn(
+                "relative block overflow-hidden",
+                isLarge && "row-span-2",
+              )}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={src}
+                alt=""
+                loading="lazy"
+                className={cn(
+                  "w-full object-cover transition-opacity hover:opacity-90",
+                  isLarge ? "h-full min-h-[300px]" : "h-40 sm:h-48",
+                )}
+              />
+              {showOverlay && (
+                <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                  <span className="text-3xl font-bold text-white">+{images.length - 4}</span>
+                </div>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    );
+  };
+
   return (
     <>
       <article className="ink-card space-y-3 p-5">
+        {/* Header */}
         <header className="flex items-start justify-between gap-3">
           <Link href={authorHref} className="flex min-w-0 items-center gap-3">
             <Avatar src={post.author.avatarUrl} name={post.author.name ?? post.author.username} size="md" />
@@ -166,7 +264,11 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
               <p className="truncate text-sm font-semibold">
                 {post.author.name ?? post.author.username}
               </p>
-              <p className="text-xs text-muted-foreground">@{post.author.username}</p>
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <span>@{post.author.username}</span>
+                <span>·</span>
+                <span>{formatRelativeTime(post.publishedAt, locale)}</span>
+              </div>
             </div>
           </Link>
           <div className="flex items-center gap-1">
@@ -193,41 +295,31 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
           </div>
         </header>
 
+        {/* Body */}
         {post.body && <p className="whitespace-pre-wrap text-sm leading-7">{post.body}</p>}
 
-        {/* CHANGE (social-home): attached images grid. */}
-        {images.length > 0 && (
-          <div
-            className={
-              images.length === 1
-                ? "overflow-hidden rounded-lg border"
-                : "grid grid-cols-2 gap-1.5 overflow-hidden rounded-lg"
-            }
-          >
-            {images.map((src, index) => (
-              <a
-                key={`${src}-${index}`}
-                href={src}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block bg-muted/40"
+        {/* Videos */}
+        {videos.length > 0 && (
+          <div className="space-y-2">
+            {videos.map((src) => (
+              <video
+                key={src}
+                src={src}
+                controls
+                preload="metadata"
+                className="w-full rounded-xl border"
+                style={{ maxHeight: "500px" }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={src}
-                  alt=""
-                  loading="lazy"
-                  className={
-                    images.length === 1
-                      ? "max-h-[520px] w-full object-cover"
-                      : "h-40 w-full object-cover sm:h-52"
-                  }
-                />
-              </a>
+                <track kind="captions" />
+              </video>
             ))}
           </div>
         )}
 
+        {/* Image grid */}
+        {renderImageGrid()}
+
+        {/* Attached content (article/book) */}
         {contentHref && contentTitle && (
           <Link
             href={contentHref}
@@ -240,20 +332,22 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
           </Link>
         )}
 
-        <Link href={permalink} className="block text-xs text-muted-foreground hover:text-primary">
-          {formatRelativeTime(post.publishedAt, locale)}
-        </Link>
-
-        <div className="flex items-center gap-4 border-t pt-3 text-sm">
+        {/* Action bar */}
+        <div className="flex items-center gap-1 border-t pt-3">
           <button
             type="button"
             onClick={handleLike}
             disabled={likeMutation.isPending}
             aria-pressed={localLiked}
-            className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-destructive disabled:opacity-50"
+            className={cn(
+              "inline-flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-sm transition-colors",
+              localLiked
+                ? "text-destructive"
+                : "text-muted-foreground hover:bg-accent hover:text-foreground",
+            )}
           >
             <Heart
-              className={`h-4 w-4 ${localLiked ? "fill-destructive text-destructive" : ""}`}
+              className={cn("h-4 w-4", localLiked && "fill-current")}
               aria-hidden="true"
             />
             <span className="tabular-nums">{localLikeCount}</span>
@@ -263,16 +357,31 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
             type="button"
             onClick={toggleComments}
             aria-expanded={showComments}
-            className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <MessageSquare className="h-4 w-4" aria-hidden="true" />
             <span className="tabular-nums">{post.commentCount}</span>
-            <span className="sr-only">
-              {showComments ? t("hideComments") : tRoot("comments.comments")}
-            </span>
           </button>
 
-          <div className="ms-auto inline-flex items-center gap-1.5 text-muted-foreground">
+          <button
+            type="button"
+            onClick={handleBookmark}
+            disabled={bookmarkMutation.isPending}
+            aria-pressed={bookmarked}
+            className={cn(
+              "inline-flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-sm transition-colors",
+              bookmarked
+                ? "text-[hsl(var(--amber))]"
+                : "text-muted-foreground hover:bg-accent hover:text-foreground",
+            )}
+          >
+            <Bookmark
+              className={cn("h-4 w-4", bookmarked && "fill-current")}
+              aria-hidden="true"
+            />
+          </button>
+
+          <div className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-sm text-muted-foreground">
             <ShareMenu
               title={post.body.slice(0, 80) || post.author.username}
               path={permalink}
@@ -286,12 +395,21 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
           </div>
         </div>
 
+        {/* Comments section */}
         {showComments && (
           <div className="border-t pt-4">
             <CommentList targetType="POST" targetId={post.id} targetLabel={post.body.slice(0, 80)} />
           </div>
         )}
       </article>
+
+      {/* Full-screen image viewer */}
+      <MediaViewer
+        images={images}
+        initialIndex={viewerIndex}
+        open={viewerOpen}
+        onClose={() => setViewerOpen(false)}
+      />
 
       <ConfirmDialog
         open={deleteOpen}
