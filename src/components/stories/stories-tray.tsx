@@ -50,8 +50,7 @@ export function StoriesTray() {
 
   const tray = useQuery({
     queryKey: TRAY_KEY,
-    queryFn: () =>
-      api.get<{ items: StoryAuthorGroup[] }>("/stories").then((d) => d.items),
+    queryFn: () => api.get<{ items: StoryAuthorGroup[] }>("/stories").then((d) => d.items),
     enabled: Boolean(user),
     staleTime: 30_000,
     refetchInterval: 60_000, // Refresh every minute
@@ -131,7 +130,9 @@ export function StoriesTray() {
               />
             )}
             <span className="w-16 truncate text-center text-[10px] text-muted-foreground">
-              {ownGroup ? t("yourStory", { defaultValue: "Your story" }) : t("addStory", { defaultValue: "Add story" })}
+              {ownGroup
+                ? t("yourStory", { defaultValue: "Your story" })
+                : t("addStory", { defaultValue: "Add story" })}
             </span>
           </div>
 
@@ -158,30 +159,27 @@ export function StoriesTray() {
               <p className="text-xs text-destructive">
                 {t("storiesLoadError", { defaultValue: "Could not load stories" })}
               </p>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => tray.refetch()}
-              >
+              <Button variant="ghost" size="sm" onClick={() => tray.refetch()}>
                 {t("retry", { defaultValue: "Retry" })}
               </Button>
             </div>
           )}
 
           {/* Other users' stories */}
-          {!tray.isLoading && otherGroups.map((group) => (
-            <div key={group.author.id} className="flex shrink-0 flex-col items-center gap-1.5">
-              <StoryRing
-                avatarUrl={group.author.avatarUrl}
-                name={group.author.name ?? group.author.username}
-                hasUnviewed={group.hasUnviewed}
-                onClick={() => openStory(group)}
-              />
-              <span className="w-16 truncate text-center text-[10px] text-muted-foreground">
-                {group.author.name ?? group.author.username}
-              </span>
-            </div>
-          ))}
+          {!tray.isLoading &&
+            otherGroups.map((group) => (
+              <div key={group.author.id} className="flex shrink-0 flex-col items-center gap-1.5">
+                <StoryRing
+                  avatarUrl={group.author.avatarUrl}
+                  name={group.author.name ?? group.author.username}
+                  hasUnviewed={group.hasUnviewed}
+                  onClick={() => openStory(group)}
+                />
+                <span className="w-16 truncate text-center text-[10px] text-muted-foreground">
+                  {group.author.name ?? group.author.username}
+                </span>
+              </div>
+            ))}
 
           {/* Empty state when no other stories */}
           {!tray.isLoading && otherGroups.length === 0 && !ownGroup && (
@@ -208,7 +206,7 @@ export function StoriesTray() {
         {/* Unviewed indicator */}
         {hasUnviewedStories && !tray.isLoading && (
           <div className="absolute end-4 top-2">
-            <span className="flex h-2 w-2 rounded-full bg-[hsl(var(--teal))] animate-pulse" />
+            <span className="flex h-2 w-2 animate-pulse rounded-full bg-[hsl(var(--teal))]" />
           </div>
         )}
       </div>
