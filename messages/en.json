@@ -172,25 +172,48 @@
     "title": "Collaborative publishing",
     "subtitle": "Platform-wide oversight of workspaces, merge requests, withdrawals and revenue sharing.",
     "policy": "Read-only oversight. Approvals, merging and withdrawal processing stay with workspace managers; use the moderation console to act on published content.",
-    "tabs": { "overview": "Overview", "workspaces": "Workspaces", "withdrawals": "Withdrawals", "revenue": "Revenue" },
+    "tabs": {
+      "overview": "Overview",
+      "workspaces": "Workspaces",
+      "withdrawals": "Withdrawals",
+      "revenue": "Revenue"
+    },
     "stats": {
-      "workspaces": "Workspaces", "members": "Active contributors",
-      "openMergeRequests": "Open merge requests", "merged": "Merged requests",
-      "branches": "Active branches", "withdrawals": "Pending withdrawals",
-      "invitations": "Pending invitations", "conflicts": "Unresolved conflicts"
+      "workspaces": "Workspaces",
+      "members": "Active contributors",
+      "openMergeRequests": "Open merge requests",
+      "merged": "Merged requests",
+      "branches": "Active branches",
+      "withdrawals": "Pending withdrawals",
+      "invitations": "Pending invitations",
+      "conflicts": "Unresolved conflicts"
     },
     "failedDistributions": "{count} revenue settlements failed — the seller balance was insufficient. They retry from the workspace revenue tab.",
-    "distributedRevenue": "Distributed revenue", "noRevenue": "No revenue has been distributed yet.",
+    "distributedRevenue": "Distributed revenue",
+    "noRevenue": "No revenue has been distributed yet.",
     "settlements": "{count} settlements",
-    "active": "Active", "archived": "Archived", "paused": "Paused",
-    "noWorkspaces": "No workspaces found", "untitled": "Untitled project",
-    "membersShort": "members", "withdrawalsShort": "withdrawals", "conflictsShort": "conflicts",
-    "inspect": "Inspect", "members": "Contributors", "revenueRules": "Revenue rules",
-    "mergeRequests": "Merge requests", "withdrawals": "Withdrawals", "activity": "Activity",
-    "publicationApproved": "Publication approved", "publicationNotApproved": "Not approved",
-    "viewContent": "View content", "noWithdrawals": "No pending withdrawal requests",
-    "alreadyMerged": "Already merged", "openWorkspace": "Open workspace",
-    "noDistributions": "No revenue settlements yet", "netOf": "Net {net}"
+    "active": "Active",
+    "archived": "Archived",
+    "paused": "Paused",
+    "noWorkspaces": "No workspaces found",
+    "untitled": "Untitled project",
+    "membersShort": "members",
+    "withdrawalsShort": "withdrawals",
+    "conflictsShort": "conflicts",
+    "inspect": "Inspect",
+    "members": "Contributors",
+    "revenueRules": "Revenue rules",
+    "mergeRequests": "Merge requests",
+    "withdrawals": "Withdrawals",
+    "activity": "Activity",
+    "publicationApproved": "Publication approved",
+    "publicationNotApproved": "Not approved",
+    "viewContent": "View content",
+    "noWithdrawals": "No pending withdrawal requests",
+    "alreadyMerged": "Already merged",
+    "openWorkspace": "Open workspace",
+    "noDistributions": "No revenue settlements yet",
+    "netOf": "Net {net}"
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -760,125 +783,125 @@
       "noLogsDesc": "Bot logs will appear here once the bot starts processing PRs."
     },
     "gatewayConsole": {
-     "title": "Payment gateways",
-     "subtitle": "Add and manage payment gateways entirely from the dashboard — no code changes.",
-     "add": "Add gateway",
-     "edit": "Edit gateway",
-     "refresh": "Refresh",
-     "searchPlaceholder": "Search by name or key…",
-     "allAdapters": "All adapters",
-     "allModes": "All modes",
-     "statTotal": "Total",
-     "statEnabled": "Enabled",
-     "statDefault": "Default",
-     "statMissing": "No credentials",
-     "empty": "No matching gateways",
-     "emptyDesc": "Add a new gateway or clear the filters.",
-     "default": "Default",
-     "sandbox": "Sandbox",
-     "live": "Live",
-     "enabled": "Enabled",
-     "enabledHint": "Disabled gateways are hidden from buyers.",
-     "featured": "Featured",
-     "featuredHint": "Highlight this gateway in selection screens.",
-     "sortOrder": "Sort order",
-     "key": "Gateway key",
-     "keyHint": "Lowercase letters, numbers and dashes — used in the webhook path.",
-     "slug": "Slug",
-     "slugHint": "Leave empty to reuse the key.",
-     "name": "Display name",
-     "adapter": "Adapter",
-     "adapterHint": "Integration strategy. Cannot be changed after creation.",
-     "description": "Description",
-     "logoUrl": "Logo URL",
-     "namePlaceholder": "Paymob Egypt",
-     "docsUrl": "Documentation URL",
-     "mode": "Mode",
-     "basicHint": "Core details shown to buyers and to the console.",
-     "stepBasic": "Basics",
-     "stepCapabilities": "Capabilities",
-     "stepFees": "Fees",
-     "stepCredentials": "Credentials",
-     "stepPublic": "Public config",
-     "stepWebhook": "Webhook",
-     "stepReview": "Review",
-     "capabilitiesHint": "What this gateway actually supports, plus currencies and amount window.",
-     "payments": "Payments",
-     "paymentsHint": "Accept one-time purchases.",
-     "payouts": "Payouts",
-     "payoutsHint": "Transfer earnings to seller accounts.",
-     "subscriptions": "Subscriptions",
-     "subscriptionsHint": "Recurring billing.",
-     "notSupported": "Not supported by this adapter.",
-     "currencies": "Supported currencies",
-     "currenciesHint": "Leave empty to allow every enabled currency.",
-     "minAmount": "Minimum amount (cents)",
-     "maxAmount": "Maximum amount (cents)",
-     "amountHint": "Leave empty for no limit.",
-     "feesHint": "What the provider charges per transaction — recorded for margin analysis, never changes the buyer's price.",
-     "feeType": "Fee type",
-     "feeFree": "No fees",
-     "feeFixed": "Fixed amount",
-     "feePercent": "Percentage",
-     "feeMixed": "Fixed + percentage",
-     "fixedCents": "Fixed amount (cents)",
-     "percentRate": "Rate (%)",
-     "feeCurrency": "Fixed-fee currency",
-     "feePreview": "Fee preview",
-     "previewAmount": "Test amount (cents)",
-     "providerCost": "Provider cost",
-     "fixedSkipped": "The fixed fee is in a different currency than the order — it will be skipped.",
-     "credentialsTitle": "Secret credentials",
-     "credentialsHint": "Encrypted with AES-256-GCM before storage and never shown again.",
-     "keepExisting": "Leave a field empty to keep its stored value.",
-     "invalidJson": "Invalid JSON syntax.",
-     "invalidJsonObject": "Must be a JSON object.",
-     "publicTitle": "Public configuration",
-     "publicHint": "Safe-to-expose values such as publishable keys and checkout URLs.",
-     "webhookTitle": "Webhook settings",
-     "webhookHint": "Control which provider events this gateway accepts.",
-     "webhookEnabled": "Accept webhooks",
-     "webhookEnabledHint": "When disabled, every incoming event is ignored.",
-     "webhookDisabled": "Disabled",
-     "events": "Subscribed events",
-     "eventsHint": "Leave empty to accept every event.",
-     "eventPlaceholder": "payment.succeeded",
-     "addEvent": "Add",
-     "webhookUrl": "Webhook URL",
-     "webhookUrlHint": "Copy this URL into your payment provider dashboard.",
-     "webhookMappingHint": "Map provider payload fields using the field mappings in the credentials step.",
-     "copy": "Copy",
-     "copied": "Copied",
-     "copyFailed": "Copy failed",
-     "reviewTitle": "Final review",
-     "reviewCreate": "The gateway will be created with the settings below.",
-     "reviewUpdate": "The gateway will be updated with the settings below.",
-     "test": "Validate configuration",
-     "testOk": "Configuration valid",
-     "testFailed": "Configuration incomplete",
-     "makeDefault": "Make default",
-     "deleteTitle": "Delete gateway?",
-     "created": "Gateway created.",
-     "updated": "Gateway updated.",
-     "deleted": "Gateway deleted.",
-     "saved": "Saved.",
-     "credentialsSet": "Credentials set",
-     "noCredentials": "No credentials",
-     "errKey": "Key must be lowercase letters, numbers and dashes (2–40 chars).",
-     "errName": "Name is required.",
-     "errAdapter": "Select an adapter.",
-     "errAmounts": "Maximum amount must be greater than or equal to the minimum.",
-     "errSave": "Could not save.",
-     "next": "Next",
-     "back": "Back",
-     "create": "Create",
-     "update": "Update",
-     "cancel": "Cancel",
-     "noValue": "None",
-     "supportedBy": "Supported by",
-    "noGateways": "No enabled gateway supports this currency.",
-    "notReady": "needs setup"
-    }    
+      "title": "Payment gateways",
+      "subtitle": "Add and manage payment gateways entirely from the dashboard — no code changes.",
+      "add": "Add gateway",
+      "edit": "Edit gateway",
+      "refresh": "Refresh",
+      "searchPlaceholder": "Search by name or key…",
+      "allAdapters": "All adapters",
+      "allModes": "All modes",
+      "statTotal": "Total",
+      "statEnabled": "Enabled",
+      "statDefault": "Default",
+      "statMissing": "No credentials",
+      "empty": "No matching gateways",
+      "emptyDesc": "Add a new gateway or clear the filters.",
+      "default": "Default",
+      "sandbox": "Sandbox",
+      "live": "Live",
+      "enabled": "Enabled",
+      "enabledHint": "Disabled gateways are hidden from buyers.",
+      "featured": "Featured",
+      "featuredHint": "Highlight this gateway in selection screens.",
+      "sortOrder": "Sort order",
+      "key": "Gateway key",
+      "keyHint": "Lowercase letters, numbers and dashes — used in the webhook path.",
+      "slug": "Slug",
+      "slugHint": "Leave empty to reuse the key.",
+      "name": "Display name",
+      "adapter": "Adapter",
+      "adapterHint": "Integration strategy. Cannot be changed after creation.",
+      "description": "Description",
+      "logoUrl": "Logo URL",
+      "namePlaceholder": "Paymob Egypt",
+      "docsUrl": "Documentation URL",
+      "mode": "Mode",
+      "basicHint": "Core details shown to buyers and to the console.",
+      "stepBasic": "Basics",
+      "stepCapabilities": "Capabilities",
+      "stepFees": "Fees",
+      "stepCredentials": "Credentials",
+      "stepPublic": "Public config",
+      "stepWebhook": "Webhook",
+      "stepReview": "Review",
+      "capabilitiesHint": "What this gateway actually supports, plus currencies and amount window.",
+      "payments": "Payments",
+      "paymentsHint": "Accept one-time purchases.",
+      "payouts": "Payouts",
+      "payoutsHint": "Transfer earnings to seller accounts.",
+      "subscriptions": "Subscriptions",
+      "subscriptionsHint": "Recurring billing.",
+      "notSupported": "Not supported by this adapter.",
+      "currencies": "Supported currencies",
+      "currenciesHint": "Leave empty to allow every enabled currency.",
+      "minAmount": "Minimum amount (cents)",
+      "maxAmount": "Maximum amount (cents)",
+      "amountHint": "Leave empty for no limit.",
+      "feesHint": "What the provider charges per transaction — recorded for margin analysis, never changes the buyer's price.",
+      "feeType": "Fee type",
+      "feeFree": "No fees",
+      "feeFixed": "Fixed amount",
+      "feePercent": "Percentage",
+      "feeMixed": "Fixed + percentage",
+      "fixedCents": "Fixed amount (cents)",
+      "percentRate": "Rate (%)",
+      "feeCurrency": "Fixed-fee currency",
+      "feePreview": "Fee preview",
+      "previewAmount": "Test amount (cents)",
+      "providerCost": "Provider cost",
+      "fixedSkipped": "The fixed fee is in a different currency than the order — it will be skipped.",
+      "credentialsTitle": "Secret credentials",
+      "credentialsHint": "Encrypted with AES-256-GCM before storage and never shown again.",
+      "keepExisting": "Leave a field empty to keep its stored value.",
+      "invalidJson": "Invalid JSON syntax.",
+      "invalidJsonObject": "Must be a JSON object.",
+      "publicTitle": "Public configuration",
+      "publicHint": "Safe-to-expose values such as publishable keys and checkout URLs.",
+      "webhookTitle": "Webhook settings",
+      "webhookHint": "Control which provider events this gateway accepts.",
+      "webhookEnabled": "Accept webhooks",
+      "webhookEnabledHint": "When disabled, every incoming event is ignored.",
+      "webhookDisabled": "Disabled",
+      "events": "Subscribed events",
+      "eventsHint": "Leave empty to accept every event.",
+      "eventPlaceholder": "payment.succeeded",
+      "addEvent": "Add",
+      "webhookUrl": "Webhook URL",
+      "webhookUrlHint": "Copy this URL into your payment provider dashboard.",
+      "webhookMappingHint": "Map provider payload fields using the field mappings in the credentials step.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Copy failed",
+      "reviewTitle": "Final review",
+      "reviewCreate": "The gateway will be created with the settings below.",
+      "reviewUpdate": "The gateway will be updated with the settings below.",
+      "test": "Validate configuration",
+      "testOk": "Configuration valid",
+      "testFailed": "Configuration incomplete",
+      "makeDefault": "Make default",
+      "deleteTitle": "Delete gateway?",
+      "created": "Gateway created.",
+      "updated": "Gateway updated.",
+      "deleted": "Gateway deleted.",
+      "saved": "Saved.",
+      "credentialsSet": "Credentials set",
+      "noCredentials": "No credentials",
+      "errKey": "Key must be lowercase letters, numbers and dashes (2–40 chars).",
+      "errName": "Name is required.",
+      "errAdapter": "Select an adapter.",
+      "errAmounts": "Maximum amount must be greater than or equal to the minimum.",
+      "errSave": "Could not save.",
+      "next": "Next",
+      "back": "Back",
+      "create": "Create",
+      "update": "Update",
+      "cancel": "Cancel",
+      "noValue": "None",
+      "supportedBy": "Supported by",
+      "noGateways": "No enabled gateway supports this currency.",
+      "notReady": "needs setup"
+    }
   },
   "wallet": {
     "wallet": "Wallet",
@@ -950,13 +973,13 @@
       "onboardFailed": "Could not start onboarding."
     },
     "statuss": {
-     "REQUESTED": "Requested",
-     "APPROVED": "Approved",
-     "PROCESSING": "Processing",
-     "PAID": "Paid",
-     "REJECTED": "Rejected",
-     "FAILED": "Failed",
-     "CANCELED": "Canceled"
+      "REQUESTED": "Requested",
+      "APPROVED": "Approved",
+      "PROCESSING": "Processing",
+      "PAID": "Paid",
+      "REJECTED": "Rejected",
+      "FAILED": "Failed",
+      "CANCELED": "Canceled"
     }
   },
   "checkout": {
@@ -1330,7 +1353,7 @@
     "sortLabel": "Sort authors",
     "sortRecent": "Newest",
     "sortFollowers": "Most followed",
-    "sortName": "Name"  
+    "sortName": "Name"
   },
   "categories": {
     "desc": "Browse every subject available on the platform.",
@@ -1341,7 +1364,6 @@
     "emptyCategory": "Nothing in this category yet",
     "emptyCategoryDesc": "Be the first to publish here.",
     "subcategories": "Subcategories"
-
   },
   "dmca": {
     "title": "Copyright claim (DMCA)",
@@ -1513,7 +1535,6 @@
     "backToList": "Back to conversations",
     "composePlaceholder": "Write a message…",
     "emptyConversation": "No messages yet. Say hello!"
-
   },
   "export": {
     "title": "Export",
@@ -1628,12 +1649,30 @@
     "ctaTitle": "Start writing today",
     "ctaBody": "Free to join. Publish your first piece in minutes.",
     "pillars": {
-      "write": { "title": "A serious editor", "body": "Distraction-free writing with autosave, version history and an AI partner you control." },
-      "publish": { "title": "Real publishing", "body": "Articles, multi-chapter books, categories and tags — with print-ready PDF, EPUB and DOCX." },
-      "earn": { "title": "Transparent money", "body": "Set your price and currency. See the commission before you publish. Withdraw on your schedule." },
-      "languages": { "title": "Every language", "body": "Full right-to-left support and native-quality Arabic typesetting, not an afterthought." },
-      "safety": { "title": "Reader trust", "body": "Moderation, abuse reports and a clear refund window protect both sides of every sale." },
-      "rights": { "title": "Your rights stay yours", "body": "You own your work. We handle DMCA claims properly and never take your copyright." }
+      "write": {
+        "title": "A serious editor",
+        "body": "Distraction-free writing with autosave, version history and an AI partner you control."
+      },
+      "publish": {
+        "title": "Real publishing",
+        "body": "Articles, multi-chapter books, categories and tags — with print-ready PDF, EPUB and DOCX."
+      },
+      "earn": {
+        "title": "Transparent money",
+        "body": "Set your price and currency. See the commission before you publish. Withdraw on your schedule."
+      },
+      "languages": {
+        "title": "Every language",
+        "body": "Full right-to-left support and native-quality Arabic typesetting, not an afterthought."
+      },
+      "safety": {
+        "title": "Reader trust",
+        "body": "Moderation, abuse reports and a clear refund window protect both sides of every sale."
+      },
+      "rights": {
+        "title": "Your rights stay yours",
+        "body": "You own your work. We handle DMCA claims properly and never take your copyright."
+      }
     }
   },
   "contact": {
@@ -1661,8 +1700,14 @@
       "press": "Press & partnerships"
     },
     "channels": {
-      "support": { "title": "Technical support", "body": "Editor trouble, export failures, login problems." },
-      "billing": { "title": "Billing & payouts", "body": "Charges, refunds, commissions and withdrawal questions." },
+      "support": {
+        "title": "Technical support",
+        "body": "Editor trouble, export failures, login problems."
+      },
+      "billing": {
+        "title": "Billing & payouts",
+        "body": "Charges, refunds, commissions and withdrawal questions."
+      },
       "copyright": { "title": "Copyright", "body": "Ownership disputes and takedown requests." }
     }
   },
@@ -1675,28 +1720,88 @@
     "contactNote": "Questions about this policy? Contact our team and we will answer in plain language.",
     "relatedNote": "Related documents",
     "privacy": {
-      "collect": { "title": "What we collect", "body": "Account details (email, username, display name), the content you create, purchase and payout records, and basic technical logs needed to keep the service secure and working." },
-      "use": { "title": "How we use it", "body": "To operate your account, deliver purchases, process payouts, prevent fraud, and improve the product. We do not sell your personal data." },
-      "share": { "title": "Who we share it with", "body": "Payment processors receive what is needed to charge or pay you. Storage and email providers handle files and messages. We disclose data only when legally required." },
-      "cookies": { "title": "Cookies", "body": "We use essential cookies for authentication and a preference cookie for language and theme. No third-party advertising trackers are used." },
-      "retention": { "title": "Retention", "body": "Content stays until you delete it. Financial records are kept for the period required by accounting law, then removed." },
-      "rights": { "title": "Your rights", "body": "You can access, correct, export or delete your data from Settings. Deleting your account anonymises your identity while preserving legally required transaction records." },
-      "security": { "title": "Security", "body": "Passwords are hashed, sessions rotate, gateway credentials are encrypted at rest, and access to production data is restricted and logged." },
-      "children": { "title": "Children", "body": "The platform is not directed at children under 13. If we learn a child registered, we remove the account." },
-      "changes": { "title": "Changes", "body": "Material changes are announced in-app before they take effect. Continued use after that date means acceptance." }
+      "collect": {
+        "title": "What we collect",
+        "body": "Account details (email, username, display name), the content you create, purchase and payout records, and basic technical logs needed to keep the service secure and working."
+      },
+      "use": {
+        "title": "How we use it",
+        "body": "To operate your account, deliver purchases, process payouts, prevent fraud, and improve the product. We do not sell your personal data."
+      },
+      "share": {
+        "title": "Who we share it with",
+        "body": "Payment processors receive what is needed to charge or pay you. Storage and email providers handle files and messages. We disclose data only when legally required."
+      },
+      "cookies": {
+        "title": "Cookies",
+        "body": "We use essential cookies for authentication and a preference cookie for language and theme. No third-party advertising trackers are used."
+      },
+      "retention": {
+        "title": "Retention",
+        "body": "Content stays until you delete it. Financial records are kept for the period required by accounting law, then removed."
+      },
+      "rights": {
+        "title": "Your rights",
+        "body": "You can access, correct, export or delete your data from Settings. Deleting your account anonymises your identity while preserving legally required transaction records."
+      },
+      "security": {
+        "title": "Security",
+        "body": "Passwords are hashed, sessions rotate, gateway credentials are encrypted at rest, and access to production data is restricted and logged."
+      },
+      "children": {
+        "title": "Children",
+        "body": "The platform is not directed at children under 13. If we learn a child registered, we remove the account."
+      },
+      "changes": {
+        "title": "Changes",
+        "body": "Material changes are announced in-app before they take effect. Continued use after that date means acceptance."
+      }
     },
     "terms": {
-      "acceptance": { "title": "Acceptance", "body": "By creating an account you agree to these terms and to the Privacy Policy." },
-      "accounts": { "title": "Accounts", "body": "You are responsible for your credentials and for activity under your account. One person, one account." },
-      "content": { "title": "Your content", "body": "You retain all copyright to what you publish. You confirm you have the rights to publish it." },
-      "licence": { "title": "Licence to us", "body": "You grant us a limited licence to host, display, distribute and format your content solely to operate the service and deliver purchases." },
-      "payments": { "title": "Purchases", "body": "Prices are set by authors in their chosen currency. The platform commission is shown before publication and deducted at sale." },
-      "payouts": { "title": "Payouts", "body": "Earnings become withdrawable after the refund window. Payouts require identity verification with our payment partner and may be reviewed for fraud." },
-      "prohibited": { "title": "Prohibited use", "body": "No infringing, hateful, harassing, sexually exploitative or unlawful content. No spam, malware, or attempts to bypass access controls." },
-      "termination": { "title": "Termination", "body": "You may delete your account at any time. We may suspend accounts that break these terms, with notice where practical." },
-      "disclaimer": { "title": "Disclaimer", "body": "The service is provided as-is. We do not guarantee uninterrupted availability or specific sales outcomes." },
-      "liability": { "title": "Liability", "body": "To the extent permitted by law, our liability is limited to the amount you paid us in the twelve months before the claim." },
-      "governing": { "title": "Governing law", "body": "These terms are governed by the laws stated in your order of service; disputes are handled by the competent courts of that jurisdiction." }
+      "acceptance": {
+        "title": "Acceptance",
+        "body": "By creating an account you agree to these terms and to the Privacy Policy."
+      },
+      "accounts": {
+        "title": "Accounts",
+        "body": "You are responsible for your credentials and for activity under your account. One person, one account."
+      },
+      "content": {
+        "title": "Your content",
+        "body": "You retain all copyright to what you publish. You confirm you have the rights to publish it."
+      },
+      "licence": {
+        "title": "Licence to us",
+        "body": "You grant us a limited licence to host, display, distribute and format your content solely to operate the service and deliver purchases."
+      },
+      "payments": {
+        "title": "Purchases",
+        "body": "Prices are set by authors in their chosen currency. The platform commission is shown before publication and deducted at sale."
+      },
+      "payouts": {
+        "title": "Payouts",
+        "body": "Earnings become withdrawable after the refund window. Payouts require identity verification with our payment partner and may be reviewed for fraud."
+      },
+      "prohibited": {
+        "title": "Prohibited use",
+        "body": "No infringing, hateful, harassing, sexually exploitative or unlawful content. No spam, malware, or attempts to bypass access controls."
+      },
+      "termination": {
+        "title": "Termination",
+        "body": "You may delete your account at any time. We may suspend accounts that break these terms, with notice where practical."
+      },
+      "disclaimer": {
+        "title": "Disclaimer",
+        "body": "The service is provided as-is. We do not guarantee uninterrupted availability or specific sales outcomes."
+      },
+      "liability": {
+        "title": "Liability",
+        "body": "To the extent permitted by law, our liability is limited to the amount you paid us in the twelve months before the claim."
+      },
+      "governing": {
+        "title": "Governing law",
+        "body": "These terms are governed by the laws stated in your order of service; disputes are handled by the competent courts of that jurisdiction."
+      }
     }
   },
   "subscriptions": {
@@ -1861,8 +1966,8 @@
     "chunkProgress": "Part {current} of {total}",
     "noVoiceForLanguage": "Your device has no voice for this language. Install one in your system settings to hear it correctly."
   },
-  "books": { 
-    "empty": "No books found",  
+  "books": {
+    "empty": "No books found",
     "noChapters": "This book has no published chapters yet.",
     "emptyDesc": "Try a different search term or category."
   },
@@ -1944,7 +2049,12 @@
     "activityEmpty": "No activity yet",
     "editorComingSoon": "The collaborative chapter editor, branch drafts and Merge Requests arrive in the next milestone. Membership, roles, invitations and governance are fully active now.",
     "publishedChapters": "{published} of {total} chapters published",
-    "stats": { "members": "Contributors", "pendingInvites": "Pending invites", "pendingRequests": "Join requests", "chapters": "Chapters" },
+    "stats": {
+      "members": "Contributors",
+      "pendingInvites": "Pending invites",
+      "pendingRequests": "Join requests",
+      "chapters": "Chapters"
+    },
     "noRequests": "No pending join requests",
     "approve": "Approve",
     "reject": "Reject",
@@ -1957,7 +2067,11 @@
     "settings": "Workspace governance",
     "settingsSaved": "Settings saved",
     "whoCanInvite": "Who can invite members?",
-    "whoCanInviteOptions": { "OWNER": "Owner only", "MANAGERS": "Owner & managers", "ALL_CONTRIBUTORS": "All contributors" },
+    "whoCanInviteOptions": {
+      "OWNER": "Owner only",
+      "MANAGERS": "Owner & managers",
+      "ALL_CONTRIBUTORS": "All contributors"
+    },
     "allowJoinRequests": "Allow public join requests",
     "allowJoinRequestsDesc": "Anyone with the workspace link can request to join.",
     "directEditing": "Direct editing of the main version",
@@ -1988,8 +2102,13 @@
       "desc": "You have been invited to join a collaborative writing project on Harbook. Accept to start contributing, or decline if this is not for you."
     },
     "roles": {
-      "OWNER": "Owner", "CO_AUTHOR": "Co-Author", "EDITOR": "Editor", "WRITER": "Writer",
-      "REVIEWER": "Reviewer", "RESEARCHER": "Researcher", "VIEWER": "Viewer"
+      "OWNER": "Owner",
+      "CO_AUTHOR": "Co-Author",
+      "EDITOR": "Editor",
+      "WRITER": "Writer",
+      "REVIEWER": "Reviewer",
+      "RESEARCHER": "Researcher",
+      "VIEWER": "Viewer"
     },
     "capabilities": {
       "workspaceSettings": "Manage workspace settings",
@@ -2100,145 +2219,291 @@
     },
     "mergeRequestsComingSoon": "Chapters, assignments, the collaborative editor and immutable revision history are live. Branches, Merge Requests and content comparison arrive in the next milestone.",
     "chapters": {
-      "title": "Chapters", "create": "New chapter", "created": "Chapter created",
-      "chapterTitle": "Chapter title", "description": "Brief / description",
-      "freePreview": "Free preview chapter", "empty": "No chapters yet",
+      "title": "Chapters",
+      "create": "New chapter",
+      "created": "Chapter created",
+      "chapterTitle": "Chapter title",
+      "description": "Brief / description",
+      "freePreview": "Free preview chapter",
+      "empty": "No chapters yet",
       "emptyDesc": "Create the first chapter and assign it to a contributor.",
-      "workflow": "Editorial status", "openEditor": "Open editor", "reviewers": "Reviewers",
-      "reviewersSaved": "Reviewers updated", "archive": "Archive chapter",
-      "backToWorkspace": "Back to workspace", "manualSnapshot": "Manual snapshot",
-      "revisions": "{count} revisions", "articlesNote": "Articles use the main document. Assignments still apply.",
+      "workflow": "Editorial status",
+      "openEditor": "Open editor",
+      "reviewers": "Reviewers",
+      "reviewersSaved": "Reviewers updated",
+      "archive": "Archive chapter",
+      "backToWorkspace": "Back to workspace",
+      "manualSnapshot": "Manual snapshot",
+      "revisions": "{count} revisions",
+      "articlesNote": "Articles use the main document. Assignments still apply.",
       "readOnly": "You have read-only access to this chapter. Direct editing may be disabled by the workspace policy.",
       "status": {
-        "NOT_STARTED": "Not started", "ASSIGNED": "Assigned", "DRAFT": "Draft", "IN_PROGRESS": "In progress",
-        "SUBMITTED_FOR_REVIEW": "Submitted for review", "CHANGES_REQUESTED": "Changes requested",
-        "APPROVED": "Approved", "PUBLISHED": "Published", "ARCHIVED": "Archived"
+        "NOT_STARTED": "Not started",
+        "ASSIGNED": "Assigned",
+        "DRAFT": "Draft",
+        "IN_PROGRESS": "In progress",
+        "SUBMITTED_FOR_REVIEW": "Submitted for review",
+        "CHANGES_REQUESTED": "Changes requested",
+        "APPROVED": "Approved",
+        "PUBLISHED": "Published",
+        "ARCHIVED": "Archived"
       }
     },
     "assignments": {
-      "title": "Assignments", "myWork": "My assignments", "create": "New assignment",
-      "created": "Assignment created", "updated": "Assignment updated",
-      "empty": "No assignments yet", "emptyDesc": "Assign chapters to contributors with deadlines and reviewers.",
-      "assignmentTitle": "Assignment title", "chapter": "Chapter", "wholeProject": "Whole project",
-      "assignee": "Assignee", "reviewer": "Reviewer", "priorityLabel": "Priority",
-      "deadline": "Deadline", "description": "Description", "deliverables": "Expected deliverables",
-      "instructions": "Additional instructions", "start": "Start work", "submit": "Submit for review",
-      "approve": "Approve", "requestChanges": "Request changes", "cancel": "Cancel assignment",
+      "title": "Assignments",
+      "myWork": "My assignments",
+      "create": "New assignment",
+      "created": "Assignment created",
+      "updated": "Assignment updated",
+      "empty": "No assignments yet",
+      "emptyDesc": "Assign chapters to contributors with deadlines and reviewers.",
+      "assignmentTitle": "Assignment title",
+      "chapter": "Chapter",
+      "wholeProject": "Whole project",
+      "assignee": "Assignee",
+      "reviewer": "Reviewer",
+      "priorityLabel": "Priority",
+      "deadline": "Deadline",
+      "description": "Description",
+      "deliverables": "Expected deliverables",
+      "instructions": "Additional instructions",
+      "start": "Start work",
+      "submit": "Submit for review",
+      "approve": "Approve",
+      "requestChanges": "Request changes",
+      "cancel": "Cancel assignment",
       "priority": { "LOW": "Low", "NORMAL": "Normal", "HIGH": "High", "URGENT": "Urgent" },
       "status": {
-        "PENDING": "Pending", "IN_PROGRESS": "In progress", "SUBMITTED": "Submitted",
-        "CHANGES_REQUESTED": "Changes requested", "COMPLETED": "Completed", "CANCELLED": "Cancelled"
+        "PENDING": "Pending",
+        "IN_PROGRESS": "In progress",
+        "SUBMITTED": "Submitted",
+        "CHANGES_REQUESTED": "Changes requested",
+        "COMPLETED": "Completed",
+        "CANCELLED": "Cancelled"
       }
     },
     "allowEveryoneMention": "Allow @all mentions",
     "allowEveryoneMentionDesc": "Moderators can notify every contributor at once. Keep it off to prevent notification abuse.",
     "discussions": {
-      "new": "New discussion", "created": "Discussion posted", "thread": "Discussion",
-      "empty": "No discussions here yet", "emptyDesc": "Start a thread to talk through the work with your team.",
-      "reply": "Reply", "send": "Send reply", "replies": "{count} replies",
-      "resolve": "Resolve", "reopen": "Reopen", "resolved": "Resolved",
-      "outdated": "Content changed since", "chapterComments": "Chapter discussions",
+      "new": "New discussion",
+      "created": "Discussion posted",
+      "thread": "Discussion",
+      "empty": "No discussions here yet",
+      "emptyDesc": "Start a thread to talk through the work with your team.",
+      "reply": "Reply",
+      "send": "Send reply",
+      "replies": "{count} replies",
+      "resolve": "Resolve",
+      "reopen": "Reopen",
+      "resolved": "Resolved",
+      "outdated": "Content changed since",
+      "chapterComments": "Chapter discussions",
       "state": { "open": "Open", "resolved": "Resolved", "all": "All" },
-      "channels": { "general": "General", "editorial": "Editorial", "research": "Research", "announcements": "Announcements" }
+      "channels": {
+        "general": "General",
+        "editorial": "Editorial",
+        "research": "Research",
+        "announcements": "Announcements"
+      }
     },
     "mentions": {
-      "title": "Mentions", "hint": "Type @ to mention a contributor",
-      "suggestions": "Mention suggestions", "everyone": "Notify everyone"
+      "title": "Mentions",
+      "hint": "Type @ to mention a contributor",
+      "suggestions": "Mention suggestions",
+      "everyone": "Notify everyone"
     },
     "nextMilestoneNote": "Chapters, assignments, discussions, branches, Merge Requests and immutable revisions are live. Withdrawal requests, contributor credits and revenue sharing arrive in the next milestones.",
     "branches": {
-      "title": "Branches", "create": "New branch", "created": "Branch created",
-      "name": "Branch name", "nameHint": "Lowercase letters, numbers, dot, dash, underscore or slash",
-      "document": "Document", "documentTitle": "Document title",
-      "empty": "No branches yet", "emptyDesc": "Create a branch to work on an isolated copy, then open a Merge Request.",
+      "title": "Branches",
+      "create": "New branch",
+      "created": "Branch created",
+      "name": "Branch name",
+      "nameHint": "Lowercase letters, numbers, dot, dash, underscore or slash",
+      "document": "Document",
+      "documentTitle": "Document title",
+      "empty": "No branches yet",
+      "emptyDesc": "Create a branch to work on an isolated copy, then open a Merge Request.",
       "disabled": "Branch-based contributions are disabled in the workspace settings.",
-      "openEditor": "Open branch editor", "abandon": "Abandon branch",
+      "openEditor": "Open branch editor",
+      "abandon": "Abandon branch",
       "backToWorkspace": "Back to workspace",
       "editingHint": "You are editing an isolated copy of “{document}”. The main version is untouched until a Merge Request is merged.",
       "targetMoved": "The main version changed since this branch was created. Conflicts will be detected at merge time.",
-      "status": { "ACTIVE": "Active", "SUBMITTED": "Submitted", "MERGED": "Merged", "ABANDONED": "Abandoned" }
+      "status": {
+        "ACTIVE": "Active",
+        "SUBMITTED": "Submitted",
+        "MERGED": "Merged",
+        "ABANDONED": "Abandoned"
+      }
     },
     "mr": {
-      "title": "Merge Requests", "create": "New Merge Request", "created": "Merge Request opened",
-      "empty": "No Merge Requests yet", "emptyDesc": "Open one from a branch to propose changes for review.",
-      "branch": "Source branch", "mrTitle": "Title", "description": "Description",
-      "reviewer": "Requested reviewer", "submit": "Open Merge Request",
-      "changes": "Content changes", "decisions": "Review decisions", "yourReview": "Your review",
-      "reviewNote": "Review note", "reviewSaved": "Review saved",
-      "approve": "Approve", "requestChanges": "Request changes", "reject": "Reject",
-      "merge": "Merge", "mergeTitle": "Merge this request?",
+      "title": "Merge Requests",
+      "create": "New Merge Request",
+      "created": "Merge Request opened",
+      "empty": "No Merge Requests yet",
+      "emptyDesc": "Open one from a branch to propose changes for review.",
+      "branch": "Source branch",
+      "mrTitle": "Title",
+      "description": "Description",
+      "reviewer": "Requested reviewer",
+      "submit": "Open Merge Request",
+      "changes": "Content changes",
+      "decisions": "Review decisions",
+      "yourReview": "Your review",
+      "reviewNote": "Review note",
+      "reviewSaved": "Review saved",
+      "approve": "Approve",
+      "requestChanges": "Request changes",
+      "reject": "Reject",
+      "merge": "Merge",
+      "mergeTitle": "Merge this request?",
       "mergeDesc": "The merged content becomes the new main version and a permanent revision is recorded. Publishing is NOT triggered.",
       "mergedToast": "Merged — revision v{version} recorded. Publishing is still a separate step.",
-      "close": "Close", "reopen": "Reopen", "open": "Open for review",
+      "close": "Close",
+      "reopen": "Reopen",
+      "open": "Open for review",
       "resolveFirst": "Resolve every conflict before merging.",
       "approvalsCount": "{current}/{required} approvals",
-      "conflicts": "{count} conflicts", "targetMoved": "Main version changed",
-      "mergedAt": "Merged {date}", "backToWorkspace": "Back to workspace",
+      "conflicts": "{count} conflicts",
+      "targetMoved": "Main version changed",
+      "mergedAt": "Merged {date}",
+      "backToWorkspace": "Back to workspace",
       "selfApprovalBlocked": "This workspace does not allow approving your own Merge Request.",
       "status": {
-        "DRAFT": "Draft", "OPEN": "Open", "UNDER_REVIEW": "Under review",
-        "CHANGES_REQUESTED": "Changes requested", "APPROVED": "Approved",
-        "REJECTED": "Rejected", "MERGED": "Merged", "CLOSED": "Closed"
+        "DRAFT": "Draft",
+        "OPEN": "Open",
+        "UNDER_REVIEW": "Under review",
+        "CHANGES_REQUESTED": "Changes requested",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "MERGED": "Merged",
+        "CLOSED": "Closed"
       },
-      "decision": { "APPROVED": "Approved", "CHANGES_REQUESTED": "Changes requested", "REJECTED": "Rejected" }
+      "decision": {
+        "APPROVED": "Approved",
+        "CHANGES_REQUESTED": "Changes requested",
+        "REJECTED": "Rejected"
+      }
     },
     "diff": {
-      "title": "Title", "noChanges": "No content changes", "showUnchanged": "Show unchanged blocks",
-      "op": { "added": "Added", "removed": "Removed", "modified": "Modified", "moved": "Moved", "unchanged": "Unchanged" },
+      "title": "Title",
+      "noChanges": "No content changes",
+      "showUnchanged": "Show unchanged blocks",
+      "op": {
+        "added": "Added",
+        "removed": "Removed",
+        "modified": "Modified",
+        "moved": "Moved",
+        "unchanged": "Unchanged"
+      },
       "comment": "Comment"
     },
     "conflicts": {
-      "title": "Merge conflicts", "remaining": "{count} unresolved",
+      "title": "Merge conflicts",
+      "remaining": "{count} unresolved",
       "hint": "Both sides changed the same block. Pick a side or combine them manually — nothing is overwritten automatically.",
-      "base": "Original", "ours": "Main version", "theirs": "Branch", "deleted": "Deleted",
-      "takeOurs": "Keep main", "takeTheirs": "Take branch", "combine": "Combine manually",
-      "combinedText": "Combined text", "resolved": "Conflict resolved",
-      "resolution": { "UNRESOLVED": "Unresolved", "TAKE_OURS": "Main kept", "TAKE_THEIRS": "Branch taken", "MANUAL": "Combined" }
+      "base": "Original",
+      "ours": "Main version",
+      "theirs": "Branch",
+      "deleted": "Deleted",
+      "takeOurs": "Keep main",
+      "takeTheirs": "Take branch",
+      "combine": "Combine manually",
+      "combinedText": "Combined text",
+      "resolved": "Conflict resolved",
+      "resolution": {
+        "UNRESOLVED": "Unresolved",
+        "TAKE_OURS": "Main kept",
+        "TAKE_THEIRS": "Branch taken",
+        "MANUAL": "Combined"
+      }
     },
     "mrComments": {
-      "title": "Review comments", "empty": "No review comments yet",
+      "title": "Review comments",
+      "empty": "No review comments yet",
       "emptyDesc": "Comment on the whole request or on a specific block from the comparison above.",
-      "send": "Post comment", "added": "Comment posted", "reply": "Reply",
-      "resolve": "Resolve thread", "reopen": "Reopen", "resolved": "Resolved",
-      "onBlock": "On this block", "filterBlock": "Scoped to a block", "clearFilter": "Comment on whole request"
+      "send": "Post comment",
+      "added": "Comment posted",
+      "reply": "Reply",
+      "resolve": "Resolve thread",
+      "reopen": "Reopen",
+      "resolved": "Resolved",
+      "onBlock": "On this block",
+      "filterBlock": "Scoped to a block",
+      "clearFilter": "Comment on whole request"
     },
     "showEditors": "Show editors in public credits",
     "showResearchers": "Show researchers in public credits",
     "showAcknowledgements": "Show acknowledgements in public credits",
     "contributions": {
-      "title": "Contribution ledger", "record": "Record contribution", "recorded": "Contribution recorded",
-      "empty": "No contributions recorded yet", "emptyDesc": "Contributions are recorded automatically as the team writes, reviews and merges — and you can add research or references manually.",
-      "contributor": "Contributor", "kindLabel": "Contribution type", "words": "Words (optional)",
-      "note": "Note", "auto": "Automatic", "events": "{count} events",
-      "void": "Void", "voided": "Contribution voided", "voidedBadge": "Voided",
-      "voidReason": "Reason", "voidHint": "Voiding keeps the row in the ledger for audit; it is never deleted.",
+      "title": "Contribution ledger",
+      "record": "Record contribution",
+      "recorded": "Contribution recorded",
+      "empty": "No contributions recorded yet",
+      "emptyDesc": "Contributions are recorded automatically as the team writes, reviews and merges — and you can add research or references manually.",
+      "contributor": "Contributor",
+      "kindLabel": "Contribution type",
+      "words": "Words (optional)",
+      "note": "Note",
+      "auto": "Automatic",
+      "events": "{count} events",
+      "void": "Void",
+      "voided": "Contribution voided",
+      "voidedBadge": "Voided",
+      "voidReason": "Reason",
+      "voidHint": "Voiding keeps the row in the ledger for audit; it is never deleted.",
       "kind": {
-        "WRITING": "Writing", "REVISION": "Revision", "CHAPTER_CREATED": "Chapter created",
-        "RESEARCH": "Research", "EDITING": "Editing", "REVIEW": "Review",
-        "REFERENCES": "References", "TRANSLATION": "Translation", "OTHER": "Other"
+        "WRITING": "Writing",
+        "REVISION": "Revision",
+        "CHAPTER_CREATED": "Chapter created",
+        "RESEARCH": "Research",
+        "EDITING": "Editing",
+        "REVIEW": "Review",
+        "REFERENCES": "References",
+        "TRANSLATION": "Translation",
+        "OTHER": "Other"
       }
     },
     "credits": {
-      "title": "Contributor credits", "publicTitle": "Credits", "add": "Add credit", "added": "Credit added",
-      "empty": "No credits configured yet", "emptyDesc": "Suggest credits from the ledger, then adjust them before publishing.",
+      "title": "Contributor credits",
+      "publicTitle": "Credits",
+      "add": "Add credit",
+      "added": "Credit added",
+      "empty": "No credits configured yet",
+      "emptyDesc": "Suggest credits from the ledger, then adjust them before publishing.",
       "hint": "Credits control how the team appears on the public page. They never change the ownership or copyright of the work.",
-      "suggest": "Suggest from ledger", "suggested": "{count} credits added",
-      "member": "Member", "externalName": "External name", "displayName": "Display name",
-      "kindLabel": "Credit role", "note": "Note", "public": "Public", "private": "Hidden",
+      "suggest": "Suggest from ledger",
+      "suggested": "{count} credits added",
+      "member": "Member",
+      "externalName": "External name",
+      "displayName": "Display name",
+      "kindLabel": "Credit role",
+      "note": "Note",
+      "public": "Public",
+      "private": "Hidden",
       "kind": {
-        "PRIMARY_AUTHOR": "Primary author", "CO_AUTHOR": "Co-author", "EDITOR": "Editor",
-        "RESEARCHER": "Researcher", "CONTRIBUTOR": "Contributor", "ACKNOWLEDGEMENT": "Acknowledgement"
+        "PRIMARY_AUTHOR": "Primary author",
+        "CO_AUTHOR": "Co-author",
+        "EDITOR": "Editor",
+        "RESEARCHER": "Researcher",
+        "CONTRIBUTOR": "Contributor",
+        "ACKNOWLEDGEMENT": "Acknowledgement"
       }
     },
     "readiness": {
-      "title": "Publication readiness", "ready": "Ready", "notReady": "Not ready",
+      "title": "Publication readiness",
+      "ready": "Ready",
+      "notReady": "Not ready",
       "hint": "This checklist gates publishing for collaborative work. Approving does NOT publish — publishing stays a separate step in the editor.",
-      "approve": "Approve for publication", "approved": "Publication approved",
-      "revoke": "Revoke approval", "revoked": "Approval revoked",
+      "approve": "Approve for publication",
+      "approved": "Publication approved",
+      "revoke": "Revoke approval",
+      "revoked": "Approval revoked",
       "approvedBy": "Approved by {name} on {date}",
       "staleApproval": "The content changed after this approval. Review the changes and approve again.",
       "fixFirst": "Resolve the blocking checks first.",
-      "blocking": "Blocking", "advisory": "Advisory",
+      "blocking": "Blocking",
+      "advisory": "Advisory",
       "check": {
         "content": "The work has content",
         "chapters": "The book has chapters",
@@ -2253,21 +2518,36 @@
       }
     },
     "withdrawals": {
-      "title": "Withdrawal requests", "myRequests": "My withdrawal requests",
-      "create": "New withdrawal request", "created": "Request submitted",
-      "empty": "No withdrawal requests", "emptyDesc": "Contributors can ask to withdraw their own contribution, or a manager can ask to withdraw a chapter.",
+      "title": "Withdrawal requests",
+      "myRequests": "My withdrawal requests",
+      "create": "New withdrawal request",
+      "created": "Request submitted",
+      "empty": "No withdrawal requests",
+      "emptyDesc": "Contributors can ask to withdraw their own contribution, or a manager can ask to withdraw a chapter.",
       "policy": "Withdrawal never deletes revision history or merged content. Published chapters must be unpublished from the platform publishing controls first.",
-      "typeLabel": "Request type", "type": { "CONTRIBUTION": "My contribution", "CHAPTER": "Whole chapter" },
-      "contribution": "Contribution", "chapter": "Chapter",
+      "typeLabel": "Request type",
+      "type": { "CONTRIBUTION": "My contribution", "CHAPTER": "Whole chapter" },
+      "contribution": "Contribution",
+      "chapter": "Chapter",
       "noOwnContributions": "You have no active contributions to withdraw.",
-      "reason": "Reason", "reasonHint": "At least 10 characters — explain why this should be withdrawn",
-      "submit": "Submit request", "details": "Details", "alreadyMerged": "Already merged",
-      "startReview": "Start review", "approve": "Approve", "reject": "Reject",
-      "reviewed": "Review saved", "cancel": "Cancel request", "cancelled": "Request cancelled",
-      "complete": "Execute withdrawal", "completed": "Withdrawal completed",
+      "reason": "Reason",
+      "reasonHint": "At least 10 characters — explain why this should be withdrawn",
+      "submit": "Submit request",
+      "details": "Details",
+      "alreadyMerged": "Already merged",
+      "startReview": "Start review",
+      "approve": "Approve",
+      "reject": "Reject",
+      "reviewed": "Review saved",
+      "cancel": "Cancel request",
+      "cancelled": "Request cancelled",
+      "complete": "Execute withdrawal",
+      "completed": "Withdrawal completed",
       "completeTitle": "Execute this withdrawal?",
       "completeDesc": "The ledger entry is voided and credits are hidden. Revisions and merged content stay untouched.",
-      "effects": "What execution will do", "history": "Decision history", "resolved": "Executed",
+      "effects": "What execution will do",
+      "history": "Decision history",
+      "resolved": "Executed",
       "effect": {
         "voidLedger": "Void the contribution ledger entry (kept for audit)",
         "hideCredits": "Hide this contributor's public credits",
@@ -2282,36 +2562,79 @@
         "missingChapter": "The chapter no longer exists."
       },
       "decision": {
-        "START_REVIEW": "Started review", "REQUEST_INFO": "Requested information",
-        "APPROVE": "Approved", "REJECT": "Rejected", "CANCEL": "Cancelled", "COMPLETE": "Executed"
+        "START_REVIEW": "Started review",
+        "REQUEST_INFO": "Requested information",
+        "APPROVE": "Approved",
+        "REJECT": "Rejected",
+        "CANCEL": "Cancelled",
+        "COMPLETE": "Executed"
       },
       "status": {
-        "PENDING": "Pending", "UNDER_REVIEW": "Under review", "APPROVED": "Approved",
-        "REJECTED": "Rejected", "CANCELLED": "Cancelled", "COMPLETED": "Completed"
+        "PENDING": "Pending",
+        "UNDER_REVIEW": "Under review",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "CANCELLED": "Cancelled",
+        "COMPLETED": "Completed"
       }
     },
     "revenue": {
-      "title": "Revenue sharing", "allocated": "allocated", "authorKeeps": "author keeps",
+      "title": "Revenue sharing",
+      "allocated": "allocated",
+      "authorKeeps": "author keeps",
       "policy": "Shares are paid from the author's net earnings AFTER the refund window releases the funds. Every transfer is a ledger entry — nothing is paid twice.",
       "merchant": "Merchant of record",
-      "addRule": "Add share", "ruleSaved": "Share saved",
-      "rules": "Share rules", "noRules": "No shares configured",
+      "addRule": "Add share",
+      "ruleSaved": "Share saved",
+      "rules": "Share rules",
+      "noRules": "No shares configured",
       "noRulesDesc": "The author currently keeps 100% of the net earnings.",
-      "recipient": "Contributor", "percent": "Share (%)", "percentHint": "Up to {max}% available",
-      "note": "Note", "active": "Active", "inactive": "Paused",
+      "recipient": "Contributor",
+      "percent": "Share (%)",
+      "percentHint": "Up to {max}% available",
+      "note": "Note",
+      "active": "Active",
+      "inactive": "Paused",
       "distributeNow": "Settle released sales",
       "distributedToast": "{count} of {scanned} sales settled",
-      "distributions": "Settlements", "noDistributions": "No settlements yet",
+      "distributions": "Settlements",
+      "noDistributions": "No settlements yet",
       "noDistributionsDesc": "Settlements appear here once a sale passes its refund window.",
       "netOf": "Net {net}",
-      "status": { "PENDING": "Pending", "DISTRIBUTED": "Paid", "SKIPPED": "Skipped", "FAILED": "Failed" }
+      "status": {
+        "PENDING": "Pending",
+        "DISTRIBUTED": "Paid",
+        "SKIPPED": "Skipped",
+        "FAILED": "Failed"
+      }
     },
     "dashboard": {
-      "title": "Collaboration", "open": "Open workspaces",
-      "projects": "Projects", "invitations": "Invitations",
-      "assignments": "My tasks", "reviews": "Awaiting my review"
+      "title": "Collaboration",
+      "open": "Open workspaces",
+      "projects": "Projects",
+      "invitations": "Invitations",
+      "assignments": "My tasks",
+      "reviews": "Awaiting my review"
     },
-    "tabs": { "overview": "Overview", "content": "Chapters", "applications": "Applications", "suggested": "Suggested contributors", "assignments": "Assignments", "branches": "Branches", "mergeRequests": "Merge Requests", "discussions": "Discussions", "attribution": "Attribution", "readiness": "Readiness", "withdrawals": "Withdrawals", "revenue": "Revenue", "opportunity": "Opportunity", "members": "Contributors", "requests": "Join requests", "activity": "Activity", "settings": "Settings" },
+    "tabs": {
+      "overview": "Overview",
+      "content": "Chapters",
+      "applications": "Applications",
+      "suggested": "Suggested contributors",
+      "assignments": "Assignments",
+      "branches": "Branches",
+      "mergeRequests": "Merge Requests",
+      "discussions": "Discussions",
+      "attribution": "Attribution",
+      "readiness": "Readiness",
+      "withdrawals": "Withdrawals",
+      "revenue": "Revenue",
+      "opportunity": "Opportunity",
+      "members": "Contributors",
+      "requests": "Join requests",
+      "activity": "Activity",
+      "settings": "Settings"
+    },
     "opportunities": {
       "openBadge": "Open for collaboration",
       "browseTitle": "Collaboration opportunities",
@@ -2365,8 +2688,12 @@
       "openWorkspace": "Open workspace",
       "status": { "DRAFT": "Draft", "OPEN": "Open", "PAUSED": "Paused", "CLOSED": "Closed" },
       "granted": {
-        "CO_AUTHOR": "Co-author", "EDITOR": "Editor", "WRITER": "Writer",
-        "REVIEWER": "Reviewer", "RESEARCHER": "Researcher", "VIEWER": "Viewer"
+        "CO_AUTHOR": "Co-author",
+        "EDITOR": "Editor",
+        "WRITER": "Writer",
+        "REVIEWER": "Reviewer",
+        "RESEARCHER": "Researcher",
+        "VIEWER": "Viewer"
       }
     },
     "applications": {
@@ -2406,9 +2733,15 @@
       "portfolioArticles": "articles",
       "portfolioBooks": "books",
       "status": {
-        "DRAFT": "Draft", "SUBMITTED": "Submitted", "UNDER_REVIEW": "Under review",
-        "SHORTLISTED": "Shortlisted", "CHANGES_REQUESTED": "Changes requested",
-        "ACCEPTED": "Accepted", "REJECTED": "Rejected", "WITHDRAWN": "Withdrawn", "EXPIRED": "Expired"
+        "DRAFT": "Draft",
+        "SUBMITTED": "Submitted",
+        "UNDER_REVIEW": "Under review",
+        "SHORTLISTED": "Shortlisted",
+        "CHANGES_REQUESTED": "Changes requested",
+        "ACCEPTED": "Accepted",
+        "REJECTED": "Rejected",
+        "WITHDRAWN": "Withdrawn",
+        "EXPIRED": "Expired"
       },
       "events": {
         "created": "Application started",
@@ -2422,7 +2755,12 @@
       },
       "composer": {
         "title": "Contribution application",
-        "steps": { "role": "Role", "motivation": "Motivation", "proposal": "Proposal", "review": "Review" },
+        "steps": {
+          "role": "Role",
+          "motivation": "Motivation",
+          "proposal": "Proposal",
+          "review": "Review"
+        },
         "noRoles": "This project has no open roles right now.",
         "spotsLeft": "{count} spots left",
         "expects": "Expected",
@@ -2501,8 +2839,10 @@
       "reviewerAssigned": "Reviewer assigned",
       "pastDecisions": "{count} decisions on earlier versions",
       "decision": {
-        "APPROVED": "Approved", "SHORTLISTED": "Shortlisted",
-        "CHANGES_REQUESTED": "Changes requested", "INFO_REQUESTED": "Information requested",
+        "APPROVED": "Approved",
+        "SHORTLISTED": "Shortlisted",
+        "CHANGES_REQUESTED": "Changes requested",
+        "INFO_REQUESTED": "Information requested",
         "REJECTED": "Rejected"
       }
     },
@@ -2532,8 +2872,12 @@
       "noSignals": "Add a role or a skill to get relevant recommendations.",
       "saved": "Preferences saved",
       "roleLabels": {
-        "CO_AUTHOR": "Co-author", "EDITOR": "Editor", "WRITER": "Writer",
-        "REVIEWER": "Reviewer", "RESEARCHER": "Researcher", "VIEWER": "Reader"
+        "CO_AUTHOR": "Co-author",
+        "EDITOR": "Editor",
+        "WRITER": "Writer",
+        "REVIEWER": "Reviewer",
+        "RESEARCHER": "Researcher",
+        "VIEWER": "Reader"
       },
       "projectTypeLabels": { "BOOK": "Books", "ARTICLE": "Articles" },
       "suggestedTitle": "Suggested contributors",

@@ -68,7 +68,11 @@ export async function createStory(
   return mapStory(story, false);
 }
 
-export async function deleteStory(storyId: string, viewerId: string, permissions: string[]): Promise<void> {
+export async function deleteStory(
+  storyId: string,
+  viewerId: string,
+  permissions: string[],
+): Promise<void> {
   const story = await prisma.story.findUnique({
     where: { id: storyId },
     select: { id: true, authorId: true },
@@ -118,7 +122,10 @@ export async function getStoriesTray(viewerId: string): Promise<StoryAuthorGroup
   const viewedSet = new Set(viewedRows.map((r) => r.storyId));
 
   // Group by author
-  const grouped = new Map<string, { author: StoryAuthorGroup["author"]; stories: StoryView[]; hasUnviewed: boolean }>();
+  const grouped = new Map<
+    string,
+    { author: StoryAuthorGroup["author"]; stories: StoryView[]; hasUnviewed: boolean }
+  >();
 
   for (const story of stories) {
     const key = story.authorId;
@@ -199,11 +206,7 @@ export async function markViewed(storyId: string, viewerId: string): Promise<voi
   });
 }
 
-export async function reactToStory(
-  storyId: string,
-  userId: string,
-  emoji: string,
-): Promise<void> {
+export async function reactToStory(storyId: string, userId: string, emoji: string): Promise<void> {
   const story = await prisma.story.findUnique({
     where: { id: storyId },
     select: { id: true, expiresAt: true },
@@ -221,7 +224,15 @@ export async function reactToStory(
 export async function getStoryViewers(
   storyId: string,
   authorId: string,
-): Promise<Array<{ id: string; username: string; name: string | null; avatarUrl: string | null; viewedAt: string }>> {
+): Promise<
+  Array<{
+    id: string;
+    username: string;
+    name: string | null;
+    avatarUrl: string | null;
+    viewedAt: string;
+  }>
+> {
   const story = await prisma.story.findUnique({
     where: { id: storyId },
     select: { authorId: true },

@@ -13,7 +13,9 @@ import {
 import { MEMBER_USER_SELECT, membersWithCapability, recordActivity } from "./collaboration.core";
 import { queueCollaborationEvent } from "./collaboration.events";
 import type {
-  addProposalSchema, createApplicationSchema, updateApplicationSchema,
+  addProposalSchema,
+  createApplicationSchema,
+  updateApplicationSchema,
 } from "./collaboration-application.schemas";
 import { queueApplicationDeadlineReminder } from "./collaboration-discovery.service";
 const APPLICATION_INCLUDE = {
@@ -21,11 +23,19 @@ const APPLICATION_INCLUDE = {
   role: { select: { id: true, title: true, grantedRole: true, chapterId: true } },
   opportunity: {
     select: {
-      id: true, title: true, summary: true, status: true, deadline: true,
-      acceptingApplications: true, isPublic: true,
+      id: true,
+      title: true,
+      summary: true,
+      status: true,
+      deadline: true,
+      acceptingApplications: true,
+      isPublic: true,
       workspace: {
         select: {
-          id: true, targetType: true, ownerId: true, archivedAt: true,
+          id: true,
+          targetType: true,
+          ownerId: true,
+          archivedAt: true,
           owner: { select: MEMBER_USER_SELECT },
           book: { select: { id: true, title: true, slug: true, coverImageUrl: true } },
           article: { select: { id: true, title: true, slug: true, coverImageUrl: true } },
@@ -36,8 +46,13 @@ const APPLICATION_INCLUDE = {
   proposals: {
     orderBy: { version: "desc" as const },
     select: {
-      id: true, version: true, title: true, wordCount: true,
-      outline: true, note: true, createdAt: true,
+      id: true,
+      version: true,
+      title: true,
+      wordCount: true,
+      outline: true,
+      note: true,
+      createdAt: true,
     },
   },
   attachments: {
@@ -48,7 +63,9 @@ const APPLICATION_INCLUDE = {
   _count: { select: { proposals: true, attachments: true } },
 } satisfies Prisma.CollaborationApplicationInclude;
 
-type ApplicationRow = Prisma.CollaborationApplicationGetPayload<{ include: typeof APPLICATION_INCLUDE }>;
+type ApplicationRow = Prisma.CollaborationApplicationGetPayload<{
+  include: typeof APPLICATION_INCLUDE;
+}>;
 
 function mapApplication(row: ApplicationRow) {
   const workspace = row.opportunity.workspace;
@@ -77,7 +94,12 @@ function mapApplication(row: ApplicationRow) {
       ownerId: workspace.ownerId,
       owner: workspace.owner,
       project: content
-        ? { id: content.id, title: content.title, slug: content.slug, coverImageUrl: content.coverImageUrl }
+        ? {
+            id: content.id,
+            title: content.title,
+            slug: content.slug,
+            coverImageUrl: content.coverImageUrl,
+          }
         : null,
     },
     proposals: row.proposals.map((proposal) => ({
@@ -117,7 +139,11 @@ async function assertEligible(opportunityId: string, userId: string, roleId?: st
     },
   });
   if (!opportunity || opportunity.workspace.archivedAt) throw notFound("Opportunity not found");
-  if (opportunity.status !== "OPEN" || !opportunity.isPublic || !opportunity.acceptingApplications) {
+  if (
+    opportunity.status !== "OPEN" ||
+    !opportunity.isPublic ||
+    !opportunity.acceptingApplications
+  ) {
     throw badRequest("This project is not accepting applications right now");
   }
   if (opportunity.deadline && opportunity.deadline.getTime() < Date.now()) {
@@ -156,7 +182,8 @@ function assertEditable(status: ApplicationStatus): void {
 }
 
 export async function listMyApplications(
-  userId: string, query: PaginationQuery & { status?: string },
+  userId: string,
+  query: PaginationQuery & { status?: string },
 ) {
   const { page, pageSize, skip, take } = getPagination(query);
   const where: Prisma.CollaborationApplicationWhereInput = {
@@ -165,7 +192,11 @@ export async function listMyApplications(
   };
   const [rows, total] = await Promise.all([
     prisma.collaborationApplication.findMany({
-      where, skip, take, orderBy: { lastActivityAt: "desc" }, include: APPLICATION_INCLUDE,
+      where,
+      skip,
+      take,
+      orderBy: { lastActivityAt: "desc" },
+      include: APPLICATION_INCLUDE,
     }),
     prisma.collaborationApplication.count({ where }),
   ]);
@@ -177,7 +208,14 @@ export async function getMyApplication(userId: string, applicationId: string) {
   const latest = row.proposals[0]
     ? await prisma.contributionProposal.findUnique({
         where: { id: row.proposals[0].id },
-        select: { id: true, version: true, title: true, content: true, contentText: true, outline: true },
+        select: {
+          id: true,
+          version: true,
+          title: true,
+          content: true,
+          contentText: true,
+          outline: true,
+        },
       })
     : null;
   const events = await prisma.applicationEvent.findMany({
@@ -190,13 +228,19 @@ export async function getMyApplication(userId: string, applicationId: string) {
     ...mapApplication(row),
     latestProposal: latest
       ? {
-          id: latest.id, version: latest.version, title: latest.title,
-          content: latest.content, contentText: latest.contentText, outline: latest.outline,
+          id: latest.id,
+          version: latest.version,
+          title: latest.title,
+          content: latest.content,
+          contentText: latest.contentText,
+          outline: latest.outline,
         }
       : null,
     // Internal reviewer notes arrive in F3; applicants only ever see public events.
     timeline: events.map((event) => ({
-      id: event.id, type: event.type, payload: event.payload,
+      id: event.id,
+      type: event.type,
+      payload: event.payload,
       createdAt: event.createdAt.toISOString(),
     })),
     canEdit: APPLICATION_EDITABLE_STATUSES.includes(row.status as never),
@@ -207,7 +251,8 @@ export async function getMyApplication(userId: string, applicationId: string) {
 }
 
 export async function createApplication(
-  userId: string, input: z.infer<typeof createApplicationSchema>,
+  userId: string,
+  input: z.infer<typeof createApplicationSchema>,
 ) {
   const opportunity = await assertEligible(input.opportunityId, userId, input.roleId);
 
@@ -266,15 +311,25 @@ export async function createApplication(
 
     if (input.submit) {
       await tx.applicationEvent.create({
-        data: { applicationId: created.id, actorId: userId, type: "submitted", payload: { version: 1 } },
+        data: {
+          applicationId: created.id,
+          actorId: userId,
+          type: "submitted",
+          payload: { version: 1 },
+        },
       });
       const activity = await recordActivity(tx, {
-        workspaceId: opportunity.workspace.id, actorId: userId, type: "application.submitted",
-        entityType: "application", entityId: created.id,
+        workspaceId: opportunity.workspace.id,
+        actorId: userId,
+        type: "application.submitted",
+        entityType: "application",
+        entityId: created.id,
         payload: { opportunityId: input.opportunityId, roleId: input.roleId ?? null },
       });
       await queueCollaborationEvent(tx, activity.id, {
-        event: "application.submitted", workspaceId: opportunity.workspace.id, actorId: userId,
+        event: "application.submitted",
+        workspaceId: opportunity.workspace.id,
+        actorId: userId,
         targets: [...new Set([...reviewers, opportunity.workspace.ownerId])],
         data: { applicationId: created.id, opportunityId: input.opportunityId },
       });
@@ -286,7 +341,9 @@ export async function createApplication(
 }
 
 export async function updateApplication(
-  userId: string, applicationId: string, input: z.infer<typeof updateApplicationSchema>,
+  userId: string,
+  applicationId: string,
+  input: z.infer<typeof updateApplicationSchema>,
 ) {
   const existing = await requireOwnApplication(userId, applicationId);
   assertEditable(existing.status);
@@ -347,14 +404,24 @@ export async function submitApplication(userId: string, applicationId: string) {
       include: APPLICATION_INCLUDE,
     });
     await tx.applicationEvent.create({
-      data: { applicationId, actorId: userId, type: "submitted", payload: { version: proposal.version } },
+      data: {
+        applicationId,
+        actorId: userId,
+        type: "submitted",
+        payload: { version: proposal.version },
+      },
     });
     const activity = await recordActivity(tx, {
-      workspaceId: existing.workspaceId, actorId: userId, type: "application.submitted",
-      entityType: "application", entityId: applicationId,
+      workspaceId: existing.workspaceId,
+      actorId: userId,
+      type: "application.submitted",
+      entityType: "application",
+      entityId: applicationId,
     });
     await queueCollaborationEvent(tx, activity.id, {
-      event: "application.submitted", workspaceId: existing.workspaceId, actorId: userId,
+      event: "application.submitted",
+      workspaceId: existing.workspaceId,
+      actorId: userId,
       targets: [...new Set([...reviewers, existing.opportunity.workspace.ownerId])],
       data: { applicationId, opportunityId: existing.opportunityId },
     });
@@ -374,12 +441,15 @@ export async function submitApplication(userId: string, applicationId: string) {
 
 /** New immutable version. A CHANGES_REQUESTED application returns to SUBMITTED. */
 export async function addProposalVersion(
-  userId: string, applicationId: string, input: z.infer<typeof addProposalSchema>,
+  userId: string,
+  applicationId: string,
+  input: z.infer<typeof addProposalSchema>,
 ) {
   const existing = await requireOwnApplication(userId, applicationId);
   assertEditable(existing.status);
   const processed = processDocument(input.content);
-  if (processed.wordCount === 0) throw badRequest("The proposal cannot be empty", { field: "content" });
+  if (processed.wordCount === 0)
+    throw badRequest("The proposal cannot be empty", { field: "content" });
 
   const resubmitting = existing.status === "CHANGES_REQUESTED";
   const reviewers = resubmitting
@@ -415,18 +485,25 @@ export async function addProposalVersion(
     });
     await tx.applicationEvent.create({
       data: {
-        applicationId, actorId: userId,
+        applicationId,
+        actorId: userId,
         type: resubmitting ? "resubmitted" : "proposal_added",
         payload: { version },
       },
     });
     if (resubmitting) {
       const activity = await recordActivity(tx, {
-        workspaceId: existing.workspaceId, actorId: userId, type: "application.resubmitted",
-        entityType: "application", entityId: applicationId, payload: { version },
+        workspaceId: existing.workspaceId,
+        actorId: userId,
+        type: "application.resubmitted",
+        entityType: "application",
+        entityId: applicationId,
+        payload: { version },
       });
       await queueCollaborationEvent(tx, activity.id, {
-        event: "application.resubmitted", workspaceId: existing.workspaceId, actorId: userId,
+        event: "application.resubmitted",
+        workspaceId: existing.workspaceId,
+        actorId: userId,
         targets: [...new Set([...reviewers, existing.opportunity.workspace.ownerId])],
         data: { applicationId, version },
       });
@@ -435,8 +512,11 @@ export async function addProposalVersion(
   });
 
   return {
-    id: created.id, version: created.version, wordCount: created.wordCount,
-    createdAt: created.createdAt.toISOString(), resubmitted: resubmitting,
+    id: created.id,
+    version: created.version,
+    wordCount: created.wordCount,
+    createdAt: created.createdAt.toISOString(),
+    resubmitted: resubmitting,
   };
 }
 
@@ -450,18 +530,28 @@ export async function withdrawApplication(userId: string, applicationId: string)
   const row = await prisma.$transaction(async (tx) => {
     const updated = await tx.collaborationApplication.update({
       where: { id: applicationId },
-      data: { status: "WITHDRAWN", activeKey: null, decidedAt: new Date(), lastActivityAt: new Date() },
+      data: {
+        status: "WITHDRAWN",
+        activeKey: null,
+        decidedAt: new Date(),
+        lastActivityAt: new Date(),
+      },
       include: APPLICATION_INCLUDE,
     });
     await tx.applicationEvent.create({
       data: { applicationId, actorId: userId, type: "withdrawn" },
     });
     const activity = await recordActivity(tx, {
-      workspaceId: existing.workspaceId, actorId: userId, type: "application.withdrawn",
-      entityType: "application", entityId: applicationId,
+      workspaceId: existing.workspaceId,
+      actorId: userId,
+      type: "application.withdrawn",
+      entityType: "application",
+      entityId: applicationId,
     });
     await queueCollaborationEvent(tx, activity.id, {
-      event: "application.withdrawn", workspaceId: existing.workspaceId, actorId: userId,
+      event: "application.withdrawn",
+      workspaceId: existing.workspaceId,
+      actorId: userId,
       targets: [...new Set([...reviewers, existing.opportunity.workspace.ownerId])],
       data: { applicationId },
     });
@@ -473,7 +563,10 @@ export async function withdrawApplication(userId: string, applicationId: string)
 // ----------------------------- Attachments -----------------------------
 
 export async function attachAsset(
-  userId: string, applicationId: string, assetId: string, label?: string,
+  userId: string,
+  applicationId: string,
+  assetId: string,
+  label?: string,
 ) {
   const existing = await requireOwnApplication(userId, applicationId);
   if (APPLICATION_TERMINAL_STATUSES.includes(existing.status as never)) {
@@ -505,8 +598,12 @@ export async function attachAsset(
   });
 
   return {
-    id: row.id, assetId: row.asset.id, label: row.label,
-    url: row.asset.url, mimeType: row.asset.mimeType, sizeBytes: row.asset.sizeBytes,
+    id: row.id,
+    assetId: row.asset.id,
+    label: row.label,
+    url: row.asset.url,
+    mimeType: row.asset.mimeType,
+    sizeBytes: row.asset.sizeBytes,
   };
 }
 
@@ -533,8 +630,15 @@ export async function getProposalVersion(userId: string, applicationId: string, 
   const proposal = await prisma.contributionProposal.findUnique({
     where: { applicationId_version: { applicationId: existing.id, version } },
     select: {
-      id: true, version: true, title: true, content: true,
-      contentText: true, wordCount: true, outline: true, note: true, createdAt: true,
+      id: true,
+      version: true,
+      title: true,
+      content: true,
+      contentText: true,
+      wordCount: true,
+      outline: true,
+      note: true,
+      createdAt: true,
     },
   });
   if (!proposal) throw notFound("Proposal version not found");

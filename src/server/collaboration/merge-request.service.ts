@@ -7,15 +7,25 @@ import { processDocument } from "@/server/editor/document.service";
 import { readingTimeMinutes } from "@/lib/format";
 import type { PaginationQuery } from "@/types/api.types";
 import {
-  getWorkspaceContext, MEMBER_USER_SELECT, membersWithCapability,
-  recordActivity, requireCapability,
+  getWorkspaceContext,
+  MEMBER_USER_SELECT,
+  membersWithCapability,
+  recordActivity,
+  requireCapability,
 } from "./collaboration.core";
 import { queueCollaborationEvent } from "./collaboration.events";
 import { compactDiff, diffDocuments } from "./merge-diff";
-import { computeMergePlan, loadBranchTarget, resolvePlan, sanitizeSingleNode } from "./merge-engine.service";
+import {
+  computeMergePlan,
+  loadBranchTarget,
+  resolvePlan,
+  sanitizeSingleNode,
+} from "./merge-engine.service";
 import { syncBookWords } from "./branch.service";
 import type {
-  createMergeRequestSchema, resolveConflictSchema, reviewMergeRequestSchema,
+  createMergeRequestSchema,
+  resolveConflictSchema,
+  reviewMergeRequestSchema,
 } from "./collaboration-merge.schemas";
 import { recordContribution } from "./contribution.service";
 
@@ -24,8 +34,14 @@ const MR_INCLUDE = {
   mergedBy: { select: MEMBER_USER_SELECT },
   branch: {
     select: {
-      id: true, name: true, title: true, status: true, wordCount: true,
-      chapterId: true, articleId: true, createdById: true,
+      id: true,
+      name: true,
+      title: true,
+      status: true,
+      wordCount: true,
+      chapterId: true,
+      articleId: true,
+      createdById: true,
       chapter: { select: { id: true, title: true } },
       article: { select: { id: true, title: true } },
     },
@@ -103,7 +119,9 @@ async function requireMergeRequest(workspaceId: string, mrId: string) {
 }
 
 export async function createMergeRequest(
-  workspaceId: string, userId: string, input: z.infer<typeof createMergeRequestSchema>,
+  workspaceId: string,
+  userId: string,
+  input: z.infer<typeof createMergeRequestSchema>,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "mr.create");
@@ -165,12 +183,18 @@ export async function createMergeRequest(
     await tx.documentBranch.update({ where: { id: branch.id }, data: { status: "SUBMITTED" } });
 
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "mr.created",
-      entityType: "merge_request", entityId: row.id,
+      workspaceId,
+      actorId: userId,
+      type: "mr.created",
+      entityType: "merge_request",
+      entityId: row.id,
       payload: { number: row.number, branchId: branch.id, title: row.title },
     });
     await queueCollaborationEvent(tx, activity.id, {
-      event: "mr.created", workspaceId, actorId: userId, targets,
+      event: "mr.created",
+      workspaceId,
+      actorId: userId,
+      targets,
       data: { mrId: row.id, number: row.number, chapterId: branch.chapterId },
     });
     return row;
@@ -180,7 +204,8 @@ export async function createMergeRequest(
 }
 
 export async function listMergeRequests(
-  workspaceId: string, userId: string,
+  workspaceId: string,
+  userId: string,
   query: PaginationQuery & { status?: string; mine?: boolean; reviewRequested?: boolean },
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
@@ -195,12 +220,20 @@ export async function listMergeRequests(
   };
 
   const [rows, total] = await Promise.all([
-    prisma.mergeRequest.findMany({ where, skip, take, orderBy: { number: "desc" }, include: MR_INCLUDE }),
+    prisma.mergeRequest.findMany({
+      where,
+      skip,
+      take,
+      orderBy: { number: "desc" },
+      include: MR_INCLUDE,
+    }),
     prisma.mergeRequest.count({ where }),
   ]);
   return paginatedResult(
     rows.map((row) => mapMergeRequest(row, ctx.settings.review.allowSelfApproval)),
-    total, page, pageSize,
+    total,
+    page,
+    pageSize,
   );
 }
 
@@ -228,13 +261,19 @@ export async function getMergeRequest(workspaceId: string, userId: string, mrId:
 
   return {
     mergeRequest: mapMergeRequest(row, ctx.settings.review.allowSelfApproval),
-    target: { kind: target.kind, id: target.id, title: target.title, updatedAt: target.updatedAt.toISOString() },
+    target: {
+      kind: target.kind,
+      id: target.id,
+      title: target.title,
+      updatedAt: target.updatedAt.toISOString(),
+    },
     targetChanged: targetChanged(row.baseUpdatedAt),
     branchTitle: branch.title,
     diff: compactDiff(diff),
-    titleChange: branch.title && branch.title !== target.title
-      ? { before: target.title, after: branch.title }
-      : null,
+    titleChange:
+      branch.title && branch.title !== target.title
+        ? { before: target.title, after: branch.title }
+        : null,
     conflicts: plan.conflicts.map((conflict) => {
       const resolution = resolutionMap.get(conflict.blockKey);
       return {
@@ -255,8 +294,10 @@ export async function getMergeRequest(workspaceId: string, userId: string, mrId:
       canReview: canReview && !TERMINAL.includes(row.status),
       canMerge,
       canResolve: (isAuthor || ctx.capabilities.has("mr.merge")) && !TERMINAL.includes(row.status),
-      canClose: (isAuthor || ctx.capabilities.has("members.manage")) && !TERMINAL.includes(row.status),
-      canReopen: (isAuthor || ctx.capabilities.has("members.manage")) &&
+      canClose:
+        (isAuthor || ctx.capabilities.has("members.manage")) && !TERMINAL.includes(row.status),
+      canReopen:
+        (isAuthor || ctx.capabilities.has("members.manage")) &&
         (row.status === "CLOSED" || row.status === "REJECTED"),
       selfApprovalBlocked: isAuthor && !ctx.settings.review.allowSelfApproval,
     },
@@ -272,7 +313,9 @@ function nextStatus(row: MrRow, allowSelfApproval: boolean): MergeRequestStatus 
 }
 
 export async function reviewMergeRequest(
-  workspaceId: string, userId: string, mrId: string,
+  workspaceId: string,
+  userId: string,
+  mrId: string,
   input: z.infer<typeof reviewMergeRequestSchema>,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
@@ -289,11 +332,19 @@ export async function reviewMergeRequest(
   const updated = await prisma.$transaction(async (tx) => {
     await tx.mergeRequestApproval.upsert({
       where: { mergeRequestId_reviewerId: { mergeRequestId: mrId, reviewerId: userId } },
-      create: { mergeRequestId: mrId, reviewerId: userId, decision: input.decision as ReviewDecision, note: input.note ?? null },
+      create: {
+        mergeRequestId: mrId,
+        reviewerId: userId,
+        decision: input.decision as ReviewDecision,
+        note: input.note ?? null,
+      },
       update: { decision: input.decision as ReviewDecision, note: input.note ?? null },
     });
     await recordContribution(tx, {
-      workspaceId, userId, kind: "REVIEW", mergeRequestId: mrId,
+      workspaceId,
+      userId,
+      kind: "REVIEW",
+      mergeRequestId: mrId,
       note: input.decision,
       sourceKey: `mr-review:${mrId}:${userId}`,
     });
@@ -307,17 +358,24 @@ export async function reviewMergeRequest(
     });
 
     const event =
-      input.decision === "APPROVED" ? "mr.approved"
-        : input.decision === "CHANGES_REQUESTED" ? "mr.changes_requested"
-        : "mr.rejected";
+      input.decision === "APPROVED"
+        ? "mr.approved"
+        : input.decision === "CHANGES_REQUESTED"
+          ? "mr.changes_requested"
+          : "mr.rejected";
 
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: event,
-      entityType: "merge_request", entityId: mrId,
+      workspaceId,
+      actorId: userId,
+      type: event,
+      entityType: "merge_request",
+      entityId: mrId,
       payload: { number: row.number, decision: input.decision },
     });
     await queueCollaborationEvent(tx, activity.id, {
-      event, workspaceId, actorId: userId,
+      event,
+      workspaceId,
+      actorId: userId,
       targets: [row.authorId, ...row.reviewers.map((reviewer) => reviewer.userId)],
       data: { mrId, number: row.number, chapterId: row.branch.chapterId },
     });
@@ -328,7 +386,10 @@ export async function reviewMergeRequest(
 }
 
 export async function updateMergeRequestStatus(
-  workspaceId: string, userId: string, mrId: string, action: "OPEN" | "CLOSE" | "REOPEN",
+  workspaceId: string,
+  userId: string,
+  mrId: string,
+  action: "OPEN" | "CLOSE" | "REOPEN",
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   const row = await requireMergeRequest(workspaceId, mrId);
@@ -356,13 +417,17 @@ export async function updateMergeRequestStatus(
       await tx.documentBranch.update({ where: { id: row.branchId }, data: { status: "ACTIVE" } });
     }
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId,
+      workspaceId,
+      actorId: userId,
       type: action === "CLOSE" ? "mr.closed" : action === "REOPEN" ? "mr.reopened" : "mr.opened",
-      entityType: "merge_request", entityId: mrId, payload: { number: row.number },
+      entityType: "merge_request",
+      entityId: mrId,
+      payload: { number: row.number },
     });
     await queueCollaborationEvent(tx, activity.id, {
       event: action === "CLOSE" ? "mr.closed" : "mr.reopened",
-      workspaceId, actorId: userId,
+      workspaceId,
+      actorId: userId,
       targets: [row.authorId, ...row.reviewers.map((reviewer) => reviewer.userId)],
       data: { mrId, number: row.number },
     });
@@ -373,7 +438,9 @@ export async function updateMergeRequestStatus(
 }
 
 export async function resolveMergeConflict(
-  workspaceId: string, userId: string, mrId: string,
+  workspaceId: string,
+  userId: string,
+  mrId: string,
   input: z.infer<typeof resolveConflictSchema>,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
@@ -389,8 +456,7 @@ export async function resolveMergeConflict(
   const conflictDescriptor = plan.conflicts.find((item) => item.blockKey === input.blockKey);
   if (!conflictDescriptor) throw notFound("This conflict no longer exists");
 
-  const resolvedNode =
-    input.resolution === "MANUAL" ? sanitizeSingleNode(input.node) : null;
+  const resolvedNode = input.resolution === "MANUAL" ? sanitizeSingleNode(input.node) : null;
 
   const saved = await prisma.$transaction(async (tx) => {
     const result = await tx.mergeConflict.upsert({
@@ -422,8 +488,11 @@ export async function resolveMergeConflict(
       select: { blockKey: true, resolution: true },
     });
     await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "mr.conflict_resolved",
-      entityType: "merge_request", entityId: mrId,
+      workspaceId,
+      actorId: userId,
+      type: "mr.conflict_resolved",
+      entityType: "merge_request",
+      entityId: mrId,
       payload: { blockKey: input.blockKey, resolution: input.resolution },
     });
     return result;
@@ -498,7 +567,12 @@ export async function mergeMergeRequest(workspaceId: string, userId: string, mrI
       });
       await tx.chapterCollaboration.upsert({
         where: { chapterId: target.id },
-        create: { workspaceId, chapterId: target.id, workflowStatus: "APPROVED", createdById: userId },
+        create: {
+          workspaceId,
+          chapterId: target.id,
+          workflowStatus: "APPROVED",
+          createdById: userId,
+        },
         update: { workflowStatus: "APPROVED" },
       });
     } else {
@@ -553,13 +627,27 @@ export async function mergeMergeRequest(workspaceId: string, userId: string, mrI
     });
 
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "mr.merged",
-      entityType: "merge_request", entityId: mrId,
-      payload: { number: row.number, revisionVersion, chapterId: branch.chapterId, articleId: branch.articleId },
+      workspaceId,
+      actorId: userId,
+      type: "mr.merged",
+      entityType: "merge_request",
+      entityId: mrId,
+      payload: {
+        number: row.number,
+        revisionVersion,
+        chapterId: branch.chapterId,
+        articleId: branch.articleId,
+      },
     });
     await queueCollaborationEvent(tx, activity.id, {
-      event: "mr.merged", workspaceId, actorId: userId,
-      targets: [row.authorId, ...row.reviewers.map((reviewer) => reviewer.userId), ctx.workspace.ownerId],
+      event: "mr.merged",
+      workspaceId,
+      actorId: userId,
+      targets: [
+        row.authorId,
+        ...row.reviewers.map((reviewer) => reviewer.userId),
+        ctx.workspace.ownerId,
+      ],
       data: { mrId, number: row.number, chapterId: branch.chapterId, revisionVersion },
     });
 

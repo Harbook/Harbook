@@ -188,7 +188,7 @@ export default function AdminDmcaPage() {
                   </TableCell>
                   <TableCell>
                     <Badge variant="secondary">{caseItem.targetType}</Badge>
-                    <p className="mt-1 text-xs text-muted-foreground font-mono">
+                    <p className="mt-1 font-mono text-xs text-muted-foreground">
                       {caseItem.targetId.slice(0, 8)}
                     </p>
                     <a
@@ -294,7 +294,8 @@ export default function AdminDmcaPage() {
             label={t("adminNote")}
             hint={
               target?.action === "COUNTER_NOTICE"
-                ? t("counterNoticeHint" as never) ?? "Paste the counter-notice text received from the uploader."
+                ? (t("counterNoticeHint" as never) ??
+                  "Paste the counter-notice text received from the uploader.")
                 : t("removeReasonHint")
             }
             rows={3}
@@ -303,11 +304,7 @@ export default function AdminDmcaPage() {
           />
 
           <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setTarget(null)}
-              disabled={mutation.isPending}
-            >
+            <Button variant="outline" onClick={() => setTarget(null)} disabled={mutation.isPending}>
               {tRoot("common.cancel")}
             </Button>
             <Button

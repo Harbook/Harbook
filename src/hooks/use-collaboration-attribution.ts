@@ -7,34 +7,57 @@ import type { ContributionKindValue, CreditKindValue } from "@/config/collaborat
 import type { UserRef } from "@/hooks/use-collaboration";
 
 export interface ContributionRow {
-  id: string; user: UserRef; kind: string;
+  id: string;
+  user: UserRef;
+  kind: string;
   chapter: { id: string; title: string } | null;
   mergeRequest: { id: string; number: number } | null;
-  wordCount: number; note: string | null; isAuto: boolean;
+  wordCount: number;
+  note: string | null;
+  isAuto: boolean;
   recordedBy: UserRef | null;
-  voidedAt: string | null; voidReason: string | null; createdAt: string;
+  voidedAt: string | null;
+  voidReason: string | null;
+  createdAt: string;
 }
 
 export interface ContributionSummary {
   contributors: Array<{
-    userId: string; user: UserRef | null; total: number; words: number; kinds: Record<string, number>;
+    userId: string;
+    user: UserRef | null;
+    total: number;
+    words: number;
+    kinds: Record<string, number>;
   }>;
 }
 
 export interface CreditRow {
-  id: string; user: UserRef | null; displayName: string | null; kind: string;
+  id: string;
+  user: UserRef | null;
+  displayName: string | null;
+  kind: string;
   chapter: { id: string; title: string } | null;
-  orderIndex: number; note: string | null; isPublic: boolean; createdAt: string;
+  orderIndex: number;
+  note: string | null;
+  isPublic: boolean;
+  createdAt: string;
 }
 
 export interface PublicCredit {
-  id: string; kind: string; displayName: string;
-  username: string | null; avatarUrl: string | null;
-  chapterTitle: string | null; note: string | null;
+  id: string;
+  kind: string;
+  displayName: string;
+  username: string | null;
+  avatarUrl: string | null;
+  chapterTitle: string | null;
+  note: string | null;
 }
 
 export interface ReadinessCheck {
-  key: string; status: "pass" | "fail" | "warn"; blocking: boolean; count: number;
+  key: string;
+  status: "pass" | "fail" | "warn";
+  blocking: boolean;
+  count: number;
 }
 
 export interface ReadinessReport {
@@ -57,9 +80,10 @@ const readinessKey = (id: string) => ["collaboration", "readiness", id] as const
 export function useContributions(workspaceId: string, enabled = true) {
   return useQuery({
     queryKey: contributionsKey(workspaceId),
-    queryFn: () => api.getAll<ContributionRow>(
-      `/collaboration/workspaces/${workspaceId}/contributions`, { maxItems: 300 },
-    ),
+    queryFn: () =>
+      api.getAll<ContributionRow>(`/collaboration/workspaces/${workspaceId}/contributions`, {
+        maxItems: 300,
+      }),
     enabled,
   });
 }
@@ -67,9 +91,10 @@ export function useContributions(workspaceId: string, enabled = true) {
 export function useContributionSummary(workspaceId: string, enabled = true) {
   return useQuery({
     queryKey: summaryKey(workspaceId),
-    queryFn: () => api.get<ContributionSummary>(
-      `/collaboration/workspaces/${workspaceId}/contributions/summary`,
-    ),
+    queryFn: () =>
+      api.get<ContributionSummary>(
+        `/collaboration/workspaces/${workspaceId}/contributions/summary`,
+      ),
     enabled,
   });
 }
@@ -77,9 +102,10 @@ export function useContributionSummary(workspaceId: string, enabled = true) {
 export function useCredits(workspaceId: string, enabled = true) {
   return useQuery({
     queryKey: creditsKey(workspaceId),
-    queryFn: () => api.get<{ credits: CreditRow[]; canManage: boolean }>(
-      `/collaboration/workspaces/${workspaceId}/credits`,
-    ),
+    queryFn: () =>
+      api.get<{ credits: CreditRow[]; canManage: boolean }>(
+        `/collaboration/workspaces/${workspaceId}/credits`,
+      ),
     enabled,
   });
 }
@@ -87,9 +113,12 @@ export function useCredits(workspaceId: string, enabled = true) {
 export function usePublicCredits(targetType: "BOOK" | "ARTICLE", targetId: string | null) {
   return useQuery({
     queryKey: ["collaboration", "public-credits", targetType, targetId],
-    queryFn: () => api.get<{ credits: PublicCredit[] }>(
-      "/collaboration/credits", { query: { targetType, targetId: targetId! } },
-    ).then((data) => data.credits),
+    queryFn: () =>
+      api
+        .get<{ credits: PublicCredit[] }>("/collaboration/credits", {
+          query: { targetType, targetId: targetId! },
+        })
+        .then((data) => data.credits),
     enabled: Boolean(targetId),
     staleTime: 60_000,
   });
@@ -119,8 +148,11 @@ export function useRecordContribution(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
     mutationFn: (input: {
-      userId: string; kind: ContributionKindValue; chapterId?: string | null;
-      wordCount?: number; note?: string;
+      userId: string;
+      kind: ContributionKindValue;
+      chapterId?: string | null;
+      wordCount?: number;
+      note?: string;
     }) => api.post(`/collaboration/workspaces/${workspaceId}/contributions`, input),
     onSuccess: invalidate,
   });
@@ -141,8 +173,13 @@ export function useCreateCredit(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
     mutationFn: (input: {
-      userId?: string; displayName?: string; kind: CreditKindValue;
-      chapterId?: string | null; orderIndex?: number; note?: string; isPublic?: boolean;
+      userId?: string;
+      displayName?: string;
+      kind: CreditKindValue;
+      chapterId?: string | null;
+      orderIndex?: number;
+      note?: string;
+      isPublic?: boolean;
     }) => api.post(`/collaboration/workspaces/${workspaceId}/credits`, input),
     onSuccess: invalidate,
   });
@@ -151,7 +188,12 @@ export function useCreateCredit(workspaceId: string) {
 export function useUpdateCredit(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
-    mutationFn: (input: { creditId: string; isPublic?: boolean; orderIndex?: number; kind?: CreditKindValue }) =>
+    mutationFn: (input: {
+      creditId: string;
+      isPublic?: boolean;
+      orderIndex?: number;
+      kind?: CreditKindValue;
+    }) =>
       api.patch(`/collaboration/workspaces/${workspaceId}/credits/${input.creditId}`, {
         ...(input.isPublic !== undefined ? { isPublic: input.isPublic } : {}),
         ...(input.orderIndex !== undefined ? { orderIndex: input.orderIndex } : {}),
@@ -164,7 +206,8 @@ export function useUpdateCredit(workspaceId: string) {
 export function useDeleteCredit(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
-    mutationFn: (creditId: string) => api.del(`/collaboration/workspaces/${workspaceId}/credits/${creditId}`),
+    mutationFn: (creditId: string) =>
+      api.del(`/collaboration/workspaces/${workspaceId}/credits/${creditId}`),
     onSuccess: invalidate,
   });
 }
@@ -172,9 +215,8 @@ export function useDeleteCredit(workspaceId: string) {
 export function useSuggestCredits(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
-    mutationFn: () => api.post<{ created: number }>(
-      `/collaboration/workspaces/${workspaceId}/credits/suggest`, {},
-    ),
+    mutationFn: () =>
+      api.post<{ created: number }>(`/collaboration/workspaces/${workspaceId}/credits/suggest`, {}),
     onSuccess: invalidate,
   });
 }
