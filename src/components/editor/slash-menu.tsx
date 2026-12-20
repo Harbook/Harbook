@@ -42,21 +42,63 @@ export function SlashMenu({ editor }: SlashMenuProps) {
 
   const commands = useMemo<Command[]>(
     () => [
-      { key: "heading1", label: t("heading1"), icon: Heading1, run: (e, r) => e.chain().focus().deleteRange(r).toggleHeading({ level: 1 }).run() },
-      { key: "heading2", label: t("heading2"), icon: Heading2, run: (e, r) => e.chain().focus().deleteRange(r).toggleHeading({ level: 2 }).run() },
-      { key: "heading3", label: t("heading3"), icon: Heading3, run: (e, r) => e.chain().focus().deleteRange(r).toggleHeading({ level: 3 }).run() },
-      { key: "bulletList", label: t("bulletList"), icon: List, run: (e, r) => e.chain().focus().deleteRange(r).toggleBulletList().run() },
-      { key: "orderedList", label: t("orderedList"), icon: ListOrdered, run: (e, r) => e.chain().focus().deleteRange(r).toggleOrderedList().run() },
-      { key: "quote", label: t("quote"), icon: Quote, run: (e, r) => e.chain().focus().deleteRange(r).toggleBlockquote().run() },
-      { key: "codeBlock", label: t("codeBlock"), icon: Code2, run: (e, r) => e.chain().focus().deleteRange(r).toggleCodeBlock().run() },
-      { key: "divider", label: t("divider"), icon: Minus, run: (e, r) => e.chain().focus().deleteRange(r).setHorizontalRule().run() },
+      {
+        key: "heading1",
+        label: t("heading1"),
+        icon: Heading1,
+        run: (e, r) => e.chain().focus().deleteRange(r).toggleHeading({ level: 1 }).run(),
+      },
+      {
+        key: "heading2",
+        label: t("heading2"),
+        icon: Heading2,
+        run: (e, r) => e.chain().focus().deleteRange(r).toggleHeading({ level: 2 }).run(),
+      },
+      {
+        key: "heading3",
+        label: t("heading3"),
+        icon: Heading3,
+        run: (e, r) => e.chain().focus().deleteRange(r).toggleHeading({ level: 3 }).run(),
+      },
+      {
+        key: "bulletList",
+        label: t("bulletList"),
+        icon: List,
+        run: (e, r) => e.chain().focus().deleteRange(r).toggleBulletList().run(),
+      },
+      {
+        key: "orderedList",
+        label: t("orderedList"),
+        icon: ListOrdered,
+        run: (e, r) => e.chain().focus().deleteRange(r).toggleOrderedList().run(),
+      },
+      {
+        key: "quote",
+        label: t("quote"),
+        icon: Quote,
+        run: (e, r) => e.chain().focus().deleteRange(r).toggleBlockquote().run(),
+      },
+      {
+        key: "codeBlock",
+        label: t("codeBlock"),
+        icon: Code2,
+        run: (e, r) => e.chain().focus().deleteRange(r).toggleCodeBlock().run(),
+      },
+      {
+        key: "divider",
+        label: t("divider"),
+        icon: Minus,
+        run: (e, r) => e.chain().focus().deleteRange(r).setHorizontalRule().run(),
+      },
     ],
     [t],
   );
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase();
-    return q ? commands.filter((c) => c.key.toLowerCase().includes(q) || c.label.toLowerCase().includes(q)) : commands;
+    return q
+      ? commands.filter((c) => c.key.toLowerCase().includes(q) || c.label.toLowerCase().includes(q))
+      : commands;
   }, [commands, query]);
 
   const close = useCallback(() => {

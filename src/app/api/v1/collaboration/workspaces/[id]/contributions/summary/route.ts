@@ -6,7 +6,10 @@ import { getContributionSummary } from "@/server/collaboration/contribution.serv
 
 type Params = { id: string };
 
-export const GET = withApi<Params>(async (_req: NextRequest, { auth, params }) => {
-  const { id } = parseParams(params, idParamSchema);
-  return ok(await getContributionSummary(id, auth!.userId));
-}, { auth: true });
+export const GET = withApi<Params>(
+  async (_req: NextRequest, { auth, params }) => {
+    const { id } = parseParams(params, idParamSchema);
+    return ok(await getContributionSummary(id, auth!.userId));
+  },
+  { auth: true },
+);

@@ -28,8 +28,12 @@ export const GET = withApi<Params>(async (_req: NextRequest, { auth, params }) =
   if (!dmcaCase) throw notFound("DMCA case not found");
 
   const isAdmin = auth ? hasPermission(auth.permissions, "admin:dmca") : false;
-  const user = auth ? await prisma.user.findUnique({ where: { id: auth.userId }, select: { email: true } }) : null;
-  const isClaimant = Boolean(user && user.email.toLowerCase() === dmcaCase.claimantEmail.toLowerCase());
+  const user = auth
+    ? await prisma.user.findUnique({ where: { id: auth.userId }, select: { email: true } })
+    : null;
+  const isClaimant = Boolean(
+    user && user.email.toLowerCase() === dmcaCase.claimantEmail.toLowerCase(),
+  );
 
   const publicView = {
     id: dmcaCase.id,
