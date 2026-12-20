@@ -17,5 +17,9 @@ export const POST = withApi<Params>(
     const payout = await approvePayout(id, adminNote ?? null, { id: auth!.userId });
     return ok({ payout });
   },
-  { auth: true, permissions: ["admin:finance"], rateLimit: { limit: 20, windowSeconds: 60, name: "admin:payouts:approve" } },
+  {
+    auth: true,
+    permissions: ["admin:finance"],
+    rateLimit: { limit: 20, windowSeconds: 60, name: "admin:payouts:approve" },
+  },
 );

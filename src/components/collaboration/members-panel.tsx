@@ -8,15 +8,26 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { ApiClientError } from "@/lib/api-client";
 import { formatDate } from "@/lib/format";
 import { ASSIGNABLE_ROLES, type AssignableRole, type Capability } from "@/config/collaboration";
 import {
-  useChangeMemberRole, useLeaveWorkspace, useRemoveMember, useRevokeInvitation,
-  useWorkspaceInvitations, type MemberOverview, type MemberRow,
+  useChangeMemberRole,
+  useLeaveWorkspace,
+  useRemoveMember,
+  useRevokeInvitation,
+  useWorkspaceInvitations,
+  type MemberOverview,
+  type MemberRow,
 } from "@/hooks/use-collaboration";
 import { InviteDialog } from "./invite-dialog";
 import { useRouter } from "@/i18n/navigation";
@@ -28,7 +39,7 @@ export interface MembersPanelProps {
 
 export function MembersPanel({ workspaceId, overview }: MembersPanelProps) {
   const t = useTranslations("collaboration");
-//   const tCommon = useTranslations("common");
+  //   const tCommon = useTranslations("common");
   const tRoot = useTranslations();
   const locale = useLocale();
   const toast = useToast();
@@ -49,7 +60,10 @@ export function MembersPanel({ workspaceId, overview }: MembersPanelProps) {
   const leave = useLeaveWorkspace(workspaceId);
 
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   const roleValue = (member: MemberRow) =>
     member.customRole ? `custom:${member.customRole.id}` : member.builtinRole;
@@ -77,7 +91,10 @@ export function MembersPanel({ workspaceId, overview }: MembersPanelProps) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold tracking-tight">
-          {t("members")} <span className="text-sm text-muted-foreground tabular-nums">({overview.members.length})</span>
+          {t("members")}{" "}
+          <span className="text-sm tabular-nums text-muted-foreground">
+            ({overview.members.length})
+          </span>
         </h2>
         <div className="flex gap-2">
           {!overview.isOwner && (
@@ -103,7 +120,11 @@ export function MembersPanel({ workspaceId, overview }: MembersPanelProps) {
               <Card>
                 <CardContent className="flex flex-wrap items-center gap-3 p-4">
                   <Link href={`/authors/${member.user.username}`} className="shrink-0">
-                    <Avatar src={member.user.avatarUrl} name={member.user.name ?? member.user.username} size="md" />
+                    <Avatar
+                      src={member.user.avatarUrl}
+                      name={member.user.name ?? member.user.username}
+                      size="md"
+                    />
                   </Link>
                   <div className="min-w-0 flex-1">
                     <Link
@@ -123,16 +144,23 @@ export function MembersPanel({ workspaceId, overview }: MembersPanelProps) {
                       {t("roles.OWNER")}
                     </Badge>
                   ) : canManage ? (
-                    <Select value={roleValue(member)} onValueChange={(value) => onRoleChange(member, value)}>
+                    <Select
+                      value={roleValue(member)}
+                      onValueChange={(value) => onRoleChange(member, value)}
+                    >
                       <SelectTrigger aria-label={t("role")} className="h-9 w-[180px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         {ASSIGNABLE_ROLES.map((role) => (
-                          <SelectItem key={role} value={role}>{t(`roles.${role}`)}</SelectItem>
+                          <SelectItem key={role} value={role}>
+                            {t(`roles.${role}`)}
+                          </SelectItem>
                         ))}
                         {overview.customRoles.map((role) => (
-                          <SelectItem key={role.id} value={`custom:${role.id}`}>{role.name}</SelectItem>
+                          <SelectItem key={role.id} value={`custom:${role.id}`}>
+                            {role.name}
+                          </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -144,8 +172,11 @@ export function MembersPanel({ workspaceId, overview }: MembersPanelProps) {
 
                   {canManage && !isOwnerRow && (
                     <Button
-                      variant="ghost" size="icon" className="h-8 w-8 text-destructive"
-                      aria-label={t("remove")} onClick={() => setRemoveTarget(member)}
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-destructive"
+                      aria-label={t("remove")}
+                      onClick={() => setRemoveTarget(member)}
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </Button>
@@ -162,19 +193,28 @@ export function MembersPanel({ workspaceId, overview }: MembersPanelProps) {
           <h3 className="text-sm font-semibold text-muted-foreground">{t("pendingInvitations")}</h3>
           <ul className="space-y-2">
             {(invitations.data ?? []).map((invitation) => (
-              <li key={invitation.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed p-3">
+              <li
+                key={invitation.id}
+                className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed p-3"
+              >
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">
-                    {invitation.invitee?.name ?? invitation.invitee?.username ?? invitation.email ?? "—"}
+                    {invitation.invitee?.name ??
+                      invitation.invitee?.username ??
+                      invitation.email ??
+                      "—"}
                   </p>
                   <p className="text-[11px] text-muted-foreground">
-                    {t(`roles.${invitation.role}`)} · {t("expires")} {formatDate(invitation.expiresAt, locale)}
+                    {t(`roles.${invitation.role}`)} · {t("expires")}{" "}
+                    {formatDate(invitation.expiresAt, locale)}
                   </p>
                 </div>
                 <Badge variant="outline">{t("pending")}</Badge>
                 {canManage && (
                   <Button
-                    variant="ghost" size="sm" className="text-destructive"
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive"
                     onClick={() => revoke.mutate(invitation.id, { onError })}
                     loading={revoke.isPending && revoke.variables === invitation.id}
                   >
