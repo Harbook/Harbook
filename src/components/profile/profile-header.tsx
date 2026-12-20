@@ -9,6 +9,7 @@ import { FollowButton } from "@/components/social/follow-button";
 import { ShareMenu } from "@/components/shared/share-menu";
 import { formatCompact, formatDate } from "@/lib/format";
 import type { PublicProfile } from "@/types/user.types";
+import { ProfileStoryRing } from "@/components/stories/profile-story-ring";
 
 export interface ProfileHeaderProps {
   profile: PublicProfile;
@@ -42,8 +43,9 @@ export function ProfileHeader({ profile, isOwner = false }: ProfileHeaderProps) 
       <div className="relative space-y-4 p-5 sm:p-7">
         <div className="-mt-16 flex flex-col items-start gap-4 sm:-mt-20 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex items-end gap-4">
-            <Avatar
-              src={profile.avatarUrl}
+            <ProfileStoryRing
+              username={profile.username}
+              avatarUrl={profile.avatarUrl}
               name={displayName}
               size="xl"
               className="ring-4 ring-card"
