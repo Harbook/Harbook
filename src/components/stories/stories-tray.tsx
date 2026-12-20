@@ -5,9 +5,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { api } from "@/lib/api-client";
+import { useRouter } from "@/i18n/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { StoryRing } from "@/components/stories/story-ring";
-import { StoryViewer } from "@/components/stories/story-viewer";
 import { StoryComposer } from "@/components/stories/story-composer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -42,10 +42,8 @@ export function StoriesTray() {
   const t = useTranslations("social");
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const router = useRouter();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [viewerOpen, setViewerOpen] = useState(false);
-  const [viewerStories, setViewerStories] = useState<StoryAuthorGroup["stories"]>([]);
-  const [viewerAuthor, setViewerAuthor] = useState<StoryAuthorGroup["author"] | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -82,9 +80,9 @@ export function StoriesTray() {
   if (!user) return null;
 
   const openStory = (group: StoryAuthorGroup) => {
-    setViewerStories(group.stories);
-    setViewerAuthor(group.author);
-    setViewerOpen(true);
+    const target = group.stories.find((s) => !s.viewed) ?? group.stories[0];
+    if (!target) return;
+    router.push(`/stories/${target.id}`);
   };
 
   const groups = tray.data ?? [];
@@ -218,17 +216,6 @@ export function StoriesTray() {
       </div>
 
       {/* Story Viewer Modal */}
-      {viewerOpen && viewerAuthor && (
-        <StoryViewer
-          stories={viewerStories}
-          author={viewerAuthor}
-          onClose={() => {
-            setViewerOpen(false);
-            // Refresh tray after viewing to update viewed status
-            void queryClient.invalidateQueries({ queryKey: TRAY_KEY });
-          }}
-        />
-      )}
 
       {/* Story Composer Modal */}
       {composerOpen && (

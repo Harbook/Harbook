@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Eye, Image as ImageIcon } from "lucide-react";
 import { api } from "@/lib/api-client";
+import { useRouter } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -12,9 +12,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown";
-import { StoryViewer } from "@/components/stories/story-viewer";
 import { MediaViewer } from "@/components/shared/media-viewer";
 import { cn } from "@/lib/utils";
+import { useMediaViewerParam } from "@/hooks/use-media-viewer-param";
 
 interface ProfileStory {
   id: string;
@@ -49,6 +49,9 @@ interface ProfileStoryRingProps {
  * Clicking behavior:
  * - Has active stories: opens a menu (View story / View profile picture)
  * - No active stories: opens the profile picture directly in a lightbox
+ *
+ * Story viewing navigates to /stories/[id] so the browser Back button
+ * returns to this profile page instead of leaving the app.
  */
 export function ProfileStoryRing({
   username,
@@ -58,8 +61,10 @@ export function ProfileStoryRing({
   className,
 }: ProfileStoryRingProps) {
   const t = useTranslations("social");
-  const [storyViewerOpen, setStoryViewerOpen] = useState(false);
-  const [imageViewerOpen, setImageViewerOpen] = useState(false);
+  const router = useRouter();
+  // Scope the MediaViewer param to this specific profile so it never
+  // collides with PostCard viewers rendered further down the page.
+  const mediaViewer = useMediaViewerParam(`profile:${username}`);
 
   const storiesQuery = useQuery({
     queryKey: ["stories", "profile", username],
@@ -91,6 +96,13 @@ export function ProfileStoryRing({
     </span>
   );
 
+  const openStory = () => {
+    // Prefer the first unviewed story, fall back to the oldest one.
+    const target = stories.find((s) => !s.viewed) ?? stories[0];
+    if (!target) return;
+    router.push(`/stories/${target.id}`);
+  };
+
   // No active stories: clicking opens the profile picture directly
   if (!hasStories) {
     return (
@@ -101,7 +113,7 @@ export function ProfileStoryRing({
           aria-label={name}
           disabled={!avatarUrl}
           onClick={() => {
-            if (avatarUrl) setImageViewerOpen(true);
+            if (avatarUrl) mediaViewer.openAt(0);
           }}
         >
           {avatarInner}
@@ -110,8 +122,8 @@ export function ProfileStoryRing({
         <MediaViewer
           images={avatarUrl ? [avatarUrl] : []}
           initialIndex={0}
-          open={imageViewerOpen}
-          onClose={() => setImageViewerOpen(false)}
+          open={mediaViewer.open}
+          onClose={mediaViewer.close}
         />
       </>
     );
@@ -132,12 +144,12 @@ export function ProfileStoryRing({
         </DropdownMenuTrigger>
 
         <DropdownMenuContent align="start">
-          <DropdownMenuItem onClick={() => setStoryViewerOpen(true)}>
+          <DropdownMenuItem onClick={openStory}>
             <Eye className="me-2 h-4 w-4" aria-hidden="true" />
             {t("viewStory", { defaultValue: "View story" })}
           </DropdownMenuItem>
           {avatarUrl && (
-            <DropdownMenuItem onClick={() => setImageViewerOpen(true)}>
+            <DropdownMenuItem onClick={() => mediaViewer.openAt(0)}>
               <ImageIcon className="me-2 h-4 w-4" aria-hidden="true" />
               {t("viewProfilePicture", { defaultValue: "View profile picture" })}
             </DropdownMenuItem>
@@ -145,19 +157,11 @@ export function ProfileStoryRing({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {storyViewerOpen && (
-        <StoryViewer
-          stories={stories}
-          author={stories[0]!.author}
-          onClose={() => setStoryViewerOpen(false)}
-        />
-      )}
-
       <MediaViewer
         images={avatarUrl ? [avatarUrl] : []}
         initialIndex={0}
-        open={imageViewerOpen}
-        onClose={() => setImageViewerOpen(false)}
+        open={mediaViewer.open}
+        onClose={mediaViewer.close}
       />
     </>
   );

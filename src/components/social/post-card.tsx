@@ -23,6 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { formatRelativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useMediaViewerParam } from "@/hooks/use-media-viewer-param"
 
 export interface PostCardData {
   id: string;
@@ -92,9 +93,7 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
   const [localLikeCount, setLocalLikeCount] = useState(post.likeCount);
   const [localShareCount, setLocalShareCount] = useState(post.shareCount);
   const [bookmarked, setBookmarked] = useState(false);
-  const [viewerOpen, setViewerOpen] = useState(false);
-  const [viewerIndex, setViewerIndex] = useState(0);
-
+  const mediaViewer = useMediaViewerParam(`post:${post.id}`);
   const { images, videos } = extractMedia(post.media);
 
   const likeMutation = useMutation({
@@ -174,10 +173,7 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
     bookmarkMutation.mutate();
   };
 
-  const openImage = (index: number) => {
-    setViewerIndex(index);
-    setViewerOpen(true);
-  };
+  const openImage = (index: number) => mediaViewer.openAt(index);
 
   /**
    * Smart grid layout based on image count:
@@ -404,12 +400,12 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
       </article>
 
       {/* Full-screen image viewer */}
-      <MediaViewer
-        images={images}
-        initialIndex={viewerIndex}
-        open={viewerOpen}
-        onClose={() => setViewerOpen(false)}
-      />
+    <MediaViewer
+      images={images}
+      initialIndex={mediaViewer.index ?? 0}
+      open={mediaViewer.open}
+      onClose={mediaViewer.close}
+    />
 
       <ConfirmDialog
         open={deleteOpen}

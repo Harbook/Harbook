@@ -30,6 +30,7 @@ interface StoryData {
 interface StoryViewerProps {
   stories: StoryData[];
   author: { id: string; username: string; name: string | null; avatarUrl: string | null };
+  initialIndex?: number;
   onClose(): void;
 }
 
@@ -43,12 +44,12 @@ const REACTIONS = ["❤️", "🔥", "👏", "😂", "😮", "😢", "🎉", "�
  * Full-screen story viewer with auto-advance, progress bars, and reactions.
  * Inspired by Instagram Stories UX.
  */
-export function StoryViewer({ stories, author, onClose }: StoryViewerProps) {
+export function StoryViewer({ stories, author, initialIndex = 0, onClose }: StoryViewerProps) {
   const { user } = useAuth();
   const locale = useLocale();
   const t = useTranslations("social");
-  
-  const [currentIndex, setCurrentIndex] = useState(0);
+
+  const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [progress, setProgress] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [replyText, setReplyText] = useState("");
