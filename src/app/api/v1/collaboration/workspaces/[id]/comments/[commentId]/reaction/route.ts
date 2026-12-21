@@ -7,7 +7,10 @@ import { toggleReaction } from "@/server/collaboration/discussion.service";
 type Params = { id: string; commentId: string };
 const paramsSchema = idParamSchema.extend({ commentId: z.string().min(1).max(64) });
 
-export const POST = withApi<Params>(async (_req: NextRequest, { auth, params }) => {
-  const { id, commentId } = parseParams(params, paramsSchema);
-  return ok(await toggleReaction(id, auth!.userId, commentId));
-}, { auth: true, rateLimit: { limit: 120, windowSeconds: 60, name: "collab:comment-reaction" } });
+export const POST = withApi<Params>(
+  async (_req: NextRequest, { auth, params }) => {
+    const { id, commentId } = parseParams(params, paramsSchema);
+    return ok(await toggleReaction(id, auth!.userId, commentId));
+  },
+  { auth: true, rateLimit: { limit: 120, windowSeconds: 60, name: "collab:comment-reaction" } },
+);

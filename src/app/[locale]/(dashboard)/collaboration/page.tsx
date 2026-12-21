@@ -3,7 +3,18 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { AtSign, BookOpen, Check, FileText, FileMinus2, ClipboardList, Mail, Plus, Users, X } from "lucide-react";
+import {
+  AtSign,
+  BookOpen,
+  Check,
+  FileText,
+  FileMinus2,
+  ClipboardList,
+  Mail,
+  Plus,
+  Users,
+  X,
+} from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
 import { PageHeader } from "@/components/shared/page-header";
@@ -16,16 +27,36 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  useCreateWorkspace, useMyInvitations, useMyWorkspaces, useRespondInvitation, type MyInvitation,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  useCreateWorkspace,
+  useMyInvitations,
+  useMyWorkspaces,
+  useRespondInvitation,
+  type MyInvitation,
 } from "@/hooks/use-collaboration";
 import { useMyAssignments } from "@/hooks/use-collaboration-content";
 import { useMyMentions } from "@/hooks/use-collaboration-discussions";
 import { useMyWithdrawals } from "@/hooks/use-collaboration-withdrawals";
 
-interface ContentOption { id: string; title: string; status: string }
+interface ContentOption {
+  id: string;
+  title: string;
+  status: string;
+}
 
 export default function CollaborationPage() {
   const t = useTranslations("collaboration");
@@ -47,7 +78,7 @@ export default function CollaborationPage() {
     (row) => row.status === "PENDING" || row.status === "UNDER_REVIEW" || row.status === "APPROVED",
   );
   const openAssignments = (myAssignments.data ?? []).filter(
-  (a) => a.status !== "COMPLETED" && a.status !== "CANCELLED",
+    (a) => a.status !== "COMPLETED" && a.status !== "CANCELLED",
   );
   const createWorkspace = useCreateWorkspace();
 
@@ -64,20 +95,31 @@ export default function CollaborationPage() {
 
   const options = useMemo(
     () => [
-      ...(myBooks.data?.items ?? []).map((book) => ({ value: `BOOK:${book.id}`, label: book.title })),
-      ...(myArticles.data?.items ?? []).map((article) => ({ value: `ARTICLE:${article.id}`, label: article.title })),
+      ...(myBooks.data?.items ?? []).map((book) => ({
+        value: `BOOK:${book.id}`,
+        label: book.title,
+      })),
+      ...(myArticles.data?.items ?? []).map((article) => ({
+        value: `ARTICLE:${article.id}`,
+        label: article.title,
+      })),
     ],
     [myBooks.data, myArticles.data],
   );
 
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   const create = async () => {
     const [type, id] = selected.split(":");
     if (!id) return;
     try {
-      const workspace = await createWorkspace.mutateAsync(type === "BOOK" ? { bookId: id } : { articleId: id });
+      const workspace = await createWorkspace.mutateAsync(
+        type === "BOOK" ? { bookId: id } : { articleId: id },
+      );
       toast.success(t("created"));
       setCreateOpen(false);
       router.push(`/collaboration/${workspace.id}`);
@@ -113,7 +155,7 @@ export default function CollaborationPage() {
       {openAssignments.length > 0 && (
         <section className="space-y-3">
           <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-            <ClipboardList className="h-4 w-4 amber-text" aria-hidden="true" />
+            <ClipboardList className="amber-text h-4 w-4" aria-hidden="true" />
             {t("assignments.myWork")}
           </h2>
           <ul className="space-y-2">
@@ -133,10 +175,13 @@ export default function CollaborationPage() {
                         <p className="truncate text-sm font-medium">{assignment.title}</p>
                         <p className="truncate text-xs text-muted-foreground">
                           {assignment.workspace?.projectTitle ?? ""}
-                          {assignment.deadline && ` · ${t("assignments.deadline")}: ${formatDate(assignment.deadline, locale)}`}
+                          {assignment.deadline &&
+                            ` · ${t("assignments.deadline")}: ${formatDate(assignment.deadline, locale)}`}
                         </p>
                       </div>
-                      <Badge variant="outline">{t(`assignments.status.${assignment.status}`)}</Badge>
+                      <Badge variant="outline">
+                        {t(`assignments.status.${assignment.status}`)}
+                      </Badge>
                     </CardContent>
                   </Card>
                 </Link>
@@ -149,7 +194,7 @@ export default function CollaborationPage() {
       {openWithdrawals.length > 0 && (
         <section className="space-y-3">
           <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-            <FileMinus2 className="h-4 w-4 amber-text" aria-hidden="true" />
+            <FileMinus2 className="amber-text h-4 w-4" aria-hidden="true" />
             {t("withdrawals.myRequests")}
           </h2>
           <ul className="space-y-2">
@@ -174,11 +219,11 @@ export default function CollaborationPage() {
           </ul>
         </section>
       )}
-      
+
       {(mentions.data?.items.length ?? 0) > 0 && (
         <section className="space-y-3">
           <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-            <AtSign className="h-4 w-4 teal-text" aria-hidden="true" />
+            <AtSign className="teal-text h-4 w-4" aria-hidden="true" />
             {t("mentions.title")}
           </h2>
           <ul className="space-y-2">
@@ -195,7 +240,8 @@ export default function CollaborationPage() {
                   <Card className="ink-card-hover">
                     <CardContent className="space-y-1 p-4">
                       <p className="text-xs text-muted-foreground">
-                        {mention.comment.author.name ?? mention.comment.author.username} · {mention.projectTitle}
+                        {mention.comment.author.name ?? mention.comment.author.username} ·{" "}
+                        {mention.projectTitle}
                       </p>
                       <p className="line-clamp-2 text-sm">{mention.comment.body}</p>
                     </CardContent>
@@ -210,7 +256,7 @@ export default function CollaborationPage() {
       {invites.length > 0 && (
         <section className="space-y-3">
           <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-            <Mail className="h-4 w-4 teal-text" aria-hidden="true" />
+            <Mail className="teal-text h-4 w-4" aria-hidden="true" />
             {t("myInvitations")}
           </h2>
           <ul className="space-y-2">
@@ -297,8 +343,14 @@ export default function CollaborationPage() {
             </Select>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCreateOpen(false)}>{tCommon("cancel")}</Button>
-            <Button onClick={() => void create()} loading={createWorkspace.isPending} disabled={!selected}>
+            <Button variant="outline" onClick={() => setCreateOpen(false)}>
+              {tCommon("cancel")}
+            </Button>
+            <Button
+              onClick={() => void create()}
+              loading={createWorkspace.isPending}
+              disabled={!selected}
+            >
               {t("enable")}
             </Button>
           </DialogFooter>
@@ -322,7 +374,10 @@ function InvitationRow({ invitation }: { invitation: MyInvitation }) {
       toast.success(accept ? t("accepted") : t("declined"));
       if (accept) router.push(`/collaboration/${result.workspaceId}`);
     } catch (error) {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     }
   };
 
@@ -341,18 +396,30 @@ function InvitationRow({ invitation }: { invitation: MyInvitation }) {
             </p>
             <p className="text-xs text-muted-foreground">
               {t("invitedBy")} {invitation.inviter.name ?? invitation.inviter.username} ·{" "}
-              {t(`roles.${invitation.role}`)} · {t("expires")} {formatDate(invitation.expiresAt, locale)}
+              {t(`roles.${invitation.role}`)} · {t("expires")}{" "}
+              {formatDate(invitation.expiresAt, locale)}
             </p>
             {invitation.message && (
-              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">“{invitation.message}”</p>
+              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                “{invitation.message}”
+              </p>
             )}
           </div>
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => void answer(true)} loading={respond.isPending && respond.variables?.accept === true}>
+            <Button
+              size="sm"
+              onClick={() => void answer(true)}
+              loading={respond.isPending && respond.variables?.accept === true}
+            >
               <Check className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
               {t("accept")}
             </Button>
-            <Button size="sm" variant="outline" onClick={() => void answer(false)} disabled={respond.isPending}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void answer(false)}
+              disabled={respond.isPending}
+            >
               <X className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
               {t("decline")}
             </Button>

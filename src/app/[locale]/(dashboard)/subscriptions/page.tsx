@@ -31,7 +31,10 @@ interface SubscriptionRow {
   createdAt: string;
 }
 
-const STATUS_VARIANT: Record<string, "success" | "warning" | "destructive" | "secondary" | "default"> = {
+const STATUS_VARIANT: Record<
+  string,
+  "success" | "warning" | "destructive" | "secondary" | "default"
+> = {
   ACTIVE: "success",
   TRIALING: "default",
   PAST_DUE: "warning",
@@ -129,7 +132,9 @@ export default function SubscriptionsPage() {
                 <p className="font-medium text-[hsl(var(--amber))]">{t("cancelsOnNotice")}</p>
                 <p className="mt-1 text-muted-foreground">
                   {t("accessContinues", {
-                    date: current.currentPeriodEnd ? formatDate(current.currentPeriodEnd, locale) : "",
+                    date: current.currentPeriodEnd
+                      ? formatDate(current.currentPeriodEnd, locale)
+                      : "",
                   })}
                 </p>
               </div>
@@ -177,7 +182,10 @@ export default function SubscriptionsPage() {
             </div>
             <ul className="divide-y">
               {history.map((row) => (
-                <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+                <li
+                  key={row.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-6 py-4"
+                >
                   <div>
                     <p className="font-medium">{row.planName}</p>
                     <p className="text-xs text-muted-foreground">

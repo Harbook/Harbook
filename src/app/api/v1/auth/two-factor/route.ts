@@ -78,7 +78,12 @@ export const POST = withApi(
     if (!challenge) throw unauthorized("Invalid or expired challenge");
 
     const user = await authRepository.findById(challenge.userId);
-    if (!user || user.status === "BANNED" || user.status === "SUSPENDED" || user.status === "DELETED") {
+    if (
+      !user ||
+      user.status === "BANNED" ||
+      user.status === "SUSPENDED" ||
+      user.status === "DELETED"
+    ) {
       throw unauthorized();
     }
     if (!user.twoFactorEnabled || !user.twoFactorSecret) {

@@ -4,7 +4,12 @@ import { prisma } from "@/server/database/prisma";
 import { badRequest, forbidden, notFound } from "@/server/core/errors";
 import { getPagination, paginatedResult } from "@/server/core/pagination";
 import type { PaginationQuery } from "@/types/api.types";
-import { getWorkspaceContext, MEMBER_USER_SELECT, recordActivity, requireCapability } from "./collaboration.core";
+import {
+  getWorkspaceContext,
+  MEMBER_USER_SELECT,
+  recordActivity,
+  requireCapability,
+} from "./collaboration.core";
 import { queueCollaborationEvent } from "./collaboration.events";
 import { recordMentions } from "./mention.service";
 import { diffDocuments } from "./merge-diff";
@@ -12,8 +17,15 @@ import { loadBranchTarget } from "./merge-engine.service";
 import type { createMrCommentSchema } from "./collaboration-merge-comment.schemas";
 
 const COMMENT_SELECT = {
-  id: true, body: true, status: true, likeCount: true, parentId: true,
-  targetType: true, targetId: true, createdAt: true, updatedAt: true,
+  id: true,
+  body: true,
+  status: true,
+  likeCount: true,
+  parentId: true,
+  targetType: true,
+  targetId: true,
+  createdAt: true,
+  updatedAt: true,
   author: { select: MEMBER_USER_SELECT },
   anchor: { select: { id: true, blockKey: true, blockText: true, resolvedAt: true } },
 } satisfies Prisma.CommentSelect;
@@ -51,7 +63,11 @@ async function requireMergeRequest(workspaceId: string, mrId: string) {
   const row = await prisma.mergeRequest.findFirst({
     where: { id: mrId, workspaceId },
     select: {
-      id: true, number: true, authorId: true, branchId: true, status: true,
+      id: true,
+      number: true,
+      authorId: true,
+      branchId: true,
+      status: true,
       reviewers: { select: { userId: true } },
     },
   });
@@ -62,9 +78,16 @@ async function requireMergeRequest(workspaceId: string, mrId: string) {
 async function requireMrComment(workspaceId: string, mrId: string, commentId: string) {
   await requireMergeRequest(workspaceId, mrId);
   const comment = await prisma.comment.findFirst({
-    where: { id: commentId, targetType: "MERGE_REQUEST", targetId: mrId, status: { not: "DELETED" } },
+    where: {
+      id: commentId,
+      targetType: "MERGE_REQUEST",
+      targetId: mrId,
+      status: { not: "DELETED" },
+    },
     select: {
-      id: true, authorId: true, parentId: true,
+      id: true,
+      authorId: true,
+      parentId: true,
       anchor: { select: { id: true, blockKey: true, resolvedAt: true } },
     },
   });
@@ -74,7 +97,9 @@ async function requireMrComment(workspaceId: string, mrId: string, commentId: st
 
 /** Threads (root + replies) for one Merge Request, optionally per block. */
 export async function listMergeRequestComments(
-  workspaceId: string, userId: string, mrId: string,
+  workspaceId: string,
+  userId: string,
+  mrId: string,
   query: PaginationQuery & { blockKey?: string; state?: "open" | "resolved" | "all" },
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
@@ -99,7 +124,13 @@ export async function listMergeRequestComments(
   };
 
   const [roots, total] = await Promise.all([
-    prisma.comment.findMany({ where, skip, take, orderBy: { createdAt: "asc" }, select: COMMENT_SELECT }),
+    prisma.comment.findMany({
+      where,
+      skip,
+      take,
+      orderBy: { createdAt: "asc" },
+      select: COMMENT_SELECT,
+    }),
     prisma.comment.count({ where }),
   ]);
 
@@ -129,21 +160,32 @@ export async function listMergeRequestComments(
         replies: children.map((child) => mapComment(child, liked.has(child.id))),
       };
     }),
-    total, page, pageSize,
+    total,
+    page,
+    pageSize,
   );
 }
 
 /** Everyone who already took part in this request's discussion. */
-async function participants(mrId: string, excludeUserId: string, extra: string[]): Promise<string[]> {
+async function participants(
+  mrId: string,
+  excludeUserId: string,
+  extra: string[],
+): Promise<string[]> {
   const rows = await prisma.comment.findMany({
     where: { targetType: "MERGE_REQUEST", targetId: mrId, status: { not: "DELETED" } },
     select: { authorId: true },
   });
-  return [...new Set([...rows.map((row) => row.authorId), ...extra])].filter((id) => id !== excludeUserId);
+  return [...new Set([...rows.map((row) => row.authorId), ...extra])].filter(
+    (id) => id !== excludeUserId,
+  );
 }
 
 export async function createMergeRequestComment(
-  workspaceId: string, userId: string, mrId: string, input: z.infer<typeof createMrCommentSchema>,
+  workspaceId: string,
+  userId: string,
+  mrId: string,
+  input: z.infer<typeof createMrCommentSchema>,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "discussion.participate");
@@ -169,7 +211,8 @@ export async function createMergeRequestComment(
       select: { id: true, parentId: true },
     });
     if (!parent) throw notFound("The comment you replied to is gone");
-    if (parent.parentId) throw badRequest("Replies can only be one level deep", { field: "parentId" });
+    if (parent.parentId)
+      throw badRequest("Replies can only be one level deep", { field: "parentId" });
   }
 
   const targets = await participants(mrId, userId, [
@@ -202,35 +245,66 @@ export async function createMergeRequestComment(
     }
 
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "mr.comment_added",
-      entityType: "merge_request", entityId: mrId,
+      workspaceId,
+      actorId: userId,
+      type: "mr.comment_added",
+      entityType: "merge_request",
+      entityId: mrId,
       payload: { number: request.number, commentId: comment.id, blockKey: input.blockKey ?? null },
     });
-    const data = { mrId, number: request.number, commentId: comment.id, blockKey: input.blockKey ?? null };
+    const data = {
+      mrId,
+      number: request.number,
+      commentId: comment.id,
+      blockKey: input.blockKey ?? null,
+    };
 
     await queueCollaborationEvent(tx, activity.id, {
-      event: "mr.comment_added", workspaceId, actorId: userId, targets, data,
+      event: "mr.comment_added",
+      workspaceId,
+      actorId: userId,
+      targets,
+      data,
     });
 
     const mentions = await recordMentions(tx, {
-      workspaceId, commentId: comment.id, actorId: userId, body: input.body,
+      workspaceId,
+      commentId: comment.id,
+      actorId: userId,
+      body: input.body,
       allowEveryone: ctx.settings.discussions.allowEveryoneMention,
       canUseEveryone: ctx.capabilities.has("discussion.moderate"),
     });
     const extra = mentions.newTargets.filter((id) => !targets.includes(id));
     if (extra.length > 0) {
-      await queueCollaborationEvent(tx, activity.id, {
-        event: "mention.created", workspaceId, actorId: userId, targets: extra, data,
-      }, { idempotencyKey: `collab:mention:${comment.id}` });
+      await queueCollaborationEvent(
+        tx,
+        activity.id,
+        {
+          event: "mention.created",
+          workspaceId,
+          actorId: userId,
+          targets: extra,
+          data,
+        },
+        { idempotencyKey: `collab:mention:${comment.id}` },
+      );
     }
 
-    const fresh = await tx.comment.findUnique({ where: { id: comment.id }, select: COMMENT_SELECT });
+    const fresh = await tx.comment.findUnique({
+      where: { id: comment.id },
+      select: COMMENT_SELECT,
+    });
     return mapComment(fresh ?? comment, false);
   });
 }
 
 export async function editMergeRequestComment(
-  workspaceId: string, userId: string, mrId: string, commentId: string, body: string,
+  workspaceId: string,
+  userId: string,
+  mrId: string,
+  commentId: string,
+  body: string,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "discussion.participate");
@@ -244,19 +318,34 @@ export async function editMergeRequestComment(
       data: { body: body.trim(), updatedAt: new Date() },
     });
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "mr.comment_edited",
-      entityType: "merge_request", entityId: mrId, payload: { commentId },
+      workspaceId,
+      actorId: userId,
+      type: "mr.comment_edited",
+      entityType: "merge_request",
+      entityId: mrId,
+      payload: { commentId },
     });
     const mentions = await recordMentions(tx, {
-      workspaceId, commentId, actorId: userId, body,
+      workspaceId,
+      commentId,
+      actorId: userId,
+      body,
       allowEveryone: ctx.settings.discussions.allowEveryoneMention,
       canUseEveryone: ctx.capabilities.has("discussion.moderate"),
     });
     if (mentions.newTargets.length > 0) {
-      await queueCollaborationEvent(tx, activity.id, {
-        event: "mention.created", workspaceId, actorId: userId, targets: mentions.newTargets,
-        data: { mrId, number: request.number, commentId },
-      }, { idempotencyKey: `collab:mention:${commentId}:${activity.id}` });
+      await queueCollaborationEvent(
+        tx,
+        activity.id,
+        {
+          event: "mention.created",
+          workspaceId,
+          actorId: userId,
+          targets: mentions.newTargets,
+          data: { mrId, number: request.number, commentId },
+        },
+        { idempotencyKey: `collab:mention:${commentId}:${activity.id}` },
+      );
     }
     const fresh = await tx.comment.findUnique({ where: { id: commentId }, select: COMMENT_SELECT });
     if (!fresh) throw notFound("Comment not found");
@@ -265,7 +354,10 @@ export async function editMergeRequestComment(
 }
 
 export async function deleteMergeRequestComment(
-  workspaceId: string, userId: string, mrId: string, commentId: string,
+  workspaceId: string,
+  userId: string,
+  mrId: string,
+  commentId: string,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "discussion.participate");
@@ -287,8 +379,12 @@ export async function deleteMergeRequestComment(
       });
     }
     await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "mr.comment_deleted",
-      entityType: "merge_request", entityId: mrId, payload: { commentId },
+      workspaceId,
+      actorId: userId,
+      type: "mr.comment_deleted",
+      entityType: "merge_request",
+      entityId: mrId,
+      payload: { commentId },
     });
   });
   return { id: commentId, deleted: true as const };
@@ -296,7 +392,11 @@ export async function deleteMergeRequestComment(
 
 /** Resolve/reopen a review thread. Reviewers, the MR author and the thread author may act. */
 export async function resolveMergeRequestThread(
-  workspaceId: string, userId: string, mrId: string, commentId: string, resolved: boolean,
+  workspaceId: string,
+  userId: string,
+  mrId: string,
+  commentId: string,
+  resolved: boolean,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "discussion.participate");
@@ -318,14 +418,18 @@ export async function resolveMergeRequestThread(
       data: { resolvedAt: resolved ? new Date() : null, resolvedById: resolved ? userId : null },
     });
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId,
+      workspaceId,
+      actorId: userId,
       type: resolved ? "mr.comment_resolved" : "mr.comment_reopened",
-      entityType: "merge_request", entityId: mrId,
+      entityType: "merge_request",
+      entityId: mrId,
       payload: { commentId, blockKey: comment.anchor!.blockKey },
     });
     await queueCollaborationEvent(tx, activity.id, {
       event: resolved ? "mr.comment_resolved" : "mr.comment_reopened",
-      workspaceId, actorId: userId, targets: [comment.authorId],
+      workspaceId,
+      actorId: userId,
+      targets: [comment.authorId],
       data: { mrId, number: request.number, commentId },
     });
   });
@@ -334,7 +438,10 @@ export async function resolveMergeRequestThread(
 
 /** Reactions reuse the Like table, guarded by workspace membership. */
 export async function toggleMergeRequestCommentReaction(
-  workspaceId: string, userId: string, mrId: string, commentId: string,
+  workspaceId: string,
+  userId: string,
+  mrId: string,
+  commentId: string,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "discussion.participate");
