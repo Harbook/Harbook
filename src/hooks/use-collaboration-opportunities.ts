@@ -3,7 +3,11 @@
 import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
-import type { AssignableRole, OpportunityStatusValue, OpportunityInteractionValue } from "@/config/collaboration";
+import type {
+  AssignableRole,
+  OpportunityStatusValue,
+  OpportunityInteractionValue,
+} from "@/config/collaboration";
 import type { UserRef } from "@/hooks/use-collaboration";
 
 export interface OpportunityRoleView {
@@ -47,18 +51,34 @@ export interface OpportunityDetail extends OpportunityCardData {
 }
 
 export interface ManagedRole {
-  id: string; title: string; description: string | null; grantedRole: string;
+  id: string;
+  title: string;
+  description: string | null;
+  grantedRole: string;
   customRole: { id: string; name: string } | null;
   chapter: { id: string; title: string; orderIndex: number } | null;
-  expectedContribution: string | null; skills: string[];
-  slots: number; filledCount: number; isOpen: boolean; sortOrder: number;
+  expectedContribution: string | null;
+  skills: string[];
+  slots: number;
+  filledCount: number;
+  isOpen: boolean;
+  sortOrder: number;
 }
 
 export interface ManagedOpportunity {
-  id: string; title: string; summary: string; description: string | null;
-  status: OpportunityStatusValue; isPublic: boolean; acceptingApplications: boolean;
-  deadline: string | null; maxContributors: number | null; skills: string[];
-  instructions: string | null; publishedAt: string | null; updatedAt: string;
+  id: string;
+  title: string;
+  summary: string;
+  description: string | null;
+  status: OpportunityStatusValue;
+  isPublic: boolean;
+  acceptingApplications: boolean;
+  deadline: string | null;
+  maxContributors: number | null;
+  skills: string[];
+  instructions: string | null;
+  publishedAt: string | null;
+  updatedAt: string;
   roles: ManagedRole[];
 }
 
@@ -68,9 +88,10 @@ const manageKey = (id: string) => ["collaboration", "opportunity", id] as const;
 export function useFeedOpportunities(enabled = true) {
   return useQuery({
     queryKey: feedKey,
-    queryFn: () => api.getPage<OpportunityCardData>("/collaboration/opportunities", {
-      query: { context: "feed", pageSize: 6 },
-    }),
+    queryFn: () =>
+      api.getPage<OpportunityCardData>("/collaboration/opportunities", {
+        query: { context: "feed", pageSize: 6 },
+      }),
     enabled,
     staleTime: 60_000,
   });
@@ -79,9 +100,10 @@ export function useFeedOpportunities(enabled = true) {
 export function useBrowseOpportunities(page: number, q?: string) {
   return useQuery({
     queryKey: ["collaboration", "opportunities", "browse", page, q],
-    queryFn: () => api.getPage<OpportunityCardData>("/collaboration/opportunities", {
-      query: { context: "browse", page, pageSize: 12, q: q || undefined },
-    }),
+    queryFn: () =>
+      api.getPage<OpportunityCardData>("/collaboration/opportunities", {
+        query: { context: "browse", page, pageSize: 12, q: q || undefined },
+      }),
   });
 }
 
@@ -96,9 +118,10 @@ export function useOpportunityDetail(id: string | null) {
 export function useWorkspaceOpportunity(workspaceId: string, enabled = true) {
   return useQuery({
     queryKey: manageKey(workspaceId),
-    queryFn: () => api.get<{ opportunity: ManagedOpportunity | null; canManage: boolean; memberCount: number }>(
-      `/collaboration/workspaces/${workspaceId}/opportunity`,
-    ),
+    queryFn: () =>
+      api.get<{ opportunity: ManagedOpportunity | null; canManage: boolean; memberCount: number }>(
+        `/collaboration/workspaces/${workspaceId}/opportunity`,
+      ),
     enabled,
   });
 }
@@ -117,7 +140,8 @@ export function useOpportunityInteraction() {
   return useMutation({
     mutationFn: (input: { id: string; kind: OpportunityInteractionValue }) =>
       api.post(`/collaboration/opportunities/${input.id}/interactions`, { kind: input.kind }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["collaboration", "opportunities"] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["collaboration", "opportunities"] }),
   });
 }
 
@@ -125,10 +149,15 @@ export function useUpsertOpportunity(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
     mutationFn: (input: {
-      title: string; summary: string; description?: string | null;
-      isPublic: boolean; acceptingApplications: boolean;
-      deadline?: string | null; maxContributors?: number | null;
-      skills: string[]; instructions?: string | null;
+      title: string;
+      summary: string;
+      description?: string | null;
+      isPublic: boolean;
+      acceptingApplications: boolean;
+      deadline?: string | null;
+      maxContributors?: number | null;
+      skills: string[];
+      instructions?: string | null;
     }) => api.put(`/collaboration/workspaces/${workspaceId}/opportunity`, input),
     onSuccess: invalidate,
   });
@@ -147,9 +176,13 @@ export function useCreateOpportunityRole(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
     mutationFn: (input: {
-      title: string; description?: string | null; grantedRole: AssignableRole;
-      chapterId?: string | null; expectedContribution?: string | null;
-      skills: string[]; slots: number;
+      title: string;
+      description?: string | null;
+      grantedRole: AssignableRole;
+      chapterId?: string | null;
+      expectedContribution?: string | null;
+      skills: string[];
+      slots: number;
     }) => api.post(`/collaboration/workspaces/${workspaceId}/opportunity/roles`, input),
     onSuccess: invalidate,
   });

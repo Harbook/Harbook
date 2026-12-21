@@ -1,7 +1,17 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/server/database/prisma";
-import { contentRepository, type ArticleRecord, type BookRecord, type ChapterMetaRecord } from "@/server/content/content.repository";
-import { mapArticleCard, mapBookCard, previewText, type ViewerContext } from "@/server/content/content.service";
+import {
+  contentRepository,
+  type ArticleRecord,
+  type BookRecord,
+  type ChapterMetaRecord,
+} from "@/server/content/content.repository";
+import {
+  mapArticleCard,
+  mapBookCard,
+  previewText,
+  type ViewerContext,
+} from "@/server/content/content.service";
 import { hasActiveSubscription, hasEntitlement } from "@/server/content/entitlement.service";
 import { notFound } from "@/server/core/errors";
 import { hasPermission } from "@/config/permissions";
@@ -102,7 +112,14 @@ export async function getReadableArticle(
 
   if (!record || record.status === "ARCHIVED") throw notFound("Article not found");
 
-  const decision = await decide(viewer, record.authorId, record.status, record.access, "ARTICLE", record.id);
+  const decision = await decide(
+    viewer,
+    record.authorId,
+    record.status,
+    record.access,
+    "ARTICLE",
+    record.id,
+  );
   const card = mapArticleCard(record);
 
   if (decision.allowed) {
@@ -160,13 +177,24 @@ export interface BookDetail {
   currencyCode: string;
 }
 
-export async function getReadableBook(idOrSlug: string, viewer: ViewerContext): Promise<BookDetail> {
+export async function getReadableBook(
+  idOrSlug: string,
+  viewer: ViewerContext,
+): Promise<BookDetail> {
   const record: BookRecord | null =
-    (await contentRepository.findBookById(idOrSlug)) ?? (await contentRepository.findBookBySlug(idOrSlug));
+    (await contentRepository.findBookById(idOrSlug)) ??
+    (await contentRepository.findBookBySlug(idOrSlug));
 
   if (!record || record.status === "ARCHIVED") throw notFound("Book not found");
 
-  const decision = await decide(viewer, record.authorId, record.status, record.access, "BOOK", record.id);
+  const decision = await decide(
+    viewer,
+    record.authorId,
+    record.status,
+    record.access,
+    "BOOK",
+    record.id,
+  );
   const isOwnerOrAdmin = decision.reason === "owner" || decision.reason === "admin";
 
   if (decision.allowed && viewer.userId !== record.authorId) {
@@ -260,7 +288,10 @@ function mapChapterMeta(record: ChapterMetaRecord) {
   };
 }
 
-export async function getReadableChapter(id: string, viewer: ViewerContext): Promise<ChapterDetail> {
+export async function getReadableChapter(
+  id: string,
+  viewer: ViewerContext,
+): Promise<ChapterDetail> {
   const record = await contentRepository.findChapterById(id);
   if (!record) throw notFound("Chapter not found");
 

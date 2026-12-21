@@ -27,7 +27,11 @@ export const PATCH = withApi<Params>(
     });
     return ok({ article });
   },
-  { auth: true, permissions: ["content:edit"], rateLimit: { limit: 60, windowSeconds: 60, name: "articles:update" } },
+  {
+    auth: true,
+    permissions: ["content:edit"],
+    rateLimit: { limit: 60, windowSeconds: 60, name: "articles:update" },
+  },
 );
 
 export const DELETE = withApi<Params>(

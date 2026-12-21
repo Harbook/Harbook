@@ -36,12 +36,7 @@ export function CallOverlay({
       {/* Remote video */}
       <div className="relative flex-1">
         {isVideo ? (
-          <video
-            ref={remoteRef}
-            autoPlay
-            playsInline
-            className="h-full w-full object-contain"
-          />
+          <video ref={remoteRef} autoPlay playsInline className="h-full w-full object-contain" />
         ) : (
           <div className="flex h-full items-center justify-center">
             <div className="h-32 w-32 animate-pulse rounded-full bg-white/10" />
@@ -55,7 +50,7 @@ export function CallOverlay({
             autoPlay
             muted
             playsInline
-            className="absolute end-4 top-4 h-32 w-24 rounded-lg object-cover shadow-lg sm:h-40 sm:w-30"
+            className="sm:w-30 absolute end-4 top-4 h-32 w-24 rounded-lg object-cover shadow-lg sm:h-40"
           />
         )}
 

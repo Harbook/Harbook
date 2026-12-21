@@ -32,12 +32,22 @@ export async function ArticleGrid({
   return (
     <div className={cn("space-y-6", className)}>
       {featureFirst && first && (
-        <ArticleCard article={first} locale={locale} variant="feature" className="reveal-on-scroll" />
+        <ArticleCard
+          article={first}
+          locale={locale}
+          variant="feature"
+          className="reveal-on-scroll"
+        />
       )}
 
       <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
         {(featureFirst ? rest : articles).map((article) => (
-          <ArticleCard key={article.id} article={article} locale={locale} className="reveal-on-scroll" />
+          <ArticleCard
+            key={article.id}
+            article={article}
+            locale={locale}
+            className="reveal-on-scroll"
+          />
         ))}
       </div>
     </div>

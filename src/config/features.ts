@@ -18,11 +18,29 @@ export const PLAN_FEATURE_CATALOG = [
 export type PlanFeatureKey = (typeof PLAN_FEATURE_CATALOG)[number]["key"];
 
 export const PLAN_LIMIT_CATALOG = [
-  { key: "aiMonthlyRequests", labelKey: "planLimits.aiMonthlyRequests", min: 0, max: 1_000_000, default: 20 },
-  { key: "aiMonthlyTokens", labelKey: "planLimits.aiMonthlyTokens", min: 0, max: 100_000_000, default: 50_000 },
+  {
+    key: "aiMonthlyRequests",
+    labelKey: "planLimits.aiMonthlyRequests",
+    min: 0,
+    max: 1_000_000,
+    default: 20,
+  },
+  {
+    key: "aiMonthlyTokens",
+    labelKey: "planLimits.aiMonthlyTokens",
+    min: 0,
+    max: 100_000_000,
+    default: 50_000,
+  },
   { key: "maxBooks", labelKey: "planLimits.maxBooks", min: 0, max: 100_000, default: 1 },
   { key: "maxDrafts", labelKey: "planLimits.maxDrafts", min: 0, max: 1_000_000, default: 10 },
-  { key: "platformFeeBps", labelKey: "planLimits.platformFeeBps", min: 0, max: 10_000, default: 2000 },
+  {
+    key: "platformFeeBps",
+    labelKey: "planLimits.platformFeeBps",
+    min: 0,
+    max: 10_000,
+    default: 2000,
+  },
 ] as const;
 
 export type PlanLimitKey = (typeof PLAN_LIMIT_CATALOG)[number]["key"];

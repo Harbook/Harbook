@@ -25,14 +25,7 @@ const sizeClasses = {
  * Displays a user avatar with an image or initials fallback.
  * Supports both `name` and `fallback` for backward compatibility.
  */
-export function Avatar({
-  src,
-  alt,
-  name,
-  fallback,
-  size = "md",
-  className,
-}: AvatarProps) {
+export function Avatar({ src, alt, name, fallback, size = "md", className }: AvatarProps) {
   const displayName = fallback ?? name;
   const initials = displayName ? getInitials(displayName) : "";
 
@@ -53,9 +46,7 @@ export function Avatar({
       )}
 
       <AvatarPrimitive.Fallback className="flex h-full w-full items-center justify-center font-medium text-muted-foreground">
-        {initials || (
-          <User className="h-1/2 w-1/2" aria-hidden="true" />
-        )}
+        {initials || <User className="h-1/2 w-1/2" aria-hidden="true" />}
       </AvatarPrimitive.Fallback>
     </AvatarPrimitive.Root>
   );
