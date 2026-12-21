@@ -1,4 +1,3 @@
-
 import type { PrismaClient } from "@prisma/client";
 
 /**
@@ -148,9 +147,7 @@ const CURRENCIES: CurrencySeed[] = [
 
 const DEFAULT_CURRENCY_CODE = "USD";
 
-export async function seedCurrencies(
-  prisma: PrismaClient
-): Promise<number> {
+export async function seedCurrencies(prisma: PrismaClient): Promise<number> {
   // Create currencies without modifying existing admin settings.
   for (const currency of CURRENCIES) {
     await prisma.currency.upsert({

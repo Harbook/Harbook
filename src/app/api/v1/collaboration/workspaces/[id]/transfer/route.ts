@@ -7,8 +7,11 @@ import { transferOwnership } from "@/server/collaboration/membership.service";
 
 type Params = { id: string };
 
-export const POST = withApi<Params>(async (req: NextRequest, { auth, params }) => {
-  const { id } = parseParams(params, idParamSchema);
-  const input = await parseBody(req, transferOwnershipSchema);
-  return ok(await transferOwnership(id, auth!.userId, input.userId));
-}, { auth: true, rateLimit: { limit: 5, windowSeconds: 60, name: "collab:transfer" } });
+export const POST = withApi<Params>(
+  async (req: NextRequest, { auth, params }) => {
+    const { id } = parseParams(params, idParamSchema);
+    const input = await parseBody(req, transferOwnershipSchema);
+    return ok(await transferOwnership(id, auth!.userId, input.userId));
+  },
+  { auth: true, rateLimit: { limit: 5, windowSeconds: 60, name: "collab:transfer" } },
+);

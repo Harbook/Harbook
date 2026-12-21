@@ -20,10 +20,34 @@ export async function CollaborationSummary({ summary }: { summary: Collaboration
   const t = await getTranslations("collaboration.dashboard");
 
   const cards = [
-    { key: "projects", label: t("projects"), value: summary.owned + summary.contributing, icon: Users, href: "/collaboration" },
-    { key: "invitations", label: t("invitations"), value: summary.invitations, icon: Mail, href: "/collaboration" },
-    { key: "assignments", label: t("assignments"), value: summary.assignments, icon: ClipboardList, href: "/collaboration" },
-    { key: "reviews", label: t("reviews"), value: summary.reviewRequests, icon: GitPullRequest, href: "/collaboration" },
+    {
+      key: "projects",
+      label: t("projects"),
+      value: summary.owned + summary.contributing,
+      icon: Users,
+      href: "/collaboration",
+    },
+    {
+      key: "invitations",
+      label: t("invitations"),
+      value: summary.invitations,
+      icon: Mail,
+      href: "/collaboration",
+    },
+    {
+      key: "assignments",
+      label: t("assignments"),
+      value: summary.assignments,
+      icon: ClipboardList,
+      href: "/collaboration",
+    },
+    {
+      key: "reviews",
+      label: t("reviews"),
+      value: summary.reviewRequests,
+      icon: GitPullRequest,
+      href: "/collaboration",
+    },
   ];
 
   return (
@@ -42,7 +66,7 @@ export async function CollaborationSummary({ summary }: { summary: Collaboration
               <Card className="ink-card-hover h-full">
                 <CardContent className="flex items-center gap-3 p-4">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--teal)/0.12)]">
-                    <Icon className="h-5 w-5 teal-text" aria-hidden="true" />
+                    <Icon className="teal-text h-5 w-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs uppercase tracking-wider text-muted-foreground">
@@ -51,7 +75,9 @@ export async function CollaborationSummary({ summary }: { summary: Collaboration
                     <p className="text-lg font-bold tabular-nums">{card.value}</p>
                   </div>
                   {card.value > 0 && card.key !== "projects" && (
-                    <Badge variant="warning" className="tabular-nums">{card.value}</Badge>
+                    <Badge variant="warning" className="tabular-nums">
+                      {card.value}
+                    </Badge>
                   )}
                 </CardContent>
               </Card>
