@@ -11,8 +11,11 @@ const paramsSchema = idParamSchema.extend({
   commentId: z.string().min(1).max(64),
 });
 
-export const POST = withApi<Params>(async (req: NextRequest, { auth, params }) => {
-  const { id, mrId, commentId } = parseParams(params, paramsSchema);
-  const { resolved } = await parseBody(req, resolveMrCommentSchema);
-  return ok(await resolveMergeRequestThread(id, auth!.userId, mrId, commentId, resolved));
-}, { auth: true, rateLimit: { limit: 60, windowSeconds: 60, name: "collab:mr-comment-resolve" } });
+export const POST = withApi<Params>(
+  async (req: NextRequest, { auth, params }) => {
+    const { id, mrId, commentId } = parseParams(params, paramsSchema);
+    const { resolved } = await parseBody(req, resolveMrCommentSchema);
+    return ok(await resolveMergeRequestThread(id, auth!.userId, mrId, commentId, resolved));
+  },
+  { auth: true, rateLimit: { limit: 60, windowSeconds: 60, name: "collab:mr-comment-resolve" } },
+);

@@ -61,12 +61,16 @@ export default function AdminCurrenciesPage() {
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin", "currencies"],
-    queryFn: () => api.get<{ currencies: CurrencyRow[] }>("/admin/currencies").then((d) => d.currencies),
+    queryFn: () =>
+      api.get<{ currencies: CurrencyRow[] }>("/admin/currencies").then((d) => d.currencies),
   });
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["admin", "currencies"] });
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   const deleteMutation = useMutation({
     mutationFn: (code: string) => api.del("/admin/currencies", { body: { code } } as never),
@@ -128,7 +132,9 @@ export default function AdminCurrenciesPage() {
                   </div>
                   <Switch
                     checked={c.isActive}
-                    onCheckedChange={(next) => toggleActiveMutation.mutate({ code: c.code, isActive: next })}
+                    onCheckedChange={(next) =>
+                      toggleActiveMutation.mutate({ code: c.code, isActive: next })
+                    }
                   />
                 </div>
 
@@ -148,9 +154,7 @@ export default function AdminCurrenciesPage() {
                 <div className="space-y-1.5 border-t pt-3">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs text-muted-foreground">{tGateway("supportedBy")}</p>
-                    <Badge variant={c.isChargeable ? "success" : "warning"}>
-                      {c.readyCount}
-                    </Badge>
+                    <Badge variant={c.isChargeable ? "success" : "warning"}>{c.readyCount}</Badge>
                   </div>
                   {c.supportedBy.length === 0 ? (
                     <p className="text-[11px] text-[hsl(var(--amber))]">{tGateway("noGateways")}</p>
@@ -172,7 +176,11 @@ export default function AdminCurrenciesPage() {
 
                 <div className="flex gap-2">
                   {!c.isDefault && c.isActive && (
-                    <Button size="sm" variant="outline" onClick={() => makeDefaultMutation.mutate(c.code)}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => makeDefaultMutation.mutate(c.code)}
+                    >
                       {t("makeDefault")}
                     </Button>
                   )}
@@ -236,7 +244,10 @@ function CurrencyFormDialog({ onClose }: { onClose: () => void }) {
       onClose();
     },
     onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -287,8 +298,16 @@ function CurrencyFormDialog({ onClose }: { onClose: () => void }) {
             />
           </div>
           <div className="flex flex-wrap gap-4">
-            <Switch label={t("isActive")} checked={form.isActive} onCheckedChange={(v) => setForm({ ...form, isActive: v })} />
-            <Switch label={t("isDefault")} checked={form.isDefault} onCheckedChange={(v) => setForm({ ...form, isDefault: v })} />
+            <Switch
+              label={t("isActive")}
+              checked={form.isActive}
+              onCheckedChange={(v) => setForm({ ...form, isActive: v })}
+            />
+            <Switch
+              label={t("isDefault")}
+              checked={form.isDefault}
+              onCheckedChange={(v) => setForm({ ...form, isDefault: v })}
+            />
           </div>
         </div>
         <DialogFooter>

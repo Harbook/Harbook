@@ -15,10 +15,7 @@ export default async function Image({
 }) {
   const { id } = await params;
 
-  const [subject, branding] = await Promise.all([
-    ogPost(id),
-    getBranding().catch(() => null),
-  ]);
+  const [subject, branding] = await Promise.all([ogPost(id), getBranding().catch(() => null)]);
 
   // Load avatar for the post author
   const avatarImage = await loadOgImage(subject?.imageUrl, 200);
