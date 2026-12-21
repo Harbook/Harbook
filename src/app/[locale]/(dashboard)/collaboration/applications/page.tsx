@@ -16,11 +16,18 @@ import { Card, CardContent } from "@/components/ui/card";
 import { APPLICATION_STATUSES, type ApplicationStatusValue } from "@/config/collaboration";
 import { useMyApplications } from "@/hooks/use-collaboration-applications";
 import {
-  APPLICATION_STATUS_STYLES, ApplicationStatusBadge,
+  APPLICATION_STATUS_STYLES,
+  ApplicationStatusBadge,
 } from "@/components/collaboration/application-status";
 
 const FILTERS: Array<ApplicationStatusValue | "ALL"> = [
-  "ALL", "DRAFT", "SUBMITTED", "UNDER_REVIEW", "CHANGES_REQUESTED", "ACCEPTED", "REJECTED",
+  "ALL",
+  "DRAFT",
+  "SUBMITTED",
+  "UNDER_REVIEW",
+  "CHANGES_REQUESTED",
+  "ACCEPTED",
+  "REJECTED",
 ];
 
 export default function MyApplicationsPage() {
@@ -71,7 +78,11 @@ export default function MyApplicationsPage() {
           icon={Inbox}
           title={t("empty")}
           description={t("emptyDesc")}
-          action={<Button asChild><Link href="/opportunities">{t("browseOpportunities")}</Link></Button>}
+          action={
+            <Button asChild>
+              <Link href="/opportunities">{t("browseOpportunities")}</Link>
+            </Button>
+          }
         />
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
@@ -80,7 +91,11 @@ export default function MyApplicationsPage() {
             const Icon = application.workspace.targetType === "BOOK" ? BookOpen : FileText;
             const latest = application.proposals[0];
             return (
-              <Link key={application.id} href={`/collaboration/applications/${application.id}`} className="group">
+              <Link
+                key={application.id}
+                href={`/collaboration/applications/${application.id}`}
+                className="group"
+              >
                 <Card className="ink-card-hover grain h-full overflow-hidden">
                   <div className={cn("h-1 bg-gradient-to-r to-transparent", style.glow)} />
                   <CardContent className="space-y-3 p-5">
@@ -94,7 +109,7 @@ export default function MyApplicationsPage() {
                         />
                       ) : (
                         <span className="aurora flex h-16 w-11 shrink-0 items-center justify-center rounded-md">
-                          <Icon className="h-4 w-4 ink-text" aria-hidden="true" />
+                          <Icon className="ink-text h-4 w-4" aria-hidden="true" />
                         </span>
                       )}
                       <div className="min-w-0 flex-1">
@@ -107,7 +122,9 @@ export default function MyApplicationsPage() {
                         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                           <ApplicationStatusBadge status={application.status} />
                           {application.role && (
-                            <Badge variant="outline" className="text-[10px]">{application.role.title}</Badge>
+                            <Badge variant="outline" className="text-[10px]">
+                              {application.role.title}
+                            </Badge>
                           )}
                         </div>
                       </div>
@@ -120,8 +137,8 @@ export default function MyApplicationsPage() {
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t pt-3 text-[11px] text-muted-foreground">
                       {latest && (
                         <span className="inline-flex items-center gap-1 tabular-nums">
-                          <Layers className="h-3 w-3" aria-hidden="true" />
-                          v{latest.version} · {latest.wordCount.toLocaleString(locale)}
+                          <Layers className="h-3 w-3" aria-hidden="true" />v{latest.version} ·{" "}
+                          {latest.wordCount.toLocaleString(locale)}
                         </span>
                       )}
                       {application.counts.attachments > 0 && (
@@ -130,7 +147,9 @@ export default function MyApplicationsPage() {
                           {application.counts.attachments}
                         </span>
                       )}
-                      <span className="ms-auto">{formatRelativeTime(application.lastActivityAt, locale)}</span>
+                      <span className="ms-auto">
+                        {formatRelativeTime(application.lastActivityAt, locale)}
+                      </span>
                     </div>
                   </CardContent>
                 </Card>

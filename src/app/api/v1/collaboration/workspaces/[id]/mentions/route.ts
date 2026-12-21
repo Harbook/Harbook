@@ -8,13 +8,18 @@ import { searchMentionables } from "@/server/collaboration/mention.service";
 
 type Params = { id: string };
 
-export const GET = withApi<Params>(async (req: NextRequest, { auth, params }) => {
-  const { id } = parseParams(params, idParamSchema);
-  const { q } = parseQuery(req, mentionSearchSchema);
-  const ctx = await getWorkspaceContext(id, auth!.userId);
-  requireCapability(ctx, "discussion.participate");
-  return ok({
-    members: await searchMentionables(id, q),
-    allowEveryone: ctx.settings.discussions.allowEveryoneMention && ctx.capabilities.has("discussion.moderate"),
-  });
-}, { auth: true });
+export const GET = withApi<Params>(
+  async (req: NextRequest, { auth, params }) => {
+    const { id } = parseParams(params, idParamSchema);
+    const { q } = parseQuery(req, mentionSearchSchema);
+    const ctx = await getWorkspaceContext(id, auth!.userId);
+    requireCapability(ctx, "discussion.participate");
+    return ok({
+      members: await searchMentionables(id, q),
+      allowEveryone:
+        ctx.settings.discussions.allowEveryoneMention &&
+        ctx.capabilities.has("discussion.moderate"),
+    });
+  },
+  { auth: true },
+);

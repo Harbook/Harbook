@@ -6,7 +6,14 @@ import { submitApplication } from "@/server/collaboration/application.service";
 
 type Params = { id: string };
 
-export const POST = withApi<Params>(async (_req: NextRequest, { auth, params }) => {
-  const { id } = parseParams(params, idParamSchema);
-  return ok({ application: await submitApplication(auth!.userId, id) });
-}, { auth: true, requireVerifiedEmail: true, rateLimit: { limit: 10, windowSeconds: 300, name: "collab:application-submit" } });
+export const POST = withApi<Params>(
+  async (_req: NextRequest, { auth, params }) => {
+    const { id } = parseParams(params, idParamSchema);
+    return ok({ application: await submitApplication(auth!.userId, id) });
+  },
+  {
+    auth: true,
+    requireVerifiedEmail: true,
+    rateLimit: { limit: 10, windowSeconds: 300, name: "collab:application-submit" },
+  },
+);

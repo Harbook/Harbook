@@ -3,9 +3,16 @@ import { prisma } from "@/server/database/prisma";
 import { badRequest, forbidden, notFound } from "@/server/core/errors";
 import { getPagination, paginatedResult } from "@/server/core/pagination";
 import { hasPermission } from "@/config/permissions";
-import { encryptCredentials, decryptCredentials, redactCredential } from "@/server/payments/credentials.crypto";
+import {
+  encryptCredentials,
+  decryptCredentials,
+  redactCredential,
+} from "@/server/payments/credentials.crypto";
 import { getAdapter } from "@/server/payments/gateway-registry";
-import { invalidatePlatformSettingsCache, updatePlatformSettings } from "@/server/payments/settings.service";
+import {
+  invalidatePlatformSettingsCache,
+  updatePlatformSettings,
+} from "@/server/payments/settings.service";
 import type { Paginated, PaginationQuery } from "@/types/api.types";
 
 export interface GatewaySummary {
@@ -49,13 +56,21 @@ export interface GatewayDetail extends GatewaySummary {
   /** Credentials are NEVER returned in plaintext. Redacted only. */
   credentialsPreview: Record<string, string>;
   capabilities?: {
-    credentialFields: Array<{ key: string; label: string; secret: boolean; required: boolean; hint?: string }>;
+    credentialFields: Array<{
+      key: string;
+      label: string;
+      secret: boolean;
+      required: boolean;
+      hint?: string;
+    }>;
     publicConfigFields: Array<{ key: string; label: string; hint?: string }>;
   };
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
 }
 
 function asStringArray(value: unknown): string[] {
@@ -139,7 +154,7 @@ async function readDefaultKey(): Promise<string | null> {
   const settings = await prisma.setting.findUnique({ where: { key: "platform" } });
   const value = settings?.value;
   return value && typeof value === "object" && !Array.isArray(value)
-    ? ((value as Record<string, unknown>).defaultGatewayKey as string | null) ?? null
+    ? (((value as Record<string, unknown>).defaultGatewayKey as string | null) ?? null)
     : null;
 }
 
@@ -156,7 +171,10 @@ export async function listGateways(viewer: { permissions: string[] }): Promise<G
   return visible.map((row) => summarize(row, defaultKey));
 }
 
-export async function getGateway(id: string, viewer: { permissions: string[] }): Promise<GatewayDetail> {
+export async function getGateway(
+  id: string,
+  viewer: { permissions: string[] },
+): Promise<GatewayDetail> {
   const row = await prisma.paymentGateway.findUnique({ where: { id } });
   if (!row) throw notFound("Gateway not found");
   if (!row.isEnabled && !hasPermission(viewer.permissions, "admin:finance")) {
@@ -226,7 +244,10 @@ function assertAmountWindow(min?: number | null, max?: number | null): void {
 
 export async function createGateway(input: CreateGatewayInput): Promise<GatewaySummary> {
   if (!KEY_PATTERN.test(input.key)) {
-    throw badRequest("Gateway key must be lowercase alphanumeric with dashes/underscores (2–40 chars)", { field: "key" });
+    throw badRequest(
+      "Gateway key must be lowercase alphanumeric with dashes/underscores (2–40 chars)",
+      { field: "key" },
+    );
   }
 
   const adapter = getAdapter(input.adapter);
@@ -297,7 +318,10 @@ export interface UpdateGatewayInput {
   maxAmountCents?: number | null;
 }
 
-export async function updateGateway(id: string, input: UpdateGatewayInput): Promise<GatewaySummary> {
+export async function updateGateway(
+  id: string,
+  input: UpdateGatewayInput,
+): Promise<GatewaySummary> {
   const existing = await prisma.paymentGateway.findUnique({ where: { id } });
   if (!existing) throw notFound("Gateway not found");
 
@@ -318,12 +342,16 @@ export async function updateGateway(id: string, input: UpdateGatewayInput): Prom
       ...(input.isFeatured !== undefined ? { isFeatured: input.isFeatured } : {}),
       ...(input.supportsPayments !== undefined ? { supportsPayments: input.supportsPayments } : {}),
       ...(input.supportsPayouts !== undefined ? { supportsPayouts: input.supportsPayouts } : {}),
-      ...(input.supportsSubscriptions !== undefined ? { supportsSubscriptions: input.supportsSubscriptions } : {}),
+      ...(input.supportsSubscriptions !== undefined
+        ? { supportsSubscriptions: input.supportsSubscriptions }
+        : {}),
       ...(input.feeType !== undefined ? { feeType: input.feeType } : {}),
       ...(input.feeFixedCents !== undefined ? { feeFixedCents: input.feeFixedCents } : {}),
       ...(input.feePercentBps !== undefined ? { feePercentBps: input.feePercentBps } : {}),
       ...(input.feeCurrencyCode !== undefined ? { feeCurrencyCode: input.feeCurrencyCode } : {}),
-      ...(input.supportedCurrencies !== undefined ? { supportedCurrencies: input.supportedCurrencies as never } : {}),
+      ...(input.supportedCurrencies !== undefined
+        ? { supportedCurrencies: input.supportedCurrencies as never }
+        : {}),
       ...(input.publicConfig !== undefined ? { publicConfig: input.publicConfig as never } : {}),
       ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
       ...(input.webhookEnabled !== undefined ? { webhookEnabled: input.webhookEnabled } : {}),
@@ -411,7 +439,11 @@ export async function testGatewayConnection(id: string): Promise<GatewayTestResu
   let message = "Configuration is valid";
 
   const adapter = getAdapter(row.adapter);
-  checks.push({ key: "adapter", ok: Boolean(adapter), message: adapter ? adapter.name : row.adapter });
+  checks.push({
+    key: "adapter",
+    ok: Boolean(adapter),
+    message: adapter ? adapter.name : row.adapter,
+  });
   if (!adapter) {
     ok = false;
     message = `No adapter registered for ${row.adapter}`;
@@ -453,14 +485,19 @@ export async function testGatewayConnection(id: string): Promise<GatewayTestResu
     } catch (error) {
       ok = false;
       message = "Stored credentials could not be decrypted";
-      checks.push({ key: "credentials", ok: false, message: error instanceof Error ? error.message : undefined });
+      checks.push({
+        key: "credentials",
+        ok: false,
+        message: error instanceof Error ? error.message : undefined,
+      });
     }
   }
 
   if (ok && row.supportsPayments) {
     const publicConfig = asRecord(row.publicConfig);
     const needsCheckoutUrl = row.adapter === "custom-webhook";
-    const hasUrl = typeof publicConfig.checkoutUrl === "string" && publicConfig.checkoutUrl.length > 0;
+    const hasUrl =
+      typeof publicConfig.checkoutUrl === "string" && publicConfig.checkoutUrl.length > 0;
     if (needsCheckoutUrl && !hasUrl) {
       ok = false;
       message = "publicConfig.checkoutUrl is required for this adapter";
@@ -471,7 +508,11 @@ export async function testGatewayConnection(id: string): Promise<GatewayTestResu
   const status = ok ? "ok" : "failed";
   await prisma.paymentGateway.update({
     where: { id },
-    data: { lastTestedAt: checkedAt, lastTestStatus: status, lastTestMessage: message.slice(0, 500) },
+    data: {
+      lastTestedAt: checkedAt,
+      lastTestStatus: status,
+      lastTestMessage: message.slice(0, 500),
+    },
   });
 
   return { ok, status, message, checkedAt: checkedAt.toISOString(), checks };
@@ -515,34 +556,55 @@ export async function resolveActiveGateway(): Promise<{
   const settings = await getPlatformSettings();
 
   if (!settings.checkoutEnabled) {
-    throw badRequest(settings.checkoutDisabledMessage ?? "Checkout is currently disabled by the platform", {
-      field: "checkoutEnabled",
-    });
+    throw badRequest(
+      settings.checkoutDisabledMessage ?? "Checkout is currently disabled by the platform",
+      {
+        field: "checkoutEnabled",
+      },
+    );
   }
   if (!settings.defaultGatewayKey) throw badRequest("No default payment gateway is configured");
 
-  const gateway = await prisma.paymentGateway.findUnique({ where: { key: settings.defaultGatewayKey } });
+  const gateway = await prisma.paymentGateway.findUnique({
+    where: { key: settings.defaultGatewayKey },
+  });
   if (!gateway) throw badRequest("Default payment gateway not found");
   if (!gateway.isEnabled) throw badRequest("Default payment gateway is disabled");
   // CHANGE (gateway-console): a payout-only gateway must never take checkout.
   if (!gateway.supportsPayments) {
     throw badRequest("Default payment gateway does not accept payments");
   }
-  if (!gateway.credentialsEncrypted) throw badRequest("Default payment gateway has no credentials configured");
+  if (!gateway.credentialsEncrypted)
+    throw badRequest("Default payment gateway has no credentials configured");
 
   const adapter = getAdapter(gateway.adapter);
   if (!adapter) throw badRequest(`No adapter registered for ${gateway.adapter}`);
 
-  return { gateway, credentials: decryptCredentials<unknown>(gateway.credentialsEncrypted), adapter };
+  return {
+    gateway,
+    credentials: decryptCredentials<unknown>(gateway.credentialsEncrypted),
+    adapter,
+  };
 }
 
 /** Admin-only pagination helper for the /admin/transactions page. */
-export async function listGatewaysPaginated(query: PaginationQuery): Promise<Paginated<GatewaySummary>> {
+export async function listGatewaysPaginated(
+  query: PaginationQuery,
+): Promise<Paginated<GatewaySummary>> {
   const { page, pageSize, skip, take } = getPagination(query);
   const [rows, total] = await Promise.all([
-    prisma.paymentGateway.findMany({ skip, take, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
+    prisma.paymentGateway.findMany({
+      skip,
+      take,
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    }),
     prisma.paymentGateway.count(),
   ]);
   const defaultKey = await readDefaultKey();
-  return paginatedResult(rows.map((row) => summarize(row, defaultKey)), total, page, pageSize);
+  return paginatedResult(
+    rows.map((row) => summarize(row, defaultKey)),
+    total,
+    page,
+    pageSize,
+  );
 }

@@ -120,7 +120,11 @@ export async function listAdminWorkspaces(
 
   const [rows, total] = await Promise.all([
     prisma.collaborationWorkspace.findMany({
-      where, skip, take, orderBy: { updatedAt: "desc" }, include: WORKSPACE_INCLUDE,
+      where,
+      skip,
+      take,
+      orderBy: { updatedAt: "desc" },
+      include: WORKSPACE_INCLUDE,
     }),
     prisma.collaborationWorkspace.count({ where }),
   ]);
@@ -146,8 +150,13 @@ export async function getAdminWorkspaceDetail(workspaceId: string) {
       orderBy: { number: "desc" },
       take: 20,
       select: {
-        id: true, number: true, title: true, status: true, requiredApprovals: true,
-        createdAt: true, mergedAt: true,
+        id: true,
+        number: true,
+        title: true,
+        status: true,
+        requiredApprovals: true,
+        createdAt: true,
+        mergedAt: true,
         author: { select: MEMBER_USER_SELECT },
         _count: { select: { approvals: true, conflicts: true } },
       },
@@ -157,7 +166,11 @@ export async function getAdminWorkspaceDetail(workspaceId: string) {
       orderBy: { createdAt: "desc" },
       take: 20,
       select: {
-        id: true, type: true, status: true, targetSummary: true, createdAt: true,
+        id: true,
+        type: true,
+        status: true,
+        targetSummary: true,
+        createdAt: true,
         requester: { select: MEMBER_USER_SELECT },
       },
     }),
@@ -205,7 +218,10 @@ export async function getAdminWorkspaceDetail(workspaceId: string) {
       createdAt: request.createdAt.toISOString(),
     })),
     revenueRules: rules.map((rule) => ({
-      id: rule.id, user: rule.user, shareBps: rule.shareBps, isActive: rule.isActive,
+      id: rule.id,
+      user: rule.user,
+      shareBps: rule.shareBps,
+      isActive: rule.isActive,
     })),
     activity: activity.map((entry) => ({
       id: entry.id,
@@ -225,14 +241,17 @@ export async function listAdminWithdrawals(query: PaginationQuery & { status?: s
 
   const [rows, total] = await Promise.all([
     prisma.withdrawalRequest.findMany({
-      where, skip, take,
+      where,
+      skip,
+      take,
       orderBy: { createdAt: "desc" },
       include: {
         requester: { select: MEMBER_USER_SELECT },
         chapter: { select: { id: true, title: true, status: true } },
         workspace: {
           select: {
-            id: true, targetType: true,
+            id: true,
+            targetType: true,
             book: { select: { title: true } },
             article: { select: { title: true } },
           },
@@ -257,6 +276,8 @@ export async function listAdminWithdrawals(query: PaginationQuery & { status?: s
       createdAt: row.createdAt.toISOString(),
       completedAt: row.completedAt?.toISOString() ?? null,
     })),
-    total, page, pageSize,
+    total,
+    page,
+    pageSize,
   );
 }

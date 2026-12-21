@@ -29,9 +29,7 @@ export async function generateMetadata({
   }
 
   const authorDisplay = book.author.name ?? `@${book.author.username}`;
-  const description =
-    book.description ??
-    `${book.title} by ${authorDisplay} on Harbook`;
+  const description = book.description ?? `${book.title} by ${authorDisplay} on Harbook`;
 
   return {
     title: `${book.title} — ${authorDisplay}`,

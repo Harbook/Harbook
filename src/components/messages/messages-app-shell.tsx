@@ -63,10 +63,7 @@ export function MessagesAppShell({ children }: { children: React.ReactNode }) {
       <div className="flex h-[calc(100dvh-8rem)] min-h-[500px] overflow-hidden rounded-xl border bg-card shadow-sm lg:grid lg:grid-cols-[340px_minmax(0,1fr)]">
         {/* Sidebar */}
         <aside
-          className={cn(
-            "min-h-0 flex-col border-e bg-card",
-            hasActive ? "hidden lg:flex" : "flex",
-          )}
+          className={cn("min-h-0 flex-col border-e bg-card", hasActive ? "hidden lg:flex" : "flex")}
         >
           <div className="flex shrink-0 items-center justify-between gap-2 border-b px-4 py-3">
             <h1 className="text-lg font-bold tracking-tight">{t("title")}</h1>
@@ -109,12 +106,7 @@ export function MessagesAppShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         {/* Main content (children = empty state OR thread) */}
-        <main
-          className={cn(
-            "min-h-0 flex-col",
-            hasActive ? "flex" : "hidden lg:flex",
-          )}
-        >
+        <main className={cn("min-h-0 flex-col", hasActive ? "flex" : "hidden lg:flex")}>
           {children}
         </main>
       </div>

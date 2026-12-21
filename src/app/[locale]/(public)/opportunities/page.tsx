@@ -27,10 +27,16 @@ export default function OpportunitiesPage() {
       <PageHeader title={t("browseTitle")} description={t("browseDesc")} />
 
       <div className="relative max-w-md">
-        <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <Search
+          className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
         <Input
           value={search}
-          onChange={(event) => { setSearch(event.target.value); setPage(1); }}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setPage(1);
+          }}
           placeholder={tCommon("searchPlaceholder")}
           className="ps-9"
         />
