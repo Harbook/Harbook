@@ -90,12 +90,14 @@ export default async function ArticleDetailPage({
       <AmbientCover coverUrl={article.coverImageUrl} scope="page" intensity="strong" />
 
       <article className="relative z-10">
-        <header className="border-b ambient-rule">
+        <header className="ambient-rule border-b">
           <div className="mx-auto max-w-3xl px-4 pb-12 pt-16 sm:px-6">
             <div className="stage-in stage-1 flex flex-wrap items-center gap-2">
               {article.category && (
                 <Link href={`/articles?category=${article.category.slug}`}>
-                  <Badge className="bg-primary text-primary-foreground">{article.category.name}</Badge>
+                  <Badge className="bg-primary text-primary-foreground">
+                    {article.category.name}
+                  </Badge>
                 </Link>
               )}
               {article.access === "FREE" ? (
@@ -120,7 +122,7 @@ export default async function ArticleDetailPage({
               </p>
             )}
 
-            <div className="stage-in stage-4 mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t ambient-rule pt-6">
+            <div className="stage-in stage-4 ambient-rule mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t pt-6">
               <Link href={authorHref} className="group flex items-center gap-3">
                 <Avatar src={article.author.avatarUrl} name={authorName} />
                 <div>
@@ -162,13 +164,13 @@ export default async function ArticleDetailPage({
             <div className="space-y-8">
               <p className="text-pretty text-lg leading-8 text-foreground/80">{contentText}</p>
               <div className="glass-panel-strong space-y-5 rounded-2xl border p-8 text-center">
-                <CoverWithLock 
-                    coverUrl={article.coverImageUrl} 
-                    title={article.title} 
-                    type="ARTICLE" 
-                    locked 
-                    size="sm" 
-                    className="mx-auto" 
+                <CoverWithLock
+                  coverUrl={article.coverImageUrl}
+                  title={article.title}
+                  type="ARTICLE"
+                  locked
+                  size="sm"
+                  className="mx-auto"
                 />
                 <h2 className="text-xl font-semibold tracking-tight">
                   {requiresSubscription ? t("common.subscribersOnly") : t("common.paid")}
@@ -190,11 +192,17 @@ export default async function ArticleDetailPage({
                 {/* CHANGE (access-control): give the reader a way back to the
                     catalogue instead of a dead end behind the paywall. */}
                 <div className="flex justify-center gap-2">
-                  <Link href="/marketplace" className="text-xs font-medium text-primary hover:underline">
+                  <Link
+                    href="/marketplace"
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
                     {t("marketplace.title")}
                   </Link>
                   <span className="text-xs text-muted-foreground">·</span>
-                  <Link href="/pricing" className="text-xs font-medium text-primary hover:underline">
+                  <Link
+                    href="/pricing"
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
                     {t("common.subscribersOnly")}
                   </Link>
                 </div>
@@ -220,7 +228,7 @@ export default async function ArticleDetailPage({
                 </div>
               )}
 
-              <div className="mt-8 border-t ambient-rule pt-6">
+              <div className="ambient-rule mt-8 border-t pt-6">
                 <EngagementBar
                   targetType="ARTICLE"
                   targetId={article.id}
@@ -236,7 +244,10 @@ export default async function ArticleDetailPage({
                   <Tag className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                   {article.tags.map((tag) => (
                     <Link key={tag.id} href={`/articles?tag=${encodeURIComponent(tag.slug)}`}>
-                      <Badge variant="outline" className="border-[hsl(var(--teal)/0.4)] backdrop-blur-sm">
+                      <Badge
+                        variant="outline"
+                        className="border-[hsl(var(--teal)/0.4)] backdrop-blur-sm"
+                      >
                         #{tag.name}
                       </Badge>
                     </Link>
@@ -280,11 +291,7 @@ export default async function ArticleDetailPage({
           </div>
         </section>
         {!locked && (
-          <RecommendationsSection 
-              type="article" 
-              contentId={article.id} 
-              locale={locale} 
-          />
+          <RecommendationsSection type="article" contentId={article.id} locale={locale} />
         )}
       </article>
     </div>

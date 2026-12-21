@@ -16,7 +16,7 @@ export const GET = withApi(
   async (req: NextRequest, { auth }) => {
     const { days } = parseQuery(req, querySchema);
     const safeDays = days ?? 30;
-    
+
     const [summary, timeSeries, topContent] = await Promise.all([
       getEarningsSummary(auth!.userId, safeDays),
       getEarningsTimeSeries(auth!.userId, safeDays),

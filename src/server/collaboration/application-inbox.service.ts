@@ -47,7 +47,8 @@ function mapInbox(row: InboxRow) {
 }
 
 export async function listWorkspaceApplications(
-  workspaceId: string, userId: string,
+  workspaceId: string,
+  userId: string,
   query: PaginationQuery & { status?: string; roleId?: string },
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
@@ -62,7 +63,11 @@ export async function listWorkspaceApplications(
 
   const [rows, total] = await Promise.all([
     prisma.collaborationApplication.findMany({
-      where, skip, take, orderBy: { lastActivityAt: "desc" }, include: INBOX_INCLUDE,
+      where,
+      skip,
+      take,
+      orderBy: { lastActivityAt: "desc" },
+      include: INBOX_INCLUDE,
     }),
     prisma.collaborationApplication.count({ where }),
   ]);
@@ -84,7 +89,9 @@ export async function listWorkspaceApplications(
  * ONLY here — the applicant-facing endpoint never reads them.
  */
 export async function getWorkspaceApplication(
-  workspaceId: string, userId: string, applicationId: string,
+  workspaceId: string,
+  userId: string,
+  applicationId: string,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "application.review");
@@ -95,8 +102,13 @@ export async function getWorkspaceApplication(
       applicant: { select: { ...MEMBER_USER_SELECT, bio: true, createdAt: true } },
       role: {
         select: {
-          id: true, title: true, grantedRole: true, chapterId: true,
-          slots: true, filledCount: true, isOpen: true,
+          id: true,
+          title: true,
+          grantedRole: true,
+          chapterId: true,
+          slots: true,
+          filledCount: true,
+          isOpen: true,
           chapter: { select: { id: true, title: true } },
         },
       },
@@ -104,8 +116,15 @@ export async function getWorkspaceApplication(
       proposals: {
         orderBy: { version: "desc" },
         select: {
-          id: true, version: true, title: true, content: true, contentText: true,
-          wordCount: true, outline: true, note: true, createdAt: true,
+          id: true,
+          version: true,
+          title: true,
+          content: true,
+          contentText: true,
+          wordCount: true,
+          outline: true,
+          note: true,
+          createdAt: true,
         },
       },
       attachments: {
@@ -136,7 +155,11 @@ export async function getWorkspaceApplication(
     orderBy: { updatedAt: "desc" },
     include: { reviewer: { select: MEMBER_USER_SELECT } },
   });
-  const stats = computeDecisionStats(reviews, ctx.workspace.ownerId, ctx.settings.applicationReview);
+  const stats = computeDecisionStats(
+    reviews,
+    ctx.workspace.ownerId,
+    ctx.settings.applicationReview,
+  );
 
   const [publicArticles, publicBooks, activeMembers, pastReviews] = await Promise.all([
     prisma.article.count({ where: { authorId: row.applicantId, status: "PUBLISHED" } }),
@@ -173,36 +196,59 @@ export async function getWorkspaceApplication(
       roleFilled: row.role?.filledCount ?? null,
     },
     proposals: row.proposals.map((proposal) => ({
-      id: proposal.id, version: proposal.version, title: proposal.title,
-      content: proposal.content, contentText: proposal.contentText,
-      wordCount: proposal.wordCount, outline: proposal.outline, note: proposal.note,
+      id: proposal.id,
+      version: proposal.version,
+      title: proposal.title,
+      content: proposal.content,
+      contentText: proposal.contentText,
+      wordCount: proposal.wordCount,
+      outline: proposal.outline,
+      note: proposal.note,
       createdAt: proposal.createdAt.toISOString(),
     })),
     attachments: row.attachments.map((attachment) => ({
-      id: attachment.id, label: attachment.label, url: attachment.asset.url,
-      mimeType: attachment.asset.mimeType, sizeBytes: attachment.asset.sizeBytes,
+      id: attachment.id,
+      label: attachment.label,
+      url: attachment.asset.url,
+      mimeType: attachment.asset.mimeType,
+      sizeBytes: attachment.asset.sizeBytes,
     })),
     timeline: row.events.map((event) => ({
-      id: event.id, type: event.type, actor: event.actor,
-      payload: event.payload, createdAt: event.createdAt.toISOString(),
+      id: event.id,
+      type: event.type,
+      actor: event.actor,
+      payload: event.payload,
+      createdAt: event.createdAt.toISOString(),
     })),
     latestVersion: version,
     reviews: reviews.map((review) => ({
-      id: review.id, reviewer: review.reviewer, decision: review.decision,
-      note: review.note, proposalVersion: review.proposalVersion,
-      createdAt: review.createdAt.toISOString(), updatedAt: review.updatedAt.toISOString(),
+      id: review.id,
+      reviewer: review.reviewer,
+      decision: review.decision,
+      note: review.note,
+      proposalVersion: review.proposalVersion,
+      createdAt: review.createdAt.toISOString(),
+      updatedAt: review.updatedAt.toISOString(),
     })),
     pastReviews: pastReviews.map((review) => ({
-      id: review.id, reviewer: review.reviewer, decision: review.decision,
-      note: review.note, proposalVersion: review.proposalVersion,
-      createdAt: review.createdAt.toISOString(), updatedAt: review.updatedAt.toISOString(),
+      id: review.id,
+      reviewer: review.reviewer,
+      decision: review.decision,
+      note: review.note,
+      proposalVersion: review.proposalVersion,
+      createdAt: review.createdAt.toISOString(),
+      updatedAt: review.updatedAt.toISOString(),
     })),
     notes: row.notes.map((note) => ({
-      id: note.id, author: note.author, body: note.body,
+      id: note.id,
+      author: note.author,
+      body: note.body,
       createdAt: note.createdAt.toISOString(),
     })),
     reviewers: row.reviewerAssignments.map((assignment) => ({
-      id: assignment.id, user: assignment.user, assignedBy: assignment.assignedBy,
+      id: assignment.id,
+      user: assignment.user,
+      assignedBy: assignment.assignedBy,
       createdAt: assignment.createdAt.toISOString(),
     })),
     stats,

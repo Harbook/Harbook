@@ -71,8 +71,7 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
   });
 
   const muteMutation = useMutation({
-    mutationFn: (muted: boolean) =>
-      api.patch(`/messages/${conversationId}`, { muted }),
+    mutationFn: (muted: boolean) => api.patch(`/messages/${conversationId}`, { muted }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey });
       void queryClient.invalidateQueries({ queryKey: ["messages", "conversations"] });
@@ -121,22 +120,26 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
       const sameDayWith = (a: MessageView, b: MessageView) =>
         new Date(a.createdAt).toDateString() === new Date(b.createdAt).toDateString();
       const within5Min = (a: MessageView, b: MessageView) =>
-        Math.abs(new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) <
-        5 * 60 * 1000;
+        Math.abs(new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) < 5 * 60 * 1000;
 
       const sameAsPrev =
-        prev && prev.sender.id === message.sender.id && within5Min(prev, message) && sameDayWith(prev, message);
+        prev &&
+        prev.sender.id === message.sender.id &&
+        within5Min(prev, message) &&
+        sameDayWith(prev, message);
       const sameAsNext =
-        next && next.sender.id === message.sender.id && within5Min(message, next) && sameDayWith(message, next);
+        next &&
+        next.sender.id === message.sender.id &&
+        within5Min(message, next) &&
+        sameDayWith(message, next);
 
       return {
         message,
         isFirstInGroup: !sameAsPrev,
         isLastInGroup: !sameAsNext,
         showDate: !prev || !sameDayWith(prev, message),
-        dateLabel: !prev || !sameDayWith(prev, message)
-          ? formatDate(message.createdAt, locale)
-          : "",
+        dateLabel:
+          !prev || !sameDayWith(prev, message) ? formatDate(message.createdAt, locale) : "",
       };
     });
   }, [messages, locale]);
