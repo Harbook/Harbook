@@ -20,7 +20,9 @@ export const conversationInclude = {
   },
 } satisfies Prisma.ConversationInclude;
 
-export type ConversationRecord = Prisma.ConversationGetPayload<{ include: typeof conversationInclude }>;
+export type ConversationRecord = Prisma.ConversationGetPayload<{
+  include: typeof conversationInclude;
+}>;
 
 export const messageSelect = {
   id: true,
@@ -144,7 +146,10 @@ export const messagingRepository = {
   },
 
   findMessage(id: string) {
-    return prisma.message.findUnique({ where: { id }, select: { id: true, senderId: true, conversationId: true } });
+    return prisma.message.findUnique({
+      where: { id },
+      select: { id: true, senderId: true, conversationId: true },
+    });
   },
 
   softDeleteMessage(id: string) {

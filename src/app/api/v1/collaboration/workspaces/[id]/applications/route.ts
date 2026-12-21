@@ -7,9 +7,12 @@ import { listWorkspaceApplications } from "@/server/collaboration/application-in
 
 type Params = { id: string };
 
-export const GET = withApi<Params>(async (req: NextRequest, { auth, params }) => {
-  const { id } = parseParams(params, idParamSchema);
-  const query = parseQuery(req, listInboxSchema);
-  const result = await listWorkspaceApplications(id, auth!.userId, query);
-  return ok({ applications: result.items, meta: result.meta, counts: result.counts });
-}, { auth: true });
+export const GET = withApi<Params>(
+  async (req: NextRequest, { auth, params }) => {
+    const { id } = parseParams(params, idParamSchema);
+    const query = parseQuery(req, listInboxSchema);
+    const result = await listWorkspaceApplications(id, auth!.userId, query);
+    return ok({ applications: result.items, meta: result.meta, counts: result.counts });
+  },
+  { auth: true },
+);

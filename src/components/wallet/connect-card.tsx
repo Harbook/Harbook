@@ -104,7 +104,9 @@ export function ConnectCard({ locale, gatewayKey }: ConnectCardProps) {
         : "secondary";
 
   return (
-    <Card className={cn("ink-card grain overflow-hidden", active && "border-[hsl(var(--teal)/0.5)]")}>
+    <Card
+      className={cn("ink-card grain overflow-hidden", active && "border-[hsl(var(--teal)/0.5)]")}
+    >
       <div className={cn("h-1.5", active ? "bg-[hsl(var(--teal))]" : "bg-muted")} />
       <CardContent className="space-y-4 p-6">
         <div className="flex items-start justify-between gap-3">
@@ -138,7 +140,9 @@ export function ConnectCard({ locale, gatewayKey }: ConnectCardProps) {
               <p className="text-[11px] text-muted-foreground">{t("provider")}</p>
               <p className="truncate text-sm font-semibold">{provider.name}</p>
             </div>
-            <Badge variant={provider.mode === "LIVE" ? "success" : "warning"}>{provider.mode}</Badge>
+            <Badge variant={provider.mode === "LIVE" ? "success" : "warning"}>
+              {provider.mode}
+            </Badge>
             <Badge variant={provider.isReady ? "secondary" : "destructive"}>
               {provider.isReady ? t("ready") : t("notReady")}
             </Badge>
@@ -169,9 +173,7 @@ export function ConnectCard({ locale, gatewayKey }: ConnectCardProps) {
               </div>
               <div className="rounded-md bg-muted/40 p-3">
                 <p className="text-muted-foreground">{t("payoutsEnabled")}</p>
-                <p className="mt-1 font-semibold">
-                  {data.payoutsEnabled ? t("yes") : t("no")}
-                </p>
+                <p className="mt-1 font-semibold">{data.payoutsEnabled ? t("yes") : t("no")}</p>
               </div>
             </div>
 
@@ -209,10 +211,7 @@ export function ConnectCard({ locale, gatewayKey }: ConnectCardProps) {
 
         {/* The full page owns provider selection and switching. */}
         <div className="border-t pt-3 text-center">
-          <Link
-            href="/wallet/connect"
-            className="text-xs font-medium text-primary hover:underline"
-          >
+          <Link href="/wallet/connect" className="text-xs font-medium text-primary hover:underline">
             {t("availableProviders")} →
           </Link>
         </div>

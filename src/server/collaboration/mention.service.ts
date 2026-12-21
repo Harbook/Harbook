@@ -46,12 +46,18 @@ export async function recordMentions(
     where: {
       workspaceId: input.workspaceId,
       status: "ACTIVE",
-      ...(everyone ? {} : usernames.length ? { user: { username: { in: usernames } } } : { id: { in: [] } }),
+      ...(everyone
+        ? {}
+        : usernames.length
+          ? { user: { username: { in: usernames } } }
+          : { id: { in: [] } }),
     },
     select: { userId: true },
   });
 
-  const candidates = [...new Set(members.map((m) => m.userId))].filter((id) => id !== input.actorId);
+  const candidates = [...new Set(members.map((m) => m.userId))].filter(
+    (id) => id !== input.actorId,
+  );
   if (candidates.length === 0) return { newTargets: [], everyoneUsed: everyone };
 
   const existing = await tx.discussionMention.findMany({

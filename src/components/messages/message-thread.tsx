@@ -16,7 +16,6 @@ import type { ConversationSummary } from "@/server/messaging/conversation.servic
 import type { MessageView } from "@/server/messaging/message.service";
 import type { StoryReplyAttachment } from "@/types/messaging.types";
 
-
 export interface MessageThreadProps {
   conversationId: string;
   viewerId: string;
@@ -28,7 +27,6 @@ interface ThreadResponse {
   messages: MessageView[];
   meta: { page: number; totalPages: number; total: number };
 }
-
 
 function findStoryReply(attachments: unknown): StoryReplyAttachment | null {
   if (!Array.isArray(attachments)) return null;
@@ -125,15 +123,30 @@ export function MessageThread({ conversationId, viewerId, onBack }: MessageThrea
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex items-center gap-3 border-b px-4 py-3">
         {onBack && (
-          <Button variant="ghost" size="icon" className="h-8 w-8 lg:hidden" onClick={onBack} aria-label={tRoot("common.back")}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 lg:hidden"
+            onClick={onBack}
+            aria-label={tRoot("common.back")}
+          >
             <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
           </Button>
         )}
-        <Avatar src={other?.avatarUrl ?? null} name={other?.name ?? other?.username ?? "?"} size="sm" />
+        <Avatar
+          src={other?.avatarUrl ?? null}
+          name={other?.name ?? other?.username ?? "?"}
+          size="sm"
+        />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{other?.name ?? other?.username ?? t("unknownUser")}</p>
+          <p className="truncate text-sm font-semibold">
+            {other?.name ?? other?.username ?? t("unknownUser")}
+          </p>
           {other?.username && (
-            <Link href={`/authors/${other.username}`} className="text-xs text-muted-foreground hover:text-primary">
+            <Link
+              href={`/authors/${other.username}`}
+              className="text-xs text-muted-foreground hover:text-primary"
+            >
               @{other.username}
             </Link>
           )}
@@ -146,7 +159,10 @@ export function MessageThread({ conversationId, viewerId, onBack }: MessageThrea
           onClick={() => muteMutation.mutate(!data.conversation.muted)}
           loading={muteMutation.isPending}
         >
-          <BellOff className={cn("h-4 w-4", data.conversation.muted && "text-warning")} aria-hidden="true" />
+          <BellOff
+            className={cn("h-4 w-4", data.conversation.muted && "text-warning")}
+            aria-hidden="true"
+          />
         </Button>
       </header>
 
@@ -158,7 +174,8 @@ export function MessageThread({ conversationId, viewerId, onBack }: MessageThrea
             const previous = messages[index - 1];
             const showDate =
               !previous ||
-              new Date(previous.createdAt).toDateString() !== new Date(message.createdAt).toDateString();
+              new Date(previous.createdAt).toDateString() !==
+                new Date(message.createdAt).toDateString();
             const isMine = message.mine || message.sender.id === viewerId;
 
             return (
@@ -172,7 +189,12 @@ export function MessageThread({ conversationId, viewerId, onBack }: MessageThrea
                     <span className="h-px flex-1 bg-border" />
                   </div>
                 )}
-                <div className={cn("group flex items-end gap-2", isMine ? "justify-end" : "justify-start")}>
+                <div
+                  className={cn(
+                    "group flex items-end gap-2",
+                    isMine ? "justify-end" : "justify-start",
+                  )}
+                >
                   {!isMine && (
                     <Avatar
                       src={message.sender.avatarUrl}
@@ -193,7 +215,7 @@ export function MessageThread({ conversationId, viewerId, onBack }: MessageThrea
                       const storyReply = findStoryReply(message.attachments);
                       if (!storyReply) return null;
                       return (
-                        <div className="mb-2 flex items-center gap-2 rounded-lg border border-current/20 p-1.5">
+                        <div className="border-current/20 mb-2 flex items-center gap-2 rounded-lg border p-1.5">
                           <div className="h-12 w-9 shrink-0 overflow-hidden rounded">
                             {storyReply.storyMediaType === "VIDEO" ? (
                               <video

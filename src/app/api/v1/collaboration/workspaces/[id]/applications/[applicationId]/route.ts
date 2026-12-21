@@ -7,7 +7,10 @@ import { getWorkspaceApplication } from "@/server/collaboration/application-inbo
 type Params = { id: string; applicationId: string };
 const paramsSchema = idParamSchema.extend({ applicationId: z.string().min(1).max(64) });
 
-export const GET = withApi<Params>(async (_req: NextRequest, { auth, params }) => {
-  const { id, applicationId } = parseParams(params, paramsSchema);
-  return ok({ application: await getWorkspaceApplication(id, auth!.userId, applicationId) });
-}, { auth: true });
+export const GET = withApi<Params>(
+  async (_req: NextRequest, { auth, params }) => {
+    const { id, applicationId } = parseParams(params, paramsSchema);
+    return ok({ application: await getWorkspaceApplication(id, auth!.userId, applicationId) });
+  },
+  { auth: true },
+);

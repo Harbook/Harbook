@@ -75,11 +75,8 @@ export async function createStory(
       textPosX: typeof input.textPosX === "number" ? input.textPosX : 50,
       textPosY: typeof input.textPosY === "number" ? input.textPosY : 50,
       textScale:
-        typeof input.textScale === "number"
-          ? Math.min(8, Math.max(0.25, input.textScale))
-          : 1,
-      textRotation:
-        typeof input.textRotation === "number" ? input.textRotation : 0,
+        typeof input.textScale === "number" ? Math.min(8, Math.max(0.25, input.textScale)) : 1,
+      textRotation: typeof input.textRotation === "number" ? input.textRotation : 0,
       expiresAt,
     },
     include: {
@@ -91,7 +88,11 @@ export async function createStory(
   return mapStory(story, false);
 }
 
-export async function deleteStory(storyId: string, viewerId: string, permissions: string[]): Promise<void> {
+export async function deleteStory(
+  storyId: string,
+  viewerId: string,
+  permissions: string[],
+): Promise<void> {
   const story = await prisma.story.findUnique({
     where: { id: storyId },
     select: { id: true, authorId: true },
@@ -234,11 +235,7 @@ export async function markViewed(storyId: string, viewerId: string): Promise<voi
   });
 }
 
-export async function reactToStory(
-  storyId: string,
-  userId: string,
-  emoji: string,
-): Promise<void> {
+export async function reactToStory(storyId: string, userId: string, emoji: string): Promise<void> {
   const story = await prisma.story.findUnique({
     where: { id: storyId },
     select: { id: true, expiresAt: true },
@@ -256,7 +253,15 @@ export async function reactToStory(
 export async function getStoryViewers(
   storyId: string,
   authorId: string,
-): Promise<Array<{ id: string; username: string; name: string | null; avatarUrl: string | null; viewedAt: string }>> {
+): Promise<
+  Array<{
+    id: string;
+    username: string;
+    name: string | null;
+    avatarUrl: string | null;
+    viewedAt: string;
+  }>
+> {
   const story = await prisma.story.findUnique({
     where: { id: storyId },
     select: { authorId: true },
@@ -277,7 +282,6 @@ export async function getStoryViewers(
     viewedAt: r.viewedAt.toISOString(),
   }));
 }
-
 
 export interface StoryOwnerStats {
   totalViews: number;
@@ -427,8 +431,7 @@ export async function replyToStory(
     select: { id: true },
   });
   const canView =
-    story.visibility === "PUBLIC" ||
-    (story.visibility === "FOLLOWERS" && isFollowing !== null);
+    story.visibility === "PUBLIC" || (story.visibility === "FOLLOWERS" && isFollowing !== null);
   if (!canView) throw forbidden("You cannot reply to this story");
 
   // Get or create the direct conversation
@@ -448,12 +451,9 @@ export async function replyToStory(
     storyAuthorAvatarUrl: story.author.avatarUrl,
   };
 
-  const message = await messagingRepository.createMessage(
-    conversation.id,
-    replierId,
-    trimmed,
-    [attachment],
-  );
+  const message = await messagingRepository.createMessage(conversation.id, replierId, trimmed, [
+    attachment,
+  ]);
   await messagingRepository.touchConversation(conversation.id);
   await messagingRepository.markRead(conversation.id, replierId);
 
@@ -474,18 +474,12 @@ export async function replyToStory(
         storyId: story.id,
         senderUsername: replier.username,
       },
-    }).catch((error) =>
-      logger.warn({ err: error }, "Story reply notification failed"),
-    );
+    }).catch((error) => logger.warn({ err: error }, "Story reply notification failed"));
   }
 
-  logger.info(
-    { storyId, replierId, conversationId: conversation.id },
-    "Story reply sent",
-  );
+  logger.info({ storyId, replierId, conversationId: conversation.id }, "Story reply sent");
   return { conversationId: conversation.id, messageId: message.id };
 }
-
 
 /** Admin/job: purge expired stories. */
 export async function purgeExpiredStories(): Promise<number> {

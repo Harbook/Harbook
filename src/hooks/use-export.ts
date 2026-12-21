@@ -47,9 +47,9 @@ export function useExport(sourceType: ExportSource, sourceId: string, title: str
   const history = useQuery({
     queryKey: ["exports", sourceType, sourceId],
     queryFn: () =>
-      api.getPage<ExportJob>("/formatting/jobs", { query: { pageSize: 20 } }).then((page) =>
-        page.items.filter((job) => job.sourceId === sourceId),
-      ),
+      api
+        .getPage<ExportJob>("/formatting/jobs", { query: { pageSize: 20 } })
+        .then((page) => page.items.filter((job) => job.sourceId === sourceId)),
     staleTime: 15_000,
   });
 
@@ -94,7 +94,12 @@ export function useExport(sourceType: ExportSource, sourceId: string, title: str
   );
 
   const start = useMutation({
-    mutationFn: (payload: { format: ExportFormat; options: ExportOptions; force?: boolean; async?: boolean }) =>
+    mutationFn: (payload: {
+      format: ExportFormat;
+      options: ExportOptions;
+      force?: boolean;
+      async?: boolean;
+    }) =>
       api.post<{ job: ExportJob }>("/formatting/jobs", {
         sourceType,
         sourceId,

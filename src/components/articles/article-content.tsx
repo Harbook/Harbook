@@ -104,9 +104,23 @@ function renderNodes(nodes: TiptapNode[] | undefined, keyPrefix: string): ReactN
         const raw = Number(node.attrs?.level);
         const level = Number.isInteger(raw) && raw >= 1 && raw <= 3 ? raw : 2;
         const className = alignClass(node.attrs);
-        if (level === 1) return <h1 key={key} className={className}>{children}</h1>;
-        if (level === 3) return <h3 key={key} className={className}>{children}</h3>;
-        return <h2 key={key} className={className}>{children}</h2>;
+        if (level === 1)
+          return (
+            <h1 key={key} className={className}>
+              {children}
+            </h1>
+          );
+        if (level === 3)
+          return (
+            <h3 key={key} className={className}>
+              {children}
+            </h3>
+          );
+        return (
+          <h2 key={key} className={className}>
+            {children}
+          </h2>
+        );
       }
 
       case "bulletList":
@@ -169,7 +183,5 @@ export function ArticleContent({ content, dropCap = false, className }: ArticleC
 
   if (rendered.length === 0) return null;
 
-  return (
-    <div className={cn("content-prose", dropCap && "drop-cap", className)}>{rendered}</div>
-  );
+  return <div className={cn("content-prose", dropCap && "drop-cap", className)}>{rendered}</div>;
 }

@@ -47,7 +47,10 @@ export const GET = withApi(
           s3: s3Provider.isConfigured(),
         },
         gateways: listAdapters().map((adapter) => ({ key: adapter.key, name: adapter.name })),
-        email: { provider: env.EMAIL_PROVIDER, configured: Boolean(env.RESEND_API_KEY || env.BREVO_API_KEY || env.SMTP_HOST) },
+        email: {
+          provider: env.EMAIL_PROVIDER,
+          configured: Boolean(env.RESEND_API_KEY || env.BREVO_API_KEY || env.SMTP_HOST),
+        },
       },
     });
   },
@@ -60,5 +63,9 @@ export const PATCH = withApi(
     const next = await updatePlatformSettings(input, { id: auth!.userId, username: "admin" });
     return ok({ settings: next });
   },
-  { auth: true, permissions: ["admin:settings"], rateLimit: { limit: 30, windowSeconds: 60, name: "admin:settings" } },
+  {
+    auth: true,
+    permissions: ["admin:settings"],
+    rateLimit: { limit: 30, windowSeconds: 60, name: "admin:settings" },
+  },
 );
