@@ -70,7 +70,10 @@ export const POST = withApi(
       select: { id: true, createdAt: true },
     });
 
-    logger.info({ caseId: record.id, targetType: input.targetType, targetId: input.targetId }, "DMCA claim received");
+    logger.info(
+      { caseId: record.id, targetType: input.targetType, targetId: input.targetId },
+      "DMCA claim received",
+    );
     return created({ caseId: record.id, receivedAt: record.createdAt.toISOString() });
   },
   { rateLimit: { limit: 3, windowSeconds: 300, name: "dmca:submit" } },

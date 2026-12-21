@@ -16,11 +16,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useInviteMember } from "@/hooks/use-collaboration";
 import {
-  useInvalidateSuggestions, useSuggestedContributors, type SuggestedContributor,
+  useInvalidateSuggestions,
+  useSuggestedContributors,
+  type SuggestedContributor,
 } from "@/hooks/use-collaboration-discovery";
 import type { AssignableRole } from "@/config/collaboration";
 
-export interface SuggestedContributorsProps { workspaceId: string }
+export interface SuggestedContributorsProps {
+  workspaceId: string;
+}
 
 export function SuggestedContributors({ workspaceId }: SuggestedContributorsProps) {
   const t = useTranslations("collaboration.discovery");
@@ -34,7 +38,10 @@ export function SuggestedContributors({ workspaceId }: SuggestedContributorsProp
   const [invitedIds, setInvitedIds] = useState<string[]>([]);
 
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   const sendInvite = async (person: SuggestedContributor) => {
     const role = (person.preferredRoles[0] ?? "WRITER") as AssignableRole;
@@ -71,7 +78,11 @@ export function SuggestedContributors({ workspaceId }: SuggestedContributorsProp
               <Card className="h-full">
                 <CardContent className="space-y-3 p-4">
                   <div className="flex items-start gap-3">
-                    <Avatar src={person.avatarUrl} name={person.name ?? person.username} size="md" />
+                    <Avatar
+                      src={person.avatarUrl}
+                      name={person.name ?? person.username}
+                      size="md"
+                    />
                     <div className="min-w-0 flex-1">
                       <Link
                         href={`/authors/${person.username}`}
@@ -80,16 +91,20 @@ export function SuggestedContributors({ workspaceId }: SuggestedContributorsProp
                         {person.name ?? person.username}
                       </Link>
                       <p className="truncate text-[11px] text-muted-foreground">
-                        @{person.username} · {t("memberSince", { date: formatDate(person.memberSince, locale) })}
+                        @{person.username} ·{" "}
+                        {t("memberSince", { date: formatDate(person.memberSince, locale) })}
                       </p>
                       <p className="text-[11px] tabular-nums text-muted-foreground">
-                        {person.portfolio.articles} {t("articles")} · {person.portfolio.books} {t("books")}
+                        {person.portfolio.articles} {t("articles")} · {person.portfolio.books}{" "}
+                        {t("books")}
                       </p>
                     </div>
                   </div>
 
                   {person.bio && (
-                    <p className="line-clamp-2 text-xs leading-6 text-muted-foreground">{person.bio}</p>
+                    <p className="line-clamp-2 text-xs leading-6 text-muted-foreground">
+                      {person.bio}
+                    </p>
                   )}
 
                   <div className="flex flex-wrap gap-1">
@@ -99,7 +114,9 @@ export function SuggestedContributors({ workspaceId }: SuggestedContributorsProp
                       </Badge>
                     ))}
                     {person.skills.slice(0, 5).map((skill) => (
-                      <Badge key={skill} variant="outline" className="text-[10px]">#{skill}</Badge>
+                      <Badge key={skill} variant="outline" className="text-[10px]">
+                        #{skill}
+                      </Badge>
                     ))}
                   </div>
 

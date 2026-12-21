@@ -17,8 +17,23 @@
     { "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "New draft", "short_name": "Write", "url": "/editor", "icons": [{ "src": "/logo.svg", "sizes": "any" }] },
-    { "name": "My library", "short_name": "Library", "url": "/library", "icons": [{ "src": "/logo.svg", "sizes": "any" }] },
-    { "name": "Wallet", "short_name": "Wallet", "url": "/wallet", "icons": [{ "src": "/logo.svg", "sizes": "any" }] }
+    {
+      "name": "New draft",
+      "short_name": "Write",
+      "url": "/editor",
+      "icons": [{ "src": "/logo.svg", "sizes": "any" }]
+    },
+    {
+      "name": "My library",
+      "short_name": "Library",
+      "url": "/library",
+      "icons": [{ "src": "/logo.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Wallet",
+      "short_name": "Wallet",
+      "url": "/wallet",
+      "icons": [{ "src": "/logo.svg", "sizes": "any" }]
+    }
   ]
 }

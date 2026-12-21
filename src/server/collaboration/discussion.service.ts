@@ -5,7 +5,11 @@ import { getPagination, paginatedResult } from "@/server/core/pagination";
 import { DEFAULT_DISCUSSION_CHANNELS, isCapability, type Capability } from "@/config/collaboration";
 import type { PaginationQuery } from "@/types/api.types";
 import {
-  getWorkspaceContext, MEMBER_USER_SELECT, recordActivity, requireCapability, requireWorkspaceChapter,
+  getWorkspaceContext,
+  MEMBER_USER_SELECT,
+  recordActivity,
+  requireCapability,
+  requireWorkspaceChapter,
 } from "./collaboration.core";
 import { queueCollaborationEvent } from "./collaboration.events";
 import { recordMentions } from "./mention.service";
@@ -94,7 +98,8 @@ export async function listChannels(workspaceId: string, userId: string) {
       threadCount: countMap.get(channel.id) ?? 0,
       canPost:
         !channel.postCapability ||
-        (isCapability(channel.postCapability) && ctx.capabilities.has(channel.postCapability as Capability)),
+        (isCapability(channel.postCapability) &&
+          ctx.capabilities.has(channel.postCapability as Capability)),
     })),
     allowEveryoneMention:
       ctx.settings.discussions.allowEveryoneMention && ctx.capabilities.has("discussion.moderate"),
@@ -119,8 +124,13 @@ async function requireThread(workspaceId: string, threadId: string) {
 }
 
 export async function listThreads(
-  workspaceId: string, userId: string,
-  query: PaginationQuery & { channelId?: string; chapterId?: string; state?: "open" | "resolved" | "all" },
+  workspaceId: string,
+  userId: string,
+  query: PaginationQuery & {
+    channelId?: string;
+    chapterId?: string;
+    state?: "open" | "resolved" | "all";
+  },
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   requireCapability(ctx, "content.read");
@@ -143,7 +153,9 @@ export async function listThreads(
 
   const [rows, total] = await Promise.all([
     prisma.discussionThread.findMany({
-      where, skip, take,
+      where,
+      skip,
+      take,
       orderBy: { updatedAt: "desc" },
       include: {
         rootComment: { select: COMMENT_SELECT },
@@ -177,13 +189,21 @@ export async function listThreads(
       resolvedBy: row.resolvedBy,
       // PRD §9.2: flag threads whose referenced content changed afterwards.
       outdated: Boolean(
-        row.chapter && row.contextUpdatedAt && row.chapter.updatedAt.getTime() > row.contextUpdatedAt.getTime(),
+        row.chapter &&
+        row.contextUpdatedAt &&
+        row.chapter.updatedAt.getTime() > row.contextUpdatedAt.getTime(),
       ),
       updatedAt: row.updatedAt.toISOString(),
       createdAt: row.createdAt.toISOString(),
-      comment: mapComment(row.rootComment, liked.has(row.rootCommentId), replyMap.get(row.rootCommentId) ?? 0),
+      comment: mapComment(
+        row.rootComment,
+        liked.has(row.rootCommentId),
+        replyMap.get(row.rootCommentId) ?? 0,
+      ),
     })),
-    total, page, pageSize,
+    total,
+    page,
+    pageSize,
   );
 }
 
@@ -200,7 +220,10 @@ export async function getThread(workspaceId: string, userId: string, threadId: s
   });
   const liked = await likedSet(userId, [thread.rootCommentId, ...replies.map((r) => r.id)]);
   const chapter = thread.chapterId
-    ? await prisma.chapter.findUnique({ where: { id: thread.chapterId }, select: { id: true, title: true, updatedAt: true } })
+    ? await prisma.chapter.findUnique({
+        where: { id: thread.chapterId },
+        select: { id: true, title: true, updatedAt: true },
+      })
     : null;
 
   return {
@@ -209,8 +232,13 @@ export async function getThread(workspaceId: string, userId: string, threadId: s
       chapterId: thread.chapterId,
       chapterTitle: chapter?.title ?? null,
       resolvedAt: thread.resolvedAt?.toISOString() ?? null,
-      outdated: Boolean(chapter && thread.contextUpdatedAt && chapter.updatedAt.getTime() > thread.contextUpdatedAt.getTime()),
-      canResolve: ctx.capabilities.has("discussion.moderate") || thread.rootComment.author.id === userId,
+      outdated: Boolean(
+        chapter &&
+        thread.contextUpdatedAt &&
+        chapter.updatedAt.getTime() > thread.contextUpdatedAt.getTime(),
+      ),
+      canResolve:
+        ctx.capabilities.has("discussion.moderate") || thread.rootComment.author.id === userId,
       canModerate: ctx.capabilities.has("discussion.moderate"),
       comment: mapComment(thread.rootComment, liked.has(thread.rootCommentId), replies.length),
       replies: replies.map((row) => mapComment(row, liked.has(row.id))),
@@ -219,7 +247,9 @@ export async function getThread(workspaceId: string, userId: string, threadId: s
 }
 
 export async function createThread(
-  workspaceId: string, userId: string, input: { channelId?: string; chapterId?: string; body: string },
+  workspaceId: string,
+  userId: string,
+  input: { channelId?: string; chapterId?: string; body: string },
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   assertParticipant(ctx);
@@ -260,22 +290,35 @@ export async function createThread(
     });
 
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "discussion.created",
-      entityType: "discussion", entityId: thread.id,
+      workspaceId,
+      actorId: userId,
+      type: "discussion.created",
+      entityType: "discussion",
+      entityId: thread.id,
       payload: { chapterId: input.chapterId ?? null, channelId: input.channelId ?? null },
     });
 
     const mentions = await recordMentions(tx, {
-      workspaceId, commentId: comment.id, actorId: userId, body: input.body,
+      workspaceId,
+      commentId: comment.id,
+      actorId: userId,
+      body: input.body,
       allowEveryone: ctx.settings.discussions.allowEveryoneMention,
       canUseEveryone: ctx.capabilities.has("discussion.moderate"),
     });
     if (mentions.newTargets.length > 0) {
-      await queueCollaborationEvent(tx, activity.id, {
-        event: "mention.created", workspaceId, actorId: userId,
-        targets: mentions.newTargets,
-        data: { threadId: thread.id, commentId: comment.id, chapterId: input.chapterId ?? null },
-      }, { idempotencyKey: `collab:mention:${comment.id}` });
+      await queueCollaborationEvent(
+        tx,
+        activity.id,
+        {
+          event: "mention.created",
+          workspaceId,
+          actorId: userId,
+          targets: mentions.newTargets,
+          data: { threadId: thread.id, commentId: comment.id, chapterId: input.chapterId ?? null },
+        },
+        { idempotencyKey: `collab:mention:${comment.id}` },
+      );
     }
 
     return { threadId: thread.id, comment: mapComment(comment, false) };
@@ -283,7 +326,10 @@ export async function createThread(
 }
 
 export async function replyToThread(
-  workspaceId: string, userId: string, threadId: string, body: string,
+  workspaceId: string,
+  userId: string,
+  threadId: string,
+  body: string,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   assertParticipant(ctx);
@@ -297,7 +343,9 @@ export async function replyToThread(
     },
     select: { authorId: true },
   });
-  const participants = [...new Set(previous.map((row) => row.authorId))].filter((id) => id !== userId);
+  const participants = [...new Set(previous.map((row) => row.authorId))].filter(
+    (id) => id !== userId,
+  );
 
   return prisma.$transaction(async (tx) => {
     const comment = await tx.comment.create({
@@ -313,25 +361,43 @@ export async function replyToThread(
     await tx.discussionThread.update({ where: { id: threadId }, data: { updatedAt: new Date() } });
 
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "discussion.replied",
-      entityType: "discussion", entityId: threadId, payload: { commentId: comment.id },
+      workspaceId,
+      actorId: userId,
+      type: "discussion.replied",
+      entityType: "discussion",
+      entityId: threadId,
+      payload: { commentId: comment.id },
     });
     await queueCollaborationEvent(tx, activity.id, {
-      event: "discussion.reply", workspaceId, actorId: userId, targets: participants,
+      event: "discussion.reply",
+      workspaceId,
+      actorId: userId,
+      targets: participants,
       data: { threadId, commentId: comment.id, chapterId: thread.chapterId },
     });
 
     const mentions = await recordMentions(tx, {
-      workspaceId, commentId: comment.id, actorId: userId, body,
+      workspaceId,
+      commentId: comment.id,
+      actorId: userId,
+      body,
       allowEveryone: ctx.settings.discussions.allowEveryoneMention,
       canUseEveryone: ctx.capabilities.has("discussion.moderate"),
     });
     const extra = mentions.newTargets.filter((id) => !participants.includes(id));
     if (extra.length > 0) {
-      await queueCollaborationEvent(tx, activity.id, {
-        event: "mention.created", workspaceId, actorId: userId, targets: extra,
-        data: { threadId, commentId: comment.id, chapterId: thread.chapterId },
-      }, { idempotencyKey: `collab:mention:${comment.id}` });
+      await queueCollaborationEvent(
+        tx,
+        activity.id,
+        {
+          event: "mention.created",
+          workspaceId,
+          actorId: userId,
+          targets: extra,
+          data: { threadId, commentId: comment.id, chapterId: thread.chapterId },
+        },
+        { idempotencyKey: `collab:mention:${comment.id}` },
+      );
     }
 
     return mapComment(comment, false);
@@ -339,7 +405,10 @@ export async function replyToThread(
 }
 
 export async function resolveThread(
-  workspaceId: string, userId: string, threadId: string, resolved: boolean,
+  workspaceId: string,
+  userId: string,
+  threadId: string,
+  resolved: boolean,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   assertParticipant(ctx);
@@ -355,13 +424,17 @@ export async function resolveThread(
       data: { resolvedAt: resolved ? new Date() : null, resolvedById: resolved ? userId : null },
     });
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId,
+      workspaceId,
+      actorId: userId,
       type: resolved ? "discussion.resolved" : "discussion.reopened",
-      entityType: "discussion", entityId: threadId,
+      entityType: "discussion",
+      entityId: threadId,
     });
     await queueCollaborationEvent(tx, activity.id, {
       event: resolved ? "discussion.resolved" : "discussion.reopened",
-      workspaceId, actorId: userId, targets: [thread.rootComment.author.id],
+      workspaceId,
+      actorId: userId,
+      targets: [thread.rootComment.author.id],
       data: { threadId, chapterId: thread.chapterId },
     });
   });
@@ -386,7 +459,10 @@ async function requireWorkspaceComment(workspaceId: string, commentId: string) {
 }
 
 export async function editDiscussionComment(
-  workspaceId: string, userId: string, commentId: string, body: string,
+  workspaceId: string,
+  userId: string,
+  commentId: string,
+  body: string,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   assertParticipant(ctx);
@@ -400,29 +476,52 @@ export async function editDiscussionComment(
       select: COMMENT_SELECT,
     });
     const thread = await tx.discussionThread.findFirst({
-      where: { OR: [{ rootCommentId: commentId }, { rootComment: { replies: { some: { id: commentId } } } }] },
+      where: {
+        OR: [
+          { rootCommentId: commentId },
+          { rootComment: { replies: { some: { id: commentId } } } },
+        ],
+      },
       select: { id: true, chapterId: true },
     });
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "discussion.comment_edited",
-      entityType: "comment", entityId: commentId,
+      workspaceId,
+      actorId: userId,
+      type: "discussion.comment_edited",
+      entityType: "comment",
+      entityId: commentId,
     });
     const mentions = await recordMentions(tx, {
-      workspaceId, commentId, actorId: userId, body,
+      workspaceId,
+      commentId,
+      actorId: userId,
+      body,
       allowEveryone: ctx.settings.discussions.allowEveryoneMention,
       canUseEveryone: ctx.capabilities.has("discussion.moderate"),
     });
     if (mentions.newTargets.length > 0 && thread) {
-      await queueCollaborationEvent(tx, activity.id, {
-        event: "mention.created", workspaceId, actorId: userId, targets: mentions.newTargets,
-        data: { threadId: thread.id, commentId, chapterId: thread.chapterId },
-      }, { idempotencyKey: `collab:mention:${commentId}:${activity.id}` });
+      await queueCollaborationEvent(
+        tx,
+        activity.id,
+        {
+          event: "mention.created",
+          workspaceId,
+          actorId: userId,
+          targets: mentions.newTargets,
+          data: { threadId: thread.id, commentId, chapterId: thread.chapterId },
+        },
+        { idempotencyKey: `collab:mention:${commentId}:${activity.id}` },
+      );
     }
     return mapComment(updated, false);
   });
 }
 
-export async function deleteDiscussionComment(workspaceId: string, userId: string, commentId: string) {
+export async function deleteDiscussionComment(
+  workspaceId: string,
+  userId: string,
+  commentId: string,
+) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
   assertParticipant(ctx);
   const existing = await requireWorkspaceComment(workspaceId, commentId);
@@ -442,8 +541,11 @@ export async function deleteDiscussionComment(workspaceId: string, userId: strin
       });
     }
     await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "discussion.comment_deleted",
-      entityType: "comment", entityId: commentId,
+      workspaceId,
+      actorId: userId,
+      type: "discussion.comment_deleted",
+      entityType: "comment",
+      entityId: commentId,
     });
   });
   return { id: commentId, deleted: true as const };
@@ -482,11 +584,17 @@ export async function toggleReaction(workspaceId: string, userId: string, commen
 /** Cross-workspace "mentions of me" for the collaboration dashboard. */
 export async function listMyMentions(userId: string, query: PaginationQuery) {
   const { page, pageSize, skip, take } = getPagination(query);
-  const where = { userId, comment: { status: "VISIBLE" as const }, workspace: { archivedAt: null } };
+  const where = {
+    userId,
+    comment: { status: "VISIBLE" as const },
+    workspace: { archivedAt: null },
+  };
 
   const [rows, total] = await Promise.all([
     prisma.discussionMention.findMany({
-      where, skip, take,
+      where,
+      skip,
+      take,
       orderBy: { createdAt: "desc" },
       include: {
         comment: { select: COMMENT_SELECT },
@@ -527,6 +635,8 @@ export async function listMyMentions(userId: string, query: PaginationQuery) {
         comment: mapComment(row.comment, false),
       };
     }),
-    total, page, pageSize,
+    total,
+    page,
+    pageSize,
   );
 }

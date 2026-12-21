@@ -4,15 +4,28 @@ import { useState } from "react";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  Check, ChevronLeft, ExternalLink, FileText, Lock, MessageSquare,
-  RotateCcw, Star, Trash2, UserCheck, UserPlus, X,
+  Check,
+  ChevronLeft,
+  ExternalLink,
+  FileText,
+  Lock,
+  MessageSquare,
+  RotateCcw,
+  Star,
+  Trash2,
+  UserCheck,
+  UserPlus,
+  X,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
 import { formatBytes, formatDate, formatRelativeTime } from "@/lib/format";
 import { ArticleContent } from "@/components/articles/article-content";
-import { ApplicationStatusBadge, ApplicationTimeline } from "@/components/collaboration/application-status";
+import {
+  ApplicationStatusBadge,
+  ApplicationTimeline,
+} from "@/components/collaboration/application-status";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -21,12 +34,23 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { ApplicationDecisionValue } from "@/config/collaboration";
 import {
-  useAcceptApplication, useAddApplicationNote, useApplicationReviewDetail,
-  useAssignApplicationReviewer, useDeleteApplicationNote, useEligibleReviewers,
-  useSubmitApplicationReview, useUnassignApplicationReviewer,
+  useAcceptApplication,
+  useAddApplicationNote,
+  useApplicationReviewDetail,
+  useAssignApplicationReviewer,
+  useDeleteApplicationNote,
+  useEligibleReviewers,
+  useSubmitApplicationReview,
+  useUnassignApplicationReviewer,
 } from "@/hooks/use-collaboration-application-review";
 
 export default function ApplicationReviewPage() {
@@ -39,7 +63,11 @@ export default function ApplicationReviewPage() {
   const toast = useToast();
 
   const detail = useApplicationReviewDetail(id, applicationId);
-  const eligible = useEligibleReviewers(id, applicationId, Boolean(detail.data?.viewer.canManageReviewers));
+  const eligible = useEligibleReviewers(
+    id,
+    applicationId,
+    Boolean(detail.data?.viewer.canManageReviewers),
+  );
   const review = useSubmitApplicationReview(id, applicationId);
   const accept = useAcceptApplication(id, applicationId);
   const addNote = useAddApplicationNote(id, applicationId);
@@ -55,7 +83,10 @@ export default function ApplicationReviewPage() {
   const [reviewerId, setReviewerId] = useState("");
 
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   if (detail.isLoading) return <LoadingState />;
   if (detail.isError || !detail.data) return <ErrorState onRetry={() => void detail.refetch()} />;
@@ -88,7 +119,8 @@ export default function ApplicationReviewPage() {
     }
   };
 
-  const needsFeedback = pendingDecision === "CHANGES_REQUESTED" || pendingDecision === "INFO_REQUESTED";
+  const needsFeedback =
+    pendingDecision === "CHANGES_REQUESTED" || pendingDecision === "INFO_REQUESTED";
 
   return (
     <div className="space-y-6">
@@ -113,11 +145,17 @@ export default function ApplicationReviewPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ApplicationStatusBadge status={data.status} />
-          <Badge variant="outline" className="tabular-nums text-[10px]">
-            {t("approvalsCount", { current: data.stats.approvals, required: data.stats.requiredApprovals })}
+          <Badge variant="outline" className="text-[10px] tabular-nums">
+            {t("approvalsCount", {
+              current: data.stats.approvals,
+              required: data.stats.requiredApprovals,
+            })}
           </Badge>
           {data.stats.ownerApprovalRequired && (
-            <Badge variant={data.stats.ownerApproved ? "success" : "secondary"} className="text-[10px]">
+            <Badge
+              variant={data.stats.ownerApproved ? "success" : "secondary"}
+              className="text-[10px]"
+            >
               {data.stats.ownerApproved ? t("ownerApproved") : t("ownerPending")}
             </Badge>
           )}
@@ -137,7 +175,7 @@ export default function ApplicationReviewPage() {
                 />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">@{data.applicant.username}</p>
-                  <p className="text-[11px] text-muted-foreground tabular-nums">
+                  <p className="text-[11px] tabular-nums text-muted-foreground">
                     {data.applicantPortfolio.articles} {tApps("portfolioArticles")} ·{" "}
                     {data.applicantPortfolio.books} {tApps("portfolioBooks")} ·{" "}
                     {t("memberSince", { date: formatDate(data.applicant.createdAt, locale) })}
@@ -183,7 +221,9 @@ export default function ApplicationReviewPage() {
                 )}
                 {data.proposedChapterTitle && (
                   <p className="text-xs">
-                    <span className="font-semibold">{tApps("composer.proposedChapterTitle")}: </span>
+                    <span className="font-semibold">
+                      {tApps("composer.proposedChapterTitle")}:{" "}
+                    </span>
                     {data.proposedChapterTitle}
                   </p>
                 )}
@@ -196,7 +236,10 @@ export default function ApplicationReviewPage() {
             <Card>
               <CardContent className="space-y-4 p-5">
                 <h2 className="text-sm font-semibold">
-                  {t("proposal")} <span className="text-xs text-muted-foreground tabular-nums">v{data.latestVersion}</span>
+                  {t("proposal")}{" "}
+                  <span className="text-xs tabular-nums text-muted-foreground">
+                    v{data.latestVersion}
+                  </span>
                 </h2>
                 {latest && (
                   <div className="space-y-2">
@@ -209,8 +252,9 @@ export default function ApplicationReviewPage() {
                     <div className="content-prose max-h-[55vh] overflow-y-auto">
                       <ArticleContent content={latest.content} />
                     </div>
-                    <p className="text-[11px] text-muted-foreground tabular-nums">
-                      {latest.wordCount.toLocaleString(locale)} · {formatRelativeTime(latest.createdAt, locale)}
+                    <p className="text-[11px] tabular-nums text-muted-foreground">
+                      {latest.wordCount.toLocaleString(locale)} ·{" "}
+                      {formatRelativeTime(latest.createdAt, locale)}
                     </p>
                   </div>
                 )}
@@ -222,9 +266,12 @@ export default function ApplicationReviewPage() {
                     <ul className="mt-2 space-y-2">
                       {data.proposals.slice(1).map((proposal) => (
                         <li key={proposal.id} className="rounded-md bg-muted/20 p-2 text-xs">
-                          <p className="font-medium">v{proposal.version} · {proposal.title}</p>
-                          <p className="text-[11px] text-muted-foreground tabular-nums">
-                            {proposal.wordCount.toLocaleString(locale)} · {formatDate(proposal.createdAt, locale)}
+                          <p className="font-medium">
+                            v{proposal.version} · {proposal.title}
+                          </p>
+                          <p className="text-[11px] tabular-nums text-muted-foreground">
+                            {proposal.wordCount.toLocaleString(locale)} ·{" "}
+                            {formatDate(proposal.createdAt, locale)}
                           </p>
                         </li>
                       ))}
@@ -243,7 +290,9 @@ export default function ApplicationReviewPage() {
                 {data.references.map((reference, index) => (
                   <a
                     key={`${reference.url}-${index}`}
-                    href={reference.url} target="_blank" rel="noopener noreferrer"
+                    href={reference.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="block truncate text-xs text-primary hover:underline"
                   >
                     {reference.label}
@@ -253,7 +302,9 @@ export default function ApplicationReviewPage() {
                   <div key={attachment.id} className="flex items-center gap-2 text-xs">
                     <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <a
-                      href={attachment.url} target="_blank" rel="noopener noreferrer"
+                      href={attachment.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="min-w-0 flex-1 truncate text-primary hover:underline"
                     >
                       {attachment.label ?? attachment.url.split("/").pop()}
@@ -271,7 +322,7 @@ export default function ApplicationReviewPage() {
           <Card className="border-[hsl(var(--amber)/0.4)]">
             <CardContent className="space-y-3 p-5">
               <h2 className="flex items-center gap-2 text-sm font-semibold">
-                <Lock className="h-4 w-4 amber-text" aria-hidden="true" />
+                <Lock className="amber-text h-4 w-4" aria-hidden="true" />
                 {t("internalNotes")}
               </h2>
               <p className="text-[11px] text-muted-foreground">{t("internalNotesHint")}</p>
@@ -281,15 +332,22 @@ export default function ApplicationReviewPage() {
                 <ul className="space-y-2">
                   {data.notes.map((entry) => (
                     <li key={entry.id} className="flex items-start gap-2 rounded-lg border p-3">
-                      <Avatar src={entry.author.avatarUrl} name={entry.author.name ?? entry.author.username} size="xs" />
+                      <Avatar
+                        src={entry.author.avatarUrl}
+                        name={entry.author.name ?? entry.author.username}
+                        size="xs"
+                      />
                       <div className="min-w-0 flex-1">
                         <p className="text-[11px] text-muted-foreground">
-                          {entry.author.name ?? entry.author.username} · {formatRelativeTime(entry.createdAt, locale)}
+                          {entry.author.name ?? entry.author.username} ·{" "}
+                          {formatRelativeTime(entry.createdAt, locale)}
                         </p>
                         <p className="whitespace-pre-wrap text-xs leading-6">{entry.body}</p>
                       </div>
                       <Button
-                        size="sm" variant="ghost" className="h-7 text-destructive"
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 text-destructive"
                         aria-label={tCommon("delete")}
                         onClick={() => removeNote.mutate(entry.id, { onError })}
                       >
@@ -302,17 +360,23 @@ export default function ApplicationReviewPage() {
               {data.viewer.canWriteNotes && (
                 <div className="space-y-2 border-t pt-3">
                   <Textarea
-                    label={t("addNote")} rows={2}
-                    value={note} onChange={(event) => setNote(event.target.value)}
+                    label={t("addNote")}
+                    rows={2}
+                    value={note}
+                    onChange={(event) => setNote(event.target.value)}
                   />
                   <Button
-                    size="sm" variant="outline" loading={addNote.isPending}
+                    size="sm"
+                    variant="outline"
+                    loading={addNote.isPending}
                     disabled={!note.trim()}
                     onClick={async () => {
                       try {
                         await addNote.mutateAsync(note.trim());
                         setNote("");
-                      } catch (error) { onError(error); }
+                      } catch (error) {
+                        onError(error);
+                      }
                     }}
                   >
                     <MessageSquare className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
@@ -337,7 +401,11 @@ export default function ApplicationReviewPage() {
                   {data.reviews.map((entry) => (
                     <li key={entry.id} className="rounded-lg border p-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Avatar src={entry.reviewer.avatarUrl} name={entry.reviewer.name ?? entry.reviewer.username} size="xs" />
+                        <Avatar
+                          src={entry.reviewer.avatarUrl}
+                          name={entry.reviewer.name ?? entry.reviewer.username}
+                          size="xs"
+                        />
                         <span className="text-[11px] font-medium">
                           {entry.reviewer.name ?? entry.reviewer.username}
                         </span>
@@ -358,29 +426,54 @@ export default function ApplicationReviewPage() {
               {data.viewer.canReview && (
                 <div className="space-y-2 border-t pt-3">
                   <Textarea
-                    label={t("internalNote")} hint={tCommon("optional")} rows={2}
-                    value={internalNote} onChange={(event) => setInternalNote(event.target.value)}
+                    label={t("internalNote")}
+                    hint={tCommon("optional")}
+                    rows={2}
+                    value={internalNote}
+                    onChange={(event) => setInternalNote(event.target.value)}
                   />
                   <div className="grid gap-2">
-                    <Button size="sm" onClick={() => void decide("APPROVED")} loading={review.isPending}>
+                    <Button
+                      size="sm"
+                      onClick={() => void decide("APPROVED")}
+                      loading={review.isPending}
+                    >
                       <Check className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                       {t("approve")}
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => void decide("SHORTLISTED")} disabled={review.isPending}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => void decide("SHORTLISTED")}
+                      disabled={review.isPending}
+                    >
                       <Star className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                       {t("shortlist")}
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => setPendingDecision("CHANGES_REQUESTED")} disabled={review.isPending}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setPendingDecision("CHANGES_REQUESTED")}
+                      disabled={review.isPending}
+                    >
                       <RotateCcw className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                       {t("requestChanges")}
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => setPendingDecision("INFO_REQUESTED")} disabled={review.isPending}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setPendingDecision("INFO_REQUESTED")}
+                      disabled={review.isPending}
+                    >
                       <MessageSquare className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                       {t("requestInfo")}
                     </Button>
                     <Button
-                      size="sm" variant="ghost" className="text-destructive"
-                      onClick={() => setPendingDecision("REJECTED")} disabled={review.isPending}
+                      size="sm"
+                      variant="ghost"
+                      className="text-destructive"
+                      onClick={() => setPendingDecision("REJECTED")}
+                      disabled={review.isPending}
                     >
                       <X className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                       {t("reject")}
@@ -399,7 +492,7 @@ export default function ApplicationReviewPage() {
           <Card className={data.viewer.canAccept ? "border-[hsl(var(--teal)/0.5)]" : undefined}>
             <CardContent className="space-y-3 p-5">
               <h2 className="flex items-center gap-2 text-sm font-semibold">
-                <UserCheck className="h-4 w-4 teal-text" aria-hidden="true" />
+                <UserCheck className="teal-text h-4 w-4" aria-hidden="true" />
                 {t("acceptance")}
               </h2>
               <dl className="space-y-1 text-[11px]">
@@ -407,7 +500,8 @@ export default function ApplicationReviewPage() {
                   <dt className="text-muted-foreground">{t("capacity")}</dt>
                   <dd className="tabular-nums">
                     {data.capacity.activeMembers}
-                    {data.capacity.maxContributors !== null && ` / ${data.capacity.maxContributors}`}
+                    {data.capacity.maxContributors !== null &&
+                      ` / ${data.capacity.maxContributors}`}
                   </dd>
                 </div>
                 {data.capacity.roleSlots !== null && (
@@ -437,7 +531,7 @@ export default function ApplicationReviewPage() {
                   {t("acceptAndGrant")}
                 </Button>
               ) : (
-                <p className="text-[11px] amber-text">{t("notReadyToAccept")}</p>
+                <p className="amber-text text-[11px]">{t("notReadyToAccept")}</p>
               )}
             </CardContent>
           </Card>
@@ -452,13 +546,19 @@ export default function ApplicationReviewPage() {
                 <ul className="space-y-2">
                   {data.reviewers.map((entry) => (
                     <li key={entry.id} className="flex items-center gap-2">
-                      <Avatar src={entry.user.avatarUrl} name={entry.user.name ?? entry.user.username} size="xs" />
+                      <Avatar
+                        src={entry.user.avatarUrl}
+                        name={entry.user.name ?? entry.user.username}
+                        size="xs"
+                      />
                       <span className="min-w-0 flex-1 truncate text-xs">
                         {entry.user.name ?? entry.user.username}
                       </span>
                       {data.viewer.canManageReviewers && (
                         <Button
-                          size="sm" variant="ghost" className="h-7 text-destructive"
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 text-destructive"
                           aria-label={tCommon("delete")}
                           onClick={() => unassign.mutate(entry.user.id, { onError })}
                         >
@@ -472,7 +572,9 @@ export default function ApplicationReviewPage() {
               {data.viewer.canManageReviewers && (eligible.data?.eligible.length ?? 0) > 0 && (
                 <div className="space-y-2 border-t pt-3">
                   <Select value={reviewerId} onValueChange={setReviewerId}>
-                    <SelectTrigger label={t("assignReviewer")}><SelectValue /></SelectTrigger>
+                    <SelectTrigger label={t("assignReviewer")}>
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
                       {(eligible.data?.eligible ?? [])
                         .filter((person) => person.id !== data.applicant.id)
@@ -484,11 +586,19 @@ export default function ApplicationReviewPage() {
                     </SelectContent>
                   </Select>
                   <Button
-                    size="sm" variant="outline" disabled={!reviewerId} loading={assign.isPending}
-                    onClick={() => assign.mutate(reviewerId, {
-                      onSuccess: () => { setReviewerId(""); toast.success(t("reviewerAssigned")); },
-                      onError,
-                    })}
+                    size="sm"
+                    variant="outline"
+                    disabled={!reviewerId}
+                    loading={assign.isPending}
+                    onClick={() =>
+                      assign.mutate(reviewerId, {
+                        onSuccess: () => {
+                          setReviewerId("");
+                          toast.success(t("reviewerAssigned"));
+                        },
+                        onError,
+                      })
+                    }
                   >
                     <UserPlus className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                     {t("assign")}
@@ -516,8 +626,8 @@ export default function ApplicationReviewPage() {
                   <ul className="mt-2 space-y-1">
                     {data.pastReviews.map((entry) => (
                       <li key={entry.id} className="text-[11px] text-muted-foreground">
-                        v{entry.proposalVersion} · {entry.reviewer.name ?? entry.reviewer.username} ·{" "}
-                        {t(`decision.${entry.decision}`)}
+                        v{entry.proposalVersion} · {entry.reviewer.name ?? entry.reviewer.username}{" "}
+                        · {t(`decision.${entry.decision}`)}
                       </li>
                     ))}
                   </ul>

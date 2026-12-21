@@ -6,7 +6,10 @@ import { listChannels } from "@/server/collaboration/discussion.service";
 
 type Params = { id: string };
 
-export const GET = withApi<Params>(async (_req: NextRequest, { auth, params }) => {
-  const { id } = parseParams(params, idParamSchema);
-  return ok(await listChannels(id, auth!.userId));
-}, { auth: true });
+export const GET = withApi<Params>(
+  async (_req: NextRequest, { auth, params }) => {
+    const { id } = parseParams(params, idParamSchema);
+    return ok(await listChannels(id, auth!.userId));
+  },
+  { auth: true },
+);
