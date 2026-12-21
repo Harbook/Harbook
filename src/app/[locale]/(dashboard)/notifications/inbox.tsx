@@ -9,7 +9,10 @@ import { LoadingState } from "@/components/shared/loading-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { NotificationList } from "@/components/notifications/notification-list";
 import { useToast } from "@/hooks/use-toast";
-import type { NotificationRecord, NotificationType } from "@/server/notifications/notification.service";
+import type {
+  NotificationRecord,
+  NotificationType,
+} from "@/server/notifications/notification.service";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
 
@@ -60,10 +63,7 @@ export function NotificationsInbox() {
       await api.patch(`/notifications/${id}`, {});
       await queryClient.invalidateQueries({ queryKey: ["notifications"] });
     } catch (error) {
-      toast.error(
-        tErrors("generic"),
-        error instanceof ApiClientError ? error.message : undefined,
-      );
+      toast.error(tErrors("generic"), error instanceof ApiClientError ? error.message : undefined);
     }
   };
 
@@ -73,10 +73,7 @@ export function NotificationsInbox() {
       await queryClient.invalidateQueries({ queryKey: ["notifications"] });
       toast.success(t("allMarkedRead"));
     } catch (error) {
-      toast.error(
-        tErrors("generic"),
-        error instanceof ApiClientError ? error.message : undefined,
-      );
+      toast.error(tErrors("generic"), error instanceof ApiClientError ? error.message : undefined);
     }
   };
 
@@ -131,7 +128,11 @@ export function NotificationsInbox() {
             emptyMessage={t("empty")}
           />
           {data?.meta && data.meta.totalPages > 1 && (
-            <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPageChange={setPage} />
+            <Pagination
+              page={data.meta.page}
+              totalPages={data.meta.totalPages}
+              onPageChange={setPage}
+            />
           )}
         </>
       )}

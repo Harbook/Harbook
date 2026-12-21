@@ -126,11 +126,7 @@ export function MessageBubble({
                 />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={storyReply.storyMediaUrl}
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
+                <img src={storyReply.storyMediaUrl} alt="" className="h-full w-full object-cover" />
               )}
             </div>
             <div className="min-w-0 flex-1">
@@ -138,9 +134,7 @@ export function MessageBubble({
                 {t("repliedToStory", { defaultValue: "Replied to story" })}
               </p>
               {storyReply.storyTextOverlay && (
-                <p className="line-clamp-2 text-[10px] opacity-60">
-                  {storyReply.storyTextOverlay}
-                </p>
+                <p className="line-clamp-2 text-[10px] opacity-60">{storyReply.storyTextOverlay}</p>
               )}
             </div>
           </div>

@@ -31,7 +31,7 @@ export default async function ProductDetailPage({
   const { locale, id } = await params;
   setRequestLocale(locale);
 
-//   const t = await getTranslations();
+  //   const t = await getTranslations();
   const store = await cookies();
   const token = store.get(ACCESS_TOKEN_COOKIE)?.value;
   const session = token ? await verifyAccessToken(token) : null;

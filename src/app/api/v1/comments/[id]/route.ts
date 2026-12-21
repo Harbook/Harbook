@@ -14,7 +14,11 @@ export const PATCH = withApi<Params>(
   async (req: NextRequest, { auth, params }) => {
     const { id } = parseParams(params, idParamSchema);
     const { body } = await parseBody(req, updateSchema);
-    const comment = await updateComment(id, { userId: auth!.userId, permissions: auth!.permissions }, body);
+    const comment = await updateComment(
+      id,
+      { userId: auth!.userId, permissions: auth!.permissions },
+      body,
+    );
     return ok({ comment });
   },
   {

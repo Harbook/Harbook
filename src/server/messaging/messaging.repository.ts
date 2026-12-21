@@ -20,7 +20,9 @@ export const conversationInclude = {
   },
 } satisfies Prisma.ConversationInclude;
 
-export type ConversationRecord = Prisma.ConversationGetPayload<{ include: typeof conversationInclude }>;
+export type ConversationRecord = Prisma.ConversationGetPayload<{
+  include: typeof conversationInclude;
+}>;
 
 export const messageSelect = {
   id: true,
@@ -160,7 +162,7 @@ export const messagingRepository = {
       select: { id: true, senderId: true, conversationId: true, deletedAt: true },
     });
   },
-  
+
   softDeleteMessage(id: string) {
     return prisma.message.update({ where: { id }, data: { deletedAt: new Date() } });
   },
