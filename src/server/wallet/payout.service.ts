@@ -116,11 +116,7 @@ export async function listPayouts(
   const isAdmin = hasPermission(viewer.permissions, "admin:finance");
 
   const where: Prisma.PayoutWhereInput = {
-    ...(isAdmin
-      ? query.userId
-        ? { userId: query.userId }
-        : {}
-      : { userId: viewer.userId }),
+    ...(isAdmin ? (query.userId ? { userId: query.userId } : {}) : { userId: viewer.userId }),
     ...(query.status ? { status: query.status } : {}),
   };
 

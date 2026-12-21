@@ -190,7 +190,9 @@ export default function AdminMarketplacePage() {
                           name={product.seller.name ?? product.seller.username}
                           size="sm"
                         />
-                        <span className="text-sm">{product.seller.name ?? product.seller.username}</span>
+                        <span className="text-sm">
+                          {product.seller.name ?? product.seller.username}
+                        </span>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -243,10 +245,16 @@ export default function AdminMarketplacePage() {
                     <p className="font-mono text-xs">{order.number}</p>
                     <p className="truncate text-xs text-muted-foreground">{order.product.title}</p>
                   </TableCell>
-                  <TableCell className="text-sm">{order.buyer.name ?? order.buyer.username}</TableCell>
-                  <TableCell className="text-sm">{order.seller.name ?? order.seller.username}</TableCell>
+                  <TableCell className="text-sm">
+                    {order.buyer.name ?? order.buyer.username}
+                  </TableCell>
+                  <TableCell className="text-sm">
+                    {order.seller.name ?? order.seller.username}
+                  </TableCell>
                   <TableCell>
-                    <Badge variant={ORDER_STATUS_VARIANT[order.status] ?? "secondary"}>{order.status}</Badge>
+                    <Badge variant={ORDER_STATUS_VARIANT[order.status] ?? "secondary"}>
+                      {order.status}
+                    </Badge>
                     {order.refundAmountCents > 0 && (
                       <p className="mt-1 text-[11px] text-destructive">
                         {formatCurrency(order.refundAmountCents, order.currencyCode, locale)}
@@ -256,7 +264,7 @@ export default function AdminMarketplacePage() {
                   <TableCell className="text-end tabular-nums">
                     {formatCurrency(order.amountCents, order.currencyCode, locale)}
                   </TableCell>
-                  <TableCell className="text-end tabular-nums teal-text">
+                  <TableCell className="teal-text text-end tabular-nums">
                     {formatCurrency(order.platformFeeCents, order.currencyCode, locale)}
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
