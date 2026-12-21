@@ -100,7 +100,18 @@ export function BookReader({ slug, initialBook }: BookReaderProps) {
   const { user } = useAuth();
 
   const [book, setBook] = useState<BookResponse | null>(
-    initialBook ? { book: initialBook, chapters: [], locked: false, accessReason: "", previewChapterCount: 0, lockedChapterCount: 0, priceCents: initialBook.priceCents, currencyCode: initialBook.currencyCode } : null
+    initialBook
+      ? {
+          book: initialBook,
+          chapters: [],
+          locked: false,
+          accessReason: "",
+          previewChapterCount: 0,
+          lockedChapterCount: 0,
+          priceCents: initialBook.priceCents,
+          currencyCode: initialBook.currencyCode,
+        }
+      : null,
   );
   const [bookError, setBookError] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -155,7 +166,7 @@ export function BookReader({ slug, initialBook }: BookReaderProps) {
 
   const activeIndex = useMemo(
     () => book?.chapters.findIndex((item) => item.id === activeId) ?? -1,
-    [book, activeId]
+    [book, activeId],
   );
 
   if (bookError) {
@@ -170,7 +181,8 @@ export function BookReader({ slug, initialBook }: BookReaderProps) {
 
   const { book: meta, chapters } = book;
   const previous = activeIndex > 0 ? chapters[activeIndex - 1] : null;
-  const next = activeIndex >= 0 && activeIndex < chapters.length - 1 ? chapters[activeIndex + 1] : null;
+  const next =
+    activeIndex >= 0 && activeIndex < chapters.length - 1 ? chapters[activeIndex + 1] : null;
   const authorHref = `/authors/${meta.author.username}`;
   const authorName = meta.author.name ?? meta.author.username;
 
@@ -180,7 +192,7 @@ export function BookReader({ slug, initialBook }: BookReaderProps) {
 
       <div className="relative z-10">
         {/* Header */}
-        <header className="border-b ambient-rule">
+        <header className="ambient-rule border-b">
           <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 pb-14 pt-16 sm:px-6 md:flex-row">
             <div className="stage-in stage-1 relative h-72 w-48 shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-secondary shadow-2xl">
               {meta.coverImageUrl ? (
@@ -193,8 +205,10 @@ export function BookReader({ slug, initialBook }: BookReaderProps) {
                 />
               ) : (
                 <div className="aurora flex h-full w-full flex-col items-center justify-center gap-3 p-4 text-center">
-                  <BookOpen className="h-7 w-7 ink-text" aria-hidden="true" />
-                  <span className="font-serif text-sm font-semibold leading-tight">{meta.title}</span>
+                  <BookOpen className="ink-text h-7 w-7" aria-hidden="true" />
+                  <span className="font-serif text-sm font-semibold leading-tight">
+                    {meta.title}
+                  </span>
                 </div>
               )}
               <span className="absolute inset-y-0 start-0 w-2 bg-gradient-to-b from-[hsl(var(--ink)/0.6)] to-[hsl(var(--scrim)/0.4)]" />
@@ -204,7 +218,9 @@ export function BookReader({ slug, initialBook }: BookReaderProps) {
               <div className="flex flex-wrap items-center gap-2">
                 {meta.category && (
                   <Link href={`/books?category=${meta.category.slug}`}>
-                    <Badge className="bg-primary text-primary-foreground">{meta.category.name}</Badge>
+                    <Badge className="bg-primary text-primary-foreground">
+                      {meta.category.name}
+                    </Badge>
                   </Link>
                 )}
                 {meta.access === "FREE" ? (
@@ -225,14 +241,16 @@ export function BookReader({ slug, initialBook }: BookReaderProps) {
               <h1 className="text-balance text-4xl font-bold leading-tight tracking-tight drop-shadow-sm sm:text-5xl">
                 {meta.title}
               </h1>
-              {meta.subtitle && <p className="text-lg italic text-foreground/80">{meta.subtitle}</p>}
+              {meta.subtitle && (
+                <p className="text-lg italic text-foreground/80">{meta.subtitle}</p>
+              )}
               {meta.description && (
                 <p className="max-w-2xl text-pretty leading-8 text-foreground/75">
                   {meta.description}
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t ambient-rule pt-5">
+              <div className="ambient-rule flex flex-wrap items-center gap-x-6 gap-y-3 border-t pt-5">
                 <Link href={authorHref} className="group flex items-center gap-3">
                   <Avatar src={meta.author.avatarUrl} name={authorName} />
                   <div>
@@ -245,10 +263,12 @@ export function BookReader({ slug, initialBook }: BookReaderProps) {
                     <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                     {chapters.length}
                   </span>
-                  <span className="tabular-nums">{t("common.words", { count: meta.wordCount })}</span>
+                  <span className="tabular-nums">
+                    {t("common.words", { count: meta.wordCount })}
+                  </span>
                   <span className="tabular-nums">{formatCompact(meta.viewCount, locale)}</span>
                   {meta.ratingCount > 0 && (
-                    <span className="inline-flex items-center gap-1 tabular-nums amber-text">
+                    <span className="amber-text inline-flex items-center gap-1 tabular-nums">
                       <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                       {meta.ratingAvg.toFixed(1)}
                     </span>
@@ -280,7 +300,7 @@ export function BookReader({ slug, initialBook }: BookReaderProps) {
                           "flex w-full items-start gap-2 rounded-lg px-3 py-2.5 text-start text-sm transition-colors",
                           item.id === activeId
                             ? "bg-primary/15 font-semibold text-primary"
-                            : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+                            : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
                         )}
                       >
                         <span className="mt-0.5 w-5 shrink-0 text-xs tabular-nums opacity-70">
@@ -288,7 +308,10 @@ export function BookReader({ slug, initialBook }: BookReaderProps) {
                         </span>
                         <span className="min-w-0 flex-1">{item.title}</span>
                         {item.locked && (
-                          <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 amber-text" aria-hidden="true" />
+                          <Lock
+                            className="amber-text mt-0.5 h-3.5 w-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
                         )}
                       </button>
                     </li>
@@ -303,7 +326,7 @@ export function BookReader({ slug, initialBook }: BookReaderProps) {
               <div className="glass-panel-strong flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--amber)/0.16)]">
-                    <Sparkles className="h-5 w-5 amber-text" aria-hidden="true" />
+                    <Sparkles className="amber-text h-5 w-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold">
@@ -406,7 +429,7 @@ export function BookReader({ slug, initialBook }: BookReaderProps) {
                   </>
                 )}
 
-                <nav className="mt-12 flex items-center justify-between gap-3 border-t ambient-rule pt-6">
+                <nav className="ambient-rule mt-12 flex items-center justify-between gap-3 border-t pt-6">
                   <Button
                     variant="outline"
                     disabled={!previous}
@@ -441,11 +464,7 @@ export function BookReader({ slug, initialBook }: BookReaderProps) {
           </div>
         </section>
         {!chapter?.locked && (
-          <RecommendationsSection
-            type="book"
-            contentId={meta.id}
-            locale={locale}
-          />
+          <RecommendationsSection type="book" contentId={meta.id} locale={locale} />
         )}
       </div>
     </div>

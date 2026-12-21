@@ -141,7 +141,11 @@ function mapEntry(row: PrismaTypes.LedgerEntryGetPayload<Record<string, never>>)
  * Record a sale: debit from buyer (not implemented — buyer pays via gateway),
  * credit to seller wallet (pending, not available until refund window closes).
  */
-export async function recordSale(orderId: string, sellerWalletId: string, amountCents: number): Promise<void> {
+export async function recordSale(
+  orderId: string,
+  sellerWalletId: string,
+  amountCents: number,
+): Promise<void> {
   await createLedgerEntry({
     walletId: sellerWalletId,
     type: "SALE",
@@ -154,7 +158,11 @@ export async function recordSale(orderId: string, sellerWalletId: string, amount
 }
 
 /** Record a platform fee deduction from seller wallet. */
-export async function recordFee(orderId: string, sellerWalletId: string, feeCents: number): Promise<void> {
+export async function recordFee(
+  orderId: string,
+  sellerWalletId: string,
+  feeCents: number,
+): Promise<void> {
   if (feeCents <= 0) return;
   await createLedgerEntry({
     walletId: sellerWalletId,
@@ -168,7 +176,11 @@ export async function recordFee(orderId: string, sellerWalletId: string, feeCent
 }
 
 /** Record a refund: debit from seller wallet (reverse the sale). */
-export async function recordRefund(orderId: string, sellerWalletId: string, refundCents: number): Promise<void> {
+export async function recordRefund(
+  orderId: string,
+  sellerWalletId: string,
+  refundCents: number,
+): Promise<void> {
   if (refundCents <= 0) return;
   await createLedgerEntry({
     walletId: sellerWalletId,

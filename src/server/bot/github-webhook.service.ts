@@ -27,21 +27,15 @@ export interface WebhookEvent {
   };
 }
 
-export function verifyWebhookSignature(
-  payload: string,
-  signature: string,
-): boolean {
+export function verifyWebhookSignature(payload: string, signature: string): boolean {
   const secret = env.GITHUB_WEBHOOK_SECRET;
   if (!secret) return false;
 
   const hmac = createHmac("sha256", secret);
   const digest = `sha256=${hmac.update(payload).digest("hex")}`;
-  
+
   try {
-    return timingSafeEqual(
-      Buffer.from(signature),
-      Buffer.from(digest),
-    );
+    return timingSafeEqual(Buffer.from(signature), Buffer.from(digest));
   } catch {
     return false;
   }
@@ -49,7 +43,7 @@ export function verifyWebhookSignature(
 
 export async function handleWebhookEvent(event: WebhookEvent): Promise<void> {
   const botConfig = await getBotConfig();
-  
+
   if (!botConfig.enabled) {
     logger.info("Bot is disabled, skipping webhook");
     return;
@@ -131,9 +125,7 @@ async function handleCheckSuiteEvent(
   }
 
   const checkRuns = await githubApi.getCheckRuns(sha);
-  const allPassed = checkRuns.check_runs.every(
-    (run) => run.conclusion === "success",
-  );
+  const allPassed = checkRuns.check_runs.every((run) => run.conclusion === "success");
 
   if (!allPassed) {
     logger.info({ sha }, "Not all checks passed, skipping merge");

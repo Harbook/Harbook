@@ -52,7 +52,11 @@ const articleFields = {
 
 export const createArticleSchema = z.object(articleFields);
 export const updateArticleSchema = z
-  .object({ ...articleFields, access: accessTierSchema.optional(), priceCents: priceSchema.optional() })
+  .object({
+    ...articleFields,
+    access: accessTierSchema.optional(),
+    priceCents: priceSchema.optional(),
+  })
   .partial();
 
 const bookFields = {
@@ -72,7 +76,12 @@ const bookFields = {
 
 export const createBookSchema = z.object(bookFields);
 export const updateBookSchema = z
-  .object({ ...bookFields, access: accessTierSchema.optional(), priceCents: priceSchema.optional(), language: z.string().trim().min(2).max(12) })
+  .object({
+    ...bookFields,
+    access: accessTierSchema.optional(),
+    priceCents: priceSchema.optional(),
+    language: z.string().trim().min(2).max(12),
+  })
   .partial();
 
 const chapterFields = {
@@ -84,7 +93,10 @@ const chapterFields = {
   orderIndex: z.coerce.number().int().min(0).max(10_000).optional(),
 };
 
-export const createChapterSchema = z.object({ bookId: z.string().min(1).max(64), ...chapterFields });
+export const createChapterSchema = z.object({
+  bookId: z.string().min(1).max(64),
+  ...chapterFields,
+});
 export const updateChapterSchema = z
   .object({ ...chapterFields, isFreePreview: z.boolean().optional() })
   .partial();
