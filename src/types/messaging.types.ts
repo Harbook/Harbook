@@ -36,6 +36,12 @@ export interface StoryReplyAttachment {
   storyAuthorAvatarUrl: string | null;
 }
 
+export interface MediaAttachment {
+  type: "media";
+  url: string;
+  mediaType: "IMAGE" | "VIDEO";
+}
+
 export interface MessageView {
   id: string;
   conversationId: string;
@@ -44,20 +50,20 @@ export interface MessageView {
   senderId: string;
   mine: boolean;
   attachments: unknown[];
+  editedAt: string | null;
+  replyTo: {
+    id: string;
+    body: string;
+    senderUsername: string;
+    senderName: string | null;
+  } | null;
+  reactions: Array<{ emoji: string; count: number; mine: boolean }>;
   sender: {
     id: string;
     username: string;
     name: string | null;
     avatarUrl: string | null;
   };
-  replyTo?: {
-    id: string;
-    body: string;
-    senderUsername: string;
-    senderName: string | null;
-  } | null;
-  editedAt?: string | null;
-  reactions?: Array<{ emoji: string; count: number; mine: boolean }>;
 }
 
 export interface ConversationDetail extends ConversationSummary {

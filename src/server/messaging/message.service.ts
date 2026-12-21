@@ -24,10 +24,20 @@ export interface MessageView {
     senderUsername: string;
     senderName: string | null;
   } | null;
+  reactions: Array<{ emoji: string; count: number; mine: boolean }>;
   sender: { id: string; username: string; name: string | null; avatarUrl: string | null };
 }
 
 function mapMessage(row: MessageRecord, viewerId: string): MessageView {
+  const reactionGroups = new Map<string, { count: number; mine: boolean }>();
+  for (const r of row.reactions ?? []) {
+    const prev = reactionGroups.get(r.emoji) ?? { count: 0, mine: false };
+    reactionGroups.set(r.emoji, {
+      count: prev.count + 1,
+      mine: prev.mine || r.userId === viewerId,
+    });
+  }
+
   return {
     id: row.id,
     conversationId: row.conversationId,
@@ -45,6 +55,11 @@ function mapMessage(row: MessageRecord, viewerId: string): MessageView {
           senderName: row.replyTo.sender.name,
         }
       : null,
+    reactions: Array.from(reactionGroups.entries()).map(([emoji, v]) => ({
+      emoji,
+      count: v.count,
+      mine: v.mine,
+    })),
     sender: row.sender,
   };
 }
@@ -155,6 +170,44 @@ export async function updateMessage(
 
   logger.info({ messageId, actor: viewerId }, "Message edited");
   return mapMessage(updated, viewerId);
+}
+
+export async function reactToMessage(
+  messageId: string,
+  userId: string,
+  emoji: string,
+): Promise<void> {
+  const message = await messagingRepository.findMessage(messageId);
+  if (!message) throw notFound("Message not found");
+  if (message.deletedAt) throw badRequest("Cannot react to a deleted message");
+
+  await assertParticipant(message.conversationId, userId);
+
+  const { prisma } = await import("@/server/database/prisma");
+  await prisma.messageReaction.upsert({
+    where: { messageId_userId: { messageId, userId } },
+    update: { emoji },
+    create: { messageId, userId, emoji },
+  });
+
+  logger.debug({ messageId, userId, emoji }, "Message reaction set");
+}
+
+export async function unreactToMessage(
+  messageId: string,
+  userId: string,
+): Promise<void> {
+  const message = await messagingRepository.findMessage(messageId);
+  if (!message) throw notFound("Message not found");
+
+  await assertParticipant(message.conversationId, userId);
+
+  const { prisma } = await import("@/server/database/prisma");
+  await prisma.messageReaction.deleteMany({
+    where: { messageId, userId },
+  });
+
+  logger.debug({ messageId, userId }, "Message reaction removed");
 }
 
 export async function deleteMessage(

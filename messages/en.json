@@ -1541,7 +1541,12 @@
     "noUsersFound": "No matching users",
     "reply": "Reply",
     "replyingTo": "Replying to {name}",
-    "edited": "edited"
+    "edited": "edited",
+    "react": "React",
+    "attach": "Attach file",
+    "invalidFileType": "Unsupported file type",
+    "fileTooLarge": "File is larger than 20 MB",
+    "uploadFailed": "Upload failed"
   },
   "export": {
     "title": "Export",

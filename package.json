@@ -71,6 +71,7 @@
     "cmdk": "^1.0.4",
     "date-fns": "^4.1.0",
     "docx": "^9.0.2",
+    "framer-motion": "^15.0.3",
     "jose": "^5.9.6",
     "jszip": "^3.10.1",
     "lucide-react": "^0.474.0",

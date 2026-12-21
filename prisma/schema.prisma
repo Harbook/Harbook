@@ -317,6 +317,7 @@ model User {
   feedAuthorItems         FeedItem[]                @relation("FeedAuthor")
   conversationMemberships ConversationParticipant[]
   messages                Message[]
+  messageReactions MessageReaction[]
   notifications           Notification[]
   notificationPreferences NotificationPreference?
   reports                 Report[]                  @relation("ReportReporter")
@@ -1228,10 +1229,24 @@ model Message {
   editedAt       DateTime?
   createdAt      DateTime     @default(now())
   deletedAt      DateTime?
+  reactions      MessageReaction[]
 
   @@index([conversationId, createdAt])
   @@index([senderId])
   @@index([replyToId])
+}
+
+model MessageReaction {
+  id        String   @id @default(cuid())
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emoji     String
+  createdAt DateTime @default(now())
+
+  @@unique([messageId, userId])
+  @@index([messageId])
 }
 
 // ----------------------------- Notifications -----------------------------

@@ -55,11 +55,26 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
   });
 
   const sendMutation = useMutation({
-    mutationFn: (body: string) =>
-      api.post(`/messages/${conversationId}`, {
+    mutationFn: ({
+      body,
+      attachments,
+    }: {
+      body: string;
+      attachments?: Array<{ url: string; mediaType: "IMAGE" | "VIDEO"; name: string }>;
+    }) => {
+      const payload = {
         body,
         replyToId: replyTo?.id ?? null,
-      }),
+        ...(attachments && attachments.length > 0 && {
+          attachments: attachments.map((a) => ({
+            type: "media" as const,
+            url: a.url,
+            mediaType: a.mediaType,
+          })),
+        }),
+      };
+      return api.post(`/messages/${conversationId}`, payload);
+    },
     onSuccess: () => {
       setReplyTo(null);
       void queryClient.invalidateQueries({ queryKey });
@@ -83,6 +98,30 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey });
       void queryClient.invalidateQueries({ queryKey: ["messages", "conversations"] });
+    },
+  });
+
+  const reactMutation = useMutation({
+    mutationFn: ({
+      messageId,
+      emoji,
+      has,
+    }: {
+      messageId: string;
+      emoji: string;
+      has: boolean;
+    }) =>
+      has
+        ? api.del(`/messages/${conversationId}/${messageId}/react`)
+        : api.post(`/messages/${conversationId}/${messageId}/react`, { emoji }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey });
+    },
+    onError: (error) => {
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -272,6 +311,14 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
                     onEdit={(newBody) =>
                       editMutation.mutate({ messageId: message.id, body: newBody })
                     }
+                    onReact={(emoji) => {
+                      const existing = message.reactions.find((r) => r.emoji === emoji);
+                      reactMutation.mutate({
+                        messageId: message.id,
+                        emoji,
+                        has: existing?.mine ?? false,
+                      });
+                    }}
                   />
                 </div>
               ))}
@@ -314,8 +361,8 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
       )}
 
       <MessageComposer
-        onSend={async (body) => {
-          await sendMutation.mutateAsync(body);
+        onSend={async (body, attachments) => {
+          await sendMutation.mutateAsync({ body, attachments });
         }}
         sending={sendMutation.isPending}
       />

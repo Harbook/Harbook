@@ -1541,7 +1541,12 @@
     "noUsersFound": "لا يوجد مستخدمون مطابقون",
     "reply": "رد",
     "replyingTo": "الرد على {name}",
-    "edited": "مُعدَّلة"
+    "edited": "مُعدَّلة",
+    "react": "تفاعل",
+    "attach": "إرفاق ملف",
+    "invalidFileType": "نوع الملف غير مدعوم",
+    "fileTooLarge": "الملف أكبر من 20 ميجابايت",
+    "uploadFailed": "فشل الرفع"
   },
   "export": {
     "title": "تصدير",

@@ -2,11 +2,19 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CornerUpLeft, Pencil, Trash2 } from "lucide-react";
+import { CornerUpLeft, Pencil, SmilePlus, Trash2 } from "lucide-react";
+import { motion, useMotionValue, useTransform } from "framer-motion";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui";
+import { MediaViewer } from "@/components/shared/media-viewer";
 import { cn } from "@/lib/utils";
-import type { MessageView, StoryReplyAttachment } from "@/types/messaging.types";
+import type {
+  MessageView,
+  StoryReplyAttachment,
+  MediaAttachment,
+} from "@/types/messaging.types";
+
+const REACTIONS = ["❤️", "😂", "👍", "🔥", "😮", "😢", "🎉"];
 
 interface MessageBubbleProps {
   message: MessageView;
@@ -16,6 +24,7 @@ interface MessageBubbleProps {
   onDelete(): void;
   onReply(): void;
   onEdit(newBody: string): void;
+  onReact(emoji: string): void;
 }
 
 function findStoryReply(attachments: unknown): StoryReplyAttachment | null {
@@ -33,6 +42,29 @@ function findStoryReply(attachments: unknown): StoryReplyAttachment | null {
   return null;
 }
 
+function findMediaAttachments(attachments: unknown): MediaAttachment[] {
+  if (!Array.isArray(attachments)) return [];
+  const result: MediaAttachment[] = [];
+  for (const item of attachments) {
+    if (
+      item &&
+      typeof item === "object" &&
+      "type" in item &&
+      (item as { type?: unknown }).type === "media" &&
+      "url" in item &&
+      typeof (item as { url?: unknown }).url === "string"
+    ) {
+      const obj = item as { url: string; mediaType?: string };
+      result.push({
+        type: "media",
+        url: obj.url,
+        mediaType: obj.mediaType === "VIDEO" ? "VIDEO" : "IMAGE",
+      });
+    }
+  }
+  return result;
+}
+
 function formatTime(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(
     new Date(iso),
@@ -46,15 +78,27 @@ export function MessageBubble({
   onDelete,
   onReply,
   onEdit,
+  onReact,
 }: MessageBubbleProps) {
   const t = useTranslations("messages");
   const tCommon = useTranslations("common");
   const locale = useLocale();
   const mine = message.sender.id === viewerId;
   const storyReply = findStoryReply(message.attachments);
+  const mediaAttachments = findMediaAttachments(message.attachments);
+  const imageAttachments = mediaAttachments.filter((a) => a.mediaType === "IMAGE");
+  const videoAttachments = mediaAttachments.filter((a) => a.mediaType === "VIDEO");
 
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(message.body);
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [viewerIndex, setViewerIndex] = useState(0);
+  const [showPicker, setShowPicker] = useState(false);
+  const [pickerPos, setPickerPos] = useState({ x: 0, y: 0 });
+
+  // Swipe-to-reply
+  const x = useMotionValue(0);
+  const replyIndicatorOpacity = useTransform(x, [0, 40, 80], [0, 0.5, 1]);
 
   const startEdit = () => {
     setDraft(message.body);
@@ -74,6 +118,20 @@ export function MessageBubble({
     }
     onEdit(trimmed);
     setEditing(false);
+  };
+
+  const openReactionPicker = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setPickerPos({
+      x: rect.left + rect.width / 2,
+      y: rect.top,
+    });
+    setShowPicker(true);
+  };
+
+  const pickReaction = (emoji: string) => {
+    onReact(emoji);
+    setShowPicker(false);
   };
 
   return (
@@ -100,144 +158,245 @@ export function MessageBubble({
         </div>
       )}
 
-      <div
-        className={cn(
-          "relative max-w-[75%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed shadow-sm",
-          mine
-            ? "rounded-br-md bg-primary text-primary-foreground"
-            : "rounded-bl-md bg-secondary text-secondary-foreground",
-        )}
-      >
-        {/* Story reply preview */}
-        {storyReply && (
-          <div
+      <div className={cn("flex max-w-[75%] flex-col", mine ? "items-end" : "items-start")}>
+        {/* Swipe indicator */}
+        <motion.div
+          style={{ opacity: replyIndicatorOpacity }}
+          className={cn(
+            "pointer-events-none absolute top-1/2 -translate-y-1/2",
+            mine ? "-start-8" : "-end-8",
+          )}
+        >
+          <CornerUpLeft
             className={cn(
-              "mb-2 flex items-center gap-2 rounded-lg border p-1.5",
-              mine ? "border-primary-foreground/20" : "border-border",
+              "h-5 w-5 text-primary",
+              mine ? "" : "rtl:rotate-180",
             )}
-          >
-            <div className="h-14 w-10 shrink-0 overflow-hidden rounded bg-black/10">
-              {storyReply.storyMediaType === "VIDEO" ? (
-                <video
-                  src={storyReply.storyMediaUrl}
-                  className="h-full w-full object-cover"
-                  muted
-                  preload="metadata"
-                />
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={storyReply.storyMediaUrl}
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-medium opacity-80">
-                {t("repliedToStory", { defaultValue: "Replied to story" })}
-              </p>
-              {storyReply.storyTextOverlay && (
-                <p className="line-clamp-2 text-[10px] opacity-60">
-                  {storyReply.storyTextOverlay}
-                </p>
-              )}
-            </div>
-          </div>
-        )}
+            aria-hidden="true"
+          />
+        </motion.div>
 
-        {/* Reply-to preview */}
-        {message.replyTo && (
-          <button
-            type="button"
-            onClick={() => {
-              document
-                .getElementById(`msg-${message.replyTo!.id}`)
-                ?.scrollIntoView({ behavior: "smooth", block: "center" });
-            }}
-            className={cn(
-              "mb-2 flex w-full flex-col gap-0.5 rounded-lg border-s-2 p-2 text-start text-xs transition-colors",
-              mine
-                ? "border-primary-foreground/40 bg-primary-foreground/10 hover:bg-primary-foreground/15"
-                : "border-primary/60 bg-primary/5 hover:bg-primary/10",
-            )}
-          >
-            <span className="font-semibold opacity-80">
-              {message.replyTo.senderName ?? message.replyTo.senderUsername}
-            </span>
-            <span className="line-clamp-2 opacity-70">{message.replyTo.body}</span>
-          </button>
-        )}
-
-        {/* Body — editing or static */}
-        {editing ? (
-          <div className="space-y-1.5">
-            <textarea
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  saveEdit();
-                }
-                if (e.key === "Escape") cancelEdit();
-              }}
+        <motion.div
+          style={{ x }}
+          drag="x"
+          dragConstraints={{ left: 0, right: 90 }}
+          dragElastic={0.15}
+          dragMomentum={false}
+          onDragEnd={(_, info) => {
+            if (info.offset.x > 55) {
+              onReply();
+            }
+          }}
+          className={cn(
+            "relative rounded-2xl px-3.5 py-2 text-sm leading-relaxed shadow-sm",
+            mine
+              ? "rounded-br-md bg-primary text-primary-foreground"
+              : "rounded-bl-md bg-secondary text-secondary-foreground",
+          )}
+        >
+          {/* Story reply preview */}
+          {storyReply && (
+            <div
               className={cn(
-                "w-full rounded-lg border p-2 text-sm",
-                mine
-                  ? "border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground"
-                  : "border-border bg-background text-foreground",
-              )}
-              rows={2}
-              autoFocus
-            />
-            <div className="flex justify-end gap-1">
-              <button
-                type="button"
-                onClick={cancelEdit}
-                className="rounded px-2 py-1 text-[11px] opacity-80 hover:opacity-100"
-              >
-                {tCommon("cancel")}
-              </button>
-              <button
-                type="button"
-                onClick={saveEdit}
-                className="rounded bg-primary-foreground/20 px-2 py-1 text-[11px] font-semibold hover:bg-primary-foreground/30"
-              >
-                {tCommon("save")}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <p className="whitespace-pre-wrap break-words">{message.body}</p>
-        )}
-
-        {/* Meta */}
-        <div className="mt-1 flex items-center gap-1.5">
-          <p
-            className={cn(
-              "text-[10px]",
-              mine ? "text-primary-foreground/70" : "text-muted-foreground",
-            )}
-          >
-            {formatTime(message.createdAt, locale)}
-          </p>
-          {message.editedAt && (
-            <span
-              className={cn(
-                "text-[10px]",
-                mine ? "text-primary-foreground/60" : "text-muted-foreground",
+                "mb-2 flex items-center gap-2 rounded-lg border p-1.5",
+                mine ? "border-primary-foreground/20" : "border-border",
               )}
             >
-              · {t("edited", { defaultValue: "edited" })}
-            </span>
+              <div className="h-14 w-10 shrink-0 overflow-hidden rounded bg-black/10">
+                {storyReply.storyMediaType === "VIDEO" ? (
+                  <video
+                    src={storyReply.storyMediaUrl}
+                    className="h-full w-full object-cover"
+                    muted
+                    preload="metadata"
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={storyReply.storyMediaUrl}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] font-medium opacity-80">
+                  {t("repliedToStory", { defaultValue: "Replied to story" })}
+                </p>
+                {storyReply.storyTextOverlay && (
+                  <p className="line-clamp-2 text-[10px] opacity-60">
+                    {storyReply.storyTextOverlay}
+                  </p>
+                )}
+              </div>
+            </div>
           )}
-        </div>
+
+          {/* Reply-to preview */}
+          {message.replyTo && (
+            <button
+              type="button"
+              onClick={() => {
+                document
+                  .getElementById(`msg-${message.replyTo!.id}`)
+                  ?.scrollIntoView({ behavior: "smooth", block: "center" });
+              }}
+              className={cn(
+                "mb-2 flex w-full flex-col gap-0.5 rounded-lg border-s-2 p-2 text-start text-xs transition-colors",
+                mine
+                  ? "border-primary-foreground/40 bg-primary-foreground/10 hover:bg-primary-foreground/15"
+                  : "border-primary/60 bg-primary/5 hover:bg-primary/10",
+              )}
+            >
+              <span className="font-semibold opacity-80">
+                {message.replyTo.senderName ?? message.replyTo.senderUsername}
+              </span>
+              <span className="line-clamp-2 opacity-70">{message.replyTo.body}</span>
+            </button>
+          )}
+
+          {/* Media attachments */}
+          {mediaAttachments.length > 0 && (
+            <div className="mb-2 space-y-1.5">
+              {videoAttachments.map((att, i) => (
+                <video
+                  key={`v-${i}`}
+                  src={att.url}
+                  controls
+                  preload="metadata"
+                  className="max-h-64 w-full rounded-lg bg-black"
+                >
+                  <track kind="captions" />
+                </video>
+              ))}
+              {imageAttachments.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewerIndex(0);
+                    setViewerOpen(true);
+                  }}
+                  className="block overflow-hidden rounded-lg"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={imageAttachments[0]!.url}
+                    alt=""
+                    className="max-h-64 cursor-zoom-in object-cover transition-opacity hover:opacity-90"
+                  />
+                  {imageAttachments.length > 1 && (
+                    <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                      <span className="rounded-full bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">
+                        +{imageAttachments.length - 1}
+                      </span>
+                    </span>
+                  )}
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Body */}
+          {editing ? (
+            <div className="space-y-1.5">
+              <textarea
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    saveEdit();
+                  }
+                  if (e.key === "Escape") cancelEdit();
+                }}
+                className={cn(
+                  "w-full rounded-lg border p-2 text-sm",
+                  mine
+                    ? "border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground"
+                    : "border-border bg-background text-foreground",
+                )}
+                rows={2}
+                autoFocus
+              />
+              <div className="flex justify-end gap-1">
+                <button
+                  type="button"
+                  onClick={cancelEdit}
+                  className="rounded px-2 py-1 text-[11px] opacity-80 hover:opacity-100"
+                >
+                  {tCommon("cancel")}
+                </button>
+                <button
+                  type="button"
+                  onClick={saveEdit}
+                  className="rounded bg-primary-foreground/20 px-2 py-1 text-[11px] font-semibold hover:bg-primary-foreground/30"
+                >
+                  {tCommon("save")}
+                </button>
+              </div>
+            </div>
+          ) : (
+            message.body && (
+              <p className="whitespace-pre-wrap break-words">{message.body}</p>
+            )
+          )}
+
+          {/* Meta */}
+          <div className="mt-1 flex items-center gap-1.5">
+            <p
+              className={cn(
+                "text-[10px]",
+                mine ? "text-primary-foreground/70" : "text-muted-foreground",
+              )}
+            >
+              {formatTime(message.createdAt, locale)}
+            </p>
+            {message.editedAt && (
+              <span
+                className={cn(
+                  "text-[10px]",
+                  mine ? "text-primary-foreground/60" : "text-muted-foreground",
+                )}
+              >
+                · {t("edited", { defaultValue: "edited" })}
+              </span>
+            )}
+          </div>
+        </motion.div>
+
+        {/* Reactions strip */}
+        {message.reactions.length > 0 && (
+          <div
+            className={cn(
+              "mt-1 flex flex-wrap gap-1",
+              mine ? "justify-end" : "justify-start",
+            )}
+          >
+            {message.reactions.map((r) => (
+              <button
+                key={r.emoji}
+                type="button"
+                onClick={() => onReact(r.emoji)}
+                className={cn(
+                  "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs transition-colors",
+                  r.mine
+                    ? "bg-primary/20 text-primary ring-1 ring-primary/40"
+                    : "bg-muted hover:bg-muted/80",
+                )}
+              >
+                <span className="leading-none">{r.emoji}</span>
+                {r.count > 1 && (
+                  <span className="tabular-nums text-[10px] font-medium">{r.count}</span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Hover actions */}
+      {/* Actions (hover on desktop; always visible on mobile) */}
       {!editing && (
-        <div className="flex flex-col gap-0.5 self-end opacity-0 transition-opacity group-hover:opacity-100">
+        <div className="flex flex-col gap-0.5 self-end opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
           <button
             type="button"
             onClick={onReply}
@@ -245,6 +404,14 @@ export function MessageBubble({
             aria-label={t("reply", { defaultValue: "Reply" })}
           >
             <CornerUpLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={openReactionPicker}
+            className="rounded p-1 text-muted-foreground hover:text-primary"
+            aria-label={t("react", { defaultValue: "React" })}
+          >
+            <SmilePlus className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           {mine && (
             <>
@@ -268,6 +435,44 @@ export function MessageBubble({
           )}
         </div>
       )}
+
+      {/* Reaction picker (fixed positioning) */}
+      {showPicker && (
+        <>
+          <div
+            className="fixed inset-0 z-40"
+            onClick={() => setShowPicker(false)}
+            aria-hidden="true"
+          />
+          <div
+            className="fixed z-50 flex gap-0.5 rounded-full bg-card p-1 shadow-xl ring-1 ring-border"
+            style={{
+              left: pickerPos.x,
+              top: pickerPos.y - 52,
+              transform: "translateX(-50%)",
+            }}
+          >
+            {REACTIONS.map((emoji) => (
+              <button
+                key={emoji}
+                type="button"
+                onClick={() => pickReaction(emoji)}
+                className="rounded-full p-1.5 text-xl transition-transform hover:scale-125 active:scale-95"
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* Image viewer */}
+      <MediaViewer
+        images={imageAttachments.map((a) => a.url)}
+        initialIndex={viewerIndex}
+        open={viewerOpen}
+        onClose={() => setViewerOpen(false)}
+      />
     </div>
   );
 }

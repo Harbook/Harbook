@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Phone, PhoneOff, Video, VideoOff, Mic, MicOff } from "lucide-react";
+import { PhoneOff, Video, Mic } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface CallOverlayProps {

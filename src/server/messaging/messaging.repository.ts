@@ -40,6 +40,9 @@ export const messageSelect = {
       sender: { select: { username: true, name: true } },
     },
   },
+  reactions: {
+    select: { emoji: true, userId: true },
+  },
 } satisfies Prisma.MessageSelect;
 
 export type MessageRecord = Prisma.MessageGetPayload<{ select: typeof messageSelect }>;
@@ -160,7 +163,7 @@ export const messagingRepository = {
       select: { id: true, senderId: true, conversationId: true, deletedAt: true },
     });
   },
-  
+
   softDeleteMessage(id: string) {
     return prisma.message.update({ where: { id }, data: { deletedAt: new Date() } });
   },
