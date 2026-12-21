@@ -28,6 +28,7 @@ interface ThreadResponse {
 
 export function MessageThread({ conversationId }: MessageThreadProps) {
   const t = useTranslations("messages");
+  const tCommon = useTranslations("common");
   const tRoot = useTranslations();
   const locale = useLocale();
   const toast = useToast();
@@ -38,6 +39,7 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const [showScrollButton, setShowScrollButton] = useState(false);
+  const [replyTo, setReplyTo] = useState<MessageView | null>(null);
 
   const queryKey = useMemo(() => ["messages", "thread", conversationId], [conversationId]);
 
@@ -53,8 +55,13 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
   });
 
   const sendMutation = useMutation({
-    mutationFn: (body: string) => api.post(`/messages/${conversationId}`, { body }),
+    mutationFn: (body: string) =>
+      api.post(`/messages/${conversationId}`, {
+        body,
+        replyToId: replyTo?.id ?? null,
+      }),
     onSuccess: () => {
+      setReplyTo(null);
       void queryClient.invalidateQueries({ queryKey });
       void queryClient.invalidateQueries({ queryKey: ["messages", "conversations"] });
       setTimeout(() => {
@@ -94,6 +101,20 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
     },
   });
 
+  const editMutation = useMutation({
+    mutationFn: ({ messageId, body }: { messageId: string; body: string }) =>
+      api.patch(`/messages/${conversationId}/${messageId}`, { body }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey });
+    },
+    onError: (error) => {
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
+    },
+  });
+
   const messages = useMemo(() => data?.messages ?? [], [data?.messages]);
 
   useEffect(() => {
@@ -113,7 +134,6 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  // Group messages by sender + within 5 min + same day
   const grouped = useMemo(() => {
     return messages.map((message, index) => {
       const prev = messages[index - 1];
@@ -125,18 +145,25 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
         5 * 60 * 1000;
 
       const sameAsPrev =
-        prev && prev.sender.id === message.sender.id && within5Min(prev, message) && sameDayWith(prev, message);
+        prev &&
+        prev.sender.id === message.sender.id &&
+        within5Min(prev, message) &&
+        sameDayWith(prev, message);
       const sameAsNext =
-        next && next.sender.id === message.sender.id && within5Min(message, next) && sameDayWith(message, next);
+        next &&
+        next.sender.id === message.sender.id &&
+        within5Min(message, next) &&
+        sameDayWith(message, next);
 
       return {
         message,
         isFirstInGroup: !sameAsPrev,
         isLastInGroup: !sameAsNext,
         showDate: !prev || !sameDayWith(prev, message),
-        dateLabel: !prev || !sameDayWith(prev, message)
-          ? formatDate(message.createdAt, locale)
-          : "",
+        dateLabel:
+          !prev || !sameDayWith(prev, message)
+            ? formatDate(message.createdAt, locale)
+            : "",
       };
     });
   }, [messages, locale]);
@@ -160,7 +187,6 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      {/* Header */}
       <header className="flex shrink-0 items-center gap-2 border-b bg-card px-3 py-2 sm:px-4 sm:py-3">
         <Button
           variant="ghost"
@@ -213,7 +239,6 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
         </Button>
       </header>
 
-      {/* Messages */}
       <div className="relative min-h-0 flex-1">
         <div
           ref={scrollRef}
@@ -243,6 +268,10 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
                     isFirstInGroup={isFirstInGroup}
                     isLastInGroup={isLastInGroup}
                     onDelete={() => deleteMutation.mutate(message.id)}
+                    onReply={() => setReplyTo(message)}
+                    onEdit={(newBody) =>
+                      editMutation.mutate({ messageId: message.id, body: newBody })
+                    }
                   />
                 </div>
               ))}
@@ -251,7 +280,6 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
           )}
         </div>
 
-        {/* Scroll-to-bottom FAB */}
         {showScrollButton && (
           <button
             type="button"
@@ -264,7 +292,27 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
         )}
       </div>
 
-      {/* Composer */}
+      {replyTo && (
+        <div className="flex shrink-0 items-center gap-2 border-t bg-muted/40 px-4 py-2">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold text-primary">
+              {t("replyingTo", {
+                name: replyTo.sender.name ?? replyTo.sender.username,
+                defaultValue: "Replying to",
+              })}
+            </p>
+            <p className="truncate text-xs text-muted-foreground">{replyTo.body}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setReplyTo(null)}
+            className="text-xs text-muted-foreground hover:text-foreground"
+          >
+            {tCommon("cancel")}
+          </button>
+        </div>
+      )}
+
       <MessageComposer
         onSend={async (body) => {
           await sendMutation.mutateAsync(body);

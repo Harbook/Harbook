@@ -8,7 +8,11 @@ import { deleteMessage, listMessages, sendMessage } from "@/server/messaging/mes
 type Params = { conversationId: string };
 
 const paramsSchema = z.object({ conversationId: z.string().min(1).max(64) });
-const sendSchema = z.object({ body: z.string().trim().min(1).max(4000) });
+const sendSchema = z.object({
+  body: z.string().trim().min(1).max(4000),
+  replyToId: z.string().min(1).max(64).nullish(),
+  attachments: z.array(z.unknown()).max(10).optional(),
+});
 const muteSchema = z.object({ muted: z.boolean() });
 const deleteSchema = z.object({ messageId: z.string().min(1).max(64) });
 
@@ -28,8 +32,14 @@ export const GET = withApi<Params>(
 export const POST = withApi<Params>(
   async (req: NextRequest, { auth, params }) => {
     const { conversationId } = parseParams(params, paramsSchema);
-    const { body } = await parseBody(req, sendSchema);
-    const message = await sendMessage(conversationId, auth!.userId, body);
+    const { body, replyToId, attachments } = await parseBody(req, sendSchema);
+    const message = await sendMessage(
+      conversationId,
+      auth!.userId,
+      body,
+      attachments,
+      replyToId ?? null,
+    );
     return created({ message });
   },
   {

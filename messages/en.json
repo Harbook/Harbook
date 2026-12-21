@@ -1532,7 +1532,16 @@
     "repliedToStory": "Replied to story",
     "emoji": "Emoji",
     "scrollToBottom": "Scroll to bottom",
-    "deleteMessage": "Delete message"
+    "deleteMessage": "Delete message",
+    "searchPeople": "Search by name or username",
+    "searchPeopleHint": "Type a username to search",
+    "noUsersFound": "No matching users",
+    "searchPeople": "Search by name or username",
+    "searchPeopleHint": "Type a username to search",
+    "noUsersFound": "No matching users",
+    "reply": "Reply",
+    "replyingTo": "Replying to {name}",
+    "edited": "edited"
   },
   "export": {
     "title": "Export",

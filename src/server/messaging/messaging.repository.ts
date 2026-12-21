@@ -28,9 +28,18 @@ export const messageSelect = {
   senderId: true,
   body: true,
   attachments: true,
+  replyToId: true,
+  editedAt: true,
   createdAt: true,
   deletedAt: true,
   sender: { select: participantUserSelect },
+  replyTo: {
+    select: {
+      id: true,
+      body: true,
+      sender: { select: { username: true, name: true } },
+    },
+  },
 } satisfies Prisma.MessageSelect;
 
 export type MessageRecord = Prisma.MessageGetPayload<{ select: typeof messageSelect }>;
@@ -124,6 +133,7 @@ export const messagingRepository = {
     senderId: string,
     body: string,
     attachments?: unknown[],
+    replyToId?: string | null,
   ): Promise<MessageRecord> {
     return prisma.message.create({
       data: {
@@ -131,6 +141,7 @@ export const messagingRepository = {
         senderId,
         body,
         ...(attachments !== undefined && { attachments: attachments as never }),
+        ...(replyToId && { replyToId }),
       },
       select: messageSelect,
     });
@@ -144,9 +155,12 @@ export const messagingRepository = {
   },
 
   findMessage(id: string) {
-    return prisma.message.findUnique({ where: { id }, select: { id: true, senderId: true, conversationId: true } });
+    return prisma.message.findUnique({
+      where: { id },
+      select: { id: true, senderId: true, conversationId: true, deletedAt: true },
+    });
   },
-
+  
   softDeleteMessage(id: string) {
     return prisma.message.update({ where: { id }, data: { deletedAt: new Date() } });
   },

@@ -1532,7 +1532,16 @@
     "repliedToStory": "رد على قصة",
     "emoji": "إيموجي",
     "scrollToBottom": "الانتقال للأسفل",
-    "deleteMessage": "حذف الرسالة"
+    "deleteMessage": "حذف الرسالة",
+    "searchPeople": "ابحث بالاسم أو اسم المستخدم",
+    "searchPeopleHint": "اكتب اسم المستخدم للبحث",
+    "noUsersFound": "لا يوجد مستخدمون مطابقون",
+    "searchPeople": "ابحث بالاسم أو اسم المستخدم",
+    "searchPeopleHint": "اكتب اسم المستخدم للبحث",
+    "noUsersFound": "لا يوجد مستخدمون مطابقون",
+    "reply": "رد",
+    "replyingTo": "الرد على {name}",
+    "edited": "مُعدَّلة"
   },
   "export": {
     "title": "تصدير",

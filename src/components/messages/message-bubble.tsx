@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Trash2 } from "lucide-react";
+import { CornerUpLeft, Pencil, Trash2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -13,6 +14,8 @@ interface MessageBubbleProps {
   isFirstInGroup: boolean;
   isLastInGroup: boolean;
   onDelete(): void;
+  onReply(): void;
+  onEdit(newBody: string): void;
 }
 
 function findStoryReply(attachments: unknown): StoryReplyAttachment | null {
@@ -31,10 +34,9 @@ function findStoryReply(attachments: unknown): StoryReplyAttachment | null {
 }
 
 function formatTime(iso: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, {
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(iso));
+  return new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(
+    new Date(iso),
+  );
 }
 
 export function MessageBubble({
@@ -42,21 +44,47 @@ export function MessageBubble({
   viewerId,
   isLastInGroup,
   onDelete,
+  onReply,
+  onEdit,
 }: MessageBubbleProps) {
   const t = useTranslations("messages");
+  const tCommon = useTranslations("common");
   const locale = useLocale();
   const mine = message.sender.id === viewerId;
   const storyReply = findStoryReply(message.attachments);
 
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(message.body);
+
+  const startEdit = () => {
+    setDraft(message.body);
+    setEditing(true);
+  };
+
+  const cancelEdit = () => {
+    setEditing(false);
+    setDraft(message.body);
+  };
+
+  const saveEdit = () => {
+    const trimmed = draft.trim();
+    if (!trimmed || trimmed === message.body) {
+      cancelEdit();
+      return;
+    }
+    onEdit(trimmed);
+    setEditing(false);
+  };
+
   return (
     <div
+      id={`msg-${message.id}`}
       className={cn(
         "group flex items-end gap-1.5",
         mine ? "flex-row-reverse" : "flex-row",
         isLastInGroup ? "mb-2" : "mb-0.5",
       )}
     >
-      {/* Avatar (others, last in group only — WhatsApp style) */}
       {!mine && (
         <div className="w-8 shrink-0">
           {isLastInGroup && (
@@ -72,15 +100,15 @@ export function MessageBubble({
         </div>
       )}
 
-      {/* Bubble */}
       <div
         className={cn(
-          "max-w-[75%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed shadow-sm",
+          "relative max-w-[75%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed shadow-sm",
           mine
             ? "rounded-br-md bg-primary text-primary-foreground"
             : "rounded-bl-md bg-secondary text-secondary-foreground",
         )}
       >
+        {/* Story reply preview */}
         {storyReply && (
           <div
             className={cn(
@@ -118,28 +146,127 @@ export function MessageBubble({
           </div>
         )}
 
-        <p className="whitespace-pre-wrap break-words">{message.body}</p>
+        {/* Reply-to preview */}
+        {message.replyTo && (
+          <button
+            type="button"
+            onClick={() => {
+              document
+                .getElementById(`msg-${message.replyTo!.id}`)
+                ?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }}
+            className={cn(
+              "mb-2 flex w-full flex-col gap-0.5 rounded-lg border-s-2 p-2 text-start text-xs transition-colors",
+              mine
+                ? "border-primary-foreground/40 bg-primary-foreground/10 hover:bg-primary-foreground/15"
+                : "border-primary/60 bg-primary/5 hover:bg-primary/10",
+            )}
+          >
+            <span className="font-semibold opacity-80">
+              {message.replyTo.senderName ?? message.replyTo.senderUsername}
+            </span>
+            <span className="line-clamp-2 opacity-70">{message.replyTo.body}</span>
+          </button>
+        )}
 
-        <p
-          className={cn(
-            "mt-1 text-[10px]",
-            mine ? "text-primary-foreground/70" : "text-muted-foreground",
+        {/* Body — editing or static */}
+        {editing ? (
+          <div className="space-y-1.5">
+            <textarea
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  saveEdit();
+                }
+                if (e.key === "Escape") cancelEdit();
+              }}
+              className={cn(
+                "w-full rounded-lg border p-2 text-sm",
+                mine
+                  ? "border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground"
+                  : "border-border bg-background text-foreground",
+              )}
+              rows={2}
+              autoFocus
+            />
+            <div className="flex justify-end gap-1">
+              <button
+                type="button"
+                onClick={cancelEdit}
+                className="rounded px-2 py-1 text-[11px] opacity-80 hover:opacity-100"
+              >
+                {tCommon("cancel")}
+              </button>
+              <button
+                type="button"
+                onClick={saveEdit}
+                className="rounded bg-primary-foreground/20 px-2 py-1 text-[11px] font-semibold hover:bg-primary-foreground/30"
+              >
+                {tCommon("save")}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <p className="whitespace-pre-wrap break-words">{message.body}</p>
+        )}
+
+        {/* Meta */}
+        <div className="mt-1 flex items-center gap-1.5">
+          <p
+            className={cn(
+              "text-[10px]",
+              mine ? "text-primary-foreground/70" : "text-muted-foreground",
+            )}
+          >
+            {formatTime(message.createdAt, locale)}
+          </p>
+          {message.editedAt && (
+            <span
+              className={cn(
+                "text-[10px]",
+                mine ? "text-primary-foreground/60" : "text-muted-foreground",
+              )}
+            >
+              · {t("edited", { defaultValue: "edited" })}
+            </span>
           )}
-        >
-          {formatTime(message.createdAt, locale)}
-        </p>
+        </div>
       </div>
 
-      {/* Delete button on hover (own messages only) */}
-      {mine && (
-        <button
-          type="button"
-          onClick={onDelete}
-          className="self-end rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
-          aria-label={t("deleteMessage", { defaultValue: "Delete message" })}
-        >
-          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
+      {/* Hover actions */}
+      {!editing && (
+        <div className="flex flex-col gap-0.5 self-end opacity-0 transition-opacity group-hover:opacity-100">
+          <button
+            type="button"
+            onClick={onReply}
+            className="rounded p-1 text-muted-foreground hover:text-primary"
+            aria-label={t("reply", { defaultValue: "Reply" })}
+          >
+            <CornerUpLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+          {mine && (
+            <>
+              <button
+                type="button"
+                onClick={startEdit}
+                className="rounded p-1 text-muted-foreground hover:text-primary"
+                aria-label={tCommon("edit")}
+              >
+                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={onDelete}
+                className="rounded p-1 text-muted-foreground hover:text-destructive"
+                aria-label={t("deleteMessage", { defaultValue: "Delete message" })}
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </>
+          )}
+        </div>
       )}
     </div>
   );

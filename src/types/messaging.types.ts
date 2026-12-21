@@ -50,6 +50,14 @@ export interface MessageView {
     name: string | null;
     avatarUrl: string | null;
   };
+  replyTo?: {
+    id: string;
+    body: string;
+    senderUsername: string;
+    senderName: string | null;
+  } | null;
+  editedAt?: string | null;
+  reactions?: Array<{ emoji: string; count: number; mine: boolean }>;
 }
 
 export interface ConversationDetail extends ConversationSummary {
