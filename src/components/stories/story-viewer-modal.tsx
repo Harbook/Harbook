@@ -13,6 +13,7 @@ interface StoryData {
   textOverlay: string | null;
   textPosX: number;
   textPosY: number;
+  visibility?: string;
   textScale: number;
   textRotation: number;
   createdAt: string;

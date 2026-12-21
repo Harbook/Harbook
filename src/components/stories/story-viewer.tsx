@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, X, Eye, Send, Pause } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, Send, Pause } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { api } from "@/lib/api-client";
 import { useAuth } from "@/hooks/use-auth";
@@ -11,6 +11,9 @@ import { Input } from "@/components/ui/input";
 import { formatRelativeTime } from "@/lib/format";
 import { useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { StoryOwnerPanel } from "@/components/stories/story-owner-panel";
+import { StoryEditDialog } from "@/components/stories/story-edit-dialog";
+
 
 interface StoryData {
   id: string;
@@ -19,6 +22,7 @@ interface StoryData {
   backgroundColor: string | null;
   textOverlay: string | null;
   textPosX: number;
+  visibility?: string;
   textPosY: number;
   textScale: number;
   textRotation: number;
@@ -55,6 +59,7 @@ export function StoryViewer({ stories, author, initialIndex = 0, onClose }: Stor
   const [replyText, setReplyText] = useState("");
   const [showReactions, setShowReactions] = useState(false);
   const [isHoldPaused, setIsHoldPaused] = useState(false);
+  const [editingStory, setEditingStory] = useState(false);
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startTimeRef = useRef<number>(Date.now());
@@ -65,13 +70,14 @@ export function StoryViewer({ stories, author, initialIndex = 0, onClose }: Stor
   const isOwn = user?.id === author.id;
   const paused = isPaused || isHoldPaused;
 
-  // Mark story as viewed when it becomes current
+  // Mark story as viewed when its id changes (not when the array re-renders)
+  const currentStoryId = current?.id;
   useEffect(() => {
-    if (!current || !user || isOwn) return;
-    api.post(`/stories/${current.id}/view`, {}).catch(() => {
+    if (!currentStoryId || !user || isOwn) return;
+    api.post(`/stories/${currentStoryId}/view`, {}).catch(() => {
       // Silently fail - viewing is not critical
     });
-  }, [current, user, isOwn]);
+  }, [currentStoryId, user, isOwn]);
 
   // Auto-advance timer
   useEffect(() => {
@@ -314,10 +320,11 @@ export function StoryViewer({ stories, author, initialIndex = 0, onClose }: Stor
           onClick={(e) => e.stopPropagation()}
         >
           {isOwn ? (
-            <div className="flex w-full items-center justify-center gap-2 rounded-full bg-white/10 px-4 py-3 text-sm text-white/70">
-              <Eye className="h-4 w-4" aria-hidden="true" />
-              <span>{t("viewersList", { defaultValue: "Viewers list coming soon" })}</span>
-            </div>
+            <StoryOwnerPanel
+              storyId={current.id}
+              onDeleted={onClose}
+              onEdit={() => setEditingStory(true)}
+            />
           ) : (
             <>
               <Input
@@ -399,6 +406,21 @@ export function StoryViewer({ stories, author, initialIndex = 0, onClose }: Stor
             <ChevronRight className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
           </button>
         )}
+
+        {editingStory && current && (
+          <StoryEditDialog
+            storyId={current.id}
+            initialText={current.textOverlay}
+            initialVisibility={
+              (current.visibility as "PUBLIC" | "FOLLOWERS" | "PRIVATE") ?? "FOLLOWERS"
+            }
+            onClose={() => setEditingStory(false)}
+            onSaved={() => {
+              setEditingStory(false);
+              // Refetch will happen via query invalidation inside the dialog
+            }}
+          />
+        )}    
       </div>
     </div>
   );

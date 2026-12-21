@@ -1114,7 +1114,12 @@
     "storyVisibilityFollowers": "المتابعون",
     "storyVisibilityPrivate": "خاص",
     "textGestureHint": "اسحب · اقرص بإصبعين للتكبير · Shift+عجلة للدوران",
-    "resetText": "إعادة ضبط"
+    "resetText": "إعادة ضبط",
+    "storyDeleted": "تم حذف القصة",
+    "storyUpdated": "تم تحديث القصة",
+    "editStory": "تعديل القصة",
+    "deleteStory": "حذف القصة",
+    "noViewersYet": "لا يوجد مشاهدون بعد"
   },
   "comments": {
     "comments": "التعليقات",

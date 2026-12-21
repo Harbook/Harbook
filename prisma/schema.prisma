@@ -2715,12 +2715,13 @@ model Story {
 
 
 model StoryView {
-  id       String   @id @default(cuid())
-  storyId  String
-  story    Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
-  viewerId String
-  viewer   User     @relation(fields: [viewerId], references: [id], onDelete: Cascade)
-  viewedAt DateTime @default(now())
+  id        String   @id @default(cuid())
+  storyId   String
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  viewerId  String
+  viewer    User     @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+  viewCount Int      @default(1)
+  viewedAt  DateTime @default(now())
 
   @@unique([storyId, viewerId])
   @@index([viewerId])

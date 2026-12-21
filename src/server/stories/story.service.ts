@@ -14,6 +14,7 @@ export interface StoryView {
   mediaUrl: string;
   backgroundColor: string | null;
   textOverlay: string | null;
+  visibility?: string;
   textPosX: number;
   textPosY: number;
   textScale: number;
@@ -22,7 +23,6 @@ export interface StoryView {
   expiresAt: string;
   viewed: boolean;
 }
-
 export interface StoryAuthorGroup {
   author: { id: string; username: string; name: string | null; avatarUrl: string | null };
   stories: StoryView[];
@@ -226,8 +226,8 @@ export async function markViewed(storyId: string, viewerId: string): Promise<voi
 
   await prisma.storyView.upsert({
     where: { storyId_viewerId: { storyId, viewerId } },
-    update: {},
-    create: { storyId, viewerId },
+    update: { viewCount: { increment: 1 }, viewedAt: new Date() },
+    create: { storyId, viewerId, viewCount: 1 },
   });
 }
 
@@ -275,6 +275,117 @@ export async function getStoryViewers(
   }));
 }
 
+
+export interface StoryOwnerStats {
+  totalViews: number;
+  uniqueViewers: number;
+  totalReactions: number;
+  reactionBreakdown: Array<{ emoji: string; count: number }>;
+  viewers: Array<{
+    id: string;
+    username: string;
+    name: string | null;
+    avatarUrl: string | null;
+    viewCount: number;
+    lastViewedAt: string;
+    reaction: string | null;
+  }>;
+}
+
+export async function getStoryOwnerStats(
+  storyId: string,
+  authorId: string,
+): Promise<StoryOwnerStats> {
+  const story = await prisma.story.findUnique({
+    where: { id: storyId },
+    select: { authorId: true },
+  });
+  if (!story) throw notFound("Story not found");
+  if (story.authorId !== authorId) throw forbidden();
+
+  const [views, reactions] = await Promise.all([
+    prisma.storyView.findMany({
+      where: { storyId },
+      orderBy: { viewedAt: "desc" },
+      include: {
+        viewer: { select: { id: true, username: true, name: true, avatarUrl: true } },
+      },
+    }),
+    prisma.storyReaction.findMany({
+      where: { storyId },
+      select: { userId: true, emoji: true },
+    }),
+  ]);
+
+  const reactionByUser = new Map(reactions.map((r) => [r.userId, r.emoji]));
+  const breakdown = new Map<string, number>();
+  for (const r of reactions) {
+    breakdown.set(r.emoji, (breakdown.get(r.emoji) ?? 0) + 1);
+  }
+
+  return {
+    totalViews: views.reduce((sum, v) => sum + v.viewCount, 0),
+    uniqueViewers: views.length,
+    totalReactions: reactions.length,
+    reactionBreakdown: Array.from(breakdown.entries())
+      .map(([emoji, count]) => ({ emoji, count }))
+      .sort((a, b) => b.count - a.count),
+    viewers: views.map((v) => ({
+      id: v.viewer.id,
+      username: v.viewer.username,
+      name: v.viewer.name,
+      avatarUrl: v.viewer.avatarUrl,
+      viewCount: v.viewCount,
+      lastViewedAt: v.viewedAt.toISOString(),
+      reaction: reactionByUser.get(v.viewer.id) ?? null,
+    })),
+  };
+}
+
+export async function editStory(
+  storyId: string,
+  authorId: string,
+  input: {
+    textOverlay?: string | null;
+    visibility?: "PUBLIC" | "FOLLOWERS" | "PRIVATE";
+    textPosX?: number;
+    textPosY?: number;
+    textScale?: number;
+    textRotation?: number;
+  },
+): Promise<StoryView> {
+  const story = await prisma.story.findUnique({
+    where: { id: storyId },
+    select: { id: true, authorId: true, expiresAt: true },
+  });
+  if (!story) throw notFound("Story not found");
+  if (story.authorId !== authorId) throw forbidden();
+  if (story.expiresAt <= new Date()) throw badRequest("Story has expired");
+
+  const updated = await prisma.story.update({
+    where: { id: storyId },
+    data: {
+      ...(input.textOverlay !== undefined && {
+        textOverlay: input.textOverlay?.trim() || null,
+      }),
+      ...(input.visibility !== undefined && { visibility: input.visibility }),
+      ...(input.textPosX !== undefined && { textPosX: input.textPosX }),
+      ...(input.textPosY !== undefined && { textPosY: input.textPosY }),
+      ...(input.textScale !== undefined && {
+        textScale: Math.min(8, Math.max(0.25, input.textScale)),
+      }),
+      ...(input.textRotation !== undefined && { textRotation: input.textRotation }),
+    },
+    include: {
+      author: { select: { id: true, username: true, name: true, avatarUrl: true } },
+    },
+  });
+
+  logger.info({ storyId, authorId }, "Story edited");
+  return mapStory(updated, false);
+}
+
+
 /** Admin/job: purge expired stories. */
 export async function purgeExpiredStories(): Promise<number> {
   const result = await prisma.story.deleteMany({
@@ -294,13 +405,14 @@ function mapStory(
     mediaUrl: string;
     backgroundColor: string | null;
     textOverlay: string | null;
-    createdAt: Date;
-    expiresAt: Date;
-    author: { id: string; username: string; name: string | null; avatarUrl: string | null };
+    visibility?: string;
     textPosX: number;
     textPosY: number;
     textScale: number;
     textRotation: number;
+    createdAt: Date;
+    expiresAt: Date;
+    author: { id: string; username: string; name: string | null; avatarUrl: string | null };
   },
   viewed: boolean,
 ): StoryView {
@@ -312,6 +424,7 @@ function mapStory(
     mediaUrl: row.mediaUrl,
     backgroundColor: row.backgroundColor,
     textOverlay: row.textOverlay,
+    visibility: row.visibility ?? "FOLLOWERS",
     textPosX: row.textPosX,
     textPosY: row.textPosY,
     textScale: row.textScale,

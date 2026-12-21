@@ -83,6 +83,7 @@ export const GET = withApi<{ id: string }>(
       mediaUrl: s.mediaUrl,
       backgroundColor: s.backgroundColor,
       textOverlay: s.textOverlay,
+      visibility: s.visibility,
       textPosX: s.textPosX,
       textPosY: s.textPosY,
       textScale: s.textScale,

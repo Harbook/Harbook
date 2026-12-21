@@ -1114,7 +1114,12 @@
     "storyVisibilityFollowers": "Followers",
     "storyVisibilityPrivate": "Private",
     "textGestureHint": "Drag · Pinch to resize · Shift+wheel rotates",
-    "resetText": "Reset"
+    "resetText": "Reset",
+    "storyDeleted": "Story deleted",
+    "storyUpdated": "Story updated",
+    "editStory": "Edit Story",
+    "deleteStory": "Delete Story",
+    "noViewersYet": "No viewers yet"
   },
   "comments": {
     "comments": "Comments",

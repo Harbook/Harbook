@@ -22,6 +22,7 @@ interface StoryAuthorGroup {
     backgroundColor: string | null;
     textOverlay: string | null;
     textPosX: number;
+    visibility?: string;
     textPosY: number;
     textScale: number;
     textRotation: number;
