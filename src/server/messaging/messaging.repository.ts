@@ -119,9 +119,19 @@ export const messagingRepository = {
     return prisma.message.count({ where: { conversationId, deletedAt: null } });
   },
 
-  createMessage(conversationId: string, senderId: string, body: string): Promise<MessageRecord> {
+  createMessage(
+    conversationId: string,
+    senderId: string,
+    body: string,
+    attachments?: unknown[],
+  ): Promise<MessageRecord> {
     return prisma.message.create({
-      data: { conversationId, senderId, body },
+      data: {
+        conversationId,
+        senderId,
+        body,
+        ...(attachments !== undefined && { attachments: attachments as never }),
+      },
       select: messageSelect,
     });
   },

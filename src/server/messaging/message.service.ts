@@ -16,6 +16,7 @@ export interface MessageView {
   createdAt: string;
   senderId: string;
   mine: boolean;
+  attachments: unknown[];
   sender: { id: string; username: string; name: string | null; avatarUrl: string | null };
 }
 
@@ -27,6 +28,7 @@ function mapMessage(row: MessageRecord, viewerId: string): MessageView {
     createdAt: row.createdAt.toISOString(),
     senderId: row.senderId,
     mine: row.senderId === viewerId,
+    attachments: Array.isArray(row.attachments) ? row.attachments : [],
     sender: row.sender,
   };
 }

@@ -1,6 +1,9 @@
 import { prisma } from "@/server/database/prisma";
 import { badRequest, forbidden, notFound } from "@/server/core/errors";
 import { createLogger } from "@/server/core/logger";
+import { startConversation } from "@/server/messaging/conversation.service";
+import { messagingRepository } from "@/server/messaging/messaging.repository";
+import { createNotification } from "@/server/notifications/notification.service";
 
 const logger = createLogger("stories");
 const STORY_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
@@ -383,6 +386,104 @@ export async function editStory(
 
   logger.info({ storyId, authorId }, "Story edited");
   return mapStory(updated, false);
+}
+
+/**
+ * Reply to a story from inside the story viewer.
+ *
+ * - Verifies the story is active and the replier can see it.
+ * - Finds or creates a direct conversation between the replier and the author.
+ * - Sends a message with a `story_reply` attachment so the receiver sees the
+ *   story context (thumbnail + text overlay) inside the conversation.
+ * - Notifies the author.
+ */
+export async function replyToStory(
+  storyId: string,
+  replierId: string,
+  body: string,
+): Promise<{ conversationId: string; messageId: string }> {
+  const trimmed = body.trim();
+  if (!trimmed) throw badRequest("Reply cannot be empty", { field: "body" });
+  if (trimmed.length > 1000) {
+    throw badRequest("Reply is too long (max 1000 characters)", { field: "body" });
+  }
+
+  const story = await prisma.story.findUnique({
+    where: { id: storyId },
+    include: {
+      author: { select: { id: true, username: true, name: true, avatarUrl: true } },
+    },
+  });
+  if (!story || story.expiresAt <= new Date()) {
+    throw notFound("Story expired or not found");
+  }
+  if (story.authorId === replierId) {
+    throw badRequest("Cannot reply to your own story");
+  }
+
+  // Verify the replier is allowed to view this story
+  const isFollowing = await prisma.follow.findUnique({
+    where: { followerId_followingId: { followerId: replierId, followingId: story.authorId } },
+    select: { id: true },
+  });
+  const canView =
+    story.visibility === "PUBLIC" ||
+    (story.visibility === "FOLLOWERS" && isFollowing !== null);
+  if (!canView) throw forbidden("You cannot reply to this story");
+
+  // Get or create the direct conversation
+  const conversation = await startConversation(replierId, { recipientId: story.authorId });
+
+  // Story context as an attachment so the receiver can see what was replied to
+  const attachment = {
+    type: "story_reply",
+    storyId: story.id,
+    storyMediaType: story.mediaType,
+    storyMediaUrl: story.mediaUrl,
+    storyBackgroundColor: story.backgroundColor,
+    storyTextOverlay: story.textOverlay,
+    storyCreatedAt: story.createdAt.toISOString(),
+    storyAuthorUsername: story.author.username,
+    storyAuthorName: story.author.name,
+    storyAuthorAvatarUrl: story.author.avatarUrl,
+  };
+
+  const message = await messagingRepository.createMessage(
+    conversation.id,
+    replierId,
+    trimmed,
+    [attachment],
+  );
+  await messagingRepository.touchConversation(conversation.id);
+  await messagingRepository.markRead(conversation.id, replierId);
+
+  // Notify the author
+  const replier = await prisma.user.findUnique({
+    where: { id: replierId },
+    select: { username: true, name: true },
+  });
+  if (replier) {
+    await createNotification({
+      userId: story.authorId,
+      type: "system",
+      title: `${replier.name ?? replier.username} replied to your story`,
+      body: trimmed.slice(0, 140),
+      data: {
+        kind: "story_reply",
+        conversationId: conversation.id,
+        storyId: story.id,
+        senderUsername: replier.username,
+      },
+    }).catch((error) =>
+      logger.warn({ err: error }, "Story reply notification failed"),
+    );
+  }
+
+  logger.info(
+    { storyId, replierId, conversationId: conversation.id },
+    "Story reply sent",
+  );
+  return { conversationId: conversation.id, messageId: message.id };
 }
 
 

@@ -1119,7 +1119,9 @@
     "storyUpdated": "تم تحديث القصة",
     "editStory": "تعديل القصة",
     "deleteStory": "حذف القصة",
-    "noViewersYet": "لا يوجد مشاهدون بعد"
+    "noViewersYet": "لا يوجد مشاهدون بعد",
+    "replySent": "تم إرسال الرد",
+    "repliedToStory": "رد على قصة"
   },
   "comments": {
     "comments": "التعليقات",
@@ -1526,8 +1528,8 @@
     "unmute": "إلغاء كتم المحادثة",
     "backToList": "رجوع للمحادثات",
     "composePlaceholder": "اكتب رسالة…",
-    "emptyConversation": "لا توجد رسائل بعد. ألقِ التحية!"
-
+    "emptyConversation": "لا توجد رسائل بعد. ألقِ التحية!",
+    "repliedToStory": "رد على قصة"
   },
   "export": {
     "title": "تصدير",

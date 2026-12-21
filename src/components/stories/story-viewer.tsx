@@ -13,7 +13,9 @@ import { useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { StoryOwnerPanel } from "@/components/stories/story-owner-panel";
 import { StoryEditDialog } from "@/components/stories/story-edit-dialog";
-
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ApiClientError } from "@/lib/api-client";
+import { useToast } from "@/hooks/use-toast";
 
 interface StoryData {
   id: string;
@@ -52,6 +54,9 @@ export function StoryViewer({ stories, author, initialIndex = 0, onClose }: Stor
   const { user } = useAuth();
   const locale = useLocale();
   const t = useTranslations("social");
+  const tRoot = useTranslations();
+  const toast = useToast();
+  const queryClient = useQueryClient();
 
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [progress, setProgress] = useState(0);
@@ -180,10 +185,29 @@ export function StoryViewer({ stories, author, initialIndex = 0, onClose }: Stor
     setShowReactions(false);
   };
 
+  const replyMutation = useMutation({
+    mutationFn: ({ storyId, body }: { storyId: string; body: string }) =>
+      api.post<{ conversationId: string; messageId: string }>(
+        `/stories/${storyId}/reply`,
+        { body },
+      ),
+    onSuccess: () => {
+      toast.success(t("replySent", { defaultValue: "Reply sent" }));
+      setReplyText("");
+      // The conversation list and any open thread will refresh
+      void queryClient.invalidateQueries({ queryKey: ["messages"] });
+    },
+    onError: (error) => {
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
+    },
+  });
+
   const sendReply = () => {
-    if (!replyText.trim() || !current || !user) return;
-    // TODO: Implement DM/reply functionality
-    setReplyText("");
+    if (!replyText.trim() || !current || !user || isOwn) return;
+    replyMutation.mutate({ storyId: current.id, body: replyText.trim() });
   };
 
   // Tap zones
@@ -371,7 +395,7 @@ export function StoryViewer({ stories, author, initialIndex = 0, onClose }: Stor
                 size="icon"
                 className="text-white hover:bg-white/20"
                 onClick={sendReply}
-                disabled={!replyText.trim()}
+                disabled={!replyText.trim() || replyMutation.isPending}
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
               </Button>

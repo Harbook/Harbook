@@ -1119,7 +1119,9 @@
     "storyUpdated": "Story updated",
     "editStory": "Edit Story",
     "deleteStory": "Delete Story",
-    "noViewersYet": "No viewers yet"
+    "noViewersYet": "No viewers yet",
+    "repliedToStory": "Replied to story",
+    "replySent": "Reply sent"
   },
   "comments": {
     "comments": "Comments",
@@ -1526,8 +1528,8 @@
     "unmute": "Unmute conversation",
     "backToList": "Back to conversations",
     "composePlaceholder": "Write a message…",
-    "emptyConversation": "No messages yet. Say hello!"
-
+    "emptyConversation": "No messages yet. Say hello!",
+    "repliedToStory": "Replied to story"
   },
   "export": {
     "title": "Export",

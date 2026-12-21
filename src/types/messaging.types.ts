@@ -23,6 +23,19 @@ export interface ConversationSummary {
   createdAt: string;
 }
 
+export interface StoryReplyAttachment {
+  type: "story_reply";
+  storyId: string;
+  storyMediaType: "IMAGE" | "VIDEO";
+  storyMediaUrl: string;
+  storyBackgroundColor: string | null;
+  storyTextOverlay: string | null;
+  storyCreatedAt: string;
+  storyAuthorUsername: string;
+  storyAuthorName: string | null;
+  storyAuthorAvatarUrl: string | null;
+}
+
 export interface MessageView {
   id: string;
   conversationId: string;
@@ -30,6 +43,7 @@ export interface MessageView {
   createdAt: string;
   senderId: string;
   mine: boolean;
+  attachments: unknown[];
   sender: {
     id: string;
     username: string;

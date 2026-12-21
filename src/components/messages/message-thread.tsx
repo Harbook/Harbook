@@ -14,6 +14,8 @@ import { formatDate, formatRelativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ConversationSummary } from "@/server/messaging/conversation.service";
 import type { MessageView } from "@/server/messaging/message.service";
+import type { StoryReplyAttachment } from "@/types/messaging.types";
+
 
 export interface MessageThreadProps {
   conversationId: string;
@@ -25,6 +27,22 @@ interface ThreadResponse {
   conversation: ConversationSummary;
   messages: MessageView[];
   meta: { page: number; totalPages: number; total: number };
+}
+
+
+function findStoryReply(attachments: unknown): StoryReplyAttachment | null {
+  if (!Array.isArray(attachments)) return null;
+  for (const item of attachments) {
+    if (
+      item &&
+      typeof item === "object" &&
+      "type" in item &&
+      (item as { type?: unknown }).type === "story_reply"
+    ) {
+      return item as StoryReplyAttachment;
+    }
+  }
+  return null;
 }
 
 export function MessageThread({ conversationId, viewerId, onBack }: MessageThreadProps) {
@@ -171,6 +189,41 @@ export function MessageThread({ conversationId, viewerId, onBack }: MessageThrea
                         : "bg-secondary text-secondary-foreground",
                     )}
                   >
+                    {(() => {
+                      const storyReply = findStoryReply(message.attachments);
+                      if (!storyReply) return null;
+                      return (
+                        <div className="mb-2 flex items-center gap-2 rounded-lg border border-current/20 p-1.5">
+                          <div className="h-12 w-9 shrink-0 overflow-hidden rounded">
+                            {storyReply.storyMediaType === "VIDEO" ? (
+                              <video
+                                src={storyReply.storyMediaUrl}
+                                className="h-full w-full object-cover"
+                                muted
+                                preload="metadata"
+                              />
+                            ) : (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={storyReply.storyMediaUrl}
+                                alt=""
+                                className="h-full w-full object-cover"
+                              />
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[10px] font-medium opacity-80">
+                              {t("repliedToStory", { defaultValue: "Replied to story" })}
+                            </p>
+                            {storyReply.storyTextOverlay && (
+                              <p className="truncate text-[10px] opacity-60">
+                                {storyReply.storyTextOverlay}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()}
                     <p className="whitespace-pre-wrap break-words">{message.body}</p>
                     <p
                       className={cn(
