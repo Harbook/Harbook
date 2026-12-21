@@ -313,17 +313,24 @@ function CommentBody({
   const [likeCount, setLikeCount] = useState(comment.likeCount);
 
   const like = useMutation({
-    mutationFn: () =>
-      liked
-        ? api.del("/likes", { body: { targetType: "COMMENT", targetId: comment.id } } as never)
-        : api.post("/likes", { targetType: "COMMENT", targetId: comment.id }),
-    onMutate: () => {
-      setLiked((value) => !value);
-      setLikeCount((count) => (liked ? Math.max(0, count - 1) : count + 1));
+    mutationFn: (nextLiked: boolean) =>
+      nextLiked
+        ? api.post<{ liked: boolean }>("/likes", { targetType: "COMMENT", targetId: comment.id })
+        : api.del<{ liked: boolean }>("/likes", { body: { targetType: "COMMENT", targetId: comment.id } }),
+    onMutate: (nextLiked: boolean) => {
+      const previous = { liked, count: likeCount };
+      setLiked(nextLiked);
+      setLikeCount((count) => (nextLiked ? count + 1 : Math.max(0, count - 1)));
+      return previous;
     },
-    onError: () => {
-      setLiked(comment.viewerLiked);
-      setLikeCount(comment.likeCount);
+    onSuccess: (data) => {
+      if (typeof data?.liked === "boolean") setLiked(data.liked);
+    },
+    onError: (_err, _vars, context) => {
+      if (context) {
+        setLiked(context.liked);
+        setLikeCount(context.count);
+      }
     },
     onSettled: () => void queryClient.invalidateQueries({ queryKey: ["comments"] }),
   });
@@ -383,7 +390,7 @@ function CommentBody({
           <div className="mt-1 flex items-center gap-1">
             <button
               type="button"
-              onClick={() => currentUserId && like.mutate()}
+              onClick={() => currentUserId && like.mutate(!liked)}
               disabled={!currentUserId || like.isPending}
               className={cn(
                 "inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium transition-colors disabled:opacity-50",

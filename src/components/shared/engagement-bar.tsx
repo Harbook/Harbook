@@ -74,30 +74,42 @@ export function EngagementBar({
   }, [bookmarkState.data]);
 
   const likeMutation = useMutation({
-    mutationFn: () =>
-      liked
-        ? api.del("/likes", { body: { targetType, targetId } } as never)
-        : api.post("/likes", { targetType, targetId }),
-    onMutate: () => {
-      setLiked((value) => !value);
-      setLikeCount((count) => (liked ? Math.max(0, count - 1) : count + 1));
+    mutationFn: (nextLiked: boolean) =>
+      nextLiked
+        ? api.post<{ liked: boolean }>("/likes", { targetType, targetId })
+        : api.del<{ liked: boolean }>("/likes", { body: { targetType, targetId } }),
+    onMutate: (nextLiked: boolean) => {
+      const previous = { liked, count: likeCount };
+      setLiked(nextLiked);
+      setLikeCount((count) => (nextLiked ? count + 1 : Math.max(0, count - 1)));
+      return previous;
     },
-    onError: () => {
-      setLiked(liked);
-      setLikeCount(initialLikeCount);
+    onSuccess: (data) => {
+      if (typeof data?.liked === "boolean") setLiked(data.liked);
+    },
+    onError: (_err, _vars, context) => {
+      if (context) {
+        setLiked(context.liked);
+        setLikeCount(context.count);
+      }
       toast.error(t("actionFailed"));
     },
   });
 
   const bookmarkMutation = useMutation({
-    mutationFn: () =>
-      saved
-        ? api.del("/bookmarks", { body: { targetType, targetId } } as never)
-        : api.post("/bookmarks", { targetType, targetId }),
-    onMutate: () => setSaved((value) => !value),
-    onSuccess: () => toast.success(saved ? t("removedFromLibrary") : t("savedToLibrary")),
-    onError: () => {
-      setSaved(saved);
+    mutationFn: (nextSaved: boolean) =>
+      nextSaved
+        ? api.post("/bookmarks", { targetType, targetId })
+        : api.del("/bookmarks", { body: { targetType, targetId } }),
+    onMutate: (nextSaved: boolean) => {
+      const previous = saved;
+      setSaved(nextSaved);
+      return previous;
+    },
+    onSuccess: (_data, nextSaved) =>
+      toast.success(nextSaved ? t("savedToLibrary") : t("removedFromLibrary")),
+    onError: (_err, _vars, previous) => {
+      if (typeof previous === "boolean") setSaved(previous);
       toast.error(t("actionFailed"));
     },
   });
@@ -145,7 +157,7 @@ export function EngagementBar({
     >
       <button
         type="button"
-        onClick={requireAuth(() => likeMutation.mutate())}
+        onClick={requireAuth(() => likeMutation.mutate(!liked))}
         disabled={likeMutation.isPending}
         aria-pressed={liked}
         className={cn(
@@ -170,7 +182,7 @@ export function EngagementBar({
 
       <button
         type="button"
-        onClick={requireAuth(() => bookmarkMutation.mutate())}
+        onClick={requireAuth(() => bookmarkMutation.mutate(!saved))}
         disabled={bookmarkMutation.isPending}
         aria-pressed={saved}
         className={cn(

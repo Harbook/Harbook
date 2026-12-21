@@ -97,11 +97,16 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
   const { images, videos } = extractMedia(post.media);
 
   const likeMutation = useMutation({
-    mutationFn: () =>
-      localLiked ? api.del(`/posts/${post.id}/like`) : api.post(`/posts/${post.id}/like`, {}),
-    onMutate: () => {
-      setLocalLiked((value) => !value);
-      setLocalLikeCount((count) => (localLiked ? Math.max(0, count - 1) : count + 1));
+    mutationFn: (nextLiked: boolean): Promise<{ liked: boolean }> =>
+      nextLiked
+        ? api.post<{ liked: boolean }>(`/posts/${post.id}/like`, {})
+        : api.del<{ liked: boolean }>(`/posts/${post.id}/like`),
+    onMutate: (nextLiked: boolean) => {
+      setLocalLiked(nextLiked);
+      setLocalLikeCount((count) => (nextLiked ? count + 1 : Math.max(0, count - 1)));
+    },
+    onSuccess: (data) => {
+      if (typeof data?.liked === "boolean") setLocalLiked(data.liked);
     },
     onError: (error) => {
       setLocalLiked(post.viewerLiked);
@@ -118,14 +123,20 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
   });
 
   const bookmarkMutation = useMutation({
-    mutationFn: () =>
-      bookmarked
-        ? api.del("/bookmarks", { body: { targetType: "POST", targetId: post.id } })
-        : api.post("/bookmarks", { targetType: "POST", targetId: post.id }),
-    onMutate: () => setBookmarked((value) => !value),
-    onError: () => setBookmarked((value) => !value),
+    mutationFn: (nextBookmarked: boolean) =>
+      nextBookmarked
+        ? api.post("/bookmarks", { targetType: "POST", targetId: post.id })
+        : api.del("/bookmarks", { body: { targetType: "POST", targetId: post.id } }),
+    onMutate: (nextBookmarked: boolean) => {
+      const previous = bookmarked;
+      setBookmarked(nextBookmarked);
+      return previous;
+    },
+    onError: (_err, _vars, previous) => {
+      if (typeof previous === "boolean") setBookmarked(previous);
+    },
   });
-
+  
   const deleteMutation = useMutation({
     mutationFn: () => api.del(`/posts/${post.id}`),
     onSuccess: () => {
@@ -162,7 +173,7 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
       router.push(`/login?next=${encodeURIComponent(pathname)}`);
       return;
     }
-    likeMutation.mutate();
+    likeMutation.mutate(!localLiked);
   };
 
   const handleBookmark = () => {
@@ -170,7 +181,7 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
       router.push(`/login?next=${encodeURIComponent(pathname)}`);
       return;
     }
-    bookmarkMutation.mutate();
+    bookmarkMutation.mutate(!bookmarked);
   };
 
   const openImage = (index: number) => mediaViewer.openAt(index);
