@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { MessageSquare } from "lucide-react";
-import { Avatar, Badge, Spinner } from "@/components/ui";
+import { Avatar, Spinner } from "@/components/ui";
 import { EmptyState } from "@/components/shared/empty-state";
 import { formatRelativeTime } from "@/lib/format";
 import { cn, truncate } from "@/lib/utils";
@@ -46,11 +46,12 @@ export function ConversationList({
   }
 
   return (
-    <ul className="divide-y">
+    <ul>
       {conversations.map((conversation) => {
         const other = conversation.other;
         const active = conversation.id === activeId;
         const mineLast = conversation.lastMessage?.senderId === viewerId;
+        const unread = conversation.unreadCount > 0 && !active;
 
         return (
           <li key={conversation.id}>
@@ -58,38 +59,58 @@ export function ConversationList({
               type="button"
               onClick={() => onSelect(conversation.id)}
               className={cn(
-                "flex w-full items-start gap-3 px-4 py-3 text-start transition-colors",
+                "flex w-full items-center gap-3 px-4 py-3 text-start transition-colors",
                 active ? "bg-primary/10" : "hover:bg-accent",
               )}
             >
-              <Avatar
-                src={other?.avatarUrl ?? null}
-                name={other?.name ?? other?.username ?? "?"}
-                size="md"
-              />
+              <div className="relative shrink-0">
+                <Avatar
+                  src={other?.avatarUrl ?? null}
+                  name={other?.name ?? other?.username ?? "?"}
+                  size="md"
+                />
+                {unread && (
+                  <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[hsl(var(--teal))] px-1.5 text-[10px] font-bold text-white ring-2 ring-card">
+                    {conversation.unreadCount > 99 ? "99+" : conversation.unreadCount}
+                  </span>
+                )}
+              </div>
+
               <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <p className={cn("truncate text-sm", active ? "font-semibold text-primary" : "font-medium")}>
+                <div className="flex items-baseline justify-between gap-2">
+                  <p
+                    className={cn(
+                      "truncate text-sm",
+                      active
+                        ? "font-semibold text-primary"
+                        : unread
+                          ? "font-semibold"
+                          : "font-medium",
+                    )}
+                  >
                     {other?.name ?? other?.username ?? t("unknownUser")}
                   </p>
                   {conversation.lastMessage && (
-                    <span className="shrink-0 text-[11px] text-muted-foreground">
+                    <span
+                      className={cn(
+                        "shrink-0 text-[11px]",
+                        unread ? "text-primary" : "text-muted-foreground",
+                      )}
+                    >
                       {formatRelativeTime(conversation.lastMessage.createdAt, locale)}
                     </span>
                   )}
                 </div>
-                <div className="mt-0.5 flex items-center justify-between gap-2">
-                  <p className="truncate text-xs text-muted-foreground">
-                    {conversation.lastMessage
-                      ? `${mineLast ? `${t("you")}: ` : ""}${truncate(conversation.lastMessage.body, 60)}`
-                      : t("noMessages")}
-                  </p>
-                  {conversation.unreadCount > 0 && (
-                    <Badge className="h-5 min-w-5 shrink-0 justify-center px-1.5 text-[10px]">
-                      {conversation.unreadCount > 99 ? "99+" : conversation.unreadCount}
-                    </Badge>
+                <p
+                  className={cn(
+                    "mt-0.5 truncate text-xs",
+                    unread ? "font-medium text-foreground" : "text-muted-foreground",
                   )}
-                </div>
+                >
+                  {conversation.lastMessage
+                    ? `${mineLast ? `${t("you")}: ` : ""}${truncate(conversation.lastMessage.body, 60)}`
+                    : t("noMessages")}
+                </p>
               </div>
             </button>
           </li>

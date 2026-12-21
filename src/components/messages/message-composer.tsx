@@ -1,9 +1,12 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
-import { Send } from "lucide-react";
-import { Button, Textarea } from "@/components/ui";
+import { Send, Smile } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+const QUICK_EMOJIS = ["😀", "😂", "❤️", "👍", "🔥", "🎉", "😍", "🙏"];
 
 export interface MessageComposerProps {
   onSend(body: string): Promise<void> | void;
@@ -11,9 +14,23 @@ export interface MessageComposerProps {
   sending?: boolean;
 }
 
-export function MessageComposer({ onSend, disabled = false, sending = false }: MessageComposerProps) {
+export function MessageComposer({
+  onSend,
+  disabled = false,
+  sending = false,
+}: MessageComposerProps) {
   const t = useTranslations("messages");
   const [body, setBody] = useState("");
+  const [showEmoji, setShowEmoji] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Auto-resize textarea
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight, 120) + "px";
+  }, [body]);
 
   const submit = async () => {
     const trimmed = body.trim();
@@ -22,7 +39,6 @@ export function MessageComposer({ onSend, disabled = false, sending = false }: M
     try {
       await onSend(trimmed);
     } catch {
-      // Restore the draft so nothing the user typed is lost.
       setBody(trimmed);
     }
   };
@@ -34,31 +50,71 @@ export function MessageComposer({ onSend, disabled = false, sending = false }: M
     }
   };
 
+  const insertEmoji = (emoji: string) => {
+    setBody((prev) => prev + emoji);
+    setShowEmoji(false);
+    textareaRef.current?.focus();
+  };
+
   return (
-    <div className="border-t bg-background p-3">
-      <div className="flex items-end gap-2">
-        <Textarea
+    <div className="relative shrink-0 border-t bg-card p-2 sm:p-3">
+      <div className="flex items-end gap-1.5 sm:gap-2">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() => setShowEmoji((v) => !v)}
+          disabled={disabled || sending}
+          aria-label={t("emoji", { defaultValue: "Emoji" })}
+          className="h-10 w-10 shrink-0 rounded-full"
+        >
+          <Smile className="h-5 w-5" aria-hidden="true" />
+        </Button>
+
+        <textarea
+          ref={textareaRef}
           value={body}
-          onChange={(event) => setBody(event.target.value)}
+          onChange={(e) => setBody(e.target.value)}
           onKeyDown={onKeyDown}
           placeholder={t("typeMessage")}
-          rows={2}
+          rows={1}
           maxLength={4000}
           disabled={disabled || sending}
-          className="min-h-[52px] resize-none"
+          className={cn(
+            "min-h-[40px] max-h-[120px] flex-1 resize-none rounded-2xl border-0 bg-muted/60 px-4 py-2.5 text-sm",
+            "focus:outline-none focus:ring-2 focus:ring-primary/50",
+            "placeholder:text-muted-foreground disabled:opacity-50",
+          )}
           aria-label={t("typeMessage")}
         />
+
         <Button
           onClick={() => void submit()}
-          loading={sending}
-          disabled={disabled || !body.trim()}
+          disabled={disabled || sending || !body.trim()}
+          size="icon"
+          className="h-10 w-10 shrink-0 rounded-full"
           aria-label={t("send")}
-          className="h-[52px] px-4"
         >
           <Send className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
         </Button>
       </div>
-      <p className="mt-1.5 text-[11px] text-muted-foreground">{t("enterToSend")}</p>
+
+      {showEmoji && (
+        <div className="absolute bottom-full start-2 mb-2 rounded-xl border bg-card p-2 shadow-lg">
+          <div className="flex flex-wrap gap-1">
+            {QUICK_EMOJIS.map((emoji) => (
+              <button
+                key={emoji}
+                type="button"
+                onClick={() => insertEmoji(emoji)}
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-xl transition-transform hover:scale-110 active:scale-95"
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

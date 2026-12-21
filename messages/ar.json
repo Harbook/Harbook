@@ -1529,7 +1529,10 @@
     "backToList": "رجوع للمحادثات",
     "composePlaceholder": "اكتب رسالة…",
     "emptyConversation": "لا توجد رسائل بعد. ألقِ التحية!",
-    "repliedToStory": "رد على قصة"
+    "repliedToStory": "رد على قصة",
+    "emoji": "إيموجي",
+    "scrollToBottom": "الانتقال للأسفل",
+    "deleteMessage": "حذف الرسالة"
   },
   "export": {
     "title": "تصدير",
