@@ -19,10 +19,14 @@ export function WordCount({ editor, wordCount, className }: WordCountProps) {
   const words = wordCount ?? (editor ? editor.storage.characterCount.words() : 0);
 
   return (
-    <div className={cn("flex flex-wrap items-center gap-3 text-xs text-muted-foreground", className)}>
+    <div
+      className={cn("flex flex-wrap items-center gap-3 text-xs text-muted-foreground", className)}
+    >
       <span className="tabular-nums">{tCommon("words", { count: words })}</span>
       {editor && <span className="tabular-nums">{t("characters", { count: characters })}</span>}
-      <span className="tabular-nums">{t("readingTime", { minutes: readingTimeMinutes(words) })}</span>
+      <span className="tabular-nums">
+        {t("readingTime", { minutes: readingTimeMinutes(words) })}
+      </span>
     </div>
   );
 }

@@ -49,11 +49,11 @@ export function PriceTag({
 
   return (
     <span className={cn("inline-flex items-baseline gap-2", className)}>
-      <span className={cn("font-bold tabular-nums ink-text", sizeClass)}>
+      <span className={cn("ink-text font-bold tabular-nums", sizeClass)}>
         {formatCurrency(priceCents, currencyCode, locale)}
       </span>
       {hasDiscount && (
-        <span className="text-xs text-muted-foreground line-through tabular-nums">
+        <span className="text-xs tabular-nums text-muted-foreground line-through">
           {formatCurrency(compareAtPriceCents!, currencyCode, locale)}
         </span>
       )}

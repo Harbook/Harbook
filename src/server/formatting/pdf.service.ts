@@ -67,7 +67,14 @@ function authHeaders(): Record<string, string> {
 /** Cold-start probe used by the export panel and the admin diagnostics page. */
 export async function checkPdfService(): Promise<PdfServiceHealth> {
   if (!env.WEASYPRINT_BASE_URL) {
-    return { configured: false, reachable: false, engine: null, version: null, latencyMs: null, error: null };
+    return {
+      configured: false,
+      reachable: false,
+      engine: null,
+      version: null,
+      latencyMs: null,
+      error: null,
+    };
   }
 
   const started = Date.now();
@@ -80,9 +87,11 @@ export async function checkPdfService(): Promise<PdfServiceHealth> {
       signal: controller.signal,
       cache: "no-store",
     });
-    const payload = (await response.json().catch(() => null)) as
-      | { ok?: boolean; engine?: string; version?: string }
-      | null;
+    const payload = (await response.json().catch(() => null)) as {
+      ok?: boolean;
+      engine?: string;
+      version?: string;
+    } | null;
 
     return {
       configured: true,
@@ -106,7 +115,10 @@ export async function checkPdfService(): Promise<PdfServiceHealth> {
   }
 }
 
-async function renderWithWeasyPrint(document: ExportDocument, options: PdfOptions): Promise<PdfResult> {
+async function renderWithWeasyPrint(
+  document: ExportDocument,
+  options: PdfOptions,
+): Promise<PdfResult> {
   const html = buildHtmlDocument(document, options);
   const pageSize = (options.pageSize ?? env.PDF_PAGE_SIZE).toUpperCase();
   const margin = options.marginMm ?? env.PDF_MARGIN_MM;
@@ -155,7 +167,9 @@ async function renderWithWeasyPrint(document: ExportDocument, options: PdfOption
     };
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") {
-      throw serviceUnavailable("PDF service timed out. It may be waking up — try again in a moment.");
+      throw serviceUnavailable(
+        "PDF service timed out. It may be waking up — try again in a moment.",
+      );
     }
     throw error;
   } finally {
@@ -240,7 +254,13 @@ async function renderWithPdfLib(document: ExportDocument, options: PdfOptions): 
   const drawFooter = () => {
     const label = `${pageNumber}`;
     const width = regular.widthOfTextAtSize(label, 8.5);
-    page.drawText(label, { x: (pageWidth - width) / 2, y: margin * 0.5, size: 8.5, font: regular, color: muted });
+    page.drawText(label, {
+      x: (pageWidth - width) / 2,
+      y: margin * 0.5,
+      size: 8.5,
+      font: regular,
+      color: muted,
+    });
   };
 
   const newPage = () => {
@@ -256,7 +276,13 @@ async function renderWithPdfLib(document: ExportDocument, options: PdfOptions): 
 
   const write = (
     text: string,
-    opts: { font?: typeof regular; size?: number; color?: typeof ink; gapAfter?: number; indent?: number } = {},
+    opts: {
+      font?: typeof regular;
+      size?: number;
+      color?: typeof ink;
+      gapAfter?: number;
+      indent?: number;
+    } = {},
   ) => {
     const font = opts.font ?? regular;
     const size = opts.size ?? bodySize;
@@ -271,8 +297,14 @@ async function renderWithPdfLib(document: ExportDocument, options: PdfOptions): 
 
   cursor = pageHeight * 0.66;
   write(document.title, { font: bold, size: bodySize * 2.1, gapAfter: bodySize * 0.9 });
-  if (document.subtitle) write(document.subtitle, { font: italic, size: bodySize * 1.15, color: muted });
-  write(document.author, { font: regular, size: bodySize * 1.05, color: muted, gapAfter: bodySize * 1.4 });
+  if (document.subtitle)
+    write(document.subtitle, { font: italic, size: bodySize * 1.15, color: muted });
+  write(document.author, {
+    font: regular,
+    size: bodySize * 1.05,
+    color: muted,
+    gapAfter: bodySize * 1.4,
+  });
   write(`${document.totalWords.toLocaleString("en")} words · ${document.readingMinutes} min read`, {
     size: bodySize * 0.85,
     color: muted,
@@ -282,7 +314,10 @@ async function renderWithPdfLib(document: ExportDocument, options: PdfOptions): 
   if (document.chapters.length > 1 && options.includeToc !== false) {
     write("Contents", { font: bold, size: bodySize * 1.5, gapAfter: bodySize * 0.8 });
     document.chapters.forEach((chapter, index) => {
-      write(`${index + 1}.  ${chapter.title}`, { size: bodySize * 0.98, gapAfter: bodySize * 0.25 });
+      write(`${index + 1}.  ${chapter.title}`, {
+        size: bodySize * 0.98,
+        gapAfter: bodySize * 0.25,
+      });
     });
     newPage();
   }
@@ -311,7 +346,10 @@ async function renderWithPdfLib(document: ExportDocument, options: PdfOptions): 
   return { buffer: Buffer.from(bytes), engine: "pdf-lib", pageCount: pageNumber };
 }
 
-export async function renderPdf(document: ExportDocument, options: PdfOptions = {}): Promise<PdfResult> {
+export async function renderPdf(
+  document: ExportDocument,
+  options: PdfOptions = {},
+): Promise<PdfResult> {
   if (env.WEASYPRINT_BASE_URL) {
     try {
       return await renderWithWeasyPrint(document, options);
