@@ -13,7 +13,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   ASSIGNABLE_ROLES,
   COLLABORATION_FEED_FREQUENCIES,
@@ -23,11 +29,16 @@ import {
   type CollaborationProjectTypeValue,
 } from "@/config/collaboration";
 import {
-  useCollaborationPreferences, useUpdateCollaborationPreferences,
+  useCollaborationPreferences,
+  useUpdateCollaborationPreferences,
   type CollaborationPreferences,
 } from "@/hooks/use-collaboration-discovery";
 
-interface CategoryOption { id: string; slug: string; name: string }
+interface CategoryOption {
+  id: string;
+  slug: string;
+  name: string;
+}
 
 export function DiscoveryPreferencesForm() {
   const t = useTranslations("collaboration.discovery");
@@ -44,7 +55,9 @@ export function DiscoveryPreferencesForm() {
   const categories = useQuery({
     queryKey: ["categories", "active"],
     queryFn: async () => {
-      const data = await api.get<{ categories?: CategoryOption[] } | CategoryOption[]>("/categories");
+      const data = await api.get<{ categories?: CategoryOption[] } | CategoryOption[]>(
+        "/categories",
+      );
       return Array.isArray(data) ? data : (data.categories ?? []);
     },
     staleTime: 5 * 60_000,
@@ -58,7 +71,10 @@ export function DiscoveryPreferencesForm() {
   }, [preferences.data, form]);
 
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   if (preferences.isLoading || !form) return <LoadingState />;
   if (preferences.isError) return <ErrorState onRetry={() => void preferences.refetch()} />;
@@ -108,7 +124,11 @@ export function DiscoveryPreferencesForm() {
         isEnabled: form.isEnabled,
         preferredRoles: form.preferredRoles as AssignableRole[],
         preferredCategoryIds: form.preferredCategoryIds,
-        skills: skillDraft.split(",").map((value) => value.trim()).filter(Boolean).slice(0, 20),
+        skills: skillDraft
+          .split(",")
+          .map((value) => value.trim())
+          .filter(Boolean)
+          .slice(0, 20),
         projectTypes: form.projectTypes as CollaborationProjectTypeValue[],
         feedFrequency: form.feedFrequency,
         allowInvitations: form.allowInvitations,
@@ -128,7 +148,7 @@ export function DiscoveryPreferencesForm() {
         <div className="h-1.5 bg-gradient-to-r from-[hsl(var(--teal))] via-[hsl(var(--ink))] to-[hsl(var(--amber))]" />
         <CardContent className="space-y-4 p-6">
           <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <Sparkles className="h-4 w-4 teal-text" aria-hidden="true" />
+            <Sparkles className="teal-text h-4 w-4" aria-hidden="true" />
             {t("title")}
           </h2>
           <p className="text-xs leading-6 text-muted-foreground">{t("hint")}</p>
@@ -137,14 +157,18 @@ export function DiscoveryPreferencesForm() {
             label={t("enabled")}
             description={t("enabledDesc")}
             checked={form.isEnabled}
-            onCheckedChange={(value) => setForm((previous) => previous ? { ...previous, isEnabled: value } : previous)}
+            onCheckedChange={(value) =>
+              setForm((previous) => (previous ? { ...previous, isEnabled: value } : previous))
+            }
           />
 
           <Select
             value={form.feedFrequency}
             onValueChange={(value) =>
               setForm((previous) =>
-                previous ? { ...previous, feedFrequency: value as CollaborationFeedFrequencyValue } : previous,
+                previous
+                  ? { ...previous, feedFrequency: value as CollaborationFeedFrequencyValue }
+                  : previous,
               )
             }
           >
@@ -153,7 +177,9 @@ export function DiscoveryPreferencesForm() {
             </SelectTrigger>
             <SelectContent>
               {COLLABORATION_FEED_FREQUENCIES.map((value) => (
-                <SelectItem key={value} value={value}>{t(`frequencyOptions.${value}`)}</SelectItem>
+                <SelectItem key={value} value={value}>
+                  {t(`frequencyOptions.${value}`)}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -251,23 +277,37 @@ export function DiscoveryPreferencesForm() {
             label={t("allowInvitations")}
             description={t("allowInvitationsDesc")}
             checked={form.allowInvitations}
-            onCheckedChange={(value) => setForm((previous) => previous ? { ...previous, allowInvitations: value } : previous)}
+            onCheckedChange={(value) =>
+              setForm((previous) =>
+                previous ? { ...previous, allowInvitations: value } : previous,
+              )
+            }
           />
           <Switch
             label={t("showInSuggestions")}
             description={t("showInSuggestionsDesc")}
             checked={form.showInSuggestions}
-            onCheckedChange={(value) => setForm((previous) => previous ? { ...previous, showInSuggestions: value } : previous)}
+            onCheckedChange={(value) =>
+              setForm((previous) =>
+                previous ? { ...previous, showInSuggestions: value } : previous,
+              )
+            }
           />
           <Switch
             label={t("notifyOnMatch")}
             description={t("notifyOnMatchDesc")}
             checked={form.notifyOnMatch}
-            onCheckedChange={(value) => setForm((previous) => previous ? { ...previous, notifyOnMatch: value } : previous)}
+            onCheckedChange={(value) =>
+              setForm((previous) => (previous ? { ...previous, notifyOnMatch: value } : previous))
+            }
           />
-          {form.preferredRoles.length === 0 && form.skills.length === 0 && skillDraft.trim() === "" && (
-            <Badge variant="outline" className="text-[10px]">{t("noSignals")}</Badge>
-          )}
+          {form.preferredRoles.length === 0 &&
+            form.skills.length === 0 &&
+            skillDraft.trim() === "" && (
+              <Badge variant="outline" className="text-[10px]">
+                {t("noSignals")}
+              </Badge>
+            )}
         </CardContent>
       </Card>
 

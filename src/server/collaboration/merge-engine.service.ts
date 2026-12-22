@@ -2,7 +2,13 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/server/database/prisma";
 import { notFound } from "@/server/core/errors";
 import { processDocument } from "@/server/editor/document.service";
-import { buildMergedDocument, threeWayMerge, type ConflictDescriptor, type MergePlan, type TiptapNode } from "./merge-diff";
+import {
+  buildMergedDocument,
+  threeWayMerge,
+  type ConflictDescriptor,
+  type MergePlan,
+  type TiptapNode,
+} from "./merge-diff";
 
 export interface BranchTarget {
   kind: "CHAPTER" | "ARTICLE";
@@ -39,7 +45,11 @@ export async function computeMergePlan(branch: {
   articleId: string | null;
   baseContent: Prisma.JsonValue;
   content: Prisma.JsonValue;
-}): Promise<{ plan: MergePlan; target: BranchTarget; targetChanged: (baseUpdatedAt: Date) => boolean }> {
+}): Promise<{
+  plan: MergePlan;
+  target: BranchTarget;
+  targetChanged: (baseUpdatedAt: Date) => boolean;
+}> {
   const target = await loadBranchTarget(branch);
   const plan = threeWayMerge(branch.baseContent, target.content, branch.content);
   return {

@@ -22,11 +22,10 @@ export const POST = withApi(
     });
     if (!participant) throw forbidden();
 
-    await pusherServer.trigger(
-      `private-call-${conversationId}`,
-      event,
-      { ...(data as object), from: auth!.userId },
-    );
+    await pusherServer.trigger(`private-call-${conversationId}`, event, {
+      ...(data as object),
+      from: auth!.userId,
+    });
 
     return ok({ sent: true });
   },

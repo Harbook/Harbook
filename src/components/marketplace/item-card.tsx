@@ -46,13 +46,19 @@ export function ItemCard({
   const tCommon = useTranslations("common");
   const locale = useLocale();
 
-  const contentHref = item.type === "BOOK" ? `/books/${item.targetSlug}` : `/articles/${item.targetSlug}`;
+  const contentHref =
+    item.type === "BOOK" ? `/books/${item.targetSlug}` : `/articles/${item.targetSlug}`;
   const Icon = item.type === "BOOK" ? BookOpen : FileText;
   const isActive = item.status === "ACTIVE";
 
   return (
     <Card className={cn("ink-card ink-card-hover grain group flex h-full flex-col", className)}>
-      <Link href={contentHref} className="relative block h-40 overflow-hidden bg-secondary" tabIndex={-1} aria-hidden="true">
+      <Link
+        href={contentHref}
+        className="relative block h-40 overflow-hidden bg-secondary"
+        tabIndex={-1}
+        aria-hidden="true"
+      >
         {item.coverImageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -63,7 +69,7 @@ export function ItemCard({
           />
         ) : (
           <div className="aurora flex h-full w-full items-center justify-center">
-            <Icon className="h-9 w-9 ink-text" aria-hidden="true" />
+            <Icon className="ink-text h-9 w-9" aria-hidden="true" />
           </div>
         )}
         <span className="absolute start-3 top-3">
@@ -95,7 +101,12 @@ export function ItemCard({
         )}
 
         <Link href={`/authors/${item.seller.username}`} className="flex items-center gap-2">
-          <Avatar src={item.seller.avatarUrl} name={item.seller.name ?? item.seller.username} size="sm" className="h-6 w-6" />
+          <Avatar
+            src={item.seller.avatarUrl}
+            name={item.seller.name ?? item.seller.username}
+            size="sm"
+            className="h-6 w-6"
+          />
           <span className="truncate text-xs text-muted-foreground">
             {item.seller.name ?? item.seller.username}
           </span>
@@ -109,7 +120,7 @@ export function ItemCard({
               currencyCode={item.currencyCode}
               compareAtPriceCents={item.compareAtPriceCents}
             />
-            <span className="text-[11px] text-muted-foreground tabular-nums">
+            <span className="text-[11px] tabular-nums text-muted-foreground">
               {formatCompact(item.salesCount, locale)} {t("sales")}
             </span>
           </div>

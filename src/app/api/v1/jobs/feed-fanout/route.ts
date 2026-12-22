@@ -30,7 +30,11 @@ async function handle(req: NextRequest): Promise<NextResponse> {
   }
 
   try {
-    metrics.set("cron_feed_fanout_last_run_ts", Date.now(), "Last run timestamp for feed-fanout cron");
+    metrics.set(
+      "cron_feed_fanout_last_run_ts",
+      Date.now(),
+      "Last run timestamp for feed-fanout cron",
+    );
     const result = await dispatchAll();
     return NextResponse.json({ success: true, data: result });
   } catch (error) {

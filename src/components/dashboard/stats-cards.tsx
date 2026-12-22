@@ -61,7 +61,9 @@ export async function StatsCards({ stats, revenueCents, currencyCode, locale }: 
                   </p>
                 )}
               </div>
-              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${card.tone}`}>
+              <span
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${card.tone}`}
+              >
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
             </CardContent>
