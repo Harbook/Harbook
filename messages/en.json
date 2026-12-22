@@ -1546,7 +1546,23 @@
     "attach": "Attach file",
     "invalidFileType": "Unsupported file type",
     "fileTooLarge": "File is larger than 20 MB",
-    "uploadFailed": "Upload failed"
+    "uploadFailed": "Upload failed",
+    "voiceCall": "Voice call",
+    "videoCall": "Video call"
+  },
+  "calls": {
+    "calling": "Calling...",
+    "incomingCall": "Incoming call",
+    "connecting": "Connecting...",
+    "accept": "Accept",
+    "reject": "Reject",
+    "end": "End",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "cameraOn": "Camera on",
+    "cameraOff": "Camera off",
+    "voiceCall": "Voice call",
+    "videoCall": "Video call"
   },
   "export": {
     "title": "Export",

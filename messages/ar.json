@@ -1546,7 +1546,23 @@
     "attach": "إرفاق ملف",
     "invalidFileType": "نوع الملف غير مدعوم",
     "fileTooLarge": "الملف أكبر من 20 ميجابايت",
-    "uploadFailed": "فشل الرفع"
+    "uploadFailed": "فشل الرفع",
+    "voiceCall": "مكالمة صوتية",
+    "videoCall": "مكالمة فيديو"
+  },
+  "calls": {
+    "calling": "جارٍ الاتصال...",
+    "incomingCall": "مكالمة واردة",
+    "connecting": "جارٍ الربط...",
+    "accept": "قبول",
+    "reject": "رفض",
+    "end": "إنهاء",
+    "mute": "كتم الصوت",
+    "unmute": "إلغاء الكتم",
+    "cameraOn": "تشغيل الكاميرا",
+    "cameraOff": "إيقاف الكاميرا",
+    "voiceCall": "مكالمة صوتية",
+    "videoCall": "مكالمة فيديو"
   },
   "export": {
     "title": "تصدير",

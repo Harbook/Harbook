@@ -384,6 +384,9 @@ model User {
   stories         Story[]
   storyViews      StoryView[]
   storyReactions  StoryReaction[]
+  callsMade     CallLog[] @relation("CallCaller")
+  callsReceived CallLog[] @relation("CallCallee")
+  
   @@index([status])
   @@index([roleId])
   @@index([createdAt])
@@ -1197,6 +1200,7 @@ model Conversation {
 
   participants ConversationParticipant[]
   messages     Message[]
+  callLogs CallLog[]
 
   @@index([lastMessageAt])
 }
@@ -1247,6 +1251,42 @@ model MessageReaction {
 
   @@unique([messageId, userId])
   @@index([messageId])
+}
+
+
+enum CallType {
+  VOICE
+  VIDEO
+}
+
+enum CallStatus {
+  RINGING
+  ONGOING
+  ENDED
+  MISSED
+  REJECTED
+  CANCELLED
+  FAILED
+}
+
+model CallLog {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  callerId       String
+  caller         User         @relation("CallCaller", fields: [callerId], references: [id], onDelete: Cascade)
+  calleeId       String
+  callee         User         @relation("CallCallee", fields: [calleeId], references: [id], onDelete: Cascade)
+  callType       CallType
+  status         CallStatus   @default(RINGING)
+  startedAt      DateTime     @default(now())
+  answeredAt     DateTime?
+  endedAt        DateTime?
+  durationSec    Int          @default(0)
+
+  @@index([conversationId, startedAt])
+  @@index([callerId])
+  @@index([calleeId])
 }
 
 // ----------------------------- Notifications -----------------------------

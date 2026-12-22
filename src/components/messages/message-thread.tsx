@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, Bell, BellOff, ChevronDown } from "lucide-react";
+import { ArrowLeft, Bell, BellOff, ChevronDown, Phone, Video } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
 import { Avatar, Button, Spinner } from "@/components/ui";
@@ -15,6 +15,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { formatDate } from "@/lib/format";
 import type { ConversationSummary } from "@/server/messaging/conversation.service";
 import type { MessageView } from "@/types/messaging.types";
+import { useCall } from "@/hooks/use-call";
+import { CallOverlay, type CallOverlayStatus } from "./call-overlay";
 
 interface MessageThreadProps {
   conversationId: string;
@@ -36,6 +38,7 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
   const router = useRouter();
   const { user } = useAuth();
 
+  const call = useCall(conversationId);
   const scrollRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const [showScrollButton, setShowScrollButton] = useState(false);
@@ -278,6 +281,31 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
         </Button>
       </header>
 
+      {other && (
+        <>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 shrink-0"
+            onClick={() => void call.startCall("VOICE")}
+            disabled={Boolean(call.call)}
+            aria-label={t("voiceCall", { defaultValue: "Voice call" })}
+          >
+            <Phone className="h-4 w-4" aria-hidden="true" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 shrink-0"
+            onClick={() => void call.startCall("VIDEO")}
+            disabled={Boolean(call.call)}
+            aria-label={t("videoCall", { defaultValue: "Video call" })}
+          >
+            <Video className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        </>
+      )}
+
       <div className="relative min-h-0 flex-1">
         <div
           ref={scrollRef}
@@ -366,6 +394,24 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
         }}
         sending={sendMutation.isPending}
       />
+
+      {call.call && other && (
+        <CallOverlay
+          callType={call.call.callType}
+          status={call.call.status as CallOverlayStatus}
+          other={other}
+          localStream={call.localStream}
+          remoteStream={call.remoteStream}
+          isMuted={call.isMuted}
+          isVideoOff={call.isVideoOff}
+          onAccept={call.acceptCall}
+          onReject={call.rejectCall}
+          onEnd={call.endCall}
+          onToggleMute={call.toggleMute}
+          onToggleVideo={call.toggleVideo}
+        />
+      )}
+
     </div>
   );
 }
