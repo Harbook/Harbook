@@ -75,11 +75,7 @@ export function AdminTable<T extends { id: string }>({
             />
           )}
           {filters?.map((filter) => (
-            <Select
-              key={filter.key}
-              value={filter.value}
-              onValueChange={filter.onChange}
-            >
+            <Select key={filter.key} value={filter.value} onValueChange={filter.onChange}>
               <SelectTrigger className="w-[180px]">
                 <SelectValue placeholder={filter.label} />
               </SelectTrigger>
@@ -107,7 +103,7 @@ export function AdminTable<T extends { id: string }>({
           <TableBody>
             {data.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={columns.length} className="text-center py-8">
+                <TableCell colSpan={columns.length} className="py-8 text-center">
                   {t("noData")}
                 </TableCell>
               </TableRow>
@@ -127,10 +123,10 @@ export function AdminTable<T extends { id: string }>({
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
           <div className="text-sm text-muted-foreground">
-            {t("showing", { 
-              from: (page - 1) * pageSize + 1, 
+            {t("showing", {
+              from: (page - 1) * pageSize + 1,
               to: Math.min(page * pageSize, total),
-              total 
+              total,
             })}
           </div>
           <div className="flex items-center gap-2">

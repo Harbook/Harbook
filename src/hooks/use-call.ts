@@ -5,12 +5,7 @@ import Pusher, { type Channel } from "pusher-js";
 import { api } from "@/lib/api-client";
 import { useAuth } from "@/hooks/use-auth";
 
-export type CallState =
-  | "idle"
-  | "calling"
-  | "ringing"
-  | "connecting"
-  | "connected";
+export type CallState = "idle" | "calling" | "ringing" | "connecting" | "connected";
 
 export interface ActiveCall {
   id: string;
@@ -305,9 +300,9 @@ export function useCall(conversationId: string) {
 
     const pc = createPeerConnection();
     pcRef.current = pc;
-    localStreamRef.current.getTracks().forEach((track) =>
-      pc.addTrack(track, localStreamRef.current!),
-    );
+    localStreamRef.current
+      .getTracks()
+      .forEach((track) => pc.addTrack(track, localStreamRef.current!));
 
     void (async () => {
       try {

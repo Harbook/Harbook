@@ -193,10 +193,7 @@ export async function reactToMessage(
   logger.debug({ messageId, userId, emoji }, "Message reaction set");
 }
 
-export async function unreactToMessage(
-  messageId: string,
-  userId: string,
-): Promise<void> {
+export async function unreactToMessage(messageId: string, userId: string): Promise<void> {
   const message = await messagingRepository.findMessage(messageId);
   if (!message) throw notFound("Message not found");
 

@@ -70,7 +70,7 @@ export default async function MyProfilePage({
           role="alert"
           className="flex items-start gap-2 rounded-lg border border-[hsl(var(--amber)/0.4)] bg-[hsl(var(--amber)/0.1)] px-4 py-3 text-sm"
         >
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 amber-text" aria-hidden="true" />
+          <AlertTriangle className="amber-text mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{t("emailNotVerified")}</span>
         </div>
       )}

@@ -43,9 +43,7 @@ export function FollowList({
 
   return (
     <div className="space-y-4">
-      <p className="text-xs text-muted-foreground tabular-nums">
-        {formatCompact(total, locale)}
-      </p>
+      <p className="text-xs tabular-nums text-muted-foreground">{formatCompact(total, locale)}</p>
 
       <ul className="space-y-3">
         {items.map((person) => (
@@ -53,11 +51,7 @@ export function FollowList({
             <Card className="ink-card-hover">
               <CardContent className="flex items-center gap-3 p-4">
                 <Link href={`/authors/${person.username}`} className="shrink-0">
-                  <Avatar
-                    src={person.avatarUrl}
-                    name={person.name ?? person.username}
-                    size="md"
-                  />
+                  <Avatar src={person.avatarUrl} name={person.name ?? person.username} size="md" />
                 </Link>
                 <div className="min-w-0 flex-1">
                   <Link

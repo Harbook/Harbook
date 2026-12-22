@@ -2,7 +2,14 @@
 
 import { useTranslations } from "next-intl";
 import {
-  CheckCircle2, Clock, FileEdit, ListChecks, RotateCcw, Star, XCircle, type LucideIcon,
+  CheckCircle2,
+  Clock,
+  FileEdit,
+  ListChecks,
+  RotateCcw,
+  Star,
+  XCircle,
+  type LucideIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -16,20 +23,69 @@ interface StatusStyle {
 }
 
 export const APPLICATION_STATUS_STYLES: Record<ApplicationStatusValue, StatusStyle> = {
-  DRAFT: { icon: FileEdit, variant: "secondary", rail: "bg-muted-foreground/40", glow: "from-[hsl(var(--ink)/0.35)]" },
-  SUBMITTED: { icon: Clock, variant: "outline", rail: "bg-[hsl(var(--ink))]", glow: "from-[hsl(var(--ink)/0.6)]" },
-  UNDER_REVIEW: { icon: ListChecks, variant: "outline", rail: "bg-[hsl(var(--teal))]", glow: "from-[hsl(var(--teal)/0.6)]" },
-  SHORTLISTED: { icon: Star, variant: "warning", rail: "bg-[hsl(var(--amber))]", glow: "from-[hsl(var(--amber)/0.7)]" },
-  CHANGES_REQUESTED: { icon: RotateCcw, variant: "warning", rail: "bg-[hsl(var(--amber))]", glow: "from-[hsl(var(--amber)/0.7)]" },
-  ACCEPTED: { icon: CheckCircle2, variant: "success", rail: "bg-[hsl(var(--teal))]", glow: "from-[hsl(var(--teal)/0.8)]" },
-  REJECTED: { icon: XCircle, variant: "destructive", rail: "bg-destructive", glow: "from-destructive/60" },
-  WITHDRAWN: { icon: XCircle, variant: "secondary", rail: "bg-muted-foreground/40", glow: "from-[hsl(var(--ink)/0.25)]" },
-  EXPIRED: { icon: Clock, variant: "secondary", rail: "bg-muted-foreground/40", glow: "from-[hsl(var(--ink)/0.25)]" },
+  DRAFT: {
+    icon: FileEdit,
+    variant: "secondary",
+    rail: "bg-muted-foreground/40",
+    glow: "from-[hsl(var(--ink)/0.35)]",
+  },
+  SUBMITTED: {
+    icon: Clock,
+    variant: "outline",
+    rail: "bg-[hsl(var(--ink))]",
+    glow: "from-[hsl(var(--ink)/0.6)]",
+  },
+  UNDER_REVIEW: {
+    icon: ListChecks,
+    variant: "outline",
+    rail: "bg-[hsl(var(--teal))]",
+    glow: "from-[hsl(var(--teal)/0.6)]",
+  },
+  SHORTLISTED: {
+    icon: Star,
+    variant: "warning",
+    rail: "bg-[hsl(var(--amber))]",
+    glow: "from-[hsl(var(--amber)/0.7)]",
+  },
+  CHANGES_REQUESTED: {
+    icon: RotateCcw,
+    variant: "warning",
+    rail: "bg-[hsl(var(--amber))]",
+    glow: "from-[hsl(var(--amber)/0.7)]",
+  },
+  ACCEPTED: {
+    icon: CheckCircle2,
+    variant: "success",
+    rail: "bg-[hsl(var(--teal))]",
+    glow: "from-[hsl(var(--teal)/0.8)]",
+  },
+  REJECTED: {
+    icon: XCircle,
+    variant: "destructive",
+    rail: "bg-destructive",
+    glow: "from-destructive/60",
+  },
+  WITHDRAWN: {
+    icon: XCircle,
+    variant: "secondary",
+    rail: "bg-muted-foreground/40",
+    glow: "from-[hsl(var(--ink)/0.25)]",
+  },
+  EXPIRED: {
+    icon: Clock,
+    variant: "secondary",
+    rail: "bg-muted-foreground/40",
+    glow: "from-[hsl(var(--ink)/0.25)]",
+  },
 };
 
 export function ApplicationStatusBadge({
-  status, className,
-}: { status: ApplicationStatusValue; className?: string }) {
+  status,
+  className,
+}: {
+  status: ApplicationStatusValue;
+  className?: string;
+}) {
   const t = useTranslations("collaboration.applications.status");
   const style = APPLICATION_STATUS_STYLES[status];
   const Icon = style.icon;

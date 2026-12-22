@@ -85,12 +85,7 @@ export function CallOverlay({
       {/* Remote media area */}
       <div className="relative flex-1 overflow-hidden">
         {isVideoCall ? (
-          <video
-            ref={videoRef}
-            autoPlay
-            playsInline
-            className="h-full w-full object-cover"
-          />
+          <video ref={videoRef} autoPlay playsInline className="h-full w-full object-cover" />
         ) : (
           <>
             <audio ref={audioRef} autoPlay />
@@ -103,9 +98,7 @@ export function CallOverlay({
                   className="h-32 w-32 ring-4 ring-white/20"
                 />
                 <div className="text-center">
-                  <p className="text-2xl font-semibold">
-                    {other.name ?? other.username}
-                  </p>
+                  <p className="text-2xl font-semibold">{other.name ?? other.username}</p>
                   <p className="mt-1 text-sm text-white/70">@{other.username}</p>
                 </div>
                 <p className="mt-4 text-sm text-white/60">
@@ -127,7 +120,7 @@ export function CallOverlay({
             muted
             playsInline
             className={cn(
-              "absolute end-4 top-4 h-32 w-24 rounded-xl border-2 border-white/20 object-cover shadow-xl sm:h-40 sm:w-30",
+              "sm:w-30 absolute end-4 top-4 h-32 w-24 rounded-xl border-2 border-white/20 object-cover shadow-xl sm:h-40",
               isVideoOff && "hidden",
             )}
           />
@@ -183,11 +176,7 @@ export function CallOverlay({
               className="h-12 w-12 rounded-full bg-white/10 hover:bg-white/20"
               aria-label={isMuted ? t("unmute") : t("mute")}
             >
-              {isMuted ? (
-                <MicOff className="h-5 w-5" />
-              ) : (
-                <Mic className="h-5 w-5" />
-              )}
+              {isMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
             </Button>
 
             {isVideoCall && (
@@ -198,11 +187,7 @@ export function CallOverlay({
                 className="h-12 w-12 rounded-full bg-white/10 hover:bg-white/20"
                 aria-label={isVideoOff ? t("cameraOn") : t("cameraOff")}
               >
-                {isVideoOff ? (
-                  <VideoOff className="h-5 w-5" />
-                ) : (
-                  <Video className="h-5 w-5" />
-                )}
+                {isVideoOff ? <VideoOff className="h-5 w-5" /> : <Video className="h-5 w-5" />}
               </Button>
             )}
 

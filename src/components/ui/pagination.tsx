@@ -20,14 +20,23 @@ function pageWindow(page: number, totalPages: number): number[] {
   return Array.from({ length: end - adjustedStart + 1 }, (_, index) => adjustedStart + index);
 }
 
-export function Pagination({ page, totalPages, onPageChange, disabled, className }: PaginationProps) {
+export function Pagination({
+  page,
+  totalPages,
+  onPageChange,
+  disabled,
+  className,
+}: PaginationProps) {
   const t = useTranslations("common");
   if (totalPages <= 1) return null;
 
   const pages = pageWindow(page, totalPages);
 
   return (
-    <nav className={cn("flex items-center justify-center gap-1", className)} aria-label="Pagination">
+    <nav
+      className={cn("flex items-center justify-center gap-1", className)}
+      aria-label="Pagination"
+    >
       <Button
         variant="outline"
         size="sm"

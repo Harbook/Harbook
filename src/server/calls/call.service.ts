@@ -8,13 +8,7 @@ const logger = createLogger("calls");
 
 export type CallType = "VOICE" | "VIDEO";
 export type CallStatus =
-  | "RINGING"
-  | "ONGOING"
-  | "ENDED"
-  | "MISSED"
-  | "REJECTED"
-  | "CANCELLED"
-  | "FAILED";
+  "RINGING" | "ONGOING" | "ENDED" | "MISSED" | "REJECTED" | "CANCELLED" | "FAILED";
 
 export interface CallSummary {
   id: string;
@@ -89,15 +83,11 @@ export async function initiateCall(
     },
   });
 
-  await pusherServer.trigger(
-    `private-call-${conversationId}`,
-    "call:incoming",
-    {
-      callId: call.id,
-      callType,
-      callerId,
-    },
-  );
+  await pusherServer.trigger(`private-call-${conversationId}`, "call:incoming", {
+    callId: call.id,
+    callType,
+    callerId,
+  });
 
   const caller = await prisma.user.findUnique({
     where: { id: callerId },
@@ -133,11 +123,10 @@ export async function acceptCall(callId: string, userId: string): Promise<CallSu
     data: { status: "ONGOING", answeredAt: new Date() },
   });
 
-  await pusherServer.trigger(
-    `private-call-${call.conversationId}`,
-    "call:accepted",
-    { callId, by: userId },
-  );
+  await pusherServer.trigger(`private-call-${call.conversationId}`, "call:accepted", {
+    callId,
+    by: userId,
+  });
 
   logger.info({ callId }, "Call accepted");
   return mapCall(updated);
@@ -153,11 +142,10 @@ export async function rejectCall(callId: string, userId: string): Promise<CallSu
     data: { status: "REJECTED", endedAt: new Date() },
   });
 
-  await pusherServer.trigger(
-    `private-call-${call.conversationId}`,
-    "call:rejected",
-    { callId, by: userId },
-  );
+  await pusherServer.trigger(`private-call-${call.conversationId}`, "call:rejected", {
+    callId,
+    by: userId,
+  });
 
   logger.info({ callId }, "Call rejected");
   return mapCall(updated);
@@ -189,11 +177,11 @@ export async function endCall(callId: string, userId: string): Promise<CallSumma
     data: { status: nextStatus, endedAt: new Date(), durationSec },
   });
 
-  await pusherServer.trigger(
-    `private-call-${call.conversationId}`,
-    "call:ended",
-    { callId, by: userId, durationSec },
-  );
+  await pusherServer.trigger(`private-call-${call.conversationId}`, "call:ended", {
+    callId,
+    by: userId,
+    durationSec,
+  });
 
   logger.info({ callId, durationSec }, "Call ended");
   return mapCall(updated);
