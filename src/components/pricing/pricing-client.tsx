@@ -65,10 +65,7 @@ export function PricingClient({
     },
     onError: (error) => {
       setSelectedPlanId(null);
-      toast.error(
-        tErrors("generic"),
-        error instanceof ApiClientError ? error.message : undefined,
-      );
+      toast.error(tErrors("generic"), error instanceof ApiClientError ? error.message : undefined);
     },
   });
 
@@ -171,7 +168,10 @@ export function PricingClient({
             </Link>
             <p className="text-sm text-muted-foreground">
               {t("alreadyHaveAccount")}{" "}
-              <Link href="/login?next=/pricing" className="font-medium text-primary hover:underline">
+              <Link
+                href="/login?next=/pricing"
+                className="font-medium text-primary hover:underline"
+              >
                 {tCommon("login")}
               </Link>
             </p>

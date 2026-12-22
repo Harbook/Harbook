@@ -14,7 +14,13 @@ interface AvatarWithShieldProps {
  * Displays the user's avatar with a security shield badge overlay.
  * Green shield when 2FA is enabled, warning shield when disabled.
  */
-export function AvatarWithShield({ src, name, size = "md", isSecure, className }: AvatarWithShieldProps) {
+export function AvatarWithShield({
+  src,
+  name,
+  size = "md",
+  isSecure,
+  className,
+}: AvatarWithShieldProps) {
   const badgeSizeClasses = {
     sm: "h-4 w-4",
     md: "h-5 w-5",
@@ -28,13 +34,13 @@ export function AvatarWithShield({ src, name, size = "md", isSecure, className }
   };
 
   return (
-    <div className={cn("relative shrink-0 inline-block", className)}>
+    <div className={cn("relative inline-block shrink-0", className)}>
       <Avatar src={src} name={name} size={size} />
-      <div 
+      <div
         className={cn(
           "absolute -bottom-0.5 -right-0.5 flex items-center justify-center rounded-full shadow-md ring-2 ring-background transition-colors",
           badgeSizeClasses[size],
-          isSecure ? "bg-success text-success-foreground" : "bg-warning text-warning-foreground"
+          isSecure ? "bg-success text-success-foreground" : "bg-warning text-warning-foreground",
         )}
       >
         {isSecure ? (

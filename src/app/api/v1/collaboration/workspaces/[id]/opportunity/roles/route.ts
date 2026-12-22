@@ -7,8 +7,11 @@ import { createOpportunityRole } from "@/server/collaboration/opportunity.servic
 
 type Params = { id: string };
 
-export const POST = withApi<Params>(async (req: NextRequest, { auth, params }) => {
-  const { id } = parseParams(params, idParamSchema);
-  const input = await parseBody(req, createOpportunityRoleSchema);
-  return created({ role: await createOpportunityRole(id, auth!.userId, input) });
-}, { auth: true, rateLimit: { limit: 30, windowSeconds: 60, name: "collab:opportunity-role" } });
+export const POST = withApi<Params>(
+  async (req: NextRequest, { auth, params }) => {
+    const { id } = parseParams(params, idParamSchema);
+    const input = await parseBody(req, createOpportunityRoleSchema);
+    return created({ role: await createOpportunityRole(id, auth!.userId, input) });
+  },
+  { auth: true, rateLimit: { limit: 30, windowSeconds: 60, name: "collab:opportunity-role" } },
+);
