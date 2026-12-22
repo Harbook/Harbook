@@ -241,7 +241,7 @@ export async function reactToStory(
 ): Promise<void> {
   const story = await prisma.story.findUnique({
     where: { id: storyId },
-    select: { id: true, expiresAt: true },
+    select: { id: true, authorId: true, expiresAt: true },
   });
   if (!story || story.expiresAt <= new Date()) throw notFound("Story expired");
 
@@ -250,6 +250,25 @@ export async function reactToStory(
     update: { emoji },
     create: { storyId, userId, emoji },
   });
+
+  // Notify the story owner (skip self-reactions)
+  if (story.authorId !== userId) {
+    const actor = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { username: true, name: true },
+    });
+    if (actor) {
+      await createNotification({
+        userId: story.authorId,
+        type: "story_reaction",
+        title: `${actor.name ?? actor.username} reacted ${emoji} to your story`,
+        body: null,
+        data: { storyId, emoji, actorUsername: actor.username },
+      }).catch((error) =>
+        logger.warn({ err: error }, "Story reaction notification failed"),
+      );
+    }
+  }
 }
 
 /** Who viewed a story — visible only to the story author. */
@@ -465,7 +484,7 @@ export async function replyToStory(
   if (replier) {
     await createNotification({
       userId: story.authorId,
-      type: "system",
+      type: "story_reply",
       title: `${replier.name ?? replier.username} replied to your story`,
       body: trimmed.slice(0, 140),
       data: {

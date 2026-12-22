@@ -53,13 +53,32 @@ export function useCall(conversationId: string) {
     pendingCandidatesRef.current = [];
   }, []);
 
-  const createPeerConnection = useCallback(() => {
-    const pc = new RTCPeerConnection({
-      iceServers: [
-        { urls: "stun:stun.l.google.com:19302" },
-        { urls: "stun:stun1.l.google.com:19302" },
-      ],
-    });
+  /**
+   * Creates a peer connection with STUN + (optional) short-lived TURN
+   * credentials fetched from our backend. The TURN key secret stays on
+   * the server; we only receive ephemeral username + credential valid
+   * for ~1 hour. Failures fall back to STUN-only so calls still work
+   * on the ~85% of networks where STUN alone succeeds.
+   */
+  const createPeerConnection = useCallback(async (): Promise<RTCPeerConnection> => {
+    const iceServers: RTCIceServer[] = [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" },
+    ];
+
+    try {
+      const result = await api.post<{ iceServers: RTCIceServer[] }>(
+        "/calls/turn-credentials",
+        {},
+      );
+      if (Array.isArray(result.iceServers) && result.iceServers.length > 0) {
+        iceServers.push(...result.iceServers);
+      }
+    } catch {
+      // TURN unavailable — proceed with STUN only.
+    }
+
+    const pc = new RTCPeerConnection({ iceServers });
 
     pc.onicecandidate = (event) => {
       if (event.candidate) {
@@ -163,7 +182,7 @@ export function useCall(conversationId: string) {
       "webrtc:offer",
       async (data: { offer: RTCSessionDescriptionInit; from: string }) => {
         if (data.from === user.id) return;
-        const pc = pcRef.current ?? createPeerConnection();
+        const pc = pcRef.current ?? (await createPeerConnection());
         pcRef.current = pc;
 
         try {
@@ -228,6 +247,8 @@ export function useCall(conversationId: string) {
   const startCall = useCallback(
     async (callType: "VOICE" | "VIDEO") => {
       if (!user?.id) return;
+
+      let createdId: string | null = null;
       try {
         const { call: created } = await api.post<{
           call: {
@@ -237,6 +258,8 @@ export function useCall(conversationId: string) {
             calleeId: string;
           };
         }>("/calls", { conversationId, callType });
+
+        createdId = created.id;
 
         setCall({
           id: created.id,
@@ -254,6 +277,14 @@ export function useCall(conversationId: string) {
         localStreamRef.current = stream;
         setLocalStream(stream);
       } catch (error) {
+        // If we already created the server-side call, cancel it so the
+        // conversation isn't left with a dangling RINGING entry. Without
+        // this, every future attempt fails with "already an active call".
+        if (createdId) {
+          await api
+            .patch(`/calls/${createdId}`, { action: "end" })
+            .catch(() => undefined);
+        }
         cleanup();
         throw error;
       }
@@ -275,7 +306,7 @@ export function useCall(conversationId: string) {
 
       setCall((prev) => (prev ? { ...prev, status: "connecting" } : null));
 
-      const pc = createPeerConnection();
+      const pc = await createPeerConnection();
       pcRef.current = pc;
       stream.getTracks().forEach((track) => pc.addTrack(track, stream));
     } catch (error) {
@@ -303,14 +334,15 @@ export function useCall(conversationId: string) {
     if (pcRef.current) return;
     if (!localStreamRef.current) return;
 
-    const pc = createPeerConnection();
-    pcRef.current = pc;
-    localStreamRef.current.getTracks().forEach((track) =>
-      pc.addTrack(track, localStreamRef.current!),
-    );
-
     void (async () => {
       try {
+        const pc = await createPeerConnection();
+        pcRef.current = pc;
+
+        localStreamRef.current!.getTracks().forEach((track) =>
+          pc.addTrack(track, localStreamRef.current!),
+        );
+
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
         await api.post("/calls/signal", {
@@ -339,6 +371,33 @@ export function useCall(conversationId: string) {
     tracks.forEach((t) => (t.enabled = !t.enabled));
     setIsVideoOff((v) => !v);
   }, []);
+
+  // Best-effort cleanup when the tab closes so the call isn't left in
+  // RINGING/ONGOING on the server. Uses `keepalive: true` so the request
+  // survives page unload (modern browsers). If it fails, the server-side
+  // auto-expire in initiateCall (90s RINGING / 1h ONGOING) will heal it.
+  const callId = call?.id;
+  useEffect(() => {
+    if (!callId) return;
+
+    const endWithKeepalive = () => {
+      void fetch(`/api/v1/calls/${callId}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "end" }),
+        keepalive: true,
+        credentials: "include",
+      }).catch(() => undefined);
+    };
+
+    window.addEventListener("beforeunload", endWithKeepalive);
+    window.addEventListener("pagehide", endWithKeepalive);
+
+    return () => {
+      window.removeEventListener("beforeunload", endWithKeepalive);
+      window.removeEventListener("pagehide", endWithKeepalive);
+    };
+  }, [callId]);
 
   return {
     call,

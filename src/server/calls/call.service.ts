@@ -68,15 +68,43 @@ export async function initiateCall(
   const callee = participants.find((p) => p.userId !== callerId);
   if (!callee) throw badRequest("No other participant");
 
-  // Reject if there is already a live call in this conversation
+  // Auto-expire abandoned calls. Without this, a closed tab, denied camera
+  // permission, or network drop leaves a RINGING/ONGOING log forever — every
+  // future attempt then fails with "There is already an active call".
+  const now = new Date();
+  const RINGING_STALE_CUTOFF = new Date(now.getTime() - 90_000);       // 1.5 min
+  const ONGOING_STALE_CUTOFF = new Date(now.getTime() - 60 * 60_000);  // 1 hour
+
+  await prisma.callLog.updateMany({
+    where: {
+      conversationId,
+      status: "RINGING",
+      startedAt: { lt: RINGING_STALE_CUTOFF },
+    },
+    data: { status: "MISSED", endedAt: now },
+  });
+
+  await prisma.callLog.updateMany({
+    where: {
+      conversationId,
+      status: "ONGOING",
+      answeredAt: { lt: ONGOING_STALE_CUTOFF },
+    },
+    data: { status: "ENDED", endedAt: now },
+  });
+
+  // Reject if there is still a genuinely active call
   const activeCall = await prisma.callLog.findFirst({
     where: {
       conversationId,
       status: { in: ["RINGING", "ONGOING"] },
     },
+    select: { id: true, status: true, startedAt: true },
   });
   if (activeCall) {
-    throw badRequest("There is already an active call in this conversation");
+    throw badRequest("There is already an active call in this conversation", {
+      field: "conversationId",
+    });
   }
 
   const call = await prisma.callLog.create({

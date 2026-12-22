@@ -18,10 +18,17 @@ const TYPES: Array<NotificationType | "all"> = [
   "follow",
   "like",
   "comment",
+  "story_reply",
+  "story_reaction",
+  "message",
   "sale",
   "payout_approved",
   "payout_rejected",
   "new_chapter",
+  "collaboration",
+  "contribution_request",
+  "contribution_approved",
+  "contribution_rejected",
   "system",
 ];
 

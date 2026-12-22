@@ -14,15 +14,24 @@ const DEFAULT_CHANNELS: Record<string, NotificationChannelPrefs> = {
   follow: { email: false, inApp: true },
   like: { email: false, inApp: true },
   comment: { email: true, inApp: true },
+  story_reply: { email: false, inApp: true },
+  story_reaction: { email: false, inApp: true },
+  message: { email: false, inApp: true },
   sale: { email: true, inApp: true },
   payout_approved: { email: true, inApp: true },
   payout_rejected: { email: true, inApp: true },
   new_chapter: { email: false, inApp: true },
+  collaboration: { email: true, inApp: true },
+  contribution_request: { email: true, inApp: true },
+  contribution_approved: { email: true, inApp: true },
+  contribution_rejected: { email: true, inApp: true },
   system: { email: true, inApp: true },
 };
 
 function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
 }
 
 export async function getPreferences(userId: string): Promise<NotificationPreferences> {
@@ -57,8 +66,14 @@ export async function updatePreferences(
     for (const [key, value] of Object.entries(input.channels)) {
       if (value && typeof value === "object") {
         channels[key] = {
-          email: typeof value.email === "boolean" ? value.email : current.channels[key]?.email ?? false,
-          inApp: typeof value.inApp === "boolean" ? value.inApp : current.channels[key]?.inApp ?? true,
+          email:
+            typeof value.email === "boolean"
+              ? value.email
+              : current.channels[key]?.email ?? false,
+          inApp:
+            typeof value.inApp === "boolean"
+              ? value.inApp
+              : current.channels[key]?.inApp ?? true,
         };
       }
     }

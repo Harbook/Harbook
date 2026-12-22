@@ -176,6 +176,24 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
+  const startVoiceCall = () => {
+    void call.startCall("VOICE").catch((err) => {
+      toast.error(
+        tRoot("errors.generic"),
+        err instanceof ApiClientError ? err.message : undefined,
+      );
+    });
+  };
+
+  const startVideoCall = () => {
+    void call.startCall("VIDEO").catch((err) => {
+      toast.error(
+        tRoot("errors.generic"),
+        err instanceof ApiClientError ? err.message : undefined,
+      );
+    });
+  };
+
   const grouped = useMemo(() => {
     return messages.map((message, index) => {
       const prev = messages[index - 1];
@@ -227,6 +245,8 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
     data.conversation.participants.find((p) => p.id !== user?.id) ??
     null;
 
+  const callActive = Boolean(call.call);
+
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
       <header className="flex shrink-0 items-center gap-2 border-b bg-card px-3 py-2 sm:px-4 sm:py-3">
@@ -265,6 +285,31 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
           )}
         </div>
 
+        {other && (
+          <>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 shrink-0"
+              onClick={startVoiceCall}
+              disabled={callActive}
+              aria-label={t("voiceCall", { defaultValue: "Voice call" })}
+            >
+              <Phone className="h-4 w-4" aria-hidden="true" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 shrink-0"
+              onClick={startVideoCall}
+              disabled={callActive}
+              aria-label={t("videoCall", { defaultValue: "Video call" })}
+            >
+              <Video className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </>
+        )}
+
         <Button
           variant="ghost"
           size="icon"
@@ -280,31 +325,6 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
           )}
         </Button>
       </header>
-
-      {other && (
-        <>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-9 w-9 shrink-0"
-            onClick={() => void call.startCall("VOICE")}
-            disabled={Boolean(call.call)}
-            aria-label={t("voiceCall", { defaultValue: "Voice call" })}
-          >
-            <Phone className="h-4 w-4" aria-hidden="true" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-9 w-9 shrink-0"
-            onClick={() => void call.startCall("VIDEO")}
-            disabled={Boolean(call.call)}
-            aria-label={t("videoCall", { defaultValue: "Video call" })}
-          >
-            <Video className="h-4 w-4" aria-hidden="true" />
-          </Button>
-        </>
-      )}
 
       <div className="relative min-h-0 flex-1">
         <div
@@ -411,7 +431,6 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
           onToggleVideo={call.toggleVideo}
         />
       )}
-
     </div>
   );
 }

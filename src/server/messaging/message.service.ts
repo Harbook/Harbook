@@ -129,7 +129,7 @@ export async function sendMessage(
   if (recipient && sender) {
     await createNotification({
       userId: recipient.id,
-      type: "system",
+      type: "message",
       title: `${sender.name ?? sender.username} sent you a message`,
       body: trimmed.slice(0, 140),
       data: {

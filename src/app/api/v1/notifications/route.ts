@@ -2,20 +2,34 @@ import type { NextRequest } from "next/server";
 import { withApi } from "@/server/core/middleware";
 import { ok } from "@/server/core/response";
 import { paginationQuerySchema, parseQuery, z } from "@/server/core/validation";
-import { getUnreadCount, listNotifications, markAllRead, type NotificationType } from "@/server/notifications/notification.service";
+import {
+  getUnreadCount,
+  listNotifications,
+  markAllRead,
+  type NotificationType,
+} from "@/server/notifications/notification.service";
 
 const querySchema = paginationQuerySchema.extend({
   unreadOnly: z.coerce.boolean().optional(),
-  type: z.enum([
-    "follow",
-    "like",
-    "comment",
-    "sale",
-    "payout_approved",
-    "payout_rejected",
-    "new_chapter",
-    "system",
-  ] as [NotificationType, ...NotificationType[]]).optional(),
+  type: z
+    .enum([
+      "follow",
+      "like",
+      "comment",
+      "story_reply",
+      "story_reaction",
+      "message",
+      "sale",
+      "payout_approved",
+      "payout_rejected",
+      "new_chapter",
+      "collaboration",
+      "contribution_request",
+      "contribution_approved",
+      "contribution_rejected",
+      "system",
+    ] as [NotificationType, ...NotificationType[]])
+    .optional(),
   unreadCount: z.coerce.boolean().optional(),
 });
 
