@@ -6,8 +6,20 @@ import { Copy, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { ApiClientError } from "@/lib/api-client";
 import { ASSIGNABLE_ROLES, type AssignableRole } from "@/config/collaboration";
@@ -37,7 +49,9 @@ export function InviteDialog({ workspaceId, open, onOpenChange }: InviteDialogPr
   const submit = async () => {
     try {
       const result = await invite.mutateAsync({
-        ...(mode === "username" ? { username: target.trim().toLowerCase() } : { email: target.trim() }),
+        ...(mode === "username"
+          ? { username: target.trim().toLowerCase() }
+          : { email: target.trim() }),
         role,
         message: message.trim() || undefined,
       });
@@ -46,7 +60,10 @@ export function InviteDialog({ workspaceId, open, onOpenChange }: InviteDialogPr
       setTarget("");
       setMessage("");
     } catch (error) {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     }
   };
 
@@ -77,7 +94,12 @@ export function InviteDialog({ workspaceId, open, onOpenChange }: InviteDialogPr
             <p className="text-sm text-muted-foreground">{t("shareLinkHint")}</p>
             <div className="flex gap-2">
               <Input readOnly value={inviteLink} aria-label={t("inviteLink")} className="text-xs" />
-              <Button variant="outline" size="icon" onClick={() => void copyLink()} aria-label={t("copyLink")}>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => void copyLink()}
+                aria-label={t("copyLink")}
+              >
                 <Copy className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
@@ -114,7 +136,9 @@ export function InviteDialog({ workspaceId, open, onOpenChange }: InviteDialogPr
               </SelectTrigger>
               <SelectContent>
                 {ASSIGNABLE_ROLES.map((value) => (
-                  <SelectItem key={value} value={value}>{t(`roles.${value}`)}</SelectItem>
+                  <SelectItem key={value} value={value}>
+                    {t(`roles.${value}`)}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -128,8 +152,14 @@ export function InviteDialog({ workspaceId, open, onOpenChange }: InviteDialogPr
             />
 
             <DialogFooter>
-              <Button variant="outline" onClick={() => close(false)}>{tCommon("cancel")}</Button>
-              <Button onClick={() => void submit()} loading={invite.isPending} disabled={!target.trim()}>
+              <Button variant="outline" onClick={() => close(false)}>
+                {tCommon("cancel")}
+              </Button>
+              <Button
+                onClick={() => void submit()}
+                loading={invite.isPending}
+                disabled={!target.trim()}
+              >
                 <UserPlus className="me-1.5 h-4 w-4" aria-hidden="true" />
                 {t("sendInvite")}
               </Button>

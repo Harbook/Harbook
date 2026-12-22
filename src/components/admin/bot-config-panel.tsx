@@ -72,14 +72,14 @@ export function BotConfigPanel() {
   }
 
   const set = <K extends keyof BotConfig>(key: K, value: BotConfig[K]) =>
-    setDraft((prev) => prev ? { ...prev, [key]: value } : prev);
+    setDraft((prev) => (prev ? { ...prev, [key]: value } : prev));
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
         <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[hsl(var(--ink)/0.12)]">
-          <Bot className="h-6 w-6 ink-text" aria-hidden="true" />
+          <Bot className="ink-text h-6 w-6" aria-hidden="true" />
         </span>
         <div>
           <h2 className="text-xl font-bold tracking-tight">{t("title")}</h2>
@@ -127,7 +127,7 @@ export function BotConfigPanel() {
       <Card>
         <CardContent className="space-y-4 p-6">
           <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <Zap className="h-4 w-4 amber-text" aria-hidden="true" />
+            <Zap className="amber-text h-4 w-4" aria-hidden="true" />
             {t("automation")}
           </h3>
 
@@ -172,7 +172,7 @@ export function BotConfigPanel() {
       <Card>
         <CardContent className="space-y-4 p-6">
           <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <Shield className="h-4 w-4 teal-text" aria-hidden="true" />
+            <Shield className="teal-text h-4 w-4" aria-hidden="true" />
             {t("security")}
           </h3>
 

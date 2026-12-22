@@ -43,9 +43,7 @@ export const GET = withApi<{ id: string }>(
 
     // Visibility check on the requested story
     const canView =
-      isOwn ||
-      story.visibility === "PUBLIC" ||
-      (story.visibility === "FOLLOWERS" && isFollowing);
+      isOwn || story.visibility === "PUBLIC" || (story.visibility === "FOLLOWERS" && isFollowing);
 
     if (!canView) throw forbidden();
 
@@ -77,7 +75,7 @@ export const GET = withApi<{ id: string }>(
       : [];
     const viewedSet = new Set(viewedRows.map((r) => r.storyId));
 
-    const toDto = (s: typeof siblings[number]) => ({
+    const toDto = (s: (typeof siblings)[number]) => ({
       id: s.id,
       mediaType: s.mediaType,
       mediaUrl: s.mediaUrl,
