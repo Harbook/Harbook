@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Pusher, { type Channel } from "pusher-js";
 import { api } from "@/lib/api-client";
 import { useAuth } from "@/hooks/use-auth";
+import { loadMicGain, saveMicGain, sound } from "@/lib/sound-engine";
 
 export type CallState =
   | "idle"
@@ -29,28 +30,51 @@ export function useCall(conversationId: string) {
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(false);
   const [connectionState, setConnectionState] = useState<RTCPeerConnectionState | null>(null);
-
-  // CHANGE (calls): exposes the "start request in flight" window so the UI
-  // can disable the call buttons immediately (before the server responds).
   const [isStarting, setIsStarting] = useState(false);
+
+  // CHANGE (call-audio): mic boost (0–200%) applied via Web Audio GainNode on
+  // the track SENT to the peer. Local preview/mute keep using the raw track;
+  // disabling the raw track silences the processed chain too.
+  const [micGain, setMicGainState] = useState(1);
 
   const pcRef = useRef<RTCPeerConnection | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
   const pusherRef = useRef<Pusher | null>(null);
   const pendingCandidatesRef = useRef<RTCIceCandidateInit[]>([]);
-
-  // CHANGE (calls): synchronous re-entrancy guards. React state updates are
-  // async, so two rapid clicks both observe `call === null` / status
-  // "ringing" and fire duplicate requests. Refs flip synchronously and
-  // block the second invocation. Production impact of the missing guards:
-  //  - startCall x2  → second POST /calls returns 400 ("already an active
-  //    call") because the first POST already created a RINGING row.
-  //  - acceptCall x2 → second PATCH returns 400 ("no longer ringing"), and
-  //    its catch block runs cleanup(), tearing down the just-accepted call.
   const startInFlightRef = useRef(false);
   const acceptInFlightRef = useRef(false);
 
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const micGainNodeRef = useRef<GainNode | null>(null);
+  const processedTrackRef = useRef<MediaStreamTrack | null>(null);
+  const micGainRef = useRef(1);
+  const hadCallRef = useRef(false);
+
+  useEffect(() => {
+    const v = loadMicGain();
+    micGainRef.current = v;
+    setMicGainState(v);
+  }, []);
+
+  const setMicGain = useCallback((v: number) => {
+    const clamped = Math.min(2, Math.max(0, v));
+    micGainRef.current = clamped;
+    setMicGainState(clamped);
+    saveMicGain(clamped);
+    const ctx = audioCtxRef.current;
+    if (ctx && micGainNodeRef.current) {
+      micGainNodeRef.current.gain.setTargetAtTime(clamped, ctx.currentTime, 0.03);
+    }
+  }, []);
+
   const cleanup = useCallback(() => {
+    // CHANGE (messaging-sounds): silence rings + play the end chime only when
+    // a call actually existed (navigation without a call stays silent).
+    sound.stopAll();
+    if (hadCallRef.current) {
+      sound.playEnd();
+      hadCallRef.current = false;
+    }
     if (pcRef.current) {
       pcRef.current.close();
       pcRef.current = null;
@@ -59,7 +83,13 @@ export function useCall(conversationId: string) {
       localStreamRef.current.getTracks().forEach((t) => t.stop());
       localStreamRef.current = null;
     }
-    // CHANGE (calls): never leave the accept guard latched after teardown.
+    processedTrackRef.current?.stop();
+    processedTrackRef.current = null;
+    micGainNodeRef.current = null;
+    if (audioCtxRef.current) {
+      void audioCtxRef.current.close().catch(() => undefined);
+      audioCtxRef.current = null;
+    }
     acceptInFlightRef.current = false;
     setLocalStream(null);
     setRemoteStream(null);
@@ -71,18 +101,58 @@ export function useCall(conversationId: string) {
   }, []);
 
   /**
-   * Creates a peer connection with STUN + (optional) short-lived TURN
-   * credentials fetched from our backend. The TURN key secret stays on
-   * the server; we only receive ephemeral username + credential valid
-   * for ~1 hour. Failures fall back to STUN-only so calls still work
-   * on the ~85% of networks where STUN alone succeeds.
+   * CHANGE (call-audio): route the mic through GainNode → MediaStreamDestination
+   * so the boost slider affects what the PEER hears, live. Degrades gracefully
+   * to the raw track if AudioContext is unavailable.
    */
+  const prepareMicTrack = useCallback((stream: MediaStream): MediaStreamTrack => {
+    const raw = stream.getAudioTracks()[0];
+    if (!raw) return raw!;
+    try {
+      const AC =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
+      if (!AC) return raw;
+      const ctx = new AC();
+      const src = ctx.createMediaStreamSource(stream);
+      const gain = ctx.createGain();
+      gain.gain.value = micGainRef.current;
+      const dest = ctx.createMediaStreamDestination();
+      src.connect(gain);
+      gain.connect(dest);
+      const track = dest.stream.getAudioTracks()[0];
+      if (!track) {
+        void ctx.close().catch(() => undefined);
+        return raw;
+      }
+      audioCtxRef.current = ctx;
+      micGainNodeRef.current = gain;
+      processedTrackRef.current = track;
+      return track;
+    } catch {
+      return raw;
+    }
+  }, []);
+
+  const addLocalTracks = useCallback(
+    (pc: RTCPeerConnection, stream: MediaStream) => {
+      const audio = stream.getAudioTracks()[0];
+      if (audio) {
+        // Associated stream stays the ORIGINAL so the remote ontrack groups
+        // audio+video into one MediaStream for rendering.
+        pc.addTrack(prepareMicTrack(stream), stream);
+      }
+      stream.getVideoTracks().forEach((t) => pc.addTrack(t, stream));
+    },
+    [prepareMicTrack],
+  );
+
   const createPeerConnection = useCallback(async (): Promise<RTCPeerConnection> => {
     const iceServers: RTCIceServer[] = [
       { urls: "stun:stun.l.google.com:19302" },
       { urls: "stun:stun1.l.google.com:19302" },
     ];
-
     try {
       const result = await api.post<{ iceServers: RTCIceServer[] }>(
         "/calls/turn-credentials",
@@ -92,7 +162,7 @@ export function useCall(conversationId: string) {
         iceServers.push(...result.iceServers);
       }
     } catch {
-      // TURN unavailable — proceed with STUN only.
+      // TURN unavailable — STUN only.
     }
 
     const pc = new RTCPeerConnection({ iceServers });
@@ -127,6 +197,21 @@ export function useCall(conversationId: string) {
     return pc;
   }, [conversationId, cleanup]);
 
+  // CHANGE (messaging-sounds): drive all call audio from the state machine.
+  // ringing → incoming ring (per type); calling → ringback; connected → chime.
+  useEffect(() => {
+    if (!call) {
+      sound.stopRing();
+      sound.stopRingback();
+      return;
+    }
+    if (call.status === "ringing") sound.startRing(call.callType);
+    else sound.stopRing();
+    if (call.status === "calling") sound.startRingback();
+    else sound.stopRingback();
+    if (call.status === "connected") sound.playConnect();
+  }, [call?.id, call?.status, call?.callType]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Pusher subscription
   useEffect(() => {
     if (!user?.id || !conversationId) return;
@@ -138,13 +223,6 @@ export function useCall(conversationId: string) {
       return;
     }
 
-    // CHANGE (pusher-auth): removed `auth: { headers: { "content-type":
-    // "application/json" } }`. pusher-js sends the auth XHR as form-encoded;
-    // XMLHttpRequest APPENDS a custom content-type to the default one
-    // ("application/x-www-form-urlencoded, application/json"), which made
-    // the server parse a form body as JSON and reject every subscription
-    // with 400. The default transport works as-is: the endpoint is
-    // same-origin, so the session cookie is sent automatically.
     const pusher = new Pusher(key, {
       cluster,
       authEndpoint: "/api/v1/calls/auth",
@@ -157,18 +235,18 @@ export function useCall(conversationId: string) {
       "call:incoming",
       (data: { callId: string; callType: "VOICE" | "VIDEO"; callerId: string }) => {
         if (data.callerId === user.id) return;
-        setCall((prev) =>
-          prev
-            ? prev
-            : {
-                id: data.callId,
-                conversationId,
-                callType: data.callType,
-                callerId: data.callerId,
-                calleeId: user.id,
-                status: "ringing",
-              },
-        );
+        setCall((prev) => {
+          if (prev) return prev;
+          hadCallRef.current = true;
+          return {
+            id: data.callId,
+            conversationId,
+            callType: data.callType,
+            callerId: data.callerId,
+            calleeId: user.id,
+            status: "ringing",
+          };
+        });
       },
     );
 
@@ -207,14 +285,12 @@ export function useCall(conversationId: string) {
         if (data.from === user.id) return;
         const pc = pcRef.current ?? (await createPeerConnection());
         pcRef.current = pc;
-
         try {
           await pc.setRemoteDescription(data.offer);
           for (const c of pendingCandidatesRef.current) {
             await pc.addIceCandidate(c).catch(() => undefined);
           }
           pendingCandidatesRef.current = [];
-
           const answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
           await api.post("/calls/signal", {
@@ -267,15 +343,13 @@ export function useCall(conversationId: string) {
     };
   }, [user?.id, conversationId, createPeerConnection, cleanup]);
 
+  // CHANGE (messaging-sounds): leaving the thread must stop mic + rings even
+  // if no call-end event arrived (navigation / conversation switch).
+  useEffect(() => () => cleanup(), [cleanup]);
+
   const startCall = useCallback(
     async (callType: "VOICE" | "VIDEO") => {
       if (!user?.id) return;
-
-      // CHANGE (calls): block duplicate initiations. The ref flips
-      // synchronously (unlike state), so a second click within the same
-      // tick — or while POST /calls / getUserMedia is still pending — is a
-      // no-op instead of a second POST that the server rejects with 400
-      // ("There is already an active call in this conversation").
       if (startInFlightRef.current || call) return;
       startInFlightRef.current = true;
       setIsStarting(true);
@@ -292,6 +366,7 @@ export function useCall(conversationId: string) {
         }>("/calls", { conversationId, callType });
 
         createdId = created.id;
+        hadCallRef.current = true;
 
         setCall({
           id: created.id,
@@ -309,9 +384,6 @@ export function useCall(conversationId: string) {
         localStreamRef.current = stream;
         setLocalStream(stream);
       } catch (error) {
-        // If we already created the server-side call, cancel it so the
-        // conversation isn't left with a dangling RINGING entry. Without
-        // this, every future attempt fails with "already an active call".
         if (createdId) {
           await api
             .patch(`/calls/${createdId}`, { action: "end" })
@@ -320,8 +392,6 @@ export function useCall(conversationId: string) {
         cleanup();
         throw error;
       } finally {
-        // CHANGE (calls): always release the guard, on success AND failure,
-        // so a denied mic permission never locks the call button forever.
         startInFlightRef.current = false;
         setIsStarting(false);
       }
@@ -331,11 +401,6 @@ export function useCall(conversationId: string) {
 
   const acceptCall = useCallback(async () => {
     if (!call || call.status !== "ringing") return;
-
-    // CHANGE (calls): a second click while getUserMedia is still pending
-    // would re-PATCH { action: "accept" }; the server then returns 400
-    // ("Call is no longer ringing") and the catch below would cleanup() —
-    // killing the call the user just accepted. The ref blocks that path.
     if (acceptInFlightRef.current) return;
     acceptInFlightRef.current = true;
 
@@ -353,14 +418,14 @@ export function useCall(conversationId: string) {
 
       const pc = await createPeerConnection();
       pcRef.current = pc;
-      stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+      addLocalTracks(pc, stream);
     } catch (error) {
       cleanup();
       throw error;
     } finally {
       acceptInFlightRef.current = false;
     }
-  }, [call, createPeerConnection, cleanup]);
+  }, [call, createPeerConnection, addLocalTracks, cleanup]);
 
   const rejectCall = useCallback(async () => {
     if (!call) return;
@@ -385,11 +450,7 @@ export function useCall(conversationId: string) {
       try {
         const pc = await createPeerConnection();
         pcRef.current = pc;
-
-        localStreamRef.current!.getTracks().forEach((track) =>
-          pc.addTrack(track, localStreamRef.current!),
-        );
-
+        addLocalTracks(pc, localStreamRef.current!);
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
         await api.post("/calls/signal", {
@@ -401,32 +462,25 @@ export function useCall(conversationId: string) {
         console.warn("[useCall] offer creation failed", e);
       }
     })();
-  }, [call, user?.id, conversationId, createPeerConnection]);
+  }, [call, user?.id, conversationId, createPeerConnection, addLocalTracks]);
 
   const toggleMute = useCallback(() => {
     const stream = localStreamRef.current;
     if (!stream) return;
-    const tracks = stream.getAudioTracks();
-    tracks.forEach((t) => (t.enabled = !t.enabled));
+    stream.getAudioTracks().forEach((t) => (t.enabled = !t.enabled));
     setIsMuted((v) => !v);
   }, []);
 
   const toggleVideo = useCallback(() => {
     const stream = localStreamRef.current;
     if (!stream) return;
-    const tracks = stream.getVideoTracks();
-    tracks.forEach((t) => (t.enabled = !t.enabled));
+    stream.getVideoTracks().forEach((t) => (t.enabled = !t.enabled));
     setIsVideoOff((v) => !v);
   }, []);
 
-  // Best-effort cleanup when the tab closes so the call isn't left in
-  // RINGING/ONGOING on the server. Uses `keepalive: true` so the request
-  // survives page unload (modern browsers). If it fails, the server-side
-  // auto-expire in initiateCall (90s RINGING / 1h ONGOING) will heal it.
   const callId = call?.id;
   useEffect(() => {
     if (!callId) return;
-
     const endWithKeepalive = () => {
       void fetch(`/api/v1/calls/${callId}`, {
         method: "PATCH",
@@ -436,10 +490,8 @@ export function useCall(conversationId: string) {
         credentials: "include",
       }).catch(() => undefined);
     };
-
     window.addEventListener("beforeunload", endWithKeepalive);
     window.addEventListener("pagehide", endWithKeepalive);
-
     return () => {
       window.removeEventListener("beforeunload", endWithKeepalive);
       window.removeEventListener("pagehide", endWithKeepalive);
@@ -454,6 +506,8 @@ export function useCall(conversationId: string) {
     isVideoOff,
     connectionState,
     isStarting,
+    micGain,
+    setMicGain,
     startCall,
     acceptCall,
     rejectCall,
