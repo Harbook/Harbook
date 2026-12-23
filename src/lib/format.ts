@@ -3,13 +3,16 @@ import { READING_WORDS_PER_MINUTE } from "@/config/constants";
 /** Format minor units as a localized currency string. */
 export function formatCurrency(
   amountMinor: number,
-  currencyCode: string,
+  currencyCode: string | null | undefined,
   locale = "en",
   decimals = 2,
 ): string {
+  // Guard against empty / null / undefined currency codes — Intl throws
+  // RangeError on an empty string, which would crash the whole render tree.
+  const code = (currencyCode ?? "").trim().toUpperCase() || "USD";
   return new Intl.NumberFormat(locale, {
     style: "currency",
-    currency: currencyCode,
+    currency: code,
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   }).format(amountMinor / 10 ** decimals);

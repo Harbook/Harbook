@@ -284,7 +284,7 @@ export default function AdminGatewaysPage() {
                   {t("feeType")}: {gateway.feeType}
                   {gateway.feePercentBps > 0 && ` · ${(gateway.feePercentBps / 100).toFixed(2)}%`}
                   {gateway.feeFixedCents > 0 &&
-                    ` · ${formatCurrency(gateway.feeFixedCents, gateway.feeCurrencyCode ?? "USD", locale)}`}
+                    ` · ${formatCurrency(gateway.feeFixedCents, gateway.feeCurrencyCode || "USD", locale)}`}
                 </p>
 
                 <div className="flex flex-wrap gap-2 pt-2">
