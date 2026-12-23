@@ -22,6 +22,13 @@ export interface ConversationSummary {
   muted: boolean;
   lastMessageAt: string;
   createdAt: string;
+  /**
+   * CHANGE (read-receipts): the OTHER participant's read cursor (ISO). Only
+   * populated by getConversation (thread detail) — list responses omit it.
+   * The thread compares it against each own message's createdAt to render
+   * ✓ (sent) vs ✓✓ (seen), reusing the existing lastReadAt column — no migration.
+   */
+  otherLastReadAt?: string | null;
 }
 
 function mapConversation(
@@ -77,7 +84,16 @@ export async function getConversation(conversationId: string, userId: string): P
   if (!mine) throw forbidden();
 
   const unread = await messagingRepository.countUnread(record.id, userId, mine.lastReadAt);
-  return mapConversation(record, userId, unread, mine.muted);
+
+  // CHANGE (read-receipts): the include already loads full participant rows,
+  // so the other side's lastReadAt is available without an extra query.
+  // listMessages marks the VIEWER's cursor on every poll (~5s), which means
+  // the other client sees ✓✓ within one poll cycle of opening the thread.
+  const otherParticipant = record.participants.find((p) => p.userId !== userId);
+  return {
+    ...mapConversation(record, userId, unread, mine.muted),
+    otherLastReadAt: otherParticipant?.lastReadAt?.toISOString() ?? null,
+  };
 }
 
 export interface StartConversationInput {

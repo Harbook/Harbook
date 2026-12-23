@@ -30,10 +30,25 @@ export function useCall(conversationId: string) {
   const [isVideoOff, setIsVideoOff] = useState(false);
   const [connectionState, setConnectionState] = useState<RTCPeerConnectionState | null>(null);
 
+  // CHANGE (calls): exposes the "start request in flight" window so the UI
+  // can disable the call buttons immediately (before the server responds).
+  const [isStarting, setIsStarting] = useState(false);
+
   const pcRef = useRef<RTCPeerConnection | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
   const pusherRef = useRef<Pusher | null>(null);
   const pendingCandidatesRef = useRef<RTCIceCandidateInit[]>([]);
+
+  // CHANGE (calls): synchronous re-entrancy guards. React state updates are
+  // async, so two rapid clicks both observe `call === null` / status
+  // "ringing" and fire duplicate requests. Refs flip synchronously and
+  // block the second invocation. Production impact of the missing guards:
+  //  - startCall x2  → second POST /calls returns 400 ("already an active
+  //    call") because the first POST already created a RINGING row.
+  //  - acceptCall x2 → second PATCH returns 400 ("no longer ringing"), and
+  //    its catch block runs cleanup(), tearing down the just-accepted call.
+  const startInFlightRef = useRef(false);
+  const acceptInFlightRef = useRef(false);
 
   const cleanup = useCallback(() => {
     if (pcRef.current) {
@@ -44,6 +59,8 @@ export function useCall(conversationId: string) {
       localStreamRef.current.getTracks().forEach((t) => t.stop());
       localStreamRef.current = null;
     }
+    // CHANGE (calls): never leave the accept guard latched after teardown.
+    acceptInFlightRef.current = false;
     setLocalStream(null);
     setRemoteStream(null);
     setCall(null);
@@ -121,10 +138,16 @@ export function useCall(conversationId: string) {
       return;
     }
 
+    // CHANGE (pusher-auth): removed `auth: { headers: { "content-type":
+    // "application/json" } }`. pusher-js sends the auth XHR as form-encoded;
+    // XMLHttpRequest APPENDS a custom content-type to the default one
+    // ("application/x-www-form-urlencoded, application/json"), which made
+    // the server parse a form body as JSON and reject every subscription
+    // with 400. The default transport works as-is: the endpoint is
+    // same-origin, so the session cookie is sent automatically.
     const pusher = new Pusher(key, {
       cluster,
       authEndpoint: "/api/v1/calls/auth",
-      auth: { headers: { "content-type": "application/json" } },
     });
     pusherRef.current = pusher;
 
@@ -248,6 +271,15 @@ export function useCall(conversationId: string) {
     async (callType: "VOICE" | "VIDEO") => {
       if (!user?.id) return;
 
+      // CHANGE (calls): block duplicate initiations. The ref flips
+      // synchronously (unlike state), so a second click within the same
+      // tick — or while POST /calls / getUserMedia is still pending — is a
+      // no-op instead of a second POST that the server rejects with 400
+      // ("There is already an active call in this conversation").
+      if (startInFlightRef.current || call) return;
+      startInFlightRef.current = true;
+      setIsStarting(true);
+
       let createdId: string | null = null;
       try {
         const { call: created } = await api.post<{
@@ -287,13 +319,26 @@ export function useCall(conversationId: string) {
         }
         cleanup();
         throw error;
+      } finally {
+        // CHANGE (calls): always release the guard, on success AND failure,
+        // so a denied mic permission never locks the call button forever.
+        startInFlightRef.current = false;
+        setIsStarting(false);
       }
     },
-    [conversationId, user?.id, cleanup],
+    [conversationId, user?.id, call, cleanup],
   );
 
   const acceptCall = useCallback(async () => {
     if (!call || call.status !== "ringing") return;
+
+    // CHANGE (calls): a second click while getUserMedia is still pending
+    // would re-PATCH { action: "accept" }; the server then returns 400
+    // ("Call is no longer ringing") and the catch below would cleanup() —
+    // killing the call the user just accepted. The ref blocks that path.
+    if (acceptInFlightRef.current) return;
+    acceptInFlightRef.current = true;
+
     try {
       await api.patch(`/calls/${call.id}`, { action: "accept" });
 
@@ -312,6 +357,8 @@ export function useCall(conversationId: string) {
     } catch (error) {
       cleanup();
       throw error;
+    } finally {
+      acceptInFlightRef.current = false;
     }
   }, [call, createPeerConnection, cleanup]);
 
@@ -406,6 +453,7 @@ export function useCall(conversationId: string) {
     isMuted,
     isVideoOff,
     connectionState,
+    isStarting,
     startCall,
     acceptCall,
     rejectCall,

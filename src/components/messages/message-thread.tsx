@@ -12,7 +12,8 @@ import { MessageComposer } from "./message-composer";
 import { MessageBubble } from "./message-bubble";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatRelativeTime } from "@/lib/format";
+import { usePresence } from "@/hooks/use-presence";
 import type { ConversationSummary } from "@/server/messaging/conversation.service";
 import type { MessageView } from "@/types/messaging.types";
 import { useCall } from "@/hooks/use-call";
@@ -56,6 +57,12 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
     refetchOnWindowFocus: true,
     enabled: Boolean(user),
   });
+
+  // CHANGE (presence): live online/last-seen state for the other participant.
+  // Called unconditionally (hooks rule) — disabled internally while the
+  // thread query hasn't resolved the partner id yet.
+  const presenceOtherId = data?.conversation.other?.id ?? null;
+  const presence = usePresence(presenceOtherId ? [presenceOtherId] : []);
 
   const sendMutation = useMutation({
     mutationFn: ({
@@ -194,6 +201,31 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
     });
   };
 
+  // CHANGE (calls): acceptCall re-throws on failure (e.g. the callee denies
+  // microphone access, so getUserMedia rejects with a DOMException). Passing
+  // it directly as `onAccept={call.acceptCall}` left that rejection
+  // unhandled — an "Uncaught (in promise)" console error with no user
+  // feedback. This wrapper surfaces the failure as a toast instead, with a
+  // specific hint for the permission-denied / no-device cases.
+  const handleAcceptCall = () => {
+    void call.acceptCall().catch((err: unknown) => {
+      const mediaDenied =
+        err instanceof DOMException &&
+        (err.name === "NotAllowedError" || err.name === "NotFoundError");
+      toast.error(
+        tRoot("errors.generic"),
+        err instanceof ApiClientError
+          ? err.message
+          : mediaDenied
+            ? t("mediaPermissionDenied", {
+                defaultValue:
+                  "Microphone/camera access was denied. Please allow it and try again.",
+              })
+            : undefined,
+      );
+    });
+  };
+
   const grouped = useMemo(() => {
     return messages.map((message, index) => {
       const prev = messages[index - 1];
@@ -245,7 +277,20 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
     data.conversation.participants.find((p) => p.id !== user?.id) ??
     null;
 
-  const callActive = Boolean(call.call);
+  // CHANGE (calls): include `isStarting` so the call buttons disable the
+  // instant the user clicks — BEFORE POST /calls resolves (~2s in prod).
+  // Previously `call.call` was only set after the server responded, leaving
+  // a window where a second click fired a duplicate POST that the server
+  // rejected with 400 ("There is already an active call"). The hook-level
+  // ref guard blocks the duplicate request; this adds the visual feedback.
+  const callActive = Boolean(call.call) || call.isStarting;
+
+  // CHANGE (read-receipts): own messages at or before this cursor are "seen".
+  const otherLastReadAt = data.conversation.otherLastReadAt
+    ? new Date(data.conversation.otherLastReadAt).getTime()
+    : null;
+  const otherOnline = other ? presence.isOnline(other.id) : false;
+  const otherLastSeenAt = other ? presence.lastSeenAt(other.id) : null;
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
@@ -261,13 +306,17 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
         </Button>
 
         {other && (
-          <Link href={`/authors/${other.username}`} className="shrink-0">
+          <Link href={`/authors/${other.username}`} className="relative shrink-0">
             <Avatar
               src={other.avatarUrl}
               name={other.name ?? other.username}
               size="md"
               className="h-9 w-9 sm:h-10 sm:w-10"
             />
+            {/* CHANGE (presence): online dot on the thread avatar. */}
+            {otherOnline && (
+              <span className="absolute bottom-0 end-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-card" />
+            )}
           </Link>
         )}
 
@@ -275,13 +324,29 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
           <p className="truncate text-sm font-semibold">
             {other?.name ?? other?.username ?? t("unknownUser")}
           </p>
-          {other?.username && (
-            <Link
-              href={`/authors/${other.username}`}
-              className="truncate text-xs text-muted-foreground hover:text-primary"
-            >
-              @{other.username}
-            </Link>
+          {/* CHANGE (presence): "Active now" / "Last seen …" replaces the bare
+              @username line; username stays as the fallback before the first
+              presence poll resolves. */}
+          {otherOnline ? (
+            <p className="truncate text-xs font-medium text-emerald-600">
+              {t("activeNow", { defaultValue: "Active now" })}
+            </p>
+          ) : otherLastSeenAt ? (
+            <p className="truncate text-xs text-muted-foreground">
+              {t("lastSeen", {
+                defaultValue: "Last seen {time}",
+                time: formatRelativeTime(otherLastSeenAt, locale),
+              })}
+            </p>
+          ) : (
+            other?.username && (
+              <Link
+                href={`/authors/${other.username}`}
+                className="truncate text-xs text-muted-foreground hover:text-primary"
+              >
+                @{other.username}
+              </Link>
+            )
           )}
         </div>
 
@@ -327,10 +392,13 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
       </header>
 
       <div className="relative min-h-0 flex-1">
+        {/* // CHANGE (messaging-ui): overflow-x-hidden kills the horizontal
+        // scrollbar caused by the swipe-to-reply drag translating bubbles
+        // (and the reply indicator at -start-8/-end-8) past the container. */}
         <div
           ref={scrollRef}
           onScroll={handleScroll}
-          className="absolute inset-0 overflow-y-auto bg-gradient-to-b from-muted/20 to-background px-2 py-4 sm:px-4"
+          className="absolute inset-0 overflow-y-auto overflow-x-hidden bg-gradient-to-b from-muted/20 to-background px-2 py-4 sm:px-4"
         >
           {messages.length === 0 ? (
             <div className="flex h-full items-center justify-center">
@@ -352,6 +420,11 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
                   <MessageBubble
                     message={message}
                     viewerId={user?.id ?? ""}
+                    seen={
+                      message.sender.id === user?.id &&
+                      otherLastReadAt !== null &&
+                      new Date(message.createdAt).getTime() <= otherLastReadAt
+                    }
                     isFirstInGroup={isFirstInGroup}
                     isLastInGroup={isLastInGroup}
                     onDelete={() => deleteMutation.mutate(message.id)}
@@ -424,7 +497,8 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
           remoteStream={call.remoteStream}
           isMuted={call.isMuted}
           isVideoOff={call.isVideoOff}
-          onAccept={call.acceptCall}
+          // CHANGE (calls): wrapped handler — see handleAcceptCall above.
+          onAccept={handleAcceptCall}
           onReject={call.rejectCall}
           onEnd={call.endCall}
           onToggleMute={call.toggleMute}

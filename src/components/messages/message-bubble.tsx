@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CornerUpLeft, Pencil, SmilePlus, Trash2 } from "lucide-react";
+import { Check, CheckCheck, CornerUpLeft, Pencil, SmilePlus, Trash2 } from "lucide-react";
 import { motion, useMotionValue, useTransform } from "framer-motion";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui";
@@ -21,6 +21,7 @@ interface MessageBubbleProps {
   viewerId: string;
   isFirstInGroup: boolean;
   isLastInGroup: boolean;
+  seen?: boolean;
   onDelete(): void;
   onReply(): void;
   onEdit(newBody: string): void;
@@ -75,6 +76,9 @@ export function MessageBubble({
   message,
   viewerId,
   isLastInGroup,
+  // CHANGE (read-receipts): defaults to false so any caller that doesn't
+  // pass `seen` keeps rendering the single ✓ (sent) state.
+  seen = false,
   onDelete,
   onReply,
   onEdit,
@@ -359,6 +363,30 @@ export function MessageBubble({
                 )}
               >
                 · {t("edited", { defaultValue: "edited" })}
+              </span>
+            )}
+            {/* CHANGE (read-receipts): WhatsApp-style ticks on own messages.
+                ✓  = sent (persisted server-side — every rendered message is).
+                ✓✓ = seen (the other participant's lastReadAt cursor passed
+                this message's createdAt). A separate "delivered" state would
+                require per-device delivery acks and is intentionally omitted. */}
+            {mine && (
+              <span
+                className={cn(
+                  "inline-flex items-center",
+                  seen ? "text-sky-300" : "text-primary-foreground/70",
+                )}
+                aria-label={
+                  seen
+                    ? t("seen", { defaultValue: "Seen" })
+                    : t("sent", { defaultValue: "Sent" })
+                }
+              >
+                {seen ? (
+                  <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
               </span>
             )}
           </div>

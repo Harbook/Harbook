@@ -7,30 +7,56 @@ import { createLogger } from "@/server/core/logger";
 const logger = createLogger("notifications:auth");
 
 /**
- * Read socket_id + channel_name from either JSON or form-encoded bodies.
- * pusher-js sends form-encoded by default even when custom headers are set —
- * so we parse both to be safe.
+ * CHANGE (pusher-auth): decode socket_id + channel_name from the raw body
+ * instead of branching on the Content-Type header.
+ *
+ * Root cause of the production 400s ("Missing socket_id or channel_name"):
+ * pusher-js v8 always sends the auth request as an XHR with an
+ * `application/x-www-form-urlencoded` body. When the client ALSO sets a
+ * custom `content-type: application/json` auth header, XMLHttpRequest
+ * *appends* it to the default value instead of replacing it, producing:
+ *
+ *   content-type: "application/x-www-form-urlencoded, application/json"
+ *
+ * The previous implementation matched `application/json` first and called
+ * req.json() on a form-encoded body. That threw, both fields resolved to
+ * empty strings, and every private-channel subscription failed with 400 —
+ * which in turn caused the "WebSocket is closed before the connection is
+ * established" errors on the client.
+ *
+ * New strategy (transport-agnostic):
+ *   1. Read the body exactly once as text (a Request body can only be
+ *      consumed once — calling req.json() after req.text() would throw).
+ *   2. Try form-encoded decoding first (pusher-js default transport).
+ *   3. Fall back to JSON for custom authorizers that genuinely send JSON.
  */
 async function readPusherAuthBody(req: NextRequest): Promise<{
   socket_id: string;
   channel_name: string;
 }> {
-  const ct = req.headers.get("content-type") || "";
+  const text = await req.text().catch(() => "");
 
-  if (ct.includes("application/json")) {
-    const body = await req.json().catch(() => null);
-    return {
-      socket_id: typeof body?.socket_id === "string" ? body.socket_id : "",
-      channel_name: typeof body?.channel_name === "string" ? body.channel_name : "",
-    };
+  // Form-encoded first: "socket_id=123.456&channel_name=private-user-xyz".
+  const params = new URLSearchParams(text);
+  let socketId = params.get("socket_id");
+  let channelName = params.get("channel_name");
+
+  // JSON fallback — only reached when form decoding found nothing useful
+  // (URLSearchParams over a JSON string yields no matching keys).
+  if (!socketId || !channelName) {
+    try {
+      const body = JSON.parse(text) as Record<string, unknown>;
+      socketId = typeof body.socket_id === "string" ? body.socket_id : socketId;
+      channelName =
+        typeof body.channel_name === "string" ? body.channel_name : channelName;
+    } catch {
+      // Body is neither form-encoded nor JSON — fall through to the 400 below.
+    }
   }
 
-  // Form-encoded (Pusher's default)
-  const text = await req.text().catch(() => "");
-  const params = new URLSearchParams(text);
   return {
-    socket_id: params.get("socket_id") ?? "",
-    channel_name: params.get("channel_name") ?? "",
+    socket_id: socketId ?? "",
+    channel_name: channelName ?? "",
   };
 }
 
@@ -69,5 +95,6 @@ export async function POST(req: NextRequest): Promise<Response> {
   }
 
   const authResponse = pusherServer.authorizeChannel(socket_id, channel_name);
+  logger.debug({ channel: channel_name }, "Pusher channel authorized");
   return NextResponse.json(authResponse);
 }

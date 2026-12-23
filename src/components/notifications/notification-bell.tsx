@@ -12,12 +12,14 @@ import type { NotificationRecord } from "@/server/notifications/notification.ser
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../ui/dropdown";
+import { usePresenceHeartbeat } from "@/hooks/use-presence";
 
 export function NotificationBell() {
   const t = useTranslations();
   const tCommon = useTranslations("common");
   const toast = useToast();
   const [open, setOpen] = useState(false);
+  usePresenceHeartbeat();
 
   const { unreadCount, latestBatch, connected } = useNotificationsPusher({
     onNotification: (notification) => {

@@ -13,6 +13,8 @@ export interface ConversationListProps {
   activeId: string | null;
   viewerId: string;
   loading?: boolean;
+  /** CHANGE (presence): ids currently online — rendered as a green dot. */
+  onlineIds?: Set<string>;
   onSelect(id: string): void;
 }
 
@@ -21,6 +23,7 @@ export function ConversationList({
   activeId,
   viewerId,
   loading = false,
+  onlineIds,
   onSelect,
 }: ConversationListProps) {
   const t = useTranslations("messages");
@@ -52,6 +55,7 @@ export function ConversationList({
         const active = conversation.id === activeId;
         const mineLast = conversation.lastMessage?.senderId === viewerId;
         const unread = conversation.unreadCount > 0 && !active;
+        const online = other ? (onlineIds?.has(other.id) ?? false) : false;
 
         return (
           <li key={conversation.id}>
@@ -69,6 +73,14 @@ export function ConversationList({
                   name={other?.name ?? other?.username ?? "?"}
                   size="md"
                 />
+                {/* CHANGE (presence): online dot sits at the bottom corner so
+                    it never collides with the unread badge at the top. */}
+                {online && (
+                  <span
+                    className="absolute bottom-0 end-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-card"
+                    aria-label={t("activeNow", { defaultValue: "Active now" })}
+                  />
+                )}
                 {unread && (
                   <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[hsl(var(--teal))] px-1.5 text-[10px] font-bold text-white ring-2 ring-card">
                     {conversation.unreadCount > 99 ? "99+" : conversation.unreadCount}

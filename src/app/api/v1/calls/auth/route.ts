@@ -7,25 +7,46 @@ import { createLogger } from "@/server/core/logger";
 
 const logger = createLogger("calls:auth");
 
+/**
+ * CHANGE (pusher-auth): decode socket_id + channel_name from the raw body
+ * instead of branching on the Content-Type header.
+ *
+ * Mirrors the fix in src/app/api/v1/notifications/auth/route.ts — see the
+ * full root-cause analysis there. Short version: pusher-js v8 sends a
+ * form-encoded XHR body; a custom `content-type: application/json` auth
+ * header gets APPENDED by XMLHttpRequest ("application/x-www-form-urlencoded,
+ * application/json"), so the old header-based branch called req.json() on a
+ * form-encoded body and every subscription failed with 400.
+ *
+ * The body is read exactly once as text, decoded as form-encoded first
+ * (pusher-js default), with a JSON fallback for custom authorizers.
+ */
 async function readPusherAuthBody(req: NextRequest): Promise<{
   socket_id: string;
   channel_name: string;
 }> {
-  const ct = req.headers.get("content-type") || "";
+  const text = await req.text().catch(() => "");
 
-  if (ct.includes("application/json")) {
-    const body = await req.json().catch(() => null);
-    return {
-      socket_id: typeof body?.socket_id === "string" ? body.socket_id : "",
-      channel_name: typeof body?.channel_name === "string" ? body.channel_name : "",
-    };
+  // Form-encoded first: "socket_id=123.456&channel_name=private-call-xyz".
+  const params = new URLSearchParams(text);
+  let socketId = params.get("socket_id");
+  let channelName = params.get("channel_name");
+
+  // JSON fallback — only reached when form decoding found nothing useful.
+  if (!socketId || !channelName) {
+    try {
+      const body = JSON.parse(text) as Record<string, unknown>;
+      socketId = typeof body.socket_id === "string" ? body.socket_id : socketId;
+      channelName =
+        typeof body.channel_name === "string" ? body.channel_name : channelName;
+    } catch {
+      // Body is neither form-encoded nor JSON — fall through to the 400 below.
+    }
   }
 
-  const text = await req.text().catch(() => "");
-  const params = new URLSearchParams(text);
   return {
-    socket_id: params.get("socket_id") ?? "",
-    channel_name: params.get("channel_name") ?? "",
+    socket_id: socketId ?? "",
+    channel_name: channelName ?? "",
   };
 }
 
@@ -71,5 +92,6 @@ export async function POST(req: NextRequest): Promise<Response> {
   }
 
   const authResponse = pusherServer.authorizeChannel(socket_id, channel_name);
+  logger.debug({ channel: channel_name }, "Pusher channel authorized");
   return NextResponse.json(authResponse);
 }

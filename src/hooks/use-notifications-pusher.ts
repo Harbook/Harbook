@@ -49,10 +49,16 @@ export function useNotificationsPusher(options: UseNotificationsPusherOptions = 
       return;
     }
 
+    // CHANGE (pusher-auth): removed `auth: { headers: { "content-type":
+    // "application/json" } }`. pusher-js sends the auth XHR as form-encoded;
+    // XMLHttpRequest APPENDS a custom content-type to the default one
+    // ("application/x-www-form-urlencoded, application/json"), which made
+    // the server parse a form body as JSON and reject every subscription
+    // with 400. The default transport works as-is: the endpoint is
+    // same-origin, so the session cookie is sent automatically.
     const pusher = new Pusher(key, {
       cluster,
       authEndpoint: "/api/v1/notifications/auth",
-      auth: { headers: { "content-type": "application/json" } },
     });
 
     pusher.connection.bind("disconnected", () => setConnected(false));

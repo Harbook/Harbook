@@ -21,6 +21,9 @@ export interface ConversationSummary {
   muted: boolean;
   lastMessageAt: string;
   createdAt: string;
+  /** CHANGE (read-receipts): mirrors the server ConversationSummary field. */
+  otherLastReadAt?: string | null;
+  
 }
 
 export interface StoryReplyAttachment {
