@@ -6,7 +6,10 @@ import { getAdminWorkspaceDetail } from "@/server/collaboration/admin-collaborat
 
 type Params = { id: string };
 
-export const GET = withApi<Params>(async (_req: NextRequest, { params }) => {
-  const { id } = parseParams(params, idParamSchema);
-  return ok(await getAdminWorkspaceDetail(id));
-}, { auth: true, permissions: ["admin:content"] });
+export const GET = withApi<Params>(
+  async (_req: NextRequest, { params }) => {
+    const { id } = parseParams(params, idParamSchema);
+    return ok(await getAdminWorkspaceDetail(id));
+  },
+  { auth: true, permissions: ["admin:content"] },
+);

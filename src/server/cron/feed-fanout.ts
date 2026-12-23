@@ -19,7 +19,11 @@ export async function runFeedFanout(): Promise<{
   const started = Date.now();
   try {
     const result = await dispatchAll();
-    metrics.set("cron_feed_fanout_last_run_ms", Date.now() - started, "Last feed-fanout cycle duration");
+    metrics.set(
+      "cron_feed_fanout_last_run_ms",
+      Date.now() - started,
+      "Last feed-fanout cycle duration",
+    );
     logger.info(result, "Feed fanout cron completed");
     return result;
   } catch (error) {

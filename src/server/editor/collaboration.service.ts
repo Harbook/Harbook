@@ -31,7 +31,10 @@ export function joinSession(draftId: string, userId: string): void {
     sessions.set(draftId, session);
   }
   session.participants.add(userId);
-  logger.debug({ draftId, userId, count: session.participants.size }, "User joined collaboration session");
+  logger.debug(
+    { draftId, userId, count: session.participants.size },
+    "User joined collaboration session",
+  );
 }
 
 export function leaveSession(draftId: string, userId: string): void {
@@ -53,11 +56,7 @@ export function getSessionParticipants(draftId: string): string[] {
  * Future: broadcast a document delta to every other participant via WebSocket.
  * For now, we rely on the polling-based autosave + conflict detection.
  */
-export function broadcastUpdate(
-  draftId: string,
-  senderId: string,
-  _delta: unknown,
-): void {
+export function broadcastUpdate(draftId: string, senderId: string, _delta: unknown): void {
   const participants = getSessionParticipants(draftId).filter((id) => id !== senderId);
   if (participants.length === 0) return;
   logger.debug({ draftId, senderId, recipients: participants.length }, "Broadcast update (no-op)");

@@ -37,7 +37,10 @@ export function isValidPermissionKey(value: string): value is PermissionKey {
 }
 
 /** Validate that a list of permission keys are all legitimate. */
-export function validatePermissionKeys(keys: string[]): { valid: PermissionKey[]; invalid: string[] } {
+export function validatePermissionKeys(keys: string[]): {
+  valid: PermissionKey[];
+  invalid: string[];
+} {
   const valid: PermissionKey[] = [];
   const invalid: string[] = [];
   for (const key of keys) {

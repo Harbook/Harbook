@@ -8,11 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui";
 import { MediaViewer } from "@/components/shared/media-viewer";
 import { cn } from "@/lib/utils";
-import type {
-  MessageView,
-  StoryReplyAttachment,
-  MediaAttachment,
-} from "@/types/messaging.types";
+import type { MessageView, StoryReplyAttachment, MediaAttachment } from "@/types/messaging.types";
 
 const REACTIONS = ["❤️", "😂", "👍", "🔥", "😮", "😢", "🎉"];
 
@@ -168,10 +164,7 @@ export function MessageBubble({
           )}
         >
           <CornerUpLeft
-            className={cn(
-              "h-5 w-5 text-primary",
-              mine ? "" : "rtl:rotate-180",
-            )}
+            className={cn("h-5 w-5 text-primary", mine ? "" : "rtl:rotate-180")}
             aria-hidden="true"
           />
         </motion.div>
@@ -336,9 +329,7 @@ export function MessageBubble({
               </div>
             </div>
           ) : (
-            message.body && (
-              <p className="whitespace-pre-wrap break-words">{message.body}</p>
-            )
+            message.body && <p className="whitespace-pre-wrap break-words">{message.body}</p>
           )}
 
           {/* Meta */}
@@ -366,12 +357,7 @@ export function MessageBubble({
 
         {/* Reactions strip */}
         {message.reactions.length > 0 && (
-          <div
-            className={cn(
-              "mt-1 flex flex-wrap gap-1",
-              mine ? "justify-end" : "justify-start",
-            )}
-          >
+          <div className={cn("mt-1 flex flex-wrap gap-1", mine ? "justify-end" : "justify-start")}>
             {message.reactions.map((r) => (
               <button
                 key={r.emoji}
@@ -386,7 +372,7 @@ export function MessageBubble({
               >
                 <span className="leading-none">{r.emoji}</span>
                 {r.count > 1 && (
-                  <span className="tabular-nums text-[10px] font-medium">{r.count}</span>
+                  <span className="text-[10px] font-medium tabular-nums">{r.count}</span>
                 )}
               </button>
             ))}

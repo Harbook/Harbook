@@ -15,12 +15,29 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { Capability } from "@/config/collaboration";
 import type { MemberOverview } from "@/hooks/use-collaboration";
 import { useWorkspaceChapters } from "@/hooks/use-collaboration-content";
-import { useAbandonBranch, useBranches, useCreateBranch, type BranchRow } from "@/hooks/use-collaboration-merge";
+import {
+  useAbandonBranch,
+  useBranches,
+  useCreateBranch,
+  type BranchRow,
+} from "@/hooks/use-collaboration-merge";
 
 export interface BranchesPanelProps {
   workspaceId: string;
@@ -50,7 +67,10 @@ export function BranchesPanel({ workspaceId, overview }: BranchesPanelProps) {
   const [target, setTarget] = useState<BranchRow | null>(null);
 
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   const submit = async () => {
     try {
@@ -75,7 +95,8 @@ export function BranchesPanel({ workspaceId, overview }: BranchesPanelProps) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold tracking-tight">
-          {t("branches.title")} <span className="text-sm text-muted-foreground tabular-nums">({items.length})</span>
+          {t("branches.title")}{" "}
+          <span className="text-sm tabular-nums text-muted-foreground">({items.length})</span>
         </h2>
         {canCreate && (
           <Button size="sm" onClick={() => setOpen(true)}>
@@ -96,7 +117,11 @@ export function BranchesPanel({ workspaceId, overview }: BranchesPanelProps) {
           icon={GitBranch}
           title={t("branches.empty")}
           description={t("branches.emptyDesc")}
-          action={canCreate ? <Button onClick={() => setOpen(true)}>{t("branches.create")}</Button> : undefined}
+          action={
+            canCreate ? (
+              <Button onClick={() => setOpen(true)}>{t("branches.create")}</Button>
+            ) : undefined
+          }
         />
       ) : (
         <ul className="space-y-2">
@@ -104,7 +129,7 @@ export function BranchesPanel({ workspaceId, overview }: BranchesPanelProps) {
             <li key={branch.id}>
               <Card>
                 <CardContent className="flex flex-wrap items-center gap-3 p-4">
-                  <GitBranch className="h-4 w-4 shrink-0 teal-text" aria-hidden="true" />
+                  <GitBranch className="teal-text h-4 w-4 shrink-0" aria-hidden="true" />
                   <div className="min-w-0 flex-1">
                     <Link
                       href={`/collaboration/${workspaceId}/branches/${branch.id}`}
@@ -113,21 +138,38 @@ export function BranchesPanel({ workspaceId, overview }: BranchesPanelProps) {
                       {branch.name}
                     </Link>
                     <p className="truncate text-[11px] text-muted-foreground">
-                      {branch.document?.title ?? "—"} · {branch.createdBy.name ?? branch.createdBy.username} ·{" "}
+                      {branch.document?.title ?? "—"} ·{" "}
+                      {branch.createdBy.name ?? branch.createdBy.username} ·{" "}
                       {formatRelativeTime(branch.updatedAt, locale)}
                     </p>
                   </div>
-                  <Badge variant={branch.status === "MERGED" ? "success" : branch.status === "ABANDONED" ? "secondary" : "outline"}>
+                  <Badge
+                    variant={
+                      branch.status === "MERGED"
+                        ? "success"
+                        : branch.status === "ABANDONED"
+                          ? "secondary"
+                          : "outline"
+                    }
+                  >
                     {t(`branches.status.${branch.status}`)}
                   </Badge>
                   {branch.mergeRequest && (
                     <Button asChild size="sm" variant="outline">
-                      <Link href={`/collaboration/${workspaceId}/merge-requests/${branch.mergeRequest.id}`}>
+                      <Link
+                        href={`/collaboration/${workspaceId}/merge-requests/${branch.mergeRequest.id}`}
+                      >
                         #{branch.mergeRequest.number}
                       </Link>
                     </Button>
                   )}
-                  <Button asChild variant="ghost" size="icon" className="h-8 w-8" aria-label={t("branches.openEditor")}>
+                  <Button
+                    asChild
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    aria-label={t("branches.openEditor")}
+                  >
                     <Link href={`/collaboration/${workspaceId}/branches/${branch.id}`}>
                       <PencilLine className="h-4 w-4" aria-hidden="true" />
                     </Link>
@@ -135,8 +177,11 @@ export function BranchesPanel({ workspaceId, overview }: BranchesPanelProps) {
                   {(branch.status === "ACTIVE" || branch.status === "SUBMITTED") &&
                     branch.createdBy.id === overview.owner.id && (
                       <Button
-                        variant="ghost" size="icon" className="h-8 w-8 text-destructive"
-                        aria-label={t("branches.abandon")} onClick={() => setTarget(branch)}
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-destructive"
+                        aria-label={t("branches.abandon")}
+                        onClick={() => setTarget(branch)}
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </Button>
@@ -150,7 +195,9 @@ export function BranchesPanel({ workspaceId, overview }: BranchesPanelProps) {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>{t("branches.create")}</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>{t("branches.create")}</DialogTitle>
+          </DialogHeader>
           {isBook ? (
             <Select value={documentId} onValueChange={setDocumentId}>
               <SelectTrigger label={t("branches.document")}>
@@ -158,7 +205,9 @@ export function BranchesPanel({ workspaceId, overview }: BranchesPanelProps) {
               </SelectTrigger>
               <SelectContent>
                 {(chapters.data ?? []).map((chapter) => (
-                  <SelectItem key={chapter.id} value={chapter.id}>{chapter.title}</SelectItem>
+                  <SelectItem key={chapter.id} value={chapter.id}>
+                    {chapter.title}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -174,8 +223,14 @@ export function BranchesPanel({ workspaceId, overview }: BranchesPanelProps) {
             placeholder="feature/chapter-2-rewrite"
           />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>{tCommon("cancel")}</Button>
-            <Button onClick={() => void submit()} loading={create.isPending} disabled={!name.trim() || !documentId}>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              {tCommon("cancel")}
+            </Button>
+            <Button
+              onClick={() => void submit()}
+              loading={create.isPending}
+              disabled={!name.trim() || !documentId}
+            >
               {tCommon("create")}
             </Button>
           </DialogFooter>

@@ -1,10 +1,7 @@
 import { randomInt } from "node:crypto";
 import { authRepository } from "@/server/auth/auth.repository";
 import { hashToken } from "@/lib/crypto";
-import {
-  EMAIL_CODE_RESEND_COOLDOWN_SECONDS,
-  EMAIL_CODE_TTL_MINUTES,
-} from "@/config/constants";
+import { EMAIL_CODE_RESEND_COOLDOWN_SECONDS, EMAIL_CODE_TTL_MINUTES } from "@/config/constants";
 import { rateLimited } from "@/server/core/errors";
 import { createLogger } from "@/server/core/logger";
 import { renderAuthEmail, sendEmail } from "@/server/notifications/email.service";
