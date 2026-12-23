@@ -55,7 +55,15 @@ function signatureOf(content: unknown, title: string | null | undefined): string
  * - Concurrent calls wait for the in-flight request instead of being dropped.
  */
 export function useAutosave(options: UseAutosaveOptions): UseAutosaveResult {
-  const { draftId, content, title, updatedAt, enabled = true, delay = AUTOSAVE_DEBOUNCE_MS, onSaved } = options;
+  const {
+    draftId,
+    content,
+    title,
+    updatedAt,
+    enabled = true,
+    delay = AUTOSAVE_DEBOUNCE_MS,
+    onSaved,
+  } = options;
 
   const [status, setStatus] = useState<AutosaveStatus>("idle");
   const [wordCount, setWordCount] = useState<number | null>(null);

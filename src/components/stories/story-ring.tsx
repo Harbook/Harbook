@@ -83,12 +83,7 @@ export function StoryRing({
       >
         {avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={avatarUrl}
-            alt={name}
-            className="h-full w-full object-cover"
-            loading="lazy"
-          />
+          <img src={avatarUrl} alt={name} className="h-full w-full object-cover" loading="lazy" />
         ) : (
           <span className="text-xs font-bold text-muted-foreground">{initials}</span>
         )}

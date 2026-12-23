@@ -67,10 +67,7 @@ export function usePresence(userIds: string[]) {
     staleTime: 15_000,
   });
 
-  const isOnline = useCallback(
-    (id: string) => Boolean(query.data?.[id]?.online),
-    [query.data],
-  );
+  const isOnline = useCallback((id: string) => Boolean(query.data?.[id]?.online), [query.data]);
   const lastSeenAt = useCallback(
     (id: string) => query.data?.[id]?.lastSeenAt ?? null,
     [query.data],
