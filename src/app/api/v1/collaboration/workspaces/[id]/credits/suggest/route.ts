@@ -6,7 +6,10 @@ import { suggestCredits } from "@/server/collaboration/credit.service";
 
 type Params = { id: string };
 
-export const POST = withApi<Params>(async (_req: NextRequest, { auth, params }) => {
-  const { id } = parseParams(params, idParamSchema);
-  return ok(await suggestCredits(id, auth!.userId));
-}, { auth: true, rateLimit: { limit: 10, windowSeconds: 60, name: "collab:credit-suggest" } });
+export const POST = withApi<Params>(
+  async (_req: NextRequest, { auth, params }) => {
+    const { id } = parseParams(params, idParamSchema);
+    return ok(await suggestCredits(id, auth!.userId));
+  },
+  { auth: true, rateLimit: { limit: 10, windowSeconds: 60, name: "collab:credit-suggest" } },
+);

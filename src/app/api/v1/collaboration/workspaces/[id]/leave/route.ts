@@ -6,7 +6,10 @@ import { leaveWorkspace } from "@/server/collaboration/membership.service";
 
 type Params = { id: string };
 
-export const POST = withApi<Params>(async (_req: NextRequest, { auth, params }) => {
-  const { id } = parseParams(params, idParamSchema);
-  return ok(await leaveWorkspace(id, auth!.userId));
-}, { auth: true });
+export const POST = withApi<Params>(
+  async (_req: NextRequest, { auth, params }) => {
+    const { id } = parseParams(params, idParamSchema);
+    return ok(await leaveWorkspace(id, auth!.userId));
+  },
+  { auth: true },
+);

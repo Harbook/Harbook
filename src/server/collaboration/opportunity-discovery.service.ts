@@ -21,18 +21,31 @@ const OPPORTUNITY_INCLUDE = {
   },
   workspace: {
     select: {
-      id: true, targetType: true, ownerId: true, bookId: true, articleId: true,
-      settings: true, archivedAt: true,
+      id: true,
+      targetType: true,
+      ownerId: true,
+      bookId: true,
+      articleId: true,
+      settings: true,
+      archivedAt: true,
       owner: { select: MEMBER_USER_SELECT },
       book: {
         select: {
-          id: true, title: true, slug: true, coverImageUrl: true, categoryId: true,
+          id: true,
+          title: true,
+          slug: true,
+          coverImageUrl: true,
+          categoryId: true,
           category: { select: { id: true, slug: true, name: true } },
         },
       },
       article: {
         select: {
-          id: true, title: true, slug: true, coverImageUrl: true, categoryId: true,
+          id: true,
+          title: true,
+          slug: true,
+          coverImageUrl: true,
+          categoryId: true,
           category: { select: { id: true, slug: true, name: true } },
         },
       },
@@ -46,7 +59,9 @@ const OPPORTUNITY_INCLUDE = {
   },
 } satisfies Prisma.CollaborationOpportunityInclude;
 
-type OpportunityRow = Prisma.CollaborationOpportunityGetPayload<{ include: typeof OPPORTUNITY_INCLUDE }>;
+type OpportunityRow = Prisma.CollaborationOpportunityGetPayload<{
+  include: typeof OPPORTUNITY_INCLUDE;
+}>;
 
 function openSlots(row: OpportunityRow): number {
   return row.roles.reduce((sum, role) => sum + Math.max(0, role.slots - role.filledCount), 0);
@@ -71,7 +86,12 @@ function mapCard(row: OpportunityRow, score: number) {
     publishedAt: row.publishedAt?.toISOString() ?? null,
     targetType: row.workspace.targetType,
     project: content
-      ? { id: content.id, title: content.title, slug: content.slug, coverImageUrl: content.coverImageUrl }
+      ? {
+          id: content.id,
+          title: content.title,
+          slug: content.slug,
+          coverImageUrl: content.coverImageUrl,
+        }
       : null,
     category: content?.category ?? null,
     owner: row.workspace.owner,
@@ -108,11 +128,18 @@ interface ViewerSignals {
 
 async function loadSignals(viewerId: string | null): Promise<ViewerSignals> {
   const empty: ViewerSignals = {
-    followed: new Set(), memberWorkspaceIds: new Set(), previousRoles: new Set(),
-    authoredCategoryIds: new Set(), hiddenOpportunityIds: new Set(),
-    suppressedOwnerIds: new Set(), suppressedCategoryIds: new Set(),
-    preferredRoles: new Set(), preferredCategoryIds: new Set(), skills: new Set(),
-    projectTypes: new Set(), discoveryEnabled: true,
+    followed: new Set(),
+    memberWorkspaceIds: new Set(),
+    previousRoles: new Set(),
+    authoredCategoryIds: new Set(),
+    hiddenOpportunityIds: new Set(),
+    suppressedOwnerIds: new Set(),
+    suppressedCategoryIds: new Set(),
+    preferredRoles: new Set(),
+    preferredCategoryIds: new Set(),
+    skills: new Set(),
+    projectTypes: new Set(),
+    discoveryEnabled: true,
     feedMax: FEED_FREQUENCY_RULES.NORMAL.max,
   };
   if (!viewerId) return empty;
@@ -126,11 +153,13 @@ async function loadSignals(viewerId: string | null): Promise<ViewerSignals> {
     }),
     prisma.book.findMany({
       where: { authorId: viewerId, categoryId: { not: null } },
-      select: { categoryId: true }, take: 50,
+      select: { categoryId: true },
+      take: 50,
     }),
     prisma.article.findMany({
       where: { authorId: viewerId, categoryId: { not: null } },
-      select: { categoryId: true }, take: 50,
+      select: { categoryId: true },
+      take: 50,
     }),
     prisma.opportunityInteraction.findMany({
       where: { userId: viewerId, kind: { in: [...HIDE_KINDS, "SHOW_LESS"] } },
@@ -158,7 +187,9 @@ async function loadSignals(viewerId: string | null): Promise<ViewerSignals> {
     memberWorkspaceIds: new Set(memberships.map((row) => row.workspaceId)),
     previousRoles: new Set(memberships.map((row) => row.builtinRole)),
     authoredCategoryIds: new Set(
-      [...books, ...articles].map((row) => row.categoryId).filter((id): id is string => Boolean(id)),
+      [...books, ...articles]
+        .map((row) => row.categoryId)
+        .filter((id): id is string => Boolean(id)),
     ),
     hiddenOpportunityIds: hidden,
     suppressedOwnerIds: owners,
@@ -239,8 +270,12 @@ export async function listPublicOpportunities(
       ...(signals.memberWorkspaceIds.size
         ? { workspaceId: { notIn: [...signals.memberWorkspaceIds] } }
         : {}),
-      ...(signals.hiddenOpportunityIds.size ? { id: { notIn: [...signals.hiddenOpportunityIds] } } : {}),
-      ...(query.role ? { roles: { some: { isOpen: true, grantedRole: query.role as never } } } : {}),
+      ...(signals.hiddenOpportunityIds.size
+        ? { id: { notIn: [...signals.hiddenOpportunityIds] } }
+        : {}),
+      ...(query.role
+        ? { roles: { some: { isOpen: true, grantedRole: query.role as never } } }
+        : {}),
       ...(query.q
         ? {
             AND: [
@@ -273,7 +308,12 @@ export async function listPublicOpportunities(
   const start = (page - 1) * limit;
   const slice = ranked.slice(start, start + limit);
 
-  return paginatedResult(slice.map((entry) => mapCard(entry.row, entry.score)), ranked.length, page, limit);
+  return paginatedResult(
+    slice.map((entry) => mapCard(entry.row, entry.score)),
+    ranked.length,
+    page,
+    limit,
+  );
 }
 
 export async function getPublicOpportunity(opportunityId: string, viewerId: string | null) {
@@ -326,12 +366,21 @@ export async function getPublicOpportunity(opportunityId: string, viewerId: stri
       isMember,
       hasPendingRequest: pending !== null,
       canRequest:
-        Boolean(viewerId) && !isMember && !isOwner &&
-        row.acceptingApplications && row.status === "OPEN" &&
-        settings.membership.allowJoinRequests && hasCapacity(row),
+        Boolean(viewerId) &&
+        !isMember &&
+        !isOwner &&
+        row.acceptingApplications &&
+        row.status === "OPEN" &&
+        settings.membership.allowJoinRequests &&
+        hasCapacity(row),
     },
     project: content
-      ? { id: content.id, title: content.title, slug: content.slug, coverImageUrl: content.coverImageUrl }
+      ? {
+          id: content.id,
+          title: content.title,
+          slug: content.slug,
+          coverImageUrl: content.coverImageUrl,
+        }
       : null,
   };
 }
@@ -341,12 +390,16 @@ export async function getPublicOpportunity(opportunityId: string, viewerId: stri
  * category at write time so suppression needs no extra joins on read.
  */
 export async function recordOpportunityInteraction(
-  userId: string, opportunityId: string, kind: OpportunityInteractionValue,
+  userId: string,
+  opportunityId: string,
+  kind: OpportunityInteractionValue,
 ) {
   const row = await prisma.collaborationOpportunity.findUnique({
     where: { id: opportunityId },
     select: {
-      id: true, isPublic: true, status: true,
+      id: true,
+      isPublic: true,
+      status: true,
       workspace: {
         select: {
           ownerId: true,

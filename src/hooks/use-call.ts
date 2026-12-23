@@ -6,12 +6,7 @@ import { api } from "@/lib/api-client";
 import { useAuth } from "@/hooks/use-auth";
 import { loadMicGain, saveMicGain, sound } from "@/lib/sound-engine";
 
-export type CallState =
-  | "idle"
-  | "calling"
-  | "ringing"
-  | "connecting"
-  | "connected";
+export type CallState = "idle" | "calling" | "ringing" | "connecting" | "connected";
 
 export interface ActiveCall {
   id: string;
@@ -111,8 +106,7 @@ export function useCall(conversationId: string) {
     try {
       const AC =
         window.AudioContext ??
-        (window as unknown as { webkitAudioContext?: typeof AudioContext })
-          .webkitAudioContext;
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AC) return raw;
       const ctx = new AC();
       const src = ctx.createMediaStreamSource(stream);
@@ -154,10 +148,7 @@ export function useCall(conversationId: string) {
       { urls: "stun:stun1.l.google.com:19302" },
     ];
     try {
-      const result = await api.post<{ iceServers: RTCIceServer[] }>(
-        "/calls/turn-credentials",
-        {},
-      );
+      const result = await api.post<{ iceServers: RTCIceServer[] }>("/calls/turn-credentials", {});
       if (Array.isArray(result.iceServers) && result.iceServers.length > 0) {
         iceServers.push(...result.iceServers);
       }
@@ -385,9 +376,7 @@ export function useCall(conversationId: string) {
         setLocalStream(stream);
       } catch (error) {
         if (createdId) {
-          await api
-            .patch(`/calls/${createdId}`, { action: "end" })
-            .catch(() => undefined);
+          await api.patch(`/calls/${createdId}`, { action: "end" }).catch(() => undefined);
         }
         cleanup();
         throw error;
