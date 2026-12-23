@@ -57,10 +57,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       { contentType: req.headers.get("content-type") },
       "Missing socket_id or channel_name",
     );
-    return NextResponse.json(
-      { error: "Missing socket_id or channel_name" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "Missing socket_id or channel_name" }, { status: 400 });
   }
 
   const match = channel_name.match(/^private-user-(.+)$/);

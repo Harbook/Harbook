@@ -17,9 +17,15 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
       <main className="flex flex-1 items-center justify-center px-4 py-8">{children}</main>
 
       <footer className="flex items-center justify-center gap-4 py-6 text-xs text-muted-foreground">
-        <Link href="/terms" className="hover:text-foreground">{t("terms")}</Link>
-        <Link href="/privacy" className="hover:text-foreground">{t("privacy")}</Link>
-        <Link href="/contact" className="hover:text-foreground">{t("contact")}</Link>
+        <Link href="/terms" className="hover:text-foreground">
+          {t("terms")}
+        </Link>
+        <Link href="/privacy" className="hover:text-foreground">
+          {t("privacy")}
+        </Link>
+        <Link href="/contact" className="hover:text-foreground">
+          {t("contact")}
+        </Link>
       </footer>
     </div>
   );

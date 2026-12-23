@@ -1,6 +1,11 @@
 import { prisma } from "@/server/database/prisma";
 import { forbidden } from "@/server/core/errors";
-import { getWorkspaceContext, MEMBER_USER_SELECT, recordActivity, requireCapability } from "./collaboration.core";
+import {
+  getWorkspaceContext,
+  MEMBER_USER_SELECT,
+  recordActivity,
+  requireCapability,
+} from "./collaboration.core";
 import { queueCollaborationEvent } from "./collaboration.events";
 import { workspaceSettingsSchema } from "./collaboration.schemas";
 
@@ -50,7 +55,9 @@ export async function getPublicationReadiness(workspaceId: string, userId: strin
     const chapters = await prisma.chapter.findMany({
       where: { bookId: workspace.bookId },
       select: {
-        id: true, status: true, wordCount: true,
+        id: true,
+        status: true,
+        wordCount: true,
         collaboration: { select: { workflowStatus: true } },
       },
     });
@@ -82,28 +89,62 @@ export async function getPublicationReadiness(workspaceId: string, userId: strin
     hasText = Boolean(article?.contentText.trim());
   }
 
-  checks.unshift({ key: "content", status: hasText ? "pass" : "fail", blocking: true, count: hasText ? 1 : 0 });
+  checks.unshift({
+    key: "content",
+    status: hasText ? "pass" : "fail",
+    blocking: true,
+    count: hasText ? 1 : 0,
+  });
 
-  const [openRequests, unresolvedConflicts, openAssignments, primaryCredits, openThreads] = await Promise.all([
-    prisma.mergeRequest.count({ where: { workspaceId, status: { notIn: [...MR_TERMINAL] } } }),
-    prisma.mergeConflict.count({
-      where: { resolution: "UNRESOLVED", mergeRequest: { workspaceId, status: { notIn: [...MR_TERMINAL] } } },
-    }),
-    prisma.chapterAssignment.count({
-      where: { workspaceId, status: { notIn: ["COMPLETED", "CANCELLED"] } },
-    }),
-    prisma.contributorCredit.count({ where: { workspaceId, kind: "PRIMARY_AUTHOR" } }),
-    prisma.discussionThread.count({
-      where: { workspaceId, resolvedAt: null, rootComment: { status: "VISIBLE" } },
-    }),
-  ]);
+  const [openRequests, unresolvedConflicts, openAssignments, primaryCredits, openThreads] =
+    await Promise.all([
+      prisma.mergeRequest.count({ where: { workspaceId, status: { notIn: [...MR_TERMINAL] } } }),
+      prisma.mergeConflict.count({
+        where: {
+          resolution: "UNRESOLVED",
+          mergeRequest: { workspaceId, status: { notIn: [...MR_TERMINAL] } },
+        },
+      }),
+      prisma.chapterAssignment.count({
+        where: { workspaceId, status: { notIn: ["COMPLETED", "CANCELLED"] } },
+      }),
+      prisma.contributorCredit.count({ where: { workspaceId, kind: "PRIMARY_AUTHOR" } }),
+      prisma.discussionThread.count({
+        where: { workspaceId, resolvedAt: null, rootComment: { status: "VISIBLE" } },
+      }),
+    ]);
 
   checks.push(
-    { key: "mergeRequests", status: openRequests === 0 ? "pass" : "fail", blocking: true, count: openRequests },
-    { key: "conflicts", status: unresolvedConflicts === 0 ? "pass" : "fail", blocking: true, count: unresolvedConflicts },
-    { key: "assignments", status: openAssignments === 0 ? "pass" : "fail", blocking: true, count: openAssignments },
-    { key: "credits", status: primaryCredits > 0 ? "pass" : "fail", blocking: true, count: primaryCredits },
-    { key: "discussions", status: openThreads === 0 ? "pass" : "warn", blocking: false, count: openThreads },
+    {
+      key: "mergeRequests",
+      status: openRequests === 0 ? "pass" : "fail",
+      blocking: true,
+      count: openRequests,
+    },
+    {
+      key: "conflicts",
+      status: unresolvedConflicts === 0 ? "pass" : "fail",
+      blocking: true,
+      count: unresolvedConflicts,
+    },
+    {
+      key: "assignments",
+      status: openAssignments === 0 ? "pass" : "fail",
+      blocking: true,
+      count: openAssignments,
+    },
+    {
+      key: "credits",
+      status: primaryCredits > 0 ? "pass" : "fail",
+      blocking: true,
+      count: primaryCredits,
+    },
+    {
+      key: "discussions",
+      status: openThreads === 0 ? "pass" : "warn",
+      blocking: false,
+      count: openThreads,
+    },
   );
 
   const approvedAt = workspace.publicationApprovedAt;
@@ -166,15 +207,20 @@ export async function approvePublication(workspaceId: string, userId: string) {
       data: { publicationApprovedAt: new Date(), publicationApprovedById: userId },
     });
     const activity = await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "publication.approved",
-      entityType: "workspace", entityId: workspaceId,
+      workspaceId,
+      actorId: userId,
+      type: "publication.approved",
+      entityType: "workspace",
+      entityId: workspaceId,
     });
     const targets = await tx.workspaceMember.findMany({
       where: { workspaceId, status: "ACTIVE" },
       select: { userId: true },
     });
     await queueCollaborationEvent(tx, activity.id, {
-      event: "publication.approved", workspaceId, actorId: userId,
+      event: "publication.approved",
+      workspaceId,
+      actorId: userId,
       targets: targets.map((member) => member.userId),
     });
   });
@@ -191,8 +237,11 @@ export async function revokePublicationApproval(workspaceId: string, userId: str
       data: { publicationApprovedAt: null, publicationApprovedById: null },
     });
     await recordActivity(tx, {
-      workspaceId, actorId: userId, type: "publication.approval_revoked",
-      entityType: "workspace", entityId: workspaceId,
+      workspaceId,
+      actorId: userId,
+      type: "publication.approval_revoked",
+      entityType: "workspace",
+      entityId: workspaceId,
     });
   });
   return { approved: false as const };

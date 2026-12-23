@@ -68,11 +68,7 @@ export interface CreateNotificationInput {
  * Safe Pusher push helper. Returns silently when Pusher is not configured
  * (dev/test) so notifications keep working without real-time delivery.
  */
-async function pushRealtime(
-  userId: string,
-  event: string,
-  data: unknown,
-): Promise<void> {
+async function pushRealtime(userId: string, event: string, data: unknown): Promise<void> {
   if (!process.env.PUSHER_APP_ID || !process.env.PUSHER_SECRET) return;
   try {
     const { pusherServer } = await import("@/server/calls/pusher.server");
@@ -120,10 +116,7 @@ export async function createNotification(
   });
   await pushRealtime(input.userId, "notification:unread-count", { count: unread });
 
-  logger.info(
-    { userId: input.userId, type: input.type, id: row.id },
-    "Notification created",
-  );
+  logger.info({ userId: input.userId, type: input.type, id: row.id }, "Notification created");
   return record;
 }
 
@@ -268,9 +261,7 @@ function mapRecord(row: {
   };
 }
 
-export async function getNotificationPreferences(
-  userId: string,
-): Promise<NotificationPreferences> {
+export async function getNotificationPreferences(userId: string): Promise<NotificationPreferences> {
   const row = await prisma.notificationPreference.findUnique({ where: { userId } });
   if (!row) {
     return { channels: DEFAULT_CHANNELS, marketingEmails: false };
@@ -281,8 +272,8 @@ export async function getNotificationPreferences(
     if (value && typeof value === "object") {
       const v = value as { email?: boolean; inApp?: boolean };
       channels[key] = {
-        email: typeof v.email === "boolean" ? v.email : DEFAULT_CHANNELS[key]?.email ?? false,
-        inApp: typeof v.inApp === "boolean" ? v.inApp : DEFAULT_CHANNELS[key]?.inApp ?? true,
+        email: typeof v.email === "boolean" ? v.email : (DEFAULT_CHANNELS[key]?.email ?? false),
+        inApp: typeof v.inApp === "boolean" ? v.inApp : (DEFAULT_CHANNELS[key]?.inApp ?? true),
       };
     }
   }
@@ -303,20 +294,16 @@ export async function updateNotificationPreferences(
           email:
             typeof value.email === "boolean"
               ? value.email
-              : current.channels[key]?.email ?? false,
+              : (current.channels[key]?.email ?? false),
           inApp:
-            typeof value.inApp === "boolean"
-              ? value.inApp
-              : current.channels[key]?.inApp ?? true,
+            typeof value.inApp === "boolean" ? value.inApp : (current.channels[key]?.inApp ?? true),
         };
       }
     }
   }
 
   const marketingEmails =
-    typeof input.marketingEmails === "boolean"
-      ? input.marketingEmails
-      : current.marketingEmails;
+    typeof input.marketingEmails === "boolean" ? input.marketingEmails : current.marketingEmails;
 
   await prisma.notificationPreference.upsert({
     where: { userId },

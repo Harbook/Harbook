@@ -21,8 +21,7 @@ export default function FeedPage() {
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["feed", page],
-    queryFn: () =>
-      api.getPage<PostCardData>("/feed", { query: { page, pageSize: 20 } }),
+    queryFn: () => api.getPage<PostCardData>("/feed", { query: { page, pageSize: 20 } }),
   });
 
   const posts = data?.items ?? [];
@@ -59,7 +58,11 @@ export default function FeedPage() {
             ))}
           </div>
           {data?.meta && data.meta.totalPages > 1 && (
-            <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPageChange={setPage} />
+            <Pagination
+              page={data.meta.page}
+              totalPages={data.meta.totalPages}
+              onPageChange={setPage}
+            />
           )}
         </>
       )}
