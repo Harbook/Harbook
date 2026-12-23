@@ -6,7 +6,10 @@ import { listMembers } from "@/server/collaboration/membership.service";
 
 type Params = { id: string };
 
-export const GET = withApi<Params>(async (_req: NextRequest, { auth, params }) => {
-  const { id } = parseParams(params, idParamSchema);
-  return ok({ members: await listMembers(id, auth!.userId) });
-}, { auth: true });
+export const GET = withApi<Params>(
+  async (_req: NextRequest, { auth, params }) => {
+    const { id } = parseParams(params, idParamSchema);
+    return ok({ members: await listMembers(id, auth!.userId) });
+  },
+  { auth: true },
+);

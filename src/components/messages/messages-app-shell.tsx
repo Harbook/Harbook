@@ -63,10 +63,7 @@ export function MessagesAppShell({ children }: { children: React.ReactNode }) {
   // CHANGE (presence): resolve online status for every conversation partner
   // in one batched query (server caps the batch at 100 ids).
   const partnerIds = useMemo(
-    () =>
-      (data?.items ?? [])
-        .map((c) => c.other?.id)
-        .filter((id): id is string => Boolean(id)),
+    () => (data?.items ?? []).map((c) => c.other?.id).filter((id): id is string => Boolean(id)),
     [data?.items],
   );
   const { isOnline } = usePresence(partnerIds);
@@ -148,10 +145,7 @@ export function MessagesAppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main content (children = empty state OR thread) */}
       <main
-        className={cn(
-          "min-h-0 min-w-0 flex-1 flex-col",
-          hasActive ? "flex" : "hidden lg:flex",
-        )}
+        className={cn("min-h-0 min-w-0 flex-1 flex-col", hasActive ? "flex" : "hidden lg:flex")}
       >
         {children}
       </main>

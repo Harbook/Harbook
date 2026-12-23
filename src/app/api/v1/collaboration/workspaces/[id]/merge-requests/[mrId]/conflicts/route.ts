@@ -8,8 +8,11 @@ import { resolveMergeConflict } from "@/server/collaboration/merge-request.servi
 type Params = { id: string; mrId: string };
 const paramsSchema = idParamSchema.extend({ mrId: z.string().min(1).max(64) });
 
-export const POST = withApi<Params>(async (req: NextRequest, { auth, params }) => {
-  const { id, mrId } = parseParams(params, paramsSchema);
-  const input = await parseBody(req, resolveConflictSchema);
-  return ok({ conflict: await resolveMergeConflict(id, auth!.userId, mrId, input) });
-}, { auth: true, rateLimit: { limit: 60, windowSeconds: 60, name: "collab:mr-conflict" } });
+export const POST = withApi<Params>(
+  async (req: NextRequest, { auth, params }) => {
+    const { id, mrId } = parseParams(params, paramsSchema);
+    const input = await parseBody(req, resolveConflictSchema);
+    return ok({ conflict: await resolveMergeConflict(id, auth!.userId, mrId, input) });
+  },
+  { auth: true, rateLimit: { limit: 60, windowSeconds: 60, name: "collab:mr-conflict" } },
+);

@@ -6,8 +6,12 @@ import { api } from "@/lib/api-client";
 import type { UserRef } from "@/hooks/use-collaboration";
 
 export interface RevenueRule {
-  id: string; user: UserRef; shareBps: number; isActive: boolean;
-  note: string | null; createdAt: string;
+  id: string;
+  user: UserRef;
+  shareBps: number;
+  isActive: boolean;
+  note: string | null;
+  createdAt: string;
 }
 
 export interface RevenueRulesResponse {
@@ -21,14 +25,30 @@ export interface RevenueRulesResponse {
 }
 
 export interface RevenueDistribution {
-  id: string; orderId: string; orderNumber: string; currencyCode: string;
-  netCents: number; sharedCents: number; status: string; failureReason: string | null;
-  distributedAt: string | null; createdAt: string;
-  payouts: Array<{ id: string; user: UserRef; shareBps: number; amountCents: number; status: string }>;
+  id: string;
+  orderId: string;
+  orderNumber: string;
+  currencyCode: string;
+  netCents: number;
+  sharedCents: number;
+  status: string;
+  failureReason: string | null;
+  distributedAt: string | null;
+  createdAt: string;
+  payouts: Array<{
+    id: string;
+    user: UserRef;
+    shareBps: number;
+    amountCents: number;
+    status: string;
+  }>;
 }
 
 export interface DistributeResult {
-  scanned: number; distributed: number; pending: number; failed: number;
+  scanned: number;
+  distributed: number;
+  pending: number;
+  failed: number;
 }
 
 const rulesKey = (id: string) => ["collaboration", "revenue-rules", id] as const;
@@ -37,7 +57,8 @@ const distKey = (id: string) => ["collaboration", "revenue-distributions", id] a
 export function useRevenueRules(workspaceId: string, enabled = true) {
   return useQuery({
     queryKey: rulesKey(workspaceId),
-    queryFn: () => api.get<RevenueRulesResponse>(`/collaboration/workspaces/${workspaceId}/revenue/rules`),
+    queryFn: () =>
+      api.get<RevenueRulesResponse>(`/collaboration/workspaces/${workspaceId}/revenue/rules`),
     enabled,
   });
 }
@@ -45,9 +66,11 @@ export function useRevenueRules(workspaceId: string, enabled = true) {
 export function useRevenueDistributions(workspaceId: string, enabled = true) {
   return useQuery({
     queryKey: distKey(workspaceId),
-    queryFn: () => api.getAll<RevenueDistribution>(
-      `/collaboration/workspaces/${workspaceId}/revenue/distributions`, { maxItems: 100 },
-    ),
+    queryFn: () =>
+      api.getAll<RevenueDistribution>(
+        `/collaboration/workspaces/${workspaceId}/revenue/distributions`,
+        { maxItems: 100 },
+      ),
     enabled,
   });
 }
@@ -82,9 +105,10 @@ export function useDeleteRevenueRule(workspaceId: string) {
 export function useDistributeRevenue(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
-    mutationFn: () => api.post<DistributeResult>(
-      `/collaboration/workspaces/${workspaceId}/revenue/distribute`, { limit: 25 },
-    ),
+    mutationFn: () =>
+      api.post<DistributeResult>(`/collaboration/workspaces/${workspaceId}/revenue/distribute`, {
+        limit: 25,
+      }),
     onSuccess: invalidate,
   });
 }

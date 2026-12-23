@@ -2,7 +2,10 @@ import type { Prisma } from "@prisma/client";
 import { badRequest, forbidden, notFound } from "@/server/core/errors";
 import { getPagination, paginatedResult } from "@/server/core/pagination";
 import { hasPermission } from "@/config/permissions";
-import { marketplaceRepository, type ProductRecord } from "@/server/marketplace/marketplace.repository";
+import {
+  marketplaceRepository,
+  type ProductRecord,
+} from "@/server/marketplace/marketplace.repository";
 import { contentRepository } from "@/server/content/content.repository";
 import type { PaginationQuery } from "@/types/api.types";
 import type { Paginated } from "@/types/api.types";
@@ -72,10 +75,7 @@ export async function listProducts(
      */
     ...(!mine && !isAdmin
       ? {
-          OR: [
-            { article: { status: "PUBLISHED" } },
-            { book: { status: "PUBLISHED" } },
-          ],
+          OR: [{ article: { status: "PUBLISHED" } }, { book: { status: "PUBLISHED" } }],
         }
       : {}),
     ...(query.sellerId && (isAdmin || mine) ? { sellerId: query.sellerId } : {}),
@@ -153,7 +153,10 @@ export async function ensureProduct(
     throw badRequest("Price must be greater than zero", { field: "priceCents" });
   }
 
-  const existing = await marketplaceRepository.findProductByTarget(input.targetType, input.targetId);
+  const existing = await marketplaceRepository.findProductByTarget(
+    input.targetType,
+    input.targetId,
+  );
   if (existing) {
     const updated = await marketplaceRepository.updateProduct(existing.id, {
       priceCents: input.priceCents,
@@ -173,10 +176,14 @@ export async function ensureProduct(
   const product = await marketplaceRepository.createProduct({
     sellerId: target.authorId,
     type: input.targetType,
-    ...(input.targetType === "ARTICLE" ? { articleId: input.targetId } : { bookId: input.targetId }),
+    ...(input.targetType === "ARTICLE"
+      ? { articleId: input.targetId }
+      : { bookId: input.targetId }),
     slug,
     title: target.title,
-    description: input.description ?? (input.targetType === "BOOK" ? (target as { description: string | null }).description : null),
+    description:
+      input.description ??
+      (input.targetType === "BOOK" ? (target as { description: string | null }).description : null),
     coverImageUrl: target.coverImageUrl,
     priceCents: input.priceCents,
     currencyCode: input.currencyCode,

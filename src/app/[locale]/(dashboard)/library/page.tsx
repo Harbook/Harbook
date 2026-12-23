@@ -21,7 +21,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
 import { LibraryDownloadButton } from "@/components/library/library-download-button";
 
-
 interface LibraryItem {
   id: string;
   type: "ARTICLE" | "BOOK";
@@ -101,11 +100,13 @@ export default function LibraryPage() {
             className="ps-9"
           />
         </div>
-        {([
-          { key: "ALL", label: t("all") },
-          { key: "ARTICLE", label: tCommon("articles") },
-          { key: "BOOK", label: tCommon("books") },
-        ] as const).map((option) => (
+        {(
+          [
+            { key: "ALL", label: t("all") },
+            { key: "ARTICLE", label: tCommon("articles") },
+            { key: "BOOK", label: tCommon("books") },
+          ] as const
+        ).map((option) => (
           <Button
             key={option.key}
             variant={type === option.key ? "default" : "outline"}
@@ -148,7 +149,10 @@ export default function LibraryPage() {
                   : `/articles/${item.slug}`;
 
               return (
-                <Card key={item.id} className="ink-card ink-card-hover grain h-full overflow-hidden">
+                <Card
+                  key={item.id}
+                  className="ink-card ink-card-hover grain h-full overflow-hidden"
+                >
                   {item.coverImageUrl ? (
                     <div
                       className="h-40 w-full bg-cover bg-center"
@@ -156,7 +160,7 @@ export default function LibraryPage() {
                     />
                   ) : (
                     <div className="aurora flex h-40 w-full items-center justify-center">
-                      <Icon className="h-10 w-10 ink-text" aria-hidden="true" />
+                      <Icon className="ink-text h-10 w-10" aria-hidden="true" />
                     </div>
                   )}
                   <CardContent className="space-y-3 p-4">
@@ -189,9 +193,7 @@ export default function LibraryPage() {
                     {item.progress && item.progress.percent > 0 && (
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-muted-foreground">
-                            {item.progress.percent}%
-                          </span>
+                          <span className="text-muted-foreground">{item.progress.percent}%</span>
                           {item.chapterCount && (
                             <span className="text-muted-foreground">
                               {item.progress.percent === 100
