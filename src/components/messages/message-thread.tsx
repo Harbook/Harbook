@@ -75,13 +75,14 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
       const payload = {
         body,
         replyToId: replyTo?.id ?? null,
-        ...(attachments && attachments.length > 0 && {
-          attachments: attachments.map((a) => ({
-            type: "media" as const,
-            url: a.url,
-            mediaType: a.mediaType,
-          })),
-        }),
+        ...(attachments &&
+          attachments.length > 0 && {
+            attachments: attachments.map((a) => ({
+              type: "media" as const,
+              url: a.url,
+              mediaType: a.mediaType,
+            })),
+          }),
       };
       return api.post(`/messages/${conversationId}`, payload);
     },
@@ -103,8 +104,7 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
   });
 
   const muteMutation = useMutation({
-    mutationFn: (muted: boolean) =>
-      api.patch(`/messages/${conversationId}`, { muted }),
+    mutationFn: (muted: boolean) => api.patch(`/messages/${conversationId}`, { muted }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey });
       void queryClient.invalidateQueries({ queryKey: ["messages", "conversations"] });
@@ -112,15 +112,7 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
   });
 
   const reactMutation = useMutation({
-    mutationFn: ({
-      messageId,
-      emoji,
-      has,
-    }: {
-      messageId: string;
-      emoji: string;
-      has: boolean;
-    }) =>
+    mutationFn: ({ messageId, emoji, has }: { messageId: string; emoji: string; has: boolean }) =>
       has
         ? api.del(`/messages/${conversationId}/${messageId}/react`)
         : api.post(`/messages/${conversationId}/${messageId}/react`, { emoji }),
@@ -185,19 +177,13 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
 
   const startVoiceCall = () => {
     void call.startCall("VOICE").catch((err) => {
-      toast.error(
-        tRoot("errors.generic"),
-        err instanceof ApiClientError ? err.message : undefined,
-      );
+      toast.error(tRoot("errors.generic"), err instanceof ApiClientError ? err.message : undefined);
     });
   };
 
   const startVideoCall = () => {
     void call.startCall("VIDEO").catch((err) => {
-      toast.error(
-        tRoot("errors.generic"),
-        err instanceof ApiClientError ? err.message : undefined,
-      );
+      toast.error(tRoot("errors.generic"), err instanceof ApiClientError ? err.message : undefined);
     });
   };
 
@@ -218,8 +204,7 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
           ? err.message
           : mediaDenied
             ? t("mediaPermissionDenied", {
-                defaultValue:
-                  "Microphone/camera access was denied. Please allow it and try again.",
+                defaultValue: "Microphone/camera access was denied. Please allow it and try again.",
               })
             : undefined,
       );
@@ -233,8 +218,7 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
       const sameDayWith = (a: MessageView, b: MessageView) =>
         new Date(a.createdAt).toDateString() === new Date(b.createdAt).toDateString();
       const within5Min = (a: MessageView, b: MessageView) =>
-        Math.abs(new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) <
-        5 * 60 * 1000;
+        Math.abs(new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) < 5 * 60 * 1000;
 
       const sameAsPrev =
         prev &&
@@ -253,9 +237,7 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
         isLastInGroup: !sameAsNext,
         showDate: !prev || !sameDayWith(prev, message),
         dateLabel:
-          !prev || !sameDayWith(prev, message)
-            ? formatDate(message.createdAt, locale)
-            : "",
+          !prev || !sameDayWith(prev, message) ? formatDate(message.createdAt, locale) : "",
       };
     });
   }, [messages, locale]);

@@ -40,9 +40,7 @@ export async function recordHeartbeat(userId: string): Promise<void> {
 }
 
 /** Batch lookup — one round-trip per key family regardless of batch size. */
-export async function getPresence(
-  userIds: string[],
-): Promise<Record<string, PresenceEntry>> {
+export async function getPresence(userIds: string[]): Promise<Record<string, PresenceEntry>> {
   if (userIds.length === 0) return {};
 
   const [online, lastSeen] = await Promise.all([
@@ -53,8 +51,7 @@ export async function getPresence(
   const result: Record<string, PresenceEntry> = {};
   userIds.forEach((id, i) => {
     const raw = lastSeen[i];
-    const ts =
-      typeof raw === "number" ? raw : typeof raw === "string" ? Number(raw) : NaN;
+    const ts = typeof raw === "number" ? raw : typeof raw === "string" ? Number(raw) : NaN;
     result[id] = {
       online: online[i] !== null,
       lastSeenAt: Number.isFinite(ts) ? new Date(ts).toISOString() : null,

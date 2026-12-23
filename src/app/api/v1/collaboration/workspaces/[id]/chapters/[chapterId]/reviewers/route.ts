@@ -8,8 +8,11 @@ import { setChapterReviewers } from "@/server/collaboration/chapter-collaboratio
 type Params = { id: string; chapterId: string };
 const paramsSchema = idParamSchema.extend({ chapterId: z.string().min(1).max(64) });
 
-export const PUT = withApi<Params>(async (req: NextRequest, { auth, params }) => {
-  const { id, chapterId } = parseParams(params, paramsSchema);
-  const input = await parseBody(req, setReviewersSchema);
-  return ok(await setChapterReviewers(id, auth!.userId, chapterId, input));
-}, { auth: true, rateLimit: { limit: 60, windowSeconds: 60, name: "collab:chapter-reviewers" } });
+export const PUT = withApi<Params>(
+  async (req: NextRequest, { auth, params }) => {
+    const { id, chapterId } = parseParams(params, paramsSchema);
+    const input = await parseBody(req, setReviewersSchema);
+    return ok(await setChapterReviewers(id, auth!.userId, chapterId, input));
+  },
+  { auth: true, rateLimit: { limit: 60, windowSeconds: 60, name: "collab:chapter-reviewers" } },
+);

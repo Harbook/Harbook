@@ -65,9 +65,7 @@ export async function getSimilarArticles(
     // Recency bonus (max +5 for last 30 days)
     // publishedAt is nullable in the schema; use epoch as fallback for drafts
     const publishedTime = candidate.publishedAt?.getTime() ?? 0;
-    const daysSincePublish = Math.floor(
-      (Date.now() - publishedTime) / (1000 * 60 * 60 * 24),
-    );
+    const daysSincePublish = Math.floor((Date.now() - publishedTime) / (1000 * 60 * 60 * 24));
     if (daysSincePublish < 30) {
       score += Math.max(0, 5 - Math.floor(daysSincePublish / 6));
     }
@@ -80,9 +78,7 @@ export async function getSimilarArticles(
 
   // Sort by score and take top N
   scored.sort((a, b) => b.score - a.score);
-  return scored
-    .slice(0, limit)
-    .map((s) => mapArticleCard(s.article as unknown as ArticleRecord));
+  return scored.slice(0, limit).map((s) => mapArticleCard(s.article as unknown as ArticleRecord));
 }
 
 /**
@@ -138,9 +134,7 @@ export async function getSimilarBooks(
 
     // publishedAt is nullable in the schema; use epoch as fallback for drafts
     const publishedTime = candidate.publishedAt?.getTime() ?? 0;
-    const daysSincePublish = Math.floor(
-      (Date.now() - publishedTime) / (1000 * 60 * 60 * 24),
-    );
+    const daysSincePublish = Math.floor((Date.now() - publishedTime) / (1000 * 60 * 60 * 24));
     if (daysSincePublish < 30) {
       score += Math.max(0, 5 - Math.floor(daysSincePublish / 6));
     }
@@ -152,9 +146,7 @@ export async function getSimilarBooks(
   });
 
   scored.sort((a, b) => b.score - a.score);
-  return scored
-    .slice(0, limit)
-    .map((s) => mapBookCard(s.book as unknown as BookRecord));
+  return scored.slice(0, limit).map((s) => mapBookCard(s.book as unknown as BookRecord));
 }
 
 /**
