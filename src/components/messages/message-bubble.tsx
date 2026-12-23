@@ -16,6 +16,11 @@ import type {
 
 const REACTIONS = ["❤️", "😂", "👍", "🔥", "😮", "😢", "🎉"];
 
+// CHANGE (long-messages): bodies beyond these limits clamp to 12 lines with
+// a Read more / Show less toggle — neither party scrolls a kilometer-tall bubble.
+const LONG_CHARS = 700;
+const LONG_LINES = 14;
+
 interface MessageBubbleProps {
   message: MessageView;
   viewerId: string;
@@ -99,6 +104,12 @@ export function MessageBubble({
   const [viewerIndex, setViewerIndex] = useState(0);
   const [showPicker, setShowPicker] = useState(false);
   const [pickerPos, setPickerPos] = useState({ x: 0, y: 0 });
+  // CHANGE (long-messages): per-bubble expand toggle for clamped bodies.
+  const [expanded, setExpanded] = useState(false);
+
+  const isLong =
+    message.body.length > LONG_CHARS ||
+    (message.body.match(/\n/g)?.length ?? 0) > LONG_LINES;
 
   // Swipe-to-reply
   const x = useMotionValue(0);
@@ -162,7 +173,15 @@ export function MessageBubble({
         </div>
       )}
 
-      <div className={cn("flex max-w-[75%] flex-col", mine ? "items-end" : "items-start")}>
+      {/* CHANGE (long-messages): min-w-0 lets the flex child actually shrink;
+          the rem cap keeps bubbles readable on ultra-wide threads instead of
+          stretching to 75% of a 1400px container. */}
+      <div
+        className={cn(
+          "flex min-w-0 max-w-[85%] flex-col sm:max-w-[75%] xl:max-w-[44rem]",
+          mine ? "items-end" : "items-start",
+        )}
+      >
         {/* Swipe indicator */}
         <motion.div
           style={{ opacity: replyIndicatorOpacity }}
@@ -192,7 +211,9 @@ export function MessageBubble({
             }
           }}
           className={cn(
-            "relative rounded-2xl px-3.5 py-2 text-sm leading-relaxed shadow-sm",
+            // CHANGE (long-messages): w-fit + max-w-full keep the bubble
+            // hugging its content while never overflowing the capped column.
+            "relative w-fit max-w-full rounded-2xl px-3.5 py-2 text-sm leading-relaxed shadow-sm",
             mine
               ? "rounded-br-md bg-primary text-primary-foreground"
               : "rounded-bl-md bg-secondary text-secondary-foreground",
@@ -300,7 +321,9 @@ export function MessageBubble({
             </div>
           )}
 
-          {/* Body */}
+          {/* Body — CHANGE (long-messages): anywhere-wrapping kills the narrow
+              vertical column for unbroken strings; long bodies clamp to 12
+              lines with a Read more / Show less toggle. */}
           {editing ? (
             <div className="space-y-1.5">
               <textarea
@@ -341,7 +364,27 @@ export function MessageBubble({
             </div>
           ) : (
             message.body && (
-              <p className="whitespace-pre-wrap break-words">{message.body}</p>
+              <>
+                <p
+                  className={cn(
+                    "whitespace-pre-wrap break-words [overflow-wrap:anywhere]",
+                    isLong && !expanded && "line-clamp-[12]",
+                  )}
+                >
+                  {message.body}
+                </p>
+                {isLong && (
+                  <button
+                    type="button"
+                    onClick={() => setExpanded((v) => !v)}
+                    className="mt-1 text-[11px] font-semibold underline-offset-2 opacity-80 hover:underline hover:opacity-100"
+                  >
+                    {expanded
+                      ? t("showLess", { defaultValue: "Show less" })
+                      : t("readMore", { defaultValue: "Read more" })}
+                  </button>
+                )}
+              </>
             )
           )}
 

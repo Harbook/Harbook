@@ -1,13 +1,28 @@
 import { NextRequest } from "next/server";
 import { withApi } from "@/server/core/middleware";
-import { created } from "@/server/core/response";
-import { parseBody, z } from "@/server/core/validation";
-import { initiateCall } from "@/server/calls/call.service";
+import { created, ok } from "@/server/core/response";
+import { parseBody, parseQuery, z } from "@/server/core/validation";
+import { initiateCall, listCallHistory } from "@/server/calls/call.service";
 
 const bodySchema = z.object({
   conversationId: z.string().min(1).max(64),
   callType: z.enum(["VOICE", "VIDEO"]),
 });
+
+// CHANGE (call-timeline): history endpoint so the thread can render WhatsApp-
+// style call entries (missed / duration / redial) inline with messages.
+const historyQuerySchema = z.object({
+  conversationId: z.string().min(1).max(64),
+});
+
+export const GET = withApi(
+  async (req: NextRequest, { auth }) => {
+    const { conversationId } = parseQuery(req, historyQuerySchema);
+    const calls = await listCallHistory(conversationId, auth!.userId);
+    return ok({ calls });
+  },
+  { auth: true, permissions: ["messaging:use"] },
+);
 
 export const POST = withApi(
   async (req: NextRequest, { auth }) => {

@@ -3,18 +3,35 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, Bell, BellOff, ChevronDown, Phone, Video } from "lucide-react";
-import { Link, useRouter } from "@/i18n/navigation";
+import {
+  ArrowLeft,
+  Bell,
+  BellOff,
+  ChevronDown,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Phone,
+  Settings2,
+  Video,
+} from "lucide-react";
+import { useRouter } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
 import { Avatar, Button, Spinner } from "@/components/ui";
 import { ErrorState } from "@/components/shared/error-state";
 import { MessageComposer } from "./message-composer";
 import { MessageBubble } from "./message-bubble";
+import { CallBubble } from "./call-bubble";
+import { ConversationInfoPanel } from "./conversation-info-panel";
+import { SoundToggle } from "./sound-toggle";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { formatDate, formatRelativeTime } from "@/lib/format";
 import { usePresence } from "@/hooks/use-presence";
+import { useConversationSettings } from "@/hooks/use-conversation-settings";
+import { useMessengerUI, useSidebarCollapsed } from "@/hooks/use-messenger-ui";
+import { sound } from "@/lib/sound-engine";
 import type { ConversationSummary } from "@/server/messaging/conversation.service";
+import type { CallSummary } from "@/server/calls/call.service";
 import type { MessageView } from "@/types/messaging.types";
 import { useCall } from "@/hooks/use-call";
 import { CallOverlay, type CallOverlayStatus } from "./call-overlay";
@@ -29,6 +46,14 @@ interface ThreadResponse {
   meta: { page: number; totalPages: number; total: number };
 }
 
+// CHANGE (call-timeline): only terminal calls render inline; live ones own
+// the overlay.
+const TERMINAL_CALL_STATUSES = new Set(["ENDED", "MISSED", "REJECTED", "CANCELLED", "FAILED"]);
+
+type TimelineItem =
+  | { kind: "message"; at: string; message: MessageView }
+  | { kind: "call"; at: string; call: CallSummary };
+
 export function MessageThread({ conversationId }: MessageThreadProps) {
   const t = useTranslations("messages");
   const tCommon = useTranslations("common");
@@ -40,12 +65,18 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
   const { user } = useAuth();
 
   const call = useCall(conversationId);
+  const settings = useConversationSettings(conversationId);
+  const collapsed = useSidebarCollapsed();
+  const toggleSidebar = useMessengerUI((s) => s.toggleSidebar);
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const [showScrollButton, setShowScrollButton] = useState(false);
   const [replyTo, setReplyTo] = useState<MessageView | null>(null);
+  const [infoOpen, setInfoOpen] = useState(false);
 
   const queryKey = useMemo(() => ["messages", "thread", conversationId], [conversationId]);
+  const historyKey = useMemo(() => ["calls", "history", conversationId], [conversationId]);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey,
@@ -58,9 +89,23 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
     enabled: Boolean(user),
   });
 
-  // CHANGE (presence): live online/last-seen state for the other participant.
-  // Called unconditionally (hooks rule) — disabled internally while the
-  // thread query hasn't resolved the partner id yet.
+  // CHANGE (call-timeline): missed/finished calls appear in the thread itself.
+  const { data: historyData } = useQuery({
+    queryKey: historyKey,
+    queryFn: () =>
+      api.get<{ calls: CallSummary[] }>("/calls", { query: { conversationId } }),
+    enabled: Boolean(user),
+    refetchInterval: 5_000,
+  });
+
+  // Refresh history whenever a live call ends (id → undefined).
+  const liveCallId = call.call?.id;
+  useEffect(() => {
+    if (!liveCallId) {
+      void queryClient.invalidateQueries({ queryKey: historyKey });
+    }
+  }, [liveCallId, queryClient, historyKey]);
+
   const presenceOtherId = data?.conversation.other?.id ?? null;
   const presence = usePresence(presenceOtherId ? [presenceOtherId] : []);
 
@@ -86,6 +131,8 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
       return api.post(`/messages/${conversationId}`, payload);
     },
     onSuccess: () => {
+      // CHANGE (messaging-sounds): synthesized send pop (per-conversation toggle).
+      if (settings.soundsEnabled) sound.playSent();
       setReplyTo(null);
       void queryClient.invalidateQueries({ queryKey });
       void queryClient.invalidateQueries({ queryKey: ["messages", "conversations"] });
@@ -103,8 +150,7 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
   });
 
   const muteMutation = useMutation({
-    mutationFn: (muted: boolean) =>
-      api.patch(`/messages/${conversationId}`, { muted }),
+    mutationFn: (muted: boolean) => api.patch(`/messages/${conversationId}`, { muted }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey });
       void queryClient.invalidateQueries({ queryKey: ["messages", "conversations"] });
@@ -112,15 +158,7 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
   });
 
   const reactMutation = useMutation({
-    mutationFn: ({
-      messageId,
-      emoji,
-      has,
-    }: {
-      messageId: string;
-      emoji: string;
-      has: boolean;
-    }) =>
+    mutationFn: ({ messageId, emoji, has }: { messageId: string; emoji: string; has: boolean }) =>
       has
         ? api.del(`/messages/${conversationId}/${messageId}/react`)
         : api.post(`/messages/${conversationId}/${messageId}/react`, { emoji }),
@@ -128,10 +166,7 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
       void queryClient.invalidateQueries({ queryKey });
     },
     onError: (error) => {
-      toast.error(
-        tRoot("errors.generic"),
-        error instanceof ApiClientError ? error.message : undefined,
-      );
+      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
     },
   });
 
@@ -143,10 +178,7 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
       void queryClient.invalidateQueries({ queryKey: ["messages", "conversations"] });
     },
     onError: (error) => {
-      toast.error(
-        tRoot("errors.generic"),
-        error instanceof ApiClientError ? error.message : undefined,
-      );
+      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
     },
   });
 
@@ -157,19 +189,31 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
       void queryClient.invalidateQueries({ queryKey });
     },
     onError: (error) => {
-      toast.error(
-        tRoot("errors.generic"),
-        error instanceof ApiClientError ? error.message : undefined,
-      );
+      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
     },
   });
 
   const messages = useMemo(() => data?.messages ?? [], [data?.messages]);
 
+  // CHANGE (messaging-sounds): receive pop for genuinely NEW incoming messages
+  // (poll diffs by id; own messages and first load never beep).
+  const prevIdsRef = useRef<Set<string> | null>(null);
   useEffect(() => {
-    if (messages.length > 0) {
-      bottomRef.current?.scrollIntoView({ block: "end" });
+    prevIdsRef.current = null;
+  }, [conversationId]);
+  useEffect(() => {
+    const ids = new Set(messages.map((m) => m.id));
+    if (prevIdsRef.current) {
+      const hasFreshIncoming = messages.some(
+        (m) => !prevIdsRef.current!.has(m.id) && m.sender.id !== user?.id,
+      );
+      if (hasFreshIncoming && settings.soundsEnabled) sound.playReceived();
     }
+    prevIdsRef.current = ids;
+  }, [messages, user?.id, settings.soundsEnabled]);
+
+  useEffect(() => {
+    if (messages.length > 0) bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages.length, conversationId]);
 
   const handleScroll = useCallback(() => {
@@ -179,34 +223,19 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
     setShowScrollButton(distance > 200);
   }, []);
 
-  const scrollToBottom = () => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  const scrollToBottom = () => bottomRef.current?.scrollIntoView({ behavior: "smooth" });
 
   const startVoiceCall = () => {
     void call.startCall("VOICE").catch((err) => {
-      toast.error(
-        tRoot("errors.generic"),
-        err instanceof ApiClientError ? err.message : undefined,
-      );
+      toast.error(tRoot("errors.generic"), err instanceof ApiClientError ? err.message : undefined);
     });
   };
-
   const startVideoCall = () => {
     void call.startCall("VIDEO").catch((err) => {
-      toast.error(
-        tRoot("errors.generic"),
-        err instanceof ApiClientError ? err.message : undefined,
-      );
+      toast.error(tRoot("errors.generic"), err instanceof ApiClientError ? err.message : undefined);
     });
   };
 
-  // CHANGE (calls): acceptCall re-throws on failure (e.g. the callee denies
-  // microphone access, so getUserMedia rejects with a DOMException). Passing
-  // it directly as `onAccept={call.acceptCall}` left that rejection
-  // unhandled — an "Uncaught (in promise)" console error with no user
-  // feedback. This wrapper surfaces the failure as a toast instead, with a
-  // specific hint for the permission-denied / no-device cases.
   const handleAcceptCall = () => {
     void call.acceptCall().catch((err: unknown) => {
       const mediaDenied =
@@ -218,47 +247,64 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
           ? err.message
           : mediaDenied
             ? t("mediaPermissionDenied", {
-                defaultValue:
-                  "Microphone/camera access was denied. Please allow it and try again.",
+                defaultValue: "Microphone/camera access was denied. Please allow it and try again.",
               })
             : undefined,
       );
     });
   };
 
+  // CHANGE (call-timeline): merge messages + terminal calls chronologically.
+  const timeline = useMemo<TimelineItem[]>(() => {
+    const items: TimelineItem[] = messages.map((m) => ({
+      kind: "message",
+      at: m.createdAt,
+      message: m,
+    }));
+    for (const c of historyData?.calls ?? []) {
+      if (TERMINAL_CALL_STATUSES.has(c.status)) {
+        items.push({ kind: "call", at: c.endedAt ?? c.startedAt, call: c });
+      }
+    }
+    return items.sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
+  }, [messages, historyData]);
+
   const grouped = useMemo(() => {
-    return messages.map((message, index) => {
-      const prev = messages[index - 1];
-      const next = messages[index + 1];
-      const sameDayWith = (a: MessageView, b: MessageView) =>
-        new Date(a.createdAt).toDateString() === new Date(b.createdAt).toDateString();
-      const within5Min = (a: MessageView, b: MessageView) =>
-        Math.abs(new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) <
-        5 * 60 * 1000;
+    const sameDay = (a: string, b: string) =>
+      new Date(a).toDateString() === new Date(b).toDateString();
+    const within5Min = (a: string, b: string) =>
+      Math.abs(new Date(b).getTime() - new Date(a).getTime()) < 5 * 60 * 1000;
 
-      const sameAsPrev =
-        prev &&
-        prev.sender.id === message.sender.id &&
-        within5Min(prev, message) &&
-        sameDayWith(prev, message);
-      const sameAsNext =
-        next &&
-        next.sender.id === message.sender.id &&
-        within5Min(message, next) &&
-        sameDayWith(message, next);
-
+    return timeline.map((item, index) => {
+      const prev = timeline[index - 1];
+      const next = timeline[index + 1];
+      let isFirstInGroup = true;
+      let isLastInGroup = true;
+      if (item.kind === "message") {
+        if (prev?.kind === "message") {
+          isFirstInGroup = !(
+            prev.message.sender.id === item.message.sender.id &&
+            within5Min(prev.at, item.at) &&
+            sameDay(prev.at, item.at)
+          );
+        }
+        if (next?.kind === "message") {
+          isLastInGroup = !(
+            next.message.sender.id === item.message.sender.id &&
+            within5Min(item.at, next.at) &&
+            sameDay(item.at, next.at)
+          );
+        }
+      }
       return {
-        message,
-        isFirstInGroup: !sameAsPrev,
-        isLastInGroup: !sameAsNext,
-        showDate: !prev || !sameDayWith(prev, message),
-        dateLabel:
-          !prev || !sameDayWith(prev, message)
-            ? formatDate(message.createdAt, locale)
-            : "",
+        item,
+        isFirstInGroup,
+        isLastInGroup,
+        showDate: !prev || !sameDay(prev.at, item.at),
+        dateLabel: !prev || !sameDay(prev.at, item.at) ? formatDate(item.at, locale) : "",
       };
     });
-  }, [messages, locale]);
+  }, [timeline, locale]);
 
   if (isLoading) {
     return (
@@ -277,24 +323,16 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
     data.conversation.participants.find((p) => p.id !== user?.id) ??
     null;
 
-  // CHANGE (calls): include `isStarting` so the call buttons disable the
-  // instant the user clicks — BEFORE POST /calls resolves (~2s in prod).
-  // Previously `call.call` was only set after the server responded, leaving
-  // a window where a second click fired a duplicate POST that the server
-  // rejected with 400 ("There is already an active call"). The hook-level
-  // ref guard blocks the duplicate request; this adds the visual feedback.
-  const callActive = Boolean(call.call) || call.isStarting;
-
-  // CHANGE (read-receipts): own messages at or before this cursor are "seen".
   const otherLastReadAt = data.conversation.otherLastReadAt
     ? new Date(data.conversation.otherLastReadAt).getTime()
     : null;
   const otherOnline = other ? presence.isOnline(other.id) : false;
   const otherLastSeenAt = other ? presence.lastSeenAt(other.id) : null;
+  const callActive = Boolean(call.call) || call.isStarting;
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      <header className="flex shrink-0 items-center gap-2 border-b bg-card px-3 py-2 sm:px-4 sm:py-3">
+      <header className="flex shrink-0 items-center gap-1.5 border-b bg-card px-3 py-2 sm:gap-2 sm:px-4 sm:py-3">
         <Button
           variant="ghost"
           size="icon"
@@ -305,75 +343,87 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
           <ArrowLeft className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
         </Button>
 
-        {other && (
-          <Link href={`/authors/${other.username}`} className="relative shrink-0">
-            <Avatar
-              src={other.avatarUrl}
-              name={other.name ?? other.username}
-              size="md"
-              className="h-9 w-9 sm:h-10 sm:w-10"
-            />
-            {/* CHANGE (presence): online dot on the thread avatar. */}
-            {otherOnline && (
-              <span className="absolute bottom-0 end-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-card" />
-            )}
-          </Link>
-        )}
-
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">
-            {other?.name ?? other?.username ?? t("unknownUser")}
-          </p>
-          {/* CHANGE (presence): "Active now" / "Last seen …" replaces the bare
-              @username line; username stays as the fallback before the first
-              presence poll resolves. */}
-          {otherOnline ? (
-            <p className="truncate text-xs font-medium text-emerald-600">
-              {t("activeNow", { defaultValue: "Active now" })}
-            </p>
-          ) : otherLastSeenAt ? (
-            <p className="truncate text-xs text-muted-foreground">
-              {t("lastSeen", {
-                defaultValue: "Last seen {time}",
-                time: formatRelativeTime(otherLastSeenAt, locale),
-              })}
-            </p>
+        {/* CHANGE (messaging-ui): re-open the collapsed sidebar from the thread. */}
+        <Button
+          variant="ghost"
+          size="icon"
+          className="hidden h-9 w-9 shrink-0 lg:inline-flex"
+          onClick={toggleSidebar}
+          aria-label={
+            collapsed
+              ? t("expandSidebar", { defaultValue: "Expand sidebar" })
+              : t("collapseSidebar", { defaultValue: "Collapse sidebar" })
+          }
+        >
+          {collapsed ? (
+            <PanelLeftOpen className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
           ) : (
-            other?.username && (
-              <Link
-                href={`/authors/${other.username}`}
-                className="truncate text-xs text-muted-foreground hover:text-primary"
-              >
-                @{other.username}
-              </Link>
-            )
+            <PanelLeftClose className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
           )}
-        </div>
+        </Button>
+
+        {/* CHANGE (conversation-info): avatar/name open the info panel —
+            profile navigation moved inside it. */}
+        {other ? (
+          <button
+            type="button"
+            onClick={() => setInfoOpen(true)}
+            className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-0.5 text-start transition-colors hover:bg-accent/60"
+            aria-label={t("conversationInfo", { defaultValue: "Conversation info" })}
+          >
+            <span className="relative shrink-0">
+              <Avatar
+                src={other.avatarUrl}
+                name={other.name ?? other.username}
+                size="md"
+                className="h-9 w-9 sm:h-10 sm:w-10"
+              />
+              {otherOnline && (
+                <span className="absolute bottom-0 end-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-card" />
+              )}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold">
+                {other.name ?? other.username}
+              </span>
+              {otherOnline ? (
+                <span className="block truncate text-xs font-medium text-emerald-600">
+                  {t("activeNow", { defaultValue: "Active now" })}
+                </span>
+              ) : otherLastSeenAt ? (
+                <span className="block truncate text-xs text-muted-foreground">
+                  {t("lastSeen", {
+                    defaultValue: "Last seen {time}",
+                    time: formatRelativeTime(otherLastSeenAt, locale),
+                  })}
+                </span>
+              ) : (
+                <span className="block truncate text-xs text-muted-foreground">
+                  @{other.username}
+                </span>
+              )}
+            </span>
+          </button>
+        ) : (
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold">{t("unknownUser")}</p>
+          </div>
+        )}
 
         {other && (
           <>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9 shrink-0"
-              onClick={startVoiceCall}
-              disabled={callActive}
-              aria-label={t("voiceCall", { defaultValue: "Voice call" })}
-            >
+            <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" onClick={startVoiceCall}
+              disabled={callActive} aria-label={t("voiceCall", { defaultValue: "Voice call" })}>
               <Phone className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9 shrink-0"
-              onClick={startVideoCall}
-              disabled={callActive}
-              aria-label={t("videoCall", { defaultValue: "Video call" })}
-            >
+            <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" onClick={startVideoCall}
+              disabled={callActive} aria-label={t("videoCall", { defaultValue: "Video call" })}>
               <Video className="h-4 w-4" aria-hidden="true" />
             </Button>
           </>
         )}
+
+        <SoundToggle />
 
         <Button
           variant="ghost"
@@ -389,25 +439,34 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
             <Bell className="h-4 w-4" aria-hidden="true" />
           )}
         </Button>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          className="hidden h-9 w-9 shrink-0 sm:inline-flex"
+          onClick={() => setInfoOpen(true)}
+          aria-label={t("conversationSettings", { defaultValue: "Conversation settings" })}
+        >
+          <Settings2 className="h-4 w-4" aria-hidden="true" />
+        </Button>
       </header>
 
       <div className="relative min-h-0 flex-1">
-        {/* // CHANGE (messaging-ui): overflow-x-hidden kills the horizontal
-        // scrollbar caused by the swipe-to-reply drag translating bubbles
-        // (and the reply indicator at -start-8/-end-8) past the container. */}
+        {/* CHANGE (conversation-info): wallpaper applies live; overflow-x-hidden
+            kills the swipe-drag horizontal scrollbar; hb-scroll styles it. */}
         <div
           ref={scrollRef}
           onScroll={handleScroll}
-          className="absolute inset-0 overflow-y-auto overflow-x-hidden bg-gradient-to-b from-muted/20 to-background px-2 py-4 sm:px-4"
+          className={`hb-scroll absolute inset-0 overflow-y-auto overflow-x-hidden px-2 py-4 sm:px-4 ${settings.wallpaper.className}`}
         >
-          {messages.length === 0 ? (
+          {timeline.length === 0 ? (
             <div className="flex h-full items-center justify-center">
               <p className="text-sm text-muted-foreground">{t("noMessages")}</p>
             </div>
           ) : (
             <div className="mx-auto max-w-3xl space-y-1">
-              {grouped.map(({ message, isFirstInGroup, isLastInGroup, showDate, dateLabel }) => (
-                <div key={message.id}>
+              {grouped.map(({ item, isFirstInGroup, isLastInGroup, showDate, dateLabel }) => (
+                <div key={item.kind === "message" ? item.message.id : `call-${item.call.id}`}>
                   {showDate && (
                     <div className="my-4 flex items-center gap-3">
                       <span className="h-px flex-1 bg-border" />
@@ -417,30 +476,39 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
                       <span className="h-px flex-1 bg-border" />
                     </div>
                   )}
-                  <MessageBubble
-                    message={message}
-                    viewerId={user?.id ?? ""}
-                    seen={
-                      message.sender.id === user?.id &&
-                      otherLastReadAt !== null &&
-                      new Date(message.createdAt).getTime() <= otherLastReadAt
-                    }
-                    isFirstInGroup={isFirstInGroup}
-                    isLastInGroup={isLastInGroup}
-                    onDelete={() => deleteMutation.mutate(message.id)}
-                    onReply={() => setReplyTo(message)}
-                    onEdit={(newBody) =>
-                      editMutation.mutate({ messageId: message.id, body: newBody })
-                    }
-                    onReact={(emoji) => {
-                      const existing = message.reactions.find((r) => r.emoji === emoji);
-                      reactMutation.mutate({
-                        messageId: message.id,
-                        emoji,
-                        has: existing?.mine ?? false,
-                      });
-                    }}
-                  />
+                  {item.kind === "message" ? (
+                    <MessageBubble
+                      message={item.message}
+                      viewerId={user?.id ?? ""}
+                      isFirstInGroup={isFirstInGroup}
+                      isLastInGroup={isLastInGroup}
+                      seen={
+                        item.message.sender.id === user?.id &&
+                        otherLastReadAt !== null &&
+                        new Date(item.message.createdAt).getTime() <= otherLastReadAt
+                      }
+                      onDelete={() => deleteMutation.mutate(item.message.id)}
+                      onReply={() => setReplyTo(item.message)}
+                      onEdit={(newBody) =>
+                        editMutation.mutate({ messageId: item.message.id, body: newBody })
+                      }
+                      onReact={(emoji) => {
+                        const existing = item.message.reactions.find((r) => r.emoji === emoji);
+                        reactMutation.mutate({
+                          messageId: item.message.id,
+                          emoji,
+                          has: existing?.mine ?? false,
+                        });
+                      }}
+                    />
+                  ) : (
+                    <CallBubble
+                      call={item.call}
+                      viewerId={user?.id ?? ""}
+                      disabled={callActive}
+                      onRedial={(type) => (type === "VIDEO" ? startVideoCall() : startVoiceCall())}
+                    />
+                  )}
                 </div>
               ))}
               <div ref={bottomRef} />
@@ -471,11 +539,7 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
             </p>
             <p className="truncate text-xs text-muted-foreground">{replyTo.body}</p>
           </div>
-          <button
-            type="button"
-            onClick={() => setReplyTo(null)}
-            className="text-xs text-muted-foreground hover:text-foreground"
-          >
+          <button type="button" onClick={() => setReplyTo(null)} className="text-xs text-muted-foreground hover:text-foreground">
             {tCommon("cancel")}
           </button>
         </div>
@@ -488,6 +552,29 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
         sending={sendMutation.isPending}
       />
 
+      {other && (
+        <ConversationInfoPanel
+          open={infoOpen}
+          onClose={() => setInfoOpen(false)}
+          conversationId={conversationId}
+          other={other}
+          messages={messages}
+          online={otherOnline}
+          lastSeenAt={otherLastSeenAt}
+          muted={data.conversation.muted}
+          onToggleMute={(v) => muteMutation.mutate(v)}
+          onVoiceCall={() => {
+            setInfoOpen(false);
+            startVoiceCall();
+          }}
+          onVideoCall={() => {
+            setInfoOpen(false);
+            startVideoCall();
+          }}
+          callDisabled={callActive}
+        />
+      )}
+
       {call.call && other && (
         <CallOverlay
           callType={call.call.callType}
@@ -497,7 +584,8 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
           remoteStream={call.remoteStream}
           isMuted={call.isMuted}
           isVideoOff={call.isVideoOff}
-          // CHANGE (calls): wrapped handler — see handleAcceptCall above.
+          micGain={call.micGain}
+          onMicGainChange={call.setMicGain}
           onAccept={handleAcceptCall}
           onReject={call.rejectCall}
           onEnd={call.endCall}
