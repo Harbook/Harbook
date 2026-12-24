@@ -11,6 +11,12 @@ permissions:
   pull-requests: write
   checks: write
 
+# CHANGE (ci): sandbox env so prisma generate / vitest never fail on missing vars.
+env:
+  SKIP_ENV_VALIDATION: "1"
+  DATABASE_URL: "postgresql://test:test@localhost:5432/test_db"
+  DIRECT_URL: "postgresql://test:test@localhost:5432/test_db"
+
 jobs:
   review:
     name: Harbook Auto-Review
@@ -19,12 +25,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "26"
           cache: npm
@@ -49,11 +55,13 @@ jobs:
           npx prettier --check "**/*.{ts,tsx,js,jsx,json,css,md}" 2>&1 || true
           echo "format_done=true" >> $GITHUB_OUTPUT
 
+      # CHANGE (ci): capture tsc output so the summary reports the REAL result
+      # instead of always printing "✅ Type check completed".
       - name: TypeScript Check
         id: typecheck
         continue-on-error: true
         run: |
-          npx tsc --noEmit 2>&1 || true
+          npx tsc --noEmit > typecheck-output.txt 2>&1 || true
           echo "typecheck_done=true" >> $GITHUB_OUTPUT
 
       - name: Run Tests
@@ -87,7 +95,18 @@ jobs:
               summary += warnings > 0 ? `- ⚠️ ${warnings} warnings\n` : `- ✅ No warnings\n`;
             } catch { summary += `### 🔍 ESLint\n- ⏭️ Skipped\n`; }
 
-            summary += `\n### 📝 TypeScript\n- ✅ Type check completed\n`;
+            // CHANGE (ci): real TypeScript verdict from the captured output.
+            summary += `\n### 📝 TypeScript\n`;
+            try {
+              const tsOut = fs.readFileSync('typecheck-output.txt', 'utf8').trim();
+              if (tsOut.length === 0) {
+                summary += `- ✅ No type errors\n`;
+              } else {
+                summary += `- ❌ **Type errors found**\n`;
+                summary += '<details><summary>View errors</summary>\n\n```\n' +
+                  tsOut.slice(0, 1500) + '\n```\n</details>\n';
+              }
+            } catch { summary += `- ⏭️ Skipped\n`; }
 
             try {
               const testReport = JSON.parse(fs.readFileSync('test-report.json', 'utf8'));
@@ -101,7 +120,9 @@ jobs:
             try {
               const audit = JSON.parse(fs.readFileSync('audit-report.json', 'utf8'));
               const vulns = audit.metadata?.vulnerabilities || {};
-              const total = Object.values(vulns).reduce((a, b) => a + b, 0);
+              // CHANGE (ci): informational advisories are not vulnerabilities.
+              const total = (vulns.low || 0) + (vulns.moderate || 0) +
+                (vulns.high || 0) + (vulns.critical || 0);
               summary += `\n### 🔒 Security\n`;
               summary += total > 0 ? `- ⚠️ **${total} vulnerabilities found**\n` : `- ✅ No known vulnerabilities\n`;
             } catch { summary += `\n### 🔒 Security\n- ✅ Clean\n`; }
@@ -109,7 +130,7 @@ jobs:
             summary += `\n---\n`;
             summary += `> 🤖 *Reviewed by **Harbook Bot** · Automated quality gate*\n`;
 
-            github.rest.issues.createComment({
+            await github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -144,7 +165,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -198,12 +219,14 @@ jobs:
 
             for (const l of labels.data) {
               if (l.name.startsWith('size/')) {
-                await github.rest.issues.removeLabel({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  issue_number: context.issue.number,
-                  name: l.name
-                });
+                try {
+                  await github.rest.issues.removeLabel({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: context.issue.number,
+                    name: l.name
+                  });
+                } catch {}
               }
             }
 

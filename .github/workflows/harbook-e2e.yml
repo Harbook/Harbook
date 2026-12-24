@@ -14,6 +14,11 @@ permissions:
 env:
   NODE_VERSION: "26"
   DATABASE_URL: "postgresql://test:test@localhost:5432/harbook_test"
+  # CHANGE (ci): ROOT FIX — prisma.config.ts skips env-file loading, and the
+  # schema declares directUrl = env("DIRECT_URL"). Without this var every
+  # prisma command died with P1012 "Environment variable not found".
+  DIRECT_URL: "postgresql://test:test@localhost:5432/harbook_test"
+  SKIP_ENV_VALIDATION: "1"
   NEXT_PUBLIC_APP_URL: "http://localhost:3000"
 
 jobs:
@@ -31,18 +36,19 @@ jobs:
           POSTGRES_DB: harbook_test
         ports:
           - 5432:5432
+        # CHANGE (ci): bare `pg_isready` probed as user/db "root" → FATAL spam.
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U test -d harbook_test"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -67,32 +73,40 @@ jobs:
         run: npm start &
         env:
           DATABASE_URL: ${{ env.DATABASE_URL }}
+          DIRECT_URL: ${{ env.DIRECT_URL }}
+          SKIP_ENV_VALIDATION: "1"
           NEXT_PUBLIC_APP_URL: ${{ env.NEXT_PUBLIC_APP_URL }}
 
       - name: Wait for application
         run: |
           timeout 60 bash -c 'until curl -f http://localhost:3000/api/v1/health; do sleep 2; done'
 
+      # CHANGE (ci): the HTML reporter never writes index.json, so the old
+      # summary step silently did nothing. The JSON reporter produces real
+      # stats at a known path.
       - name: Run E2E tests
-        run: npx playwright test
+        run: npx playwright test --reporter=html,json
         env:
           BASE_URL: http://localhost:3000
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/results.json
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+          if-no-files-found: ignore
 
       - name: Upload test screenshots
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: test-screenshots
           path: test-results/
           retention-days: 7
+          if-no-files-found: ignore
 
       - name: Post test summary
         if: always()
@@ -100,22 +114,21 @@ jobs:
         with:
           script: |
             const fs = require('fs');
-            const path = 'playwright-report/index.json';
-            
-            if (fs.existsSync(path)) {
+            const path = 'test-results/results.json';
+
+            if (fs.existsSync(path) && context.eventName === 'pull_request') {
               const report = JSON.parse(fs.readFileSync(path, 'utf8'));
+              const stats = report.stats ?? {};
               const summary = `## 🧪 E2E Test Results\n\n` +
-                `- ✅ Passed: ${report.stats.expected}\n` +
-                `- ❌ Failed: ${report.stats.unexpected}\n` +
-                `- ⏭️ Skipped: ${report.stats.skipped}\n` +
-                `- ⏱️ Duration: ${(report.stats.duration / 1000).toFixed(2)}s`;
-              
-              if (context.eventName === 'pull_request') {
-                await github.rest.issues.createComment({
-                  issue_number: context.issue.number,
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  body: summary
-                });
-              }
+                `- ✅ Passed: ${stats.expected ?? 0}\n` +
+                `- ❌ Failed: ${stats.unexpected ?? 0}\n` +
+                `- ⏭️ Skipped: ${stats.skipped ?? 0}\n` +
+                `- ⏱️ Duration: ${((stats.duration ?? 0) / 1000).toFixed(2)}s`;
+
+              await github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: summary
+              });
             }

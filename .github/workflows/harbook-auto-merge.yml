@@ -42,7 +42,13 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            const prNumber = parseInt('${{ steps.pr.outputs.result }}');
+            // CHANGE (ci): guard against a non-numeric result (NaN would make
+            // every downstream API call throw).
+            const prNumber = parseInt('${{ steps.pr.outputs.result }}', 10);
+            if (!Number.isInteger(prNumber) || prNumber <= 0) {
+              core.info('No valid PR number resolved — skipping.');
+              return;
+            }
 
             const pr = await github.rest.pulls.get({
               owner: context.repo.owner,
@@ -53,24 +59,55 @@ jobs:
             const isDependabot = pr.data.user.login === 'dependabot[bot]';
             const isHarbookBot = pr.data.user.login === 'harbook-bot[bot]';
             const hasAutoMergeLabel = pr.data.labels.some(l => l.name === 'auto-merge');
-            const hasApprovedReview = pr.data.requested_reviewers.length === 0;
+
+            // CHANGE (ci): "no requested reviewers" alone is NOT an approval.
+            // Require a real APPROVED review (latest decision per reviewer)
+            // and no pending re-review requests before enabling auto-merge.
+            const reviews = await github.rest.pulls.listReviews({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: prNumber,
+              per_page: 100
+            });
+            const latestByUser = new Map();
+            for (const r of reviews.data) {
+              if (!r.user) continue;
+              if (['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(r.state)) {
+                latestByUser.set(r.user.login, r.state);
+              }
+            }
+            const states = Array.from(latestByUser.values());
+            const hasApprovedReview =
+              pr.data.requested_reviewers.length === 0 &&
+              states.includes('APPROVED') &&
+              !states.includes('CHANGES_REQUESTED');
 
             // SAFETY: only auto-merge when checks are green AND PR is small.
             const isSmallPR = pr.data.changed_files <= 10;
-            const shouldMerge = (isDependabot || isHarbookBot || hasAutoMergeLabel) && hasApprovedReview && isSmallPR;
+            const shouldMerge =
+              (isDependabot || isHarbookBot || hasAutoMergeLabel) &&
+              hasApprovedReview && isSmallPR;
 
             if (shouldMerge) {
-              // Use enable auto-merge (safer than direct merge) — GitHub will merge
-              // once all required checks pass.
-              await github.graphql(`
-                mutation($pullRequestId: ID!) {
-                  enablePullRequestAutoMerge(input: {pullRequestId: $pullRequestId, mergeMethod: SQUASH}) {
-                    clientMutationId
+              // Use enable auto-merge (safer than direct merge) — GitHub will
+              // merge once all required checks pass.
+              try {
+                await github.graphql(`
+                  mutation($pullRequestId: ID!) {
+                    enablePullRequestAutoMerge(input: {pullRequestId: $pullRequestId, mergeMethod: SQUASH}) {
+                      clientMutationId
+                    }
                   }
-                }
-              `, { pullRequestId: pr.data.node_id });
-
-              console.log(`✅ Enabled auto-merge for PR #${prNumber}`);
+                `, { pullRequestId: pr.data.node_id });
+                console.log(`✅ Enabled auto-merge for PR #${prNumber}`);
+              } catch (error) {
+                // CHANGE (ci): throws when repo auto-merge is disabled or the
+                // PR is already mergeable/closed — warn instead of failing.
+                core.warning(
+                  `Could not enable auto-merge for PR #${prNumber}: ${error.message}. ` +
+                  'Check that "Allow auto-merge" is enabled in repository settings.'
+                );
+              }
             } else {
               console.log(`⏭️ Skipping auto-merge for PR #${prNumber} (not eligible)`);
             }
