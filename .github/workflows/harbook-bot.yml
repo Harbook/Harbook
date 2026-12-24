@@ -14,6 +14,14 @@ permissions:
   issues: write
   checks: write
 
+# CHANGE (ci): dummy DB urls + env-validation skip so prisma generate (postinstall)
+# and next build never fail on missing env in the review sandbox. The branding
+# service already degrades to defaults when the DB is unreachable.
+env:
+  SKIP_ENV_VALIDATION: "1"
+  DATABASE_URL: "postgresql://test:test@localhost:5432/test_db"
+  DIRECT_URL: "postgresql://test:test@localhost:5432/test_db"
+
 jobs:
   # ═══════════════════════════════════════════════════════════
   # Automated Code Review
@@ -22,15 +30,17 @@ jobs:
     name: 🤖 Automated Review
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
-    
+
     steps:
+      # CHANGE (ci): checkout@v7 / setup-node@v5 run natively on node24 —
+      # removes the "Node.js 20 is deprecated" runner warnings.
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "26"
           cache: "npm"
@@ -38,33 +48,36 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # CHANGE (ci): `$?` after a pipeline returns TEE's exit code (always 0),
+      # so every check looked "passed" even when it failed. PIPESTATUS[0]
+      # captures the REAL npm exit code.
       - name: Lint check
         id: lint
         continue-on-error: true
         run: |
           npm run lint 2>&1 | tee lint-output.txt
-          echo "exit_code=$?" >> $GITHUB_OUTPUT
+          echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
 
       - name: Type check
         id: typecheck
         continue-on-error: true
         run: |
           npm run typecheck 2>&1 | tee typecheck-output.txt
-          echo "exit_code=$?" >> $GITHUB_OUTPUT
+          echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
 
       - name: Run tests
         id: test
         continue-on-error: true
         run: |
           npm test 2>&1 | tee test-output.txt
-          echo "exit_code=$?" >> $GITHUB_OUTPUT
+          echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
 
       - name: Build check
         id: build
         continue-on-error: true
         run: |
           npm run build 2>&1 | tee build-output.txt
-          echo "exit_code=$?" >> $GITHUB_OUTPUT
+          echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
 
       - name: Post review comment
         uses: actions/github-script@v9
@@ -72,68 +85,44 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const fs = require('fs');
-            
+
             let comment = '## 🤖 Harbook Bot Review Report\n\n';
-            
-            // Lint
+
+            const section = (name, code, file, label) => {
+              if (code === '0') {
+                comment += `✅ **${name}**: Passed\n`;
+                return;
+              }
+              comment += `❌ **${name}**: Failed\n`;
+              try {
+                const output = fs.readFileSync(file, 'utf8');
+                comment += `<details><summary>${label}</summary>\n\n\`\`\`\n` +
+                  output.slice(0, 2000) + '\n```\n</details>\n';
+              } catch {}
+            };
+
             const lintCode = '${{ steps.lint.outputs.exit_code }}';
-            if (lintCode === '0') {
-              comment += '✅ **Lint**: Passed\n';
-            } else {
-              comment += '❌ **Lint**: Failed\n';
-              try {
-                const output = fs.readFileSync('lint-output.txt', 'utf8');
-                comment += '<details><summary>View errors</summary>\n\n```\n' + output.slice(0, 2000) + '\n```\n</details>\n';
-              } catch {}
-            }
-            
-            // TypeCheck
             const typecheckCode = '${{ steps.typecheck.outputs.exit_code }}';
-            if (typecheckCode === '0') {
-              comment += '✅ **TypeScript**: Passed\n';
-            } else {
-              comment += '❌ **TypeScript**: Failed\n';
-              try {
-                const output = fs.readFileSync('typecheck-output.txt', 'utf8');
-                comment += '<details><summary>View errors</summary>\n\n```\n' + output.slice(0, 2000) + '\n```\n</details>\n';
-              } catch {}
-            }
-            
-            // Tests
             const testCode = '${{ steps.test.outputs.exit_code }}';
-            if (testCode === '0') {
-              comment += '✅ **Tests**: Passed\n';
-            } else {
-              comment += '❌ **Tests**: Failed\n';
-              try {
-                const output = fs.readFileSync('test-output.txt', 'utf8');
-                comment += '<details><summary>View output</summary>\n\n```\n' + output.slice(0, 2000) + '\n```\n</details>\n';
-              } catch {}
-            }
-            
-            // Build
             const buildCode = '${{ steps.build.outputs.exit_code }}';
-            if (buildCode === '0') {
-              comment += '✅ **Build**: Passed\n';
-            } else {
-              comment += '❌ **Build**: Failed\n';
-              try {
-                const output = fs.readFileSync('build-output.txt', 'utf8');
-                comment += '<details><summary>View errors</summary>\n\n```\n' + output.slice(0, 2000) + '\n```\n</details>\n';
-              } catch {}
-            }
-            
+
+            section('Lint', lintCode, 'lint-output.txt', 'View errors');
+            section('TypeScript', typecheckCode, 'typecheck-output.txt', 'View errors');
+            section('Tests', testCode, 'test-output.txt', 'View output');
+            section('Build', buildCode, 'build-output.txt', 'View errors');
+
+            // CHANGE (ci): the old script appended to an UNDECLARED `summary`
+            // variable → "ReferenceError: summary is not defined" killed this
+            // step on every run. Everything now appends to `comment`.
             comment += '\n### Summary\n';
-            const allPassed = lintCode === '0' && typecheckCode === '0' && testCode === '0' && buildCode === '0';
-            if (allPassed) {
-              summary += '✅ **All checks passed!** Ready for review.\n';
-            } else {
-              summary += '❌ **Some checks failed.** Please fix the issues above.\n';
-            }
-            
-            comment += summary;
-            
-            github.rest.issues.createComment({
+            const allPassed =
+              lintCode === '0' && typecheckCode === '0' &&
+              testCode === '0' && buildCode === '0';
+            comment += allPassed
+              ? '✅ **All checks passed!** Ready for review.\n'
+              : '❌ **Some checks failed.** Please fix the issues above.\n';
+
+            await github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -147,10 +136,10 @@ jobs:
     name: 📏 PR Size Analysis
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
-    
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -159,15 +148,15 @@ jobs:
         run: |
           BASE_SHA=${{ github.event.pull_request.base.sha }}
           HEAD_SHA=${{ github.event.pull_request.head.sha }}
-          
+
           ADDED=$(git diff --numstat $BASE_SHA...$HEAD_SHA | awk '{sum+=$1} END {print sum+0}')
           DELETED=$(git diff --numstat $BASE_SHA...$HEAD_SHA | awk '{sum+=$2} END {print sum+0}')
           FILES=$(git diff --name-only $BASE_SHA...$HEAD_SHA | wc -l)
-          
+
           echo "added=$ADDED" >> $GITHUB_OUTPUT
           echo "deleted=$DELETED" >> $GITHUB_OUTPUT
           echo "files=$FILES" >> $GITHUB_OUTPUT
-          
+
           TOTAL=$((ADDED + DELETED))
           if [ $TOTAL -lt 100 ]; then
             SIZE="XS"
@@ -185,7 +174,7 @@ jobs:
             SIZE="XL"
             LABEL="size/xl"
           fi
-          
+
           echo "size=$SIZE" >> $GITHUB_OUTPUT
           echo "label=$LABEL" >> $GITHUB_OUTPUT
 
@@ -199,25 +188,28 @@ jobs:
             const added = '${{ steps.size.outputs.added }}';
             const deleted = '${{ steps.size.outputs.deleted }}';
             const files = '${{ steps.size.outputs.files }}';
-            
+
             // Remove existing size labels
             const labels = await github.rest.issues.listLabelsOnIssue({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number
             });
-            
-            for (const label of labels.data) {
-              if (label.name.startsWith('size/')) {
-                await github.rest.issues.removeLabel({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  issue_number: context.issue.number,
-                  name: label.name
-                });
+
+            for (const l of labels.data) {
+              if (l.name.startsWith('size/')) {
+                // CHANGE (ci): tolerate a label that vanished between list/remove.
+                try {
+                  await github.rest.issues.removeLabel({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: context.issue.number,
+                    name: l.name
+                  });
+                } catch {}
               }
             }
-            
+
             // Add new size label
             try {
               await github.rest.issues.addLabels({
@@ -235,7 +227,7 @@ jobs:
                 'size/l': 'e99695',
                 'size/xl': 'b60205'
               };
-              
+
               await github.rest.issues.createLabel({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -243,7 +235,7 @@ jobs:
                 color: colors[label],
                 description: `PR size: ${size}`
               });
-              
+
               await github.rest.issues.addLabels({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -251,7 +243,7 @@ jobs:
                 labels: [label]
               });
             }
-            
+
             // Comment if PR is too large
             if (size === 'XL') {
               await github.rest.issues.createComment({
@@ -272,7 +264,7 @@ jobs:
       github.event_name == 'pull_request' &&
       github.actor == 'dependabot[bot]' &&
       contains(github.event.pull_request.labels.*.name, 'dependencies')
-    
+
     steps:
       - name: Enable auto-merge
         uses: actions/github-script@v9
@@ -280,18 +272,24 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const pr = context.payload.pull_request;
-            
+
             // Check if PR is from dependabot and is a patch/minor update
             const title = pr.title;
             const isPatch = title.includes('bump') && (title.includes('patch') || !title.includes('major'));
-            
+
             if (isPatch) {
-              await github.rest.pulls.merge({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                pull_number: pr.number,
-                merge_method: 'squash'
-              });
-              
-              console.log(`Auto-merged PR #${prNumber}`);
+              // CHANGE (ci): `prNumber` was never declared (ReferenceError),
+              // and a direct merge throws when required checks are still
+              // pending — log a warning instead of failing the job.
+              try {
+                await github.rest.pulls.merge({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  pull_number: pr.number,
+                  merge_method: 'squash'
+                });
+                console.log(`Auto-merged PR #${pr.number}`);
+              } catch (error) {
+                core.warning(`Could not auto-merge PR #${pr.number}: ${error.message}`);
+              }
             }

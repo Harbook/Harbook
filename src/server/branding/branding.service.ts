@@ -57,14 +57,29 @@ export function normalizeBranding(input: unknown): Branding {
     input && typeof input === "object" && !Array.isArray(input)
       ? (input as Record<string, unknown>)
       : {};
+
+  // CHANGE (branding): light/dark fallback semantics.
+  // Before: both variants always fell back to `logoUrl`, so an EMPTY input
+  // produced "/logo.svg" for light/dark instead of the dedicated default
+  // assets ("/logo-light.svg" / "/logo-dark.svg" — both exist in /public).
+  // That broke `normalizeBranding(null) === BRANDING_DEFAULTS`.
+  // Now:
+  //   1. An explicit valid variant always wins.
+  //   2. An explicit valid `logoUrl` is inherited by both variants
+  //      (single-logo deployments keep working exactly as before).
+  //   3. NO logo input at all → each variant keeps its OWN default asset.
+  const rawLogo = typeof row.logoUrl === "string" ? row.logoUrl.trim() : "";
+  const hasExplicitLogo = rawLogo.length > 0 && isAssetUrl(rawLogo);
   const logoUrl = pickAsset(row.logoUrl, BRANDING_DEFAULTS.logoUrl);
+  const lightFallback = hasExplicitLogo ? logoUrl : BRANDING_DEFAULTS.logoLightUrl;
+  const darkFallback = hasExplicitLogo ? logoUrl : BRANDING_DEFAULTS.logoDarkUrl;
 
   return {
     appName: pickString(row.appName, BRANDING_DEFAULTS.appName, 80),
     tagline: pickString(row.tagline, BRANDING_DEFAULTS.tagline, 160),
     logoUrl,
-    logoLightUrl: pickAsset(row.logoLightUrl, logoUrl),
-    logoDarkUrl: pickAsset(row.logoDarkUrl, logoUrl),
+    logoLightUrl: pickAsset(row.logoLightUrl, lightFallback),
+    logoDarkUrl: pickAsset(row.logoDarkUrl, darkFallback),
     faviconUrl: pickAsset(row.faviconUrl, logoUrl),
     supportEmail: pickEmail(row.supportEmail, BRANDING_DEFAULTS.supportEmail),
     updatedAt: typeof row.updatedAt === "string" ? row.updatedAt : null,
