@@ -4,6 +4,11 @@ import { createLogger } from "@/server/core/logger";
 import { startConversation } from "@/server/messaging/conversation.service";
 import { messagingRepository } from "@/server/messaging/messaging.repository";
 import { createNotification } from "@/server/notifications/notification.service";
+import {
+  isStoryFontId, isStoryFilterId, isStoryAnimationId, isStoryMusicId,
+  isHexColor, sanitizeStickers,
+  type StorySticker,
+} from "@/config/story-studio";
 
 const logger = createLogger("stories");
 const STORY_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
@@ -22,6 +27,13 @@ export interface StoryView {
   textPosY: number;
   textScale: number;
   textRotation: number;
+  // CHANGE (story-studio): creative fields.
+  textColor: string | null;
+  textFont: string | null;
+  musicTrack: string | null;
+  mediaFilter: string | null;
+  mediaAnimation: string | null;
+  stickers: StorySticker[];
   createdAt: string;
   expiresAt: string;
   viewed: boolean;
@@ -44,17 +56,41 @@ export async function createStory(
     textPosY?: number;
     textScale?: number;
     textRotation?: number;
+    // CHANGE (story-studio)
+    textColor?: string | null;
+    textFont?: string | null;
+    musicTrack?: string | null;
+    mediaFilter?: string | null;
+    mediaAnimation?: string | null;
+    stickers?: unknown;
   },
 ): Promise<StoryView> {
   if (!input.mediaUrl.trim()) {
     throw badRequest("Media URL is required", { field: "mediaUrl" });
   }
 
-  // Enforce limit per user
+  // CHANGE (story-studio): validate presets against the shared catalog so a
+  // crafted request can never store an id the viewer cannot render.
+  if (input.textFont && !isStoryFontId(input.textFont)) {
+    throw badRequest("Unknown text font preset", { field: "textFont" });
+  }
+  if (input.textColor && !isHexColor(input.textColor)) {
+    throw badRequest("Text color must be a #RRGGBB hex value", { field: "textColor" });
+  }
+  if (input.musicTrack && !isStoryMusicId(input.musicTrack)) {
+    throw badRequest("Unknown music track", { field: "musicTrack" });
+  }
+  if (input.mediaFilter && !isStoryFilterId(input.mediaFilter)) {
+    throw badRequest("Unknown filter preset", { field: "mediaFilter" });
+  }
+  if (input.mediaAnimation && !isStoryAnimationId(input.mediaAnimation)) {
+    throw badRequest("Unknown animation preset", { field: "mediaAnimation" });
+  }
+  const stickers = sanitizeStickers(input.stickers);
+
   const activeCount = await prisma.story.count({
     where: { authorId, expiresAt: { gt: new Date() } },
   });
-
   if (activeCount >= MAX_STORIES_PER_USER) {
     throw badRequest(`You can have at most ${MAX_STORIES_PER_USER} active stories`);
   }
@@ -70,16 +106,19 @@ export async function createStory(
       backgroundColor: input.backgroundColor?.trim() || null,
       textOverlay: input.textOverlay?.trim() || null,
       visibility: input.visibility ?? "FOLLOWERS",
-      // Clamp defensively server-side only on scale; positions and rotation
-      // stay free (no bounds) so the user can place text anywhere.
       textPosX: typeof input.textPosX === "number" ? input.textPosX : 50,
       textPosY: typeof input.textPosY === "number" ? input.textPosY : 50,
       textScale:
         typeof input.textScale === "number"
           ? Math.min(8, Math.max(0.25, input.textScale))
           : 1,
-      textRotation:
-        typeof input.textRotation === "number" ? input.textRotation : 0,
+      textRotation: typeof input.textRotation === "number" ? input.textRotation : 0,
+      textColor: input.textColor ?? null,
+      textFont: input.textFont ?? null,
+      musicTrack: input.musicTrack ?? null,
+      mediaFilter: input.mediaFilter ?? null,
+      mediaAnimation: input.mediaAnimation ?? null,
+      stickers: stickers as never,
       expiresAt,
     },
     include: {
@@ -374,15 +413,51 @@ export async function editStory(
     textPosY?: number;
     textScale?: number;
     textRotation?: number;
+
+    // CHANGE (story-studio): creative fields
+    textColor?: string | null;
+    textFont?: string | null;
+    musicTrack?: string | null;
+    mediaFilter?: string | null;
+    mediaAnimation?: string | null;
+    stickers?: unknown;
   },
 ): Promise<StoryView> {
   const story = await prisma.story.findUnique({
     where: { id: storyId },
     select: { id: true, authorId: true, expiresAt: true },
   });
+
   if (!story) throw notFound("Story not found");
   if (story.authorId !== authorId) throw forbidden();
-  if (story.expiresAt <= new Date()) throw badRequest("Story has expired");
+  if (story.expiresAt <= new Date()) {
+    throw badRequest("Story has expired");
+  }
+
+  // CHANGE (story-studio): validate creative fields
+  if (input.textFont && !isStoryFontId(input.textFont)) {
+    throw badRequest("Unknown text font preset", { field: "textFont" });
+  }
+
+  if (input.textColor && !isHexColor(input.textColor)) {
+    throw badRequest("Text color must be a #RRGGBB hex value", {
+      field: "textColor",
+    });
+  }
+
+  if (input.musicTrack && !isStoryMusicId(input.musicTrack)) {
+    throw badRequest("Unknown music track", { field: "musicTrack" });
+  }
+
+  if (input.mediaFilter && !isStoryFilterId(input.mediaFilter)) {
+    throw badRequest("Unknown filter preset", { field: "mediaFilter" });
+  }
+
+  if (input.mediaAnimation && !isStoryAnimationId(input.mediaAnimation)) {
+    throw badRequest("Unknown animation preset", {
+      field: "mediaAnimation",
+    });
+  }
 
   const updated = await prisma.story.update({
     where: { id: storyId },
@@ -390,20 +465,66 @@ export async function editStory(
       ...(input.textOverlay !== undefined && {
         textOverlay: input.textOverlay?.trim() || null,
       }),
-      ...(input.visibility !== undefined && { visibility: input.visibility }),
-      ...(input.textPosX !== undefined && { textPosX: input.textPosX }),
-      ...(input.textPosY !== undefined && { textPosY: input.textPosY }),
+
+      ...(input.visibility !== undefined && {
+        visibility: input.visibility,
+      }),
+
+      ...(input.textPosX !== undefined && {
+        textPosX: input.textPosX,
+      }),
+
+      ...(input.textPosY !== undefined && {
+        textPosY: input.textPosY,
+      }),
+
       ...(input.textScale !== undefined && {
         textScale: Math.min(8, Math.max(0.25, input.textScale)),
       }),
-      ...(input.textRotation !== undefined && { textRotation: input.textRotation }),
+
+      ...(input.textRotation !== undefined && {
+        textRotation: input.textRotation,
+      }),
+
+      // CHANGE (story-studio): creative fields
+      ...(input.textColor !== undefined && {
+        textColor: input.textColor,
+      }),
+
+      ...(input.textFont !== undefined && {
+        textFont: input.textFont,
+      }),
+
+      ...(input.musicTrack !== undefined && {
+        musicTrack: input.musicTrack,
+      }),
+
+      ...(input.mediaFilter !== undefined && {
+        mediaFilter: input.mediaFilter,
+      }),
+
+      ...(input.mediaAnimation !== undefined && {
+        mediaAnimation: input.mediaAnimation,
+      }),
+
+      ...(input.stickers !== undefined && {
+        stickers: sanitizeStickers(input.stickers) as never,
+      }),
     },
     include: {
-      author: { select: { id: true, username: true, name: true, avatarUrl: true } },
+      author: {
+        select: {
+          id: true,
+          username: true,
+          name: true,
+          avatarUrl: true,
+        },
+      },
     },
   });
 
   logger.info({ storyId, authorId }, "Story edited");
+
   return mapStory(updated, false);
 }
 
@@ -530,6 +651,12 @@ function mapStory(
     textPosY: number;
     textScale: number;
     textRotation: number;
+    textColor?: string | null;
+    textFont?: string | null;
+    musicTrack?: string | null;
+    mediaFilter?: string | null;
+    mediaAnimation?: string | null;
+    stickers?: unknown;
     createdAt: Date;
     expiresAt: Date;
     author: { id: string; username: string; name: string | null; avatarUrl: string | null };
@@ -549,6 +676,12 @@ function mapStory(
     textPosY: row.textPosY,
     textScale: row.textScale,
     textRotation: row.textRotation,
+    textColor: row.textColor ?? null,
+    textFont: row.textFont ?? null,
+    musicTrack: row.musicTrack ?? null,
+    mediaFilter: row.mediaFilter ?? null,
+    mediaAnimation: row.mediaAnimation ?? null,
+    stickers: sanitizeStickers(row.stickers),
     createdAt: row.createdAt.toISOString(),
     expiresAt: row.expiresAt.toISOString(),
     viewed,

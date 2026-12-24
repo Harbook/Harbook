@@ -2761,6 +2761,15 @@ model Story {
   textPosY        Float   @default(50)
   textScale       Float   @default(1)
   textRotation    Float   @default(0)   // degrees, -180..180
+  // CHANGE (story-studio): additive creative fields. All optional/defaulted
+  // so existing stories keep rendering exactly as before.
+  textColor      String?
+  textFont       String?
+  musicTrack     String?
+  mediaFilter    String?
+  mediaAnimation String?
+  stickers       Json    @default("[]")
+  
   visibility      StoryVisibility @default(FOLLOWERS)
   createdAt       DateTime        @default(now())
   expiresAt       DateTime
