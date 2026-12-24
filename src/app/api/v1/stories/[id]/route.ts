@@ -22,7 +22,10 @@ const editSchema = z.object({
   textPosY: z.number().optional(),
   textScale: z.number().min(0.25).max(8).optional(),
   textRotation: z.number().optional(),
-  textColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullish(),
+  textColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .nullish(),
   textFont: z.string().max(32).nullish(),
   musicTrack: z.string().max(32).nullish(),
   mediaFilter: z.string().max(32).nullish(),

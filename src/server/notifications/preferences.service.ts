@@ -46,8 +46,8 @@ export async function getPreferences(userId: string): Promise<NotificationPrefer
     if (value && typeof value === "object") {
       const v = value as { email?: boolean; inApp?: boolean };
       channels[key] = {
-        email: typeof v.email === "boolean" ? v.email : DEFAULT_CHANNELS[key]?.email ?? false,
-        inApp: typeof v.inApp === "boolean" ? v.inApp : DEFAULT_CHANNELS[key]?.inApp ?? true,
+        email: typeof v.email === "boolean" ? v.email : (DEFAULT_CHANNELS[key]?.email ?? false),
+        inApp: typeof v.inApp === "boolean" ? v.inApp : (DEFAULT_CHANNELS[key]?.inApp ?? true),
       };
     }
   }
@@ -69,11 +69,9 @@ export async function updatePreferences(
           email:
             typeof value.email === "boolean"
               ? value.email
-              : current.channels[key]?.email ?? false,
+              : (current.channels[key]?.email ?? false),
           inApp:
-            typeof value.inApp === "boolean"
-              ? value.inApp
-              : current.channels[key]?.inApp ?? true,
+            typeof value.inApp === "boolean" ? value.inApp : (current.channels[key]?.inApp ?? true),
         };
       }
     }

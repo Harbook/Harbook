@@ -4,7 +4,12 @@ import { prisma } from "@/server/database/prisma";
 import { badRequest, conflict, forbidden, notFound } from "@/server/core/errors";
 import { getPagination, paginatedResult } from "@/server/core/pagination";
 import type { PaginationQuery } from "@/types/api.types";
-import { getWorkspaceContext, MEMBER_USER_SELECT, recordActivity, requireCapability } from "./collaboration.core";
+import {
+  getWorkspaceContext,
+  MEMBER_USER_SELECT,
+  recordActivity,
+  requireCapability,
+} from "./collaboration.core";
 import { queueCollaborationEvent } from "./collaboration.events";
 import type { createContributionSchema } from "./collaboration-attribution.schemas";
 
@@ -61,7 +66,9 @@ const CONTRIBUTION_INCLUDE = {
   mergeRequest: { select: { id: true, number: true } },
 } satisfies Prisma.ContributionRecordInclude;
 
-type ContributionRow = Prisma.ContributionRecordGetPayload<{ include: typeof CONTRIBUTION_INCLUDE }>;
+type ContributionRow = Prisma.ContributionRecordGetPayload<{
+  include: typeof CONTRIBUTION_INCLUDE;
+}>;
 
 function mapContribution(row: ContributionRow) {
   return {
@@ -81,7 +88,8 @@ function mapContribution(row: ContributionRow) {
 }
 
 export async function listContributions(
-  workspaceId: string, userId: string,
+  workspaceId: string,
+  userId: string,
   query: PaginationQuery & { userId?: string; kind?: string; includeVoided?: boolean },
 ) {
   const ctx = await getWorkspaceContext(workspaceId, userId);
@@ -97,7 +105,11 @@ export async function listContributions(
 
   const [rows, total] = await Promise.all([
     prisma.contributionRecord.findMany({
-      where, skip, take, orderBy: { createdAt: "desc" }, include: CONTRIBUTION_INCLUDE,
+      where,
+      skip,
+      take,
+      orderBy: { createdAt: "desc" },
+      include: CONTRIBUTION_INCLUDE,
     }),
     prisma.contributionRecord.count({ where }),
   ]);
@@ -122,16 +134,22 @@ export async function getContributionSummary(workspaceId: string, userId: string
     : [];
   const userMap = new Map(users.map((user) => [user.id, user]));
 
-  const byUser = new Map<string, {
-    user: (typeof users)[number] | null;
-    total: number;
-    words: number;
-    kinds: Record<string, number>;
-  }>();
+  const byUser = new Map<
+    string,
+    {
+      user: (typeof users)[number] | null;
+      total: number;
+      words: number;
+      kinds: Record<string, number>;
+    }
+  >();
 
   for (const row of grouped) {
     const entry = byUser.get(row.userId) ?? {
-      user: userMap.get(row.userId) ?? null, total: 0, words: 0, kinds: {},
+      user: userMap.get(row.userId) ?? null,
+      total: 0,
+      words: 0,
+      kinds: {},
     };
     entry.total += row._count._all;
     entry.words += row._sum.wordCount ?? 0;
@@ -147,7 +165,9 @@ export async function getContributionSummary(workspaceId: string, userId: string
 }
 
 export async function createManualContribution(
-  workspaceId: string, actorId: string, input: z.infer<typeof createContributionSchema>,
+  workspaceId: string,
+  actorId: string,
+  input: z.infer<typeof createContributionSchema>,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, actorId);
   requireCapability(ctx, "contribution.record");
@@ -177,12 +197,18 @@ export async function createManualContribution(
       recordedById: actorId,
     });
     const activity = await recordActivity(tx, {
-      workspaceId, actorId, type: "contribution.recorded",
-      entityType: "user", entityId: input.userId,
+      workspaceId,
+      actorId,
+      type: "contribution.recorded",
+      entityType: "user",
+      entityId: input.userId,
       payload: { kind: input.kind, wordCount: input.wordCount },
     });
     await queueCollaborationEvent(tx, activity.id, {
-      event: "contribution.recorded", workspaceId, actorId, targets: [input.userId],
+      event: "contribution.recorded",
+      workspaceId,
+      actorId,
+      targets: [input.userId],
       data: { kind: input.kind },
     });
     return { recorded: true as const };
@@ -191,7 +217,10 @@ export async function createManualContribution(
 
 /** Void, never delete — the ledger stays auditable (PRD rule 14). */
 export async function voidContribution(
-  workspaceId: string, actorId: string, recordId: string, reason: string,
+  workspaceId: string,
+  actorId: string,
+  recordId: string,
+  reason: string,
 ) {
   const ctx = await getWorkspaceContext(workspaceId, actorId);
   requireCapability(ctx, "contribution.record");
@@ -206,11 +235,19 @@ export async function voidContribution(
       data: { voidedAt: new Date(), voidedById: actorId, voidReason: reason },
     });
     const activity = await recordActivity(tx, {
-      workspaceId, actorId, type: "contribution.voided",
-      entityType: "contribution", entityId: recordId, payload: { reason },
+      workspaceId,
+      actorId,
+      type: "contribution.voided",
+      entityType: "contribution",
+      entityId: recordId,
+      payload: { reason },
     });
     await queueCollaborationEvent(tx, activity.id, {
-      event: "contribution.voided", workspaceId, actorId, targets: [row.userId], data: { reason },
+      event: "contribution.voided",
+      workspaceId,
+      actorId,
+      targets: [row.userId],
+      data: { reason },
     });
   });
   return { id: recordId, voided: true as const };

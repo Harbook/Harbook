@@ -5,7 +5,17 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import type { Editor } from "@tiptap/react";
 import {
-  ArrowLeft, ArrowRight, Check, FileText, Link2, Plus, Rocket, Save, Sparkles, Trash2, Upload,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  FileText,
+  Link2,
+  Plus,
+  Rocket,
+  Save,
+  Sparkles,
+  Trash2,
+  Upload,
 } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
@@ -24,7 +34,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import type { OpportunityDetail } from "@/hooks/use-collaboration-opportunities";
 import {
-  useCreateApplication, type ApplicationReference,
+  useCreateApplication,
+  type ApplicationReference,
 } from "@/hooks/use-collaboration-applications";
 
 const STEPS = ["role", "motivation", "proposal", "review"] as const;
@@ -99,7 +110,10 @@ export function ApplicationComposer({ opportunity }: ApplicationComposerProps) {
   const [chapterTitle, setChapterTitle] = useState("");
   const [proposalTitle, setProposalTitle] = useState("");
   const [outline, setOutline] = useState("");
-  const [content, setContent] = useState<unknown>({ type: "doc", content: [{ type: "paragraph" }] });
+  const [content, setContent] = useState<unknown>({
+    type: "doc",
+    content: [{ type: "paragraph" }],
+  });
   const [editor, setEditor] = useState<Editor | null>(null);
   const [references, setReferences] = useState<ApplicationReference[]>([]);
   const [refLabel, setRefLabel] = useState("");
@@ -131,7 +145,10 @@ export function ApplicationComposer({ opportunity }: ApplicationComposerProps) {
   }, [queryClient]);
 
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   const buildFields = (): ApplicationFields => ({
     roleId: roleId || null,
@@ -153,7 +170,11 @@ export function ApplicationComposer({ opportunity }: ApplicationComposerProps) {
 
   /** PATCH the draft, appending a proposal version only when it changed. */
   const saveMutation = useMutation({
-    mutationFn: async (vars: { id: string; fields: ApplicationFields; proposal?: ProposalInput }) => {
+    mutationFn: async (vars: {
+      id: string;
+      fields: ApplicationFields;
+      proposal?: ProposalInput;
+    }) => {
       await api.patch(`/collaboration/applications/${vars.id}`, vars.fields);
       if (vars.proposal) {
         await api.post(`/collaboration/applications/${vars.id}/proposals`, vars.proposal);
@@ -163,7 +184,11 @@ export function ApplicationComposer({ opportunity }: ApplicationComposerProps) {
   });
 
   const submitMutation = useMutation({
-    mutationFn: async (vars: { id: string; fields: ApplicationFields; proposal?: ProposalInput }) => {
+    mutationFn: async (vars: {
+      id: string;
+      fields: ApplicationFields;
+      proposal?: ProposalInput;
+    }) => {
       await api.patch(`/collaboration/applications/${vars.id}`, vars.fields);
       if (vars.proposal) {
         await api.post(`/collaboration/applications/${vars.id}/proposals`, vars.proposal);
@@ -175,10 +200,9 @@ export function ApplicationComposer({ opportunity }: ApplicationComposerProps) {
 
   const attachMutation = useMutation({
     mutationFn: (vars: { id: string; assetId: string }) =>
-      api.post<{ attachment: AttachedFile }>(
-        `/collaboration/applications/${vars.id}/attachments`,
-        { assetId: vars.assetId },
-      ),
+      api.post<{ attachment: AttachedFile }>(`/collaboration/applications/${vars.id}/attachments`, {
+        assetId: vars.assetId,
+      }),
     onSuccess: invalidate,
   });
 
@@ -293,7 +317,8 @@ export function ApplicationComposer({ opportunity }: ApplicationComposerProps) {
 
   const stepValid = useMemo(() => {
     if (step === "role") return Boolean(roleId) || opportunity.roles.length === 0;
-    if (step === "motivation") return message.trim().length >= 20 && contribution.trim().length >= 20;
+    if (step === "motivation")
+      return message.trim().length >= 20 && contribution.trim().length >= 20;
     if (step === "proposal") return proposalReady;
     return true;
   }, [step, roleId, opportunity.roles.length, message, contribution, proposalReady]);
@@ -305,7 +330,7 @@ export function ApplicationComposer({ opportunity }: ApplicationComposerProps) {
         {/* ── Stepper ── */}
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 teal-text" aria-hidden="true" />
+            <Sparkles className="teal-text h-4 w-4" aria-hidden="true" />
             <h2 className="text-sm font-semibold">{t("title")}</h2>
             <Badge variant="outline" className="ms-auto text-[10px] tabular-nums">
               {stepIndex + 1} / {STEPS.length}
@@ -338,9 +363,7 @@ export function ApplicationComposer({ opportunity }: ApplicationComposerProps) {
               </li>
             ))}
           </ol>
-          {draftId && (
-            <p className="text-[11px] text-muted-foreground">{t("draftSaved")}</p>
-          )}
+          {draftId && <p className="text-[11px] text-muted-foreground">{t("draftSaved")}</p>}
         </div>
 
         {/* ── Step 1 — role ── */}
@@ -365,15 +388,21 @@ export function ApplicationComposer({ opportunity }: ApplicationComposerProps) {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-semibold">{role.title}</span>
                       {role.chapter && (
-                        <Badge variant="secondary" className="text-[10px]">{role.chapter.title}</Badge>
+                        <Badge variant="secondary" className="text-[10px]">
+                          {role.chapter.title}
+                        </Badge>
                       )}
                       <Badge variant="outline" className="ms-auto text-[10px] tabular-nums">
                         {t("spotsLeft", { count: role.slotsLeft })}
                       </Badge>
-                      {roleId === role.id && <Check className="h-4 w-4 teal-text" aria-hidden="true" />}
+                      {roleId === role.id && (
+                        <Check className="teal-text h-4 w-4" aria-hidden="true" />
+                      )}
                     </div>
                     {role.description && (
-                      <p className="mt-1 text-xs leading-6 text-muted-foreground">{role.description}</p>
+                      <p className="mt-1 text-xs leading-6 text-muted-foreground">
+                        {role.description}
+                      </p>
                     )}
                     {role.expectedContribution && (
                       <p className="mt-1 text-[11px] leading-6">
@@ -400,16 +429,25 @@ export function ApplicationComposer({ opportunity }: ApplicationComposerProps) {
         {step === "motivation" && (
           <div className="space-y-4">
             <Textarea
-              label={t("message")} hint={t("messageHint")} rows={4}
-              value={message} onChange={(event) => setMessage(event.target.value)}
+              label={t("message")}
+              hint={t("messageHint")}
+              rows={4}
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
             />
             <Textarea
-              label={t("contribution")} hint={t("contributionHint")} rows={4}
-              value={contribution} onChange={(event) => setContribution(event.target.value)}
+              label={t("contribution")}
+              hint={t("contributionHint")}
+              rows={4}
+              value={contribution}
+              onChange={(event) => setContribution(event.target.value)}
             />
             <Textarea
-              label={t("experience")} hint={tCommon("optional")} rows={3}
-              value={experience} onChange={(event) => setExperience(event.target.value)}
+              label={t("experience")}
+              hint={tCommon("optional")}
+              rows={3}
+              value={experience}
+              onChange={(event) => setExperience(event.target.value)}
             />
           </div>
         )}
@@ -428,21 +466,29 @@ export function ApplicationComposer({ opportunity }: ApplicationComposerProps) {
               <WordCount editor={editor} />
             </div>
             <Textarea
-              label={t("outline")} hint={tCommon("optional")} rows={3}
-              value={outline} onChange={(event) => setOutline(event.target.value)}
+              label={t("outline")}
+              hint={tCommon("optional")}
+              rows={3}
+              value={outline}
+              onChange={(event) => setOutline(event.target.value)}
             />
             <div className="space-y-2 rounded-xl border bg-muted/20 p-4">
               <p className="flex items-center gap-2 text-xs font-semibold">
-                <Link2 className="h-3.5 w-3.5 teal-text" aria-hidden="true" />
+                <Link2 className="teal-text h-3.5 w-3.5" aria-hidden="true" />
                 {t("references")}
               </p>
               {references.length > 0 && (
                 <ul className="space-y-1">
                   {references.map((reference, index) => (
-                    <li key={`${reference.url}-${index}`} className="flex items-center gap-2 text-xs">
+                    <li
+                      key={`${reference.url}-${index}`}
+                      className="flex items-center gap-2 text-xs"
+                    >
                       <span className="min-w-0 flex-1 truncate">{reference.label}</span>
                       <Button
-                        size="sm" variant="ghost" className="h-6 text-destructive"
+                        size="sm"
+                        variant="ghost"
+                        className="h-6 text-destructive"
                         aria-label={tCommon("delete")}
                         onClick={() => setReferences((prev) => prev.filter((_, i) => i !== index))}
                       >
@@ -454,12 +500,17 @@ export function ApplicationComposer({ opportunity }: ApplicationComposerProps) {
               )}
               <div className="flex flex-wrap gap-2">
                 <Input
-                  value={refLabel} onChange={(event) => setRefLabel(event.target.value)}
-                  placeholder={t("referenceLabel")} className="h-9 min-w-[140px] flex-1 text-xs"
+                  value={refLabel}
+                  onChange={(event) => setRefLabel(event.target.value)}
+                  placeholder={t("referenceLabel")}
+                  className="h-9 min-w-[140px] flex-1 text-xs"
                 />
                 <Input
-                  value={refUrl} onChange={(event) => setRefUrl(event.target.value)}
-                  placeholder="https://…" dir="ltr" className="h-9 min-w-[160px] flex-1 text-xs"
+                  value={refUrl}
+                  onChange={(event) => setRefUrl(event.target.value)}
+                  placeholder="https://…"
+                  dir="ltr"
+                  className="h-9 min-w-[160px] flex-1 text-xs"
                 />
                 <Button size="sm" variant="outline" onClick={addReference}>
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -483,16 +534,18 @@ export function ApplicationComposer({ opportunity }: ApplicationComposerProps) {
                 {proposalTitle || "—"}
               </p>
               <p className="tabular-nums">
-                <span className="text-muted-foreground">{t("words")}: </span>{words}
+                <span className="text-muted-foreground">{t("words")}: </span>
+                {words}
               </p>
               <p className="tabular-nums">
-                <span className="text-muted-foreground">{t("references")}: </span>{references.length}
+                <span className="text-muted-foreground">{t("references")}: </span>
+                {references.length}
               </p>
             </div>
 
             <div className="space-y-2 rounded-xl border p-4">
               <p className="flex items-center gap-2 text-xs font-semibold">
-                <Upload className="h-3.5 w-3.5 amber-text" aria-hidden="true" />
+                <Upload className="amber-text h-3.5 w-3.5" aria-hidden="true" />
                 {t("attachments")}
               </p>
               <p className="text-[11px] text-muted-foreground">{t("attachmentsHint")}</p>
@@ -502,7 +555,9 @@ export function ApplicationComposer({ opportunity }: ApplicationComposerProps) {
                     <li key={item.id} className="flex items-center gap-2 text-xs">
                       <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <a
-                        href={item.url} target="_blank" rel="noopener noreferrer"
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="min-w-0 flex-1 truncate text-primary hover:underline"
                       >
                         {item.label ?? item.url.split("/").pop()}
@@ -515,7 +570,11 @@ export function ApplicationComposer({ opportunity }: ApplicationComposerProps) {
                 </ul>
               )}
               <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium hover:bg-accent">
-                {uploading ? <Spinner size="sm" /> : <Upload className="h-3.5 w-3.5" aria-hidden="true" />}
+                {uploading ? (
+                  <Spinner size="sm" />
+                ) : (
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
                 {uploading ? `${progress}%` : t("uploadFile")}
                 <input
                   type="file"
@@ -528,7 +587,9 @@ export function ApplicationComposer({ opportunity }: ApplicationComposerProps) {
                   }}
                 />
               </label>
-              {!draftId && <p className="text-[11px] text-muted-foreground">{t("uploadCreatesDraft")}</p>}
+              {!draftId && (
+                <p className="text-[11px] text-muted-foreground">{t("uploadCreatesDraft")}</p>
+              )}
             </div>
 
             <p className="rounded-lg border bg-[hsl(var(--teal)/0.06)] p-3 text-[11px] leading-6">
@@ -541,7 +602,9 @@ export function ApplicationComposer({ opportunity }: ApplicationComposerProps) {
         <div className="flex flex-wrap items-center gap-2 border-t pt-4">
           {stepIndex > 0 && (
             <Button
-              variant="outline" size="sm" disabled={busy}
+              variant="outline"
+              size="sm"
+              disabled={busy}
               onClick={() => setStepIndex((value) => value - 1)}
             >
               <ArrowLeft className="me-1.5 h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
@@ -557,14 +620,20 @@ export function ApplicationComposer({ opportunity }: ApplicationComposerProps) {
           <div className="ms-auto flex gap-2">
             {stepIndex < STEPS.length - 1 ? (
               <Button
-                size="sm" disabled={!stepValid || busy}
+                size="sm"
+                disabled={!stepValid || busy}
                 onClick={() => setStepIndex((value) => value + 1)}
               >
                 {tCommon("next")}
                 <ArrowRight className="ms-1.5 h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
               </Button>
             ) : (
-              <Button size="sm" onClick={() => void submit()} loading={busy} disabled={!proposalReady}>
+              <Button
+                size="sm"
+                onClick={() => void submit()}
+                loading={busy}
+                disabled={!proposalReady}
+              >
                 <Rocket className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                 {t("submit")}
               </Button>

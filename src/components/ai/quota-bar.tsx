@@ -57,7 +57,10 @@ export function QuotaBar({ quota, loading = false, className }: QuotaBarProps) {
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-muted">
           <div
-            className={cn("h-full rounded-full transition-all duration-500", meterTone(requestRatio))}
+            className={cn(
+              "h-full rounded-full transition-all duration-500",
+              meterTone(requestRatio),
+            )}
             style={{ width: `${Math.min(100, requestRatio * 100)}%` }}
           />
         </div>
