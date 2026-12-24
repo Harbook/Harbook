@@ -13,14 +13,7 @@ import { toMasterImage, toThumbnail } from "@/server/storage/upload.service";
 const logger = createLogger("ai:cover");
 
 export type CoverStyle =
-  | "literary"
-  | "noir"
-  | "fantasy"
-  | "scifi"
-  | "minimal"
-  | "botanical"
-  | "editorial"
-  | "abstract";
+  "literary" | "noir" | "fantasy" | "scifi" | "minimal" | "botanical" | "editorial" | "abstract";
 
 export type CoverMood = "warm" | "cool" | "moody" | "bright" | "monochrome" | "saturated";
 
@@ -57,13 +50,19 @@ export interface CoverResult {
 }
 
 const STYLE_PROMPTS: Record<CoverStyle, string> = {
-  literary: "painterly literary book cover, textured oil brushwork, quiet symbolic composition, generous negative space",
+  literary:
+    "painterly literary book cover, textured oil brushwork, quiet symbolic composition, generous negative space",
   noir: "film-noir book cover, hard chiaroscuro lighting, rain-slick streets, deep shadows, cigarette-smoke haze",
-  fantasy: "epic fantasy book cover, ornate filigree, luminous magic, sweeping vista, intricate detail",
-  scifi: "science-fiction book cover, chrome and glass, volumetric light shafts, retro-futurist geometry",
-  minimal: "minimalist book cover, single bold geometric shape, flat vector shapes, vast empty field",
-  botanical: "botanical book cover, pressed flowers and leaves, delicate linocut texture, herbarium plate",
-  editorial: "modern editorial cover, swiss grid composition, bold type-scale shapes, print poster aesthetic",
+  fantasy:
+    "epic fantasy book cover, ornate filigree, luminous magic, sweeping vista, intricate detail",
+  scifi:
+    "science-fiction book cover, chrome and glass, volumetric light shafts, retro-futurist geometry",
+  minimal:
+    "minimalist book cover, single bold geometric shape, flat vector shapes, vast empty field",
+  botanical:
+    "botanical book cover, pressed flowers and leaves, delicate linocut texture, herbarium plate",
+  editorial:
+    "modern editorial cover, swiss grid composition, bold type-scale shapes, print poster aesthetic",
   abstract: "abstract expressionist cover, gestural ink and pigment, layered translucent washes",
 };
 
@@ -100,7 +99,10 @@ export function buildCoverPrompt(input: CoverRequestInput): string {
     .join(", ");
 }
 
-export async function generateCover(userId: string, input: CoverRequestInput): Promise<CoverResult> {
+export async function generateCover(
+  userId: string,
+  input: CoverRequestInput,
+): Promise<CoverResult> {
   if (!env.FEATURE_AI) throw forbidden("AI features are disabled on this platform.");
   if (!input.title.trim() && !input.prompt?.trim()) {
     throw badRequest("Provide a title or a custom prompt.", { field: "title" });

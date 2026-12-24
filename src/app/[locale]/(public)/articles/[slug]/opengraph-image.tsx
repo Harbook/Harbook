@@ -15,10 +15,7 @@ export default async function Image({
 }) {
   const { slug } = await params;
 
-  const [subject, branding] = await Promise.all([
-    ogArticle(slug),
-    getBranding().catch(() => null),
-  ]);
+  const [subject, branding] = await Promise.all([ogArticle(slug), getBranding().catch(() => null)]);
 
   const coverImage = await loadOgImage(subject?.imageUrl, 400);
 

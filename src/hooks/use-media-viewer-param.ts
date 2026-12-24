@@ -20,11 +20,9 @@ export function useMediaViewerParam(scopeId?: string) {
 
   const rawMedia = searchParams.get("media");
   const rawScope = searchParams.get("mediaOf");
-  const parsedIndex =
-    rawMedia !== null && /^\d+$/.test(rawMedia) ? Number(rawMedia) : null;
+  const parsedIndex = rawMedia !== null && /^\d+$/.test(rawMedia) ? Number(rawMedia) : null;
 
-  const open =
-    parsedIndex !== null && (scopeId === undefined || rawScope === scopeId);
+  const open = parsedIndex !== null && (scopeId === undefined || rawScope === scopeId);
 
   const openAt = useCallback(
     (idx: number) => {

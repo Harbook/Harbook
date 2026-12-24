@@ -71,9 +71,7 @@ export function StoryEditDialog({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold">
-            {t("editStory", { defaultValue: "Edit Story" })}
-          </h2>
+          <h2 className="text-base font-bold">{t("editStory", { defaultValue: "Edit Story" })}</h2>
           <button
             type="button"
             onClick={onClose}

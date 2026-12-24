@@ -60,9 +60,7 @@ export class GitHubAPIService {
 
   private assertConfigured(): void {
     if (!this.owner || !this.repo) {
-      throw new Error(
-        "GitHub bot is not configured: set GITHUB_REPO_OWNER and GITHUB_REPO_NAME",
-      );
+      throw new Error("GitHub bot is not configured: set GITHUB_REPO_OWNER and GITHUB_REPO_NAME");
     }
   }
 
@@ -115,9 +113,7 @@ export class GitHubAPIService {
   }
 
   async getPullRequest(prNumber: number): Promise<GitHubPullRequest> {
-    return this.request<GitHubPullRequest>(
-      `/repos/${this.owner}/${this.repo}/pulls/${prNumber}`,
-    );
+    return this.request<GitHubPullRequest>(`/repos/${this.owner}/${this.repo}/pulls/${prNumber}`);
   }
 
   async createComment(prNumber: number, body: string): Promise<GitHubComment> {
@@ -165,17 +161,14 @@ export class GitHubAPIService {
     commitMessage: string,
     mergeMethod: "merge" | "squash" | "rebase" = "squash",
   ): Promise<void> {
-    await this.request(
-      `/repos/${this.owner}/${this.repo}/pulls/${prNumber}/merge`,
-      {
-        method: "PUT",
-        body: JSON.stringify({
-          commit_title: commitTitle,
-          commit_message: commitMessage,
-          merge_method: mergeMethod,
-        }),
-      },
-    );
+    await this.request(`/repos/${this.owner}/${this.repo}/pulls/${prNumber}/merge`, {
+      method: "PUT",
+      body: JSON.stringify({
+        commit_title: commitTitle,
+        commit_message: commitMessage,
+        merge_method: mergeMethod,
+      }),
+    });
   }
 
   async addLabels(prNumber: number, labels: string[]): Promise<void> {

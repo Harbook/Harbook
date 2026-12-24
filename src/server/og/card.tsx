@@ -270,9 +270,7 @@ export function ogCard({
             {brand ?? ""}
           </div>
           {footer ? (
-            <div style={{ display: "flex", fontSize: 20, opacity: 0.4 }}>
-              {footer}
-            </div>
+            <div style={{ display: "flex", fontSize: 20, opacity: 0.4 }}>{footer}</div>
           ) : null}
         </div>
       </div>

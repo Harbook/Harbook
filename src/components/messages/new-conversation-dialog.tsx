@@ -55,9 +55,7 @@ export function NewConversationDialog({ open, onOpenChange }: NewConversationDia
   const searchQuery = useQuery({
     queryKey: ["users", "search", term],
     queryFn: () =>
-      api
-        .get<{ users: UserHit[] }>("/users/search", { query: { q: term } })
-        .then((d) => d.users),
+      api.get<{ users: UserHit[] }>("/users/search", { query: { q: term } }).then((d) => d.users),
     enabled: open && term.length > 0,
     staleTime: 10_000,
   });
@@ -89,15 +87,9 @@ export function NewConversationDialog({ open, onOpenChange }: NewConversationDia
 
         {selected ? (
           <div className="flex items-center gap-3 rounded-lg border bg-primary/5 p-3">
-            <Avatar
-              src={selected.avatarUrl}
-              name={selected.name ?? selected.username}
-              size="sm"
-            />
+            <Avatar src={selected.avatarUrl} name={selected.name ?? selected.username} size="sm" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">
-                {selected.name ?? selected.username}
-              </p>
+              <p className="truncate text-sm font-semibold">{selected.name ?? selected.username}</p>
               <p className="truncate text-xs text-muted-foreground">@{selected.username}</p>
             </div>
             <button
@@ -127,13 +119,9 @@ export function NewConversationDialog({ open, onOpenChange }: NewConversationDia
                 {t("searchPeopleHint")}
               </p>
             ) : searchQuery.isLoading ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">
-                {tCommon("loading")}
-              </p>
+              <p className="py-6 text-center text-sm text-muted-foreground">{tCommon("loading")}</p>
             ) : users.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">
-                {t("noUsersFound")}
-              </p>
+              <p className="py-6 text-center text-sm text-muted-foreground">{t("noUsersFound")}</p>
             ) : (
               <div className="max-h-72 overflow-y-auto">
                 <ul className="space-y-1">
@@ -144,23 +132,12 @@ export function NewConversationDialog({ open, onOpenChange }: NewConversationDia
                         onClick={() => setSelected(u)}
                         className="flex w-full items-center gap-3 rounded-lg p-2 text-start transition-colors hover:bg-accent"
                       >
-                        <Avatar
-                          src={u.avatarUrl}
-                          name={u.name ?? u.username}
-                          size="sm"
-                        />
+                        <Avatar src={u.avatarUrl} name={u.name ?? u.username} size="sm" />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium">
-                            {u.name ?? u.username}
-                          </p>
-                          <p className="truncate text-xs text-muted-foreground">
-                            @{u.username}
-                          </p>
+                          <p className="truncate text-sm font-medium">{u.name ?? u.username}</p>
+                          <p className="truncate text-xs text-muted-foreground">@{u.username}</p>
                         </div>
-                        <UserPlus
-                          className="h-4 w-4 text-muted-foreground"
-                          aria-hidden="true"
-                        />
+                        <UserPlus className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                       </button>
                     </li>
                   ))}

@@ -23,7 +23,6 @@ export interface ConversationSummary {
   createdAt: string;
   /** CHANGE (read-receipts): mirrors the server ConversationSummary field. */
   otherLastReadAt?: string | null;
-  
 }
 
 export interface StoryReplyAttachment {

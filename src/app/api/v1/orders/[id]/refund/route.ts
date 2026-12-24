@@ -14,7 +14,11 @@ export const POST = withApi<Params>(
   async (req: NextRequest, { auth, params }) => {
     const { id } = parseParams(params, idParamSchema);
     const { amountCents } = await parseBody(req, schema);
-    const order = await refundOrder(id, { userId: auth!.userId, permissions: auth!.permissions }, amountCents);
+    const order = await refundOrder(
+      id,
+      { userId: auth!.userId, permissions: auth!.permissions },
+      amountCents,
+    );
     return ok({ order });
   },
   { auth: true, rateLimit: { limit: 5, windowSeconds: 60, name: "orders:refund" } },

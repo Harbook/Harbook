@@ -46,7 +46,8 @@ export function MessageComposer({
     el.style.height = Math.min(el.scrollHeight, 120) + "px";
   }, [body]);
 
-  const canSend = (body.trim().length > 0 || pendingAttachments.length > 0) && !sending && !uploading;
+  const canSend =
+    (body.trim().length > 0 || pendingAttachments.length > 0) && !sending && !uploading;
 
   const submit = async () => {
     if (!canSend) return;
@@ -207,7 +208,7 @@ export function MessageComposer({
           maxLength={4000}
           disabled={disabled || sending}
           className={cn(
-            "min-h-[40px] max-h-[120px] flex-1 resize-none rounded-2xl border-0 bg-muted/60 px-4 py-2.5 text-sm",
+            "max-h-[120px] min-h-[40px] flex-1 resize-none rounded-2xl border-0 bg-muted/60 px-4 py-2.5 text-sm",
             "focus:outline-none focus:ring-2 focus:ring-primary/50",
             "placeholder:text-muted-foreground disabled:opacity-50",
           )}
