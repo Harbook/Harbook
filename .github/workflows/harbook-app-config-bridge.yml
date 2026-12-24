@@ -76,7 +76,7 @@ jobs:
         id: bot-token
         if: steps.config.outputs.enabled == 'true' && steps.config.outputs.auto_review == 'true'
         continue-on-error: true
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ secrets.HARBOOK_APP_ID }}
           private-key: ${{ secrets.HARBOOK_APP_PRIVATE_KEY }}
