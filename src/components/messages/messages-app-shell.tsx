@@ -62,10 +62,7 @@ export function MessagesAppShell({ children }: { children: React.ReactNode }) {
   });
 
   const partnerIds = useMemo(
-    () =>
-      (data?.items ?? [])
-        .map((c) => c.other?.id)
-        .filter((id): id is string => Boolean(id)),
+    () => (data?.items ?? []).map((c) => c.other?.id).filter((id): id is string => Boolean(id)),
     [data?.items],
   );
   const { isOnline } = usePresence(partnerIds);
@@ -131,7 +128,10 @@ export function MessagesAppShell({ children }: { children: React.ReactNode }) {
 
           <div className="shrink-0 border-b p-3">
             <div className="relative">
-              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <Search
+                className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}

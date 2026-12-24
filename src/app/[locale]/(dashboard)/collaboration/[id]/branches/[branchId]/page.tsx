@@ -18,8 +18,18 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { useBranch, useBranchAutosave, useCreateMergeRequest } from "@/hooks/use-collaboration-merge";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  useBranch,
+  useBranchAutosave,
+  useCreateMergeRequest,
+} from "@/hooks/use-collaboration-merge";
 
 export default function BranchEditorPage() {
   const { id, branchId } = useParams<{ id: string; branchId: string }>();
@@ -51,7 +61,10 @@ export default function BranchEditorPage() {
   }, [branch.data]);
 
   const autosave = useBranchAutosave({
-    workspaceId: id, branchId, content, title,
+    workspaceId: id,
+    branchId,
+    content,
+    title,
     updatedAt: branch.data?.updatedAt ?? null,
     enabled: Boolean(branch.data?.canEdit) && content !== null,
   });
@@ -59,7 +72,10 @@ export default function BranchEditorPage() {
   const onReady = useCallback((instance: Editor) => setEditor(instance), []);
   const onChange = useCallback((json: Record<string, unknown>) => setContent(json), []);
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   const reload = async () => {
     const result = await branch.refetch();
@@ -102,7 +118,9 @@ export default function BranchEditorPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline" className="font-mono text-[10px]">{data.name}</Badge>
+          <Badge variant="outline" className="font-mono text-[10px]">
+            {data.name}
+          </Badge>
           <Badge variant={data.status === "MERGED" ? "success" : "secondary"}>
             {t(`branches.status.${data.status}`)}
           </Badge>
@@ -119,8 +137,8 @@ export default function BranchEditorPage() {
           {data.mergeRequest ? (
             <Button asChild size="sm" variant="outline">
               <Link href={`/collaboration/${id}/merge-requests/${data.mergeRequest.id}`}>
-                <GitPullRequest className="me-1.5 h-4 w-4" aria-hidden="true" />
-                #{data.mergeRequest.number}
+                <GitPullRequest className="me-1.5 h-4 w-4" aria-hidden="true" />#
+                {data.mergeRequest.number}
               </Link>
             </Button>
           ) : (
@@ -140,7 +158,7 @@ export default function BranchEditorPage() {
 
       {data.targetChanged && (
         <p className="flex items-start gap-2 rounded-lg border border-[hsl(var(--amber)/0.5)] bg-[hsl(var(--amber)/0.08)] p-3 text-xs">
-          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 amber-text" aria-hidden="true" />
+          <AlertTriangle className="amber-text mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           {t("branches.targetMoved")}
         </p>
       )}
@@ -155,14 +173,25 @@ export default function BranchEditorPage() {
 
       <EditorToolbar editor={editor} />
       {content !== null && (
-        <TiptapEditor content={content} onChange={onChange} onReady={onReady} editable={data.canEdit} />
+        <TiptapEditor
+          content={content}
+          onChange={onChange}
+          onReady={onReady}
+          editable={data.canEdit}
+        />
       )}
       <WordCount editor={editor} wordCount={autosave.wordCount ?? data.wordCount} />
 
       <Dialog open={mrOpen} onOpenChange={setMrOpen}>
         <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>{t("mr.create")}</DialogTitle></DialogHeader>
-          <Input label={t("mr.mrTitle")} value={mrTitle} onChange={(event) => setMrTitle(event.target.value)} />
+          <DialogHeader>
+            <DialogTitle>{t("mr.create")}</DialogTitle>
+          </DialogHeader>
+          <Input
+            label={t("mr.mrTitle")}
+            value={mrTitle}
+            onChange={(event) => setMrTitle(event.target.value)}
+          />
           <Textarea
             label={t("mr.description")}
             rows={4}
@@ -170,8 +199,14 @@ export default function BranchEditorPage() {
             onChange={(event) => setMrDescription(event.target.value)}
           />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setMrOpen(false)}>{tCommon("cancel")}</Button>
-            <Button onClick={() => void submitRequest()} loading={createRequest.isPending} disabled={!mrTitle.trim()}>
+            <Button variant="outline" onClick={() => setMrOpen(false)}>
+              {tCommon("cancel")}
+            </Button>
+            <Button
+              onClick={() => void submitRequest()}
+              loading={createRequest.isPending}
+              disabled={!mrTitle.trim()}
+            >
               {t("mr.submit")}
             </Button>
           </DialogFooter>

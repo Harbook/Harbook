@@ -95,7 +95,9 @@ async function shouldDeliver(payload: CollaborationEventPayload): Promise<boolea
   return true;
 }
 
-export const collaborationEventHandler: OutboxHandler<CollaborationEventPayload> = async ({ payload }) => {
+export const collaborationEventHandler: OutboxHandler<CollaborationEventPayload> = async ({
+  payload,
+}) => {
   if (!(await shouldDeliver(payload))) return;
 
   const workspace = await prisma.collaborationWorkspace.findUnique({
@@ -114,8 +116,10 @@ export const collaborationEventHandler: OutboxHandler<CollaborationEventPayload>
   const threadId = typeof payload.data?.threadId === "string" ? payload.data.threadId : null;
   const mrId = typeof payload.data?.mrId === "string" ? payload.data.mrId : null;
   const requestId = typeof payload.data?.requestId === "string" ? payload.data.requestId : null;
-  const applicationId = typeof payload.data?.applicationId === "string" ? payload.data.applicationId : null;
-  const opportunityId = typeof payload.data?.opportunityId === "string" ? payload.data.opportunityId : null;
+  const applicationId =
+    typeof payload.data?.applicationId === "string" ? payload.data.applicationId : null;
+  const opportunityId =
+    typeof payload.data?.opportunityId === "string" ? payload.data.opportunityId : null;
   // Applicants are NOT workspace members: their events must link to the
   // applicant dashboard, never to a member-only workspace page.
   const applicantFacing = payload.data?.audience === "applicant";
@@ -161,7 +165,10 @@ export const collaborationEventHandler: OutboxHandler<CollaborationEventPayload>
         },
       });
     } catch (error) {
-      logger.warn({ err: error, target, event: payload.event }, "Collaboration notification failed");
+      logger.warn(
+        { err: error, target, event: payload.event },
+        "Collaboration notification failed",
+      );
     }
   }
 };
