@@ -7,16 +7,18 @@ on:
     branches: [main, develop]
   workflow_dispatch:
 
+# CHANGE (ci): ROOT FIX for the 403 — the API response header said it all:
+# x-accepted-github-permissions: issues=write; pull_requests=write.
+# The old block only had contents:read + checks:write.
 permissions:
   contents: read
   checks: write
+  issues: write
+  pull-requests: write
 
 env:
   NODE_VERSION: "26"
   DATABASE_URL: "postgresql://test:test@localhost:5432/harbook_test"
-  # CHANGE (ci): ROOT FIX — prisma.config.ts skips env-file loading, and the
-  # schema declares directUrl = env("DIRECT_URL"). Without this var every
-  # prisma command died with P1012 "Environment variable not found".
   DIRECT_URL: "postgresql://test:test@localhost:5432/harbook_test"
   SKIP_ENV_VALIDATION: "1"
   NEXT_PUBLIC_APP_URL: "http://localhost:3000"
@@ -36,7 +38,6 @@ jobs:
           POSTGRES_DB: harbook_test
         ports:
           - 5432:5432
-        # CHANGE (ci): bare `pg_isready` probed as user/db "root" → FATAL spam.
         options: >-
           --health-cmd "pg_isready -U test -d harbook_test"
           --health-interval 10s
@@ -81,9 +82,8 @@ jobs:
         run: |
           timeout 60 bash -c 'until curl -f http://localhost:3000/api/v1/health; do sleep 2; done'
 
-      # CHANGE (ci): the HTML reporter never writes index.json, so the old
-      # summary step silently did nothing. The JSON reporter produces real
-      # stats at a known path.
+      # CHANGE (ci): playwright.config.ts now scopes runs to tests/e2e —
+      # Vitest unit suites are never picked up again.
       - name: Run E2E tests
         run: npx playwright test --reporter=html,json
         env:
@@ -116,19 +116,25 @@ jobs:
             const fs = require('fs');
             const path = 'test-results/results.json';
 
-            if (fs.existsSync(path) && context.eventName === 'pull_request') {
-              const report = JSON.parse(fs.readFileSync(path, 'utf8'));
-              const stats = report.stats ?? {};
-              const summary = `## 🧪 E2E Test Results\n\n` +
-                `- ✅ Passed: ${stats.expected ?? 0}\n` +
-                `- ❌ Failed: ${stats.unexpected ?? 0}\n` +
-                `- ⏭️ Skipped: ${stats.skipped ?? 0}\n` +
-                `- ⏱️ Duration: ${((stats.duration ?? 0) / 1000).toFixed(2)}s`;
+            if (!fs.existsSync(path) || context.eventName !== 'pull_request') return;
 
+            const report = JSON.parse(fs.readFileSync(path, 'utf8'));
+            const stats = report.stats ?? {};
+            const summary = `## 🧪 E2E Test Results\n\n` +
+              `- ✅ Passed: ${stats.expected ?? 0}\n` +
+              `- ❌ Failed: ${stats.unexpected ?? 0}\n` +
+              `- ⏭️ Skipped: ${stats.skipped ?? 0}\n` +
+              `- ⏱️ Duration: ${((stats.duration ?? 0) / 1000).toFixed(2)}s`;
+
+            // CHANGE (ci): fork PRs get a READ-ONLY token no matter what the
+            // permissions block says — a 403 here must warn, never fail the job.
+            try {
               await github.rest.issues.createComment({
                 issue_number: context.issue.number,
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 body: summary
               });
+            } catch (error) {
+              core.warning(`Could not post E2E summary comment: ${error.message}`);
             }

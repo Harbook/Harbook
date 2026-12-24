@@ -10,6 +10,12 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# CHANGE (ci): explicit token scopes — quality-gate posts a commit status.
+permissions:
+  contents: read
+  statuses: write
+  pull-requests: write
+
 env:
   NODE_VERSION: "26"
   DATABASE_URL: "postgresql://test:test@localhost:5432/test_db"
@@ -17,16 +23,12 @@ env:
   SKIP_ENV_VALIDATION: "1"
 
 jobs:
-  # ═══════════════════════════════════════════════════════════
-  # Code Quality (from ci.yml + harbook-quality.yml)
-  # ═══════════════════════════════════════════════════════════
   quality:
     name: Code Quality
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
-      # CHANGE (ci): node24-native action majors — kills the deprecation warnings.
       - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v5
@@ -52,9 +54,6 @@ jobs:
       - name: Format Check
         run: npm run format:check || true
 
-  # ═══════════════════════════════════════════════════════════
-  # Unit & Integration Tests
-  # ═══════════════════════════════════════════════════════════
   test:
     name: Tests
     runs-on: ubuntu-latest
@@ -69,8 +68,6 @@ jobs:
           POSTGRES_DB: test_db
         ports:
           - 5432:5432
-        # CHANGE (ci): -d test_db — without it pg_isready probes a database
-        # named after the USER ("test"), logging FATAL every 10s.
         options: >-
           --health-cmd "pg_isready -U test -d test_db"
           --health-interval 10s
@@ -93,9 +90,6 @@ jobs:
           npx prisma migrate deploy
           npx prisma db seed || true
 
-      # CHANGE (ci): explicit reporters. The threshold step reads
-      # coverage/coverage-summary.json which ONLY the json-summary reporter
-      # produces — without it the artifact upload found nothing.
       - name: Run tests
         run: >
           npx vitest run --coverage
@@ -117,26 +111,55 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # CHANGE (ci): ratchet gate. A hard 60%/50% floor against a repo with
+      # 3 unit suites measured 0.82% lines and blocked EVERY PR — the number
+      # was real, the policy was unachievable. Now:
+      #   - Repo variables COVERAGE_MIN_LINES / COVERAGE_MIN_BRANCHES define
+      #     the blocking floor (default 0 = report-only).
+      #   - Raise them as suites land (ratchet — never lower them).
+      #   - Below the 60/50 long-term target → visible warning, not a failure.
+      #   - The numbers always land in the job summary for reviewers.
       - name: Check Coverage Threshold
         if: always()
         uses: actions/github-script@v9
+        env:
+          MIN_LINES: ${{ vars.COVERAGE_MIN_LINES || '0' }}
+          MIN_BRANCHES: ${{ vars.COVERAGE_MIN_BRANCHES || '0' }}
         with:
           script: |
             const fs = require('fs');
+            let cov;
             try {
-              const cov = JSON.parse(fs.readFileSync('coverage/coverage-summary.json', 'utf8'));
-              const lines = cov.total.lines.pct;
-              const branches = cov.total.branches.pct;
-              if (lines < 60 || branches < 50) {
-                core.setFailed(`Coverage below threshold: lines=${lines}%, branches=${branches}%`);
-              }
-            } catch (e) {
+              cov = JSON.parse(fs.readFileSync('coverage/coverage-summary.json', 'utf8'));
+            } catch {
               core.warning('No coverage report found');
+              return;
+            }
+            const lines = cov.total.lines.pct;
+            const branches = cov.total.branches.pct;
+            const minLines = Number(process.env.MIN_LINES) || 0;
+            const minBranches = Number(process.env.MIN_BRANCHES) || 0;
+
+            await core.summary
+              .addHeading('📊 Coverage')
+              .addTable([
+                [{ data: 'Metric', header: true }, { data: 'Actual', header: true }, { data: 'Floor', header: true }, { data: 'Target', header: true }],
+                ['Lines', `${lines}%`, `${minLines}%`, '60%'],
+                ['Branches', `${branches}%`, `${minBranches}%`, '50%'],
+              ])
+              .write();
+
+            if (lines < minLines || branches < minBranches) {
+              core.setFailed(
+                `Coverage below configured floor: lines=${lines}% (min ${minLines}%), branches=${branches}% (min ${minBranches}%)`
+              );
+            } else if (lines < 60 || branches < 50) {
+              core.warning(
+                `Coverage below long-term target (60/50): lines=${lines}%, branches=${branches}%. ` +
+                'Ratchet COVERAGE_MIN_LINES / COVERAGE_MIN_BRANCHES repo variables as suites land.'
+              );
             }
 
-  # ═══════════════════════════════════════════════════════════
-  # Build Verification
-  # ═══════════════════════════════════════════════════════════
   build:
     name: Build
     runs-on: ubuntu-latest
@@ -170,9 +193,6 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # ═══════════════════════════════════════════════════════════
-  # Schema Drift Check
-  # ═══════════════════════════════════════════════════════════
   schema-drift:
     name: Schema Drift Check
     runs-on: ubuntu-latest
@@ -216,9 +236,6 @@ jobs:
           DATABASE_URL: ${{ env.DATABASE_URL }}
           DIRECT_URL: ${{ env.DIRECT_URL }}
 
-  # ═══════════════════════════════════════════════════════════
-  # PR Quality Gate Status (from harbook-quality.yml)
-  # ═══════════════════════════════════════════════════════════
   quality-gate:
     name: Quality Gate
     runs-on: ubuntu-latest

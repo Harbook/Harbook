@@ -11,6 +11,9 @@
 #
 # NOTE: Adjust the central repo path below if your central repository
 #       has a different name (e.g., Harbook/Bot).
+# SECURITY NOTE: consider pinning the three `uses:` refs below to a commit
+# SHA instead of @main (supply-chain hardening after the March 2026
+# trivy-action incident). @main keeps auto-updating; a SHA is immutable.
 # ============================================================================
 
 name: Harbook Bot · App Bridge
@@ -56,6 +59,13 @@ jobs:
   # Auto-fix that opens PRs as harbook-bot[bot] with the Harbook logo
   bot-auto-fix:
     name: Bot Auto Fix
+    # CHANGE (app-bridge): don't even spin the job for fork PRs (the app token
+    # cannot push to a fork) or for the bot's own fix PRs (loop prevention).
+    # The reusable workflow enforces the same guard — this saves runner minutes.
+    if: >
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.user.login != 'harbook-bot[bot]')
     uses: Harbook/Bot/.github/workflows/auto-fix.yml@main
     permissions:
       contents: write
