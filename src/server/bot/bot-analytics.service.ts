@@ -45,18 +45,17 @@ export async function getBotAnalytics(days: number = 30): Promise<BotAnalytics> 
     }),
   ]);
 
-  const averageReviewTime = totalReviews > 0
-    ? recentLogs
-        .filter((log) => log.action === "PR_REVIEW")
-        .reduce((acc: number, log) => {
-          const metadata = log.metadata as { duration?: number };
-          return acc + (metadata?.duration || 0);
-        }, 0) / totalReviews
-    : 0;
+  const averageReviewTime =
+    totalReviews > 0
+      ? recentLogs
+          .filter((log) => log.action === "PR_REVIEW")
+          .reduce((acc: number, log) => {
+            const metadata = log.metadata as { duration?: number };
+            return acc + (metadata?.duration || 0);
+          }, 0) / totalReviews
+      : 0;
 
-  const successRate = totalReviews > 0
-    ? ((totalReviews - totalFailures) / totalReviews) * 100
-    : 0;
+  const successRate = totalReviews > 0 ? ((totalReviews - totalFailures) / totalReviews) * 100 : 0;
 
   const activityMap = new Map<string, { reviews: number; merges: number; failures: number }>();
   for (let i = 0; i < days; i++) {
@@ -90,9 +89,7 @@ export async function getBotAnalytics(days: number = 30): Promise<BotAnalytics> 
   };
 }
 
-export async function getBotLogs(
-  query: PaginationQuery & { action?: string; status?: string },
-) {
+export async function getBotLogs(query: PaginationQuery & { action?: string; status?: string }) {
   const { page, pageSize, skip, take } = getPagination(query);
 
   const where = {

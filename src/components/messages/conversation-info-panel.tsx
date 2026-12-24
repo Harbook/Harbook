@@ -2,27 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  Check,
-  ExternalLink,
-  FileText,
-  Globe,
-  Phone,
-  Play,
-  User,
-  Video,
-  X,
-} from "lucide-react";
+import { Check, ExternalLink, FileText, Globe, Phone, Play, User, Video, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { MediaViewer } from "@/components/shared/media-viewer";
 import { formatRelativeTime } from "@/lib/format";
-import {
-  useConversationSettings,
-  WALLPAPERS,
-} from "@/hooks/use-conversation-settings";
+import { useConversationSettings, WALLPAPERS } from "@/hooks/use-conversation-settings";
 import { cn } from "@/lib/utils";
 import type { MessageView, MediaAttachment } from "@/types/messaging.types";
 
@@ -149,10 +136,10 @@ export function ConversationInfoPanel({
         type="button"
         aria-label={t("closeInfo", { defaultValue: "Close" })}
         onClick={onClose}
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200"
+        className="absolute inset-0 bg-black/50 backdrop-blur-sm duration-200 animate-in fade-in"
       />
       <aside
-        className="absolute end-0 top-0 flex h-full w-full max-w-md flex-col border-s bg-card shadow-2xl animate-in slide-in-from-right rtl:slide-in-from-left duration-300"
+        className="absolute end-0 top-0 flex h-full w-full max-w-md flex-col border-s bg-card shadow-2xl duration-300 animate-in slide-in-from-right rtl:slide-in-from-left"
         role="dialog"
         aria-modal="true"
         aria-label={t("conversationInfo", { defaultValue: "Conversation info" })}
@@ -161,8 +148,13 @@ export function ConversationInfoPanel({
           <h2 className="text-sm font-semibold">
             {t("conversationInfo", { defaultValue: "Conversation info" })}
           </h2>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onClose}
-            aria-label={t("closeInfo", { defaultValue: "Close" })}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            onClick={onClose}
+            aria-label={t("closeInfo", { defaultValue: "Close" })}
+          >
             <X className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
@@ -200,12 +192,22 @@ export function ConversationInfoPanel({
                 <User className="h-4 w-4" aria-hidden="true" />
                 {t("viewProfile", { defaultValue: "View profile" })}
               </Link>
-              <Button variant="outline" size="sm" disabled={callDisabled} onClick={onVoiceCall}
-                aria-label={t("voiceCall", { defaultValue: "Voice call" })}>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={callDisabled}
+                onClick={onVoiceCall}
+                aria-label={t("voiceCall", { defaultValue: "Voice call" })}
+              >
                 <Phone className="h-4 w-4" aria-hidden="true" />
               </Button>
-              <Button variant="outline" size="sm" disabled={callDisabled} onClick={onVideoCall}
-                aria-label={t("videoCall", { defaultValue: "Video call" })}>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={callDisabled}
+                onClick={onVideoCall}
+                aria-label={t("videoCall", { defaultValue: "Video call" })}
+              >
                 <Video className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
@@ -306,7 +308,12 @@ export function ConversationInfoPanel({
                     >
                       {m.mediaType === "VIDEO" ? (
                         <>
-                          <video src={m.url} muted preload="metadata" className="h-full w-full object-cover" />
+                          <video
+                            src={m.url}
+                            muted
+                            preload="metadata"
+                            className="h-full w-full object-cover"
+                          />
                           <span className="absolute inset-0 flex items-center justify-center bg-black/30">
                             <Play className="h-5 w-5 text-white" aria-hidden="true" />
                           </span>
@@ -347,9 +354,14 @@ export function ConversationInfoPanel({
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-xs font-medium">{host}</span>
-                            <span className="block truncate text-[11px] text-muted-foreground">{url}</span>
+                            <span className="block truncate text-[11px] text-muted-foreground">
+                              {url}
+                            </span>
                           </span>
-                          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                          <ExternalLink
+                            className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                            aria-hidden="true"
+                          />
                         </a>
                       </li>
                     );

@@ -69,7 +69,9 @@ export function PublishForm({ draft, prepare, onPublished }: PublishFormProps) {
   const categories = useQuery({
     queryKey: ["categories", "active"],
     queryFn: async () => {
-      const data = await api.get<{ categories?: CategoryOption[] } | CategoryOption[]>("/categories");
+      const data = await api.get<{ categories?: CategoryOption[] } | CategoryOption[]>(
+        "/categories",
+      );
       return Array.isArray(data) ? data : (data.categories ?? []);
     },
     staleTime: 5 * 60_000,
@@ -78,7 +80,9 @@ export function PublishForm({ draft, prepare, onPublished }: PublishFormProps) {
   const currencies = useQuery({
     queryKey: ["currencies", "active"],
     queryFn: async () => {
-      const data = await api.get<{ currencies?: CurrencyOption[] } | CurrencyOption[]>("/currencies");
+      const data = await api.get<{ currencies?: CurrencyOption[] } | CurrencyOption[]>(
+        "/currencies",
+      );
       return Array.isArray(data) ? data : (data.currencies ?? []);
     },
     staleTime: 5 * 60_000,
@@ -120,7 +124,11 @@ export function PublishForm({ draft, prepare, onPublished }: PublishFormProps) {
         categoryId: categoryId === "none" ? null : categoryId,
         excerpt: excerpt.trim() || null,
         coverImageUrl: coverImageUrl.trim() || null,
-        tags: tags.split(",").map((tag) => tag.trim()).filter(Boolean).slice(0, 10),
+        tags: tags
+          .split(",")
+          .map((tag) => tag.trim())
+          .filter(Boolean)
+          .slice(0, 10),
       });
 
       toast.success(t("published"));
@@ -137,7 +145,10 @@ export function PublishForm({ draft, prepare, onPublished }: PublishFormProps) {
   return (
     <div className="space-y-4">
       {error && (
-        <div role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <div
+          role="alert"
+          className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        >
           {error}
         </div>
       )}
@@ -178,7 +189,12 @@ export function PublishForm({ draft, prepare, onPublished }: PublishFormProps) {
         </div>
       )}
 
-      <Textarea label={t("excerpt")} rows={3} value={excerpt} onChange={(event) => setExcerpt(event.target.value)} />
+      <Textarea
+        label={t("excerpt")}
+        rows={3}
+        value={excerpt}
+        onChange={(event) => setExcerpt(event.target.value)}
+      />
       <Input
         label={t("coverImage")}
         value={coverImageUrl}
@@ -201,7 +217,12 @@ export function PublishForm({ draft, prepare, onPublished }: PublishFormProps) {
         </SelectContent>
       </Select>
 
-      <Input label={t("tags")} hint={t("tagsHint")} value={tags} onChange={(event) => setTags(event.target.value)} />
+      <Input
+        label={t("tags")}
+        hint={t("tagsHint")}
+        value={tags}
+        onChange={(event) => setTags(event.target.value)}
+      />
 
       <Button className="w-full" onClick={() => void publish()} loading={publishing}>
         {publishing ? t("publishing") : tCommon("publish")}

@@ -3,14 +3,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  Eye,
-  Heart,
-  Trash2,
-  Pencil,
-  ChevronDown,
-  ChevronUp,
-} from "lucide-react";
+import { Eye, Heart, Trash2, Pencil, ChevronDown, ChevronUp } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api-client";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui/avatar";

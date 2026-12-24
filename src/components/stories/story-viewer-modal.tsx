@@ -76,12 +76,5 @@ export function StoryViewerModal({ storyId }: StoryViewerModalProps) {
 
   const { author, siblings, index } = query.data;
 
-  return (
-    <StoryViewer
-      stories={siblings}
-      author={author}
-      initialIndex={index}
-      onClose={close}
-    />
-  );
+  return <StoryViewer stories={siblings} author={author} initialIndex={index} onClose={close} />;
 }
