@@ -4,7 +4,13 @@ import { useTranslations } from "next-intl";
 import { Headphones, Pause, Play, SkipBack, SkipForward, Square, VolumeX } from "lucide-react";
 import { useSpeech } from "@/hooks/use-speech";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 export interface ReadAloudPlayerProps {
@@ -33,20 +39,20 @@ export function ReadAloudPlayer({ text, lang, title, className }: ReadAloudPlaye
   const started = speech.status !== "idle";
 
   return (
-    <section
-      className={cn("ink-card space-y-3 p-4", className)}
-      aria-label={t("listenTitle")}
-    >
+    <section className={cn("ink-card space-y-3 p-4", className)} aria-label={t("listenTitle")}>
       <div className="flex flex-wrap items-center gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--teal)/0.14)]">
-          <Headphones className="h-5 w-5 teal-text" aria-hidden="true" />
+          <Headphones className="teal-text h-5 w-5" aria-hidden="true" />
         </span>
 
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{title ?? t("listenTitle")}</p>
           <p className="text-xs text-muted-foreground">
             {started
-              ? t("chunkProgress", { current: Math.min(speech.chunkIndex + 1, speech.chunkCount), total: speech.chunkCount })
+              ? t("chunkProgress", {
+                  current: Math.min(speech.chunkIndex + 1, speech.chunkCount),
+                  total: speech.chunkCount,
+                })
               : t("listenHint")}
           </p>
         </div>
@@ -114,7 +120,10 @@ export function ReadAloudPlayer({ text, lang, title, className }: ReadAloudPlaye
       )}
 
       <div className="grid gap-3 border-t pt-3 sm:grid-cols-2">
-        <Select value={String(speech.rate)} onValueChange={(value) => speech.setRate(Number(value))}>
+        <Select
+          value={String(speech.rate)}
+          onValueChange={(value) => speech.setRate(Number(value))}
+        >
           <SelectTrigger label={t("speed")}>
             <SelectValue />
           </SelectTrigger>
@@ -128,10 +137,7 @@ export function ReadAloudPlayer({ text, lang, title, className }: ReadAloudPlaye
         </Select>
 
         {speech.voices.length > 0 && (
-          <Select
-            value={speech.voiceId ?? undefined}
-            onValueChange={speech.setVoiceId}
-          >
+          <Select value={speech.voiceId ?? undefined} onValueChange={speech.setVoiceId}>
             <SelectTrigger label={t("voice")}>
               <SelectValue />
             </SelectTrigger>

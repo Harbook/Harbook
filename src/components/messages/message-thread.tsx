@@ -92,8 +92,7 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
   // CHANGE (call-timeline): missed/finished calls appear in the thread itself.
   const { data: historyData } = useQuery({
     queryKey: historyKey,
-    queryFn: () =>
-      api.get<{ calls: CallSummary[] }>("/calls", { query: { conversationId } }),
+    queryFn: () => api.get<{ calls: CallSummary[] }>("/calls", { query: { conversationId } }),
     enabled: Boolean(user),
     refetchInterval: 5_000,
   });
@@ -120,13 +119,14 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
       const payload = {
         body,
         replyToId: replyTo?.id ?? null,
-        ...(attachments && attachments.length > 0 && {
-          attachments: attachments.map((a) => ({
-            type: "media" as const,
-            url: a.url,
-            mediaType: a.mediaType,
-          })),
-        }),
+        ...(attachments &&
+          attachments.length > 0 && {
+            attachments: attachments.map((a) => ({
+              type: "media" as const,
+              url: a.url,
+              mediaType: a.mediaType,
+            })),
+          }),
       };
       return api.post(`/messages/${conversationId}`, payload);
     },
@@ -166,7 +166,10 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
       void queryClient.invalidateQueries({ queryKey });
     },
     onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -178,7 +181,10 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
       void queryClient.invalidateQueries({ queryKey: ["messages", "conversations"] });
     },
     onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -189,7 +195,10 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
       void queryClient.invalidateQueries({ queryKey });
     },
     onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -412,12 +421,24 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
 
         {other && (
           <>
-            <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" onClick={startVoiceCall}
-              disabled={callActive} aria-label={t("voiceCall", { defaultValue: "Voice call" })}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 shrink-0"
+              onClick={startVoiceCall}
+              disabled={callActive}
+              aria-label={t("voiceCall", { defaultValue: "Voice call" })}
+            >
               <Phone className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" onClick={startVideoCall}
-              disabled={callActive} aria-label={t("videoCall", { defaultValue: "Video call" })}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 shrink-0"
+              onClick={startVideoCall}
+              disabled={callActive}
+              aria-label={t("videoCall", { defaultValue: "Video call" })}
+            >
               <Video className="h-4 w-4" aria-hidden="true" />
             </Button>
           </>
@@ -539,7 +560,11 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
             </p>
             <p className="truncate text-xs text-muted-foreground">{replyTo.body}</p>
           </div>
-          <button type="button" onClick={() => setReplyTo(null)} className="text-xs text-muted-foreground hover:text-foreground">
+          <button
+            type="button"
+            onClick={() => setReplyTo(null)}
+            className="text-xs text-muted-foreground hover:text-foreground"
+          >
             {tCommon("cancel")}
           </button>
         </div>

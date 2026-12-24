@@ -6,7 +6,10 @@ import { getPublicationReadiness } from "@/server/collaboration/readiness.servic
 
 type Params = { id: string };
 
-export const GET = withApi<Params>(async (_req: NextRequest, { auth, params }) => {
-  const { id } = parseParams(params, idParamSchema);
-  return ok(await getPublicationReadiness(id, auth!.userId));
-}, { auth: true });
+export const GET = withApi<Params>(
+  async (_req: NextRequest, { auth, params }) => {
+    const { id } = parseParams(params, idParamSchema);
+    return ok(await getPublicationReadiness(id, auth!.userId));
+  },
+  { auth: true },
+);

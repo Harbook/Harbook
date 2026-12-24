@@ -71,15 +71,23 @@ export default function SellerMarketplacePage() {
             loading={isLoading}
             onPreview={setPreview}
             onToggleStatus={handleToggleStatus}
-            togglingId={pauseMutation.isPending ? pauseMutation.variables?.id ?? null : null}
+            togglingId={pauseMutation.isPending ? (pauseMutation.variables?.id ?? null) : null}
           />
           {data?.meta && data.meta.totalPages > 1 && (
-            <Pagination page={data.meta.page} totalPages={data.meta.totalPages} onPageChange={setPage} />
+            <Pagination
+              page={data.meta.page}
+              totalPages={data.meta.totalPages}
+              onPageChange={setPage}
+            />
           )}
         </>
       )}
 
-      <PreviewModal item={preview} open={preview !== null} onOpenChange={(open) => !open && setPreview(null)} />
+      <PreviewModal
+        item={preview}
+        open={preview !== null}
+        onOpenChange={(open) => !open && setPreview(null)}
+      />
 
       <ListForSaleDialog open={listOpen} onOpenChange={setListOpen} />
     </div>

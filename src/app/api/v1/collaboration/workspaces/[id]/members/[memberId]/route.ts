@@ -8,13 +8,19 @@ import { changeMemberRole, removeMember } from "@/server/collaboration/membershi
 type Params = { id: string; memberId: string };
 const paramsSchema = idParamSchema.extend({ memberId: z.string().min(1).max(64) });
 
-export const PATCH = withApi<Params>(async (req: NextRequest, { auth, params }) => {
-  const { id, memberId } = parseParams(params, paramsSchema);
-  const input = await parseBody(req, changeRoleSchema);
-  return ok({ member: await changeMemberRole(id, auth!.userId, memberId, input) });
-}, { auth: true, rateLimit: { limit: 60, windowSeconds: 60, name: "collab:member-role" } });
+export const PATCH = withApi<Params>(
+  async (req: NextRequest, { auth, params }) => {
+    const { id, memberId } = parseParams(params, paramsSchema);
+    const input = await parseBody(req, changeRoleSchema);
+    return ok({ member: await changeMemberRole(id, auth!.userId, memberId, input) });
+  },
+  { auth: true, rateLimit: { limit: 60, windowSeconds: 60, name: "collab:member-role" } },
+);
 
-export const DELETE = withApi<Params>(async (_req: NextRequest, { auth, params }) => {
-  const { id, memberId } = parseParams(params, paramsSchema);
-  return ok(await removeMember(id, auth!.userId, memberId));
-}, { auth: true, rateLimit: { limit: 30, windowSeconds: 60, name: "collab:member-remove" } });
+export const DELETE = withApi<Params>(
+  async (_req: NextRequest, { auth, params }) => {
+    const { id, memberId } = parseParams(params, paramsSchema);
+    return ok(await removeMember(id, auth!.userId, memberId));
+  },
+  { auth: true, rateLimit: { limit: 30, windowSeconds: 60, name: "collab:member-remove" } },
+);

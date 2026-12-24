@@ -20,7 +20,9 @@ export const conversationInclude = {
   },
 } satisfies Prisma.ConversationInclude;
 
-export type ConversationRecord = Prisma.ConversationGetPayload<{ include: typeof conversationInclude }>;
+export type ConversationRecord = Prisma.ConversationGetPayload<{
+  include: typeof conversationInclude;
+}>;
 
 export const messageSelect = {
   id: true,

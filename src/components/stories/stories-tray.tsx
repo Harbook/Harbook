@@ -92,14 +92,21 @@ export function StoriesTray() {
     <>
       <div className="ink-card relative border-b">
         {canScrollLeft && !isMobile && (
-          <button type="button" onClick={() => scrollBy("left")}
+          <button
+            type="button"
+            onClick={() => scrollBy("left")}
             className="absolute start-0 top-1/2 z-10 -translate-y-1/2 rounded-full bg-card/90 p-1.5 shadow-md backdrop-blur-sm transition-all hover:bg-card"
-            aria-label="Scroll left">
+            aria-label="Scroll left"
+          >
             <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
           </button>
         )}
 
-        <div ref={scrollRef} className="no-scrollbar flex gap-4 overflow-x-auto px-4 py-4" onScroll={updateScrollButtons}>
+        <div
+          ref={scrollRef}
+          className="no-scrollbar flex gap-4 overflow-x-auto px-4 py-4"
+          onScroll={updateScrollButtons}
+        >
           {/* Own slot — CHANGE (story-studio): avatar opens the viewer when a
               story exists; the permanent + badge ALWAYS opens the composer. */}
           <div className="flex shrink-0 flex-col items-center gap-1.5">
@@ -113,11 +120,15 @@ export function StoriesTray() {
               onClick={() => (ownGroup ? openStory(ownGroup) : setComposerOpen(true))}
             />
             <span className="w-16 truncate text-center text-[10px] text-muted-foreground">
-              {ownGroup ? t("yourStory", { defaultValue: "Your story" }) : t("addStory", { defaultValue: "Add story" })}
+              {ownGroup
+                ? t("yourStory", { defaultValue: "Your story" })
+                : t("addStory", { defaultValue: "Add story" })}
             </span>
           </div>
 
-          {otherGroups.length > 0 && <div className="mx-1 h-16 w-px shrink-0 self-center bg-border" />}
+          {otherGroups.length > 0 && (
+            <div className="mx-1 h-16 w-px shrink-0 self-center bg-border" />
+          )}
 
           {tray.isLoading && (
             <>
@@ -132,26 +143,29 @@ export function StoriesTray() {
 
           {tray.isError && (
             <div className="flex items-center gap-2 px-4">
-              <p className="text-xs text-destructive">{t("storiesLoadError", { defaultValue: "Could not load stories" })}</p>
+              <p className="text-xs text-destructive">
+                {t("storiesLoadError", { defaultValue: "Could not load stories" })}
+              </p>
               <Button variant="ghost" size="sm" onClick={() => tray.refetch()}>
                 {t("retry", { defaultValue: "Retry" })}
               </Button>
             </div>
           )}
 
-          {!tray.isLoading && otherGroups.map((group) => (
-            <div key={group.author.id} className="flex shrink-0 flex-col items-center gap-1.5">
-              <StoryRing
-                avatarUrl={group.author.avatarUrl}
-                name={group.author.name ?? group.author.username}
-                hasUnviewed={group.hasUnviewed}
-                onClick={() => openStory(group)}
-              />
-              <span className="w-16 truncate text-center text-[10px] text-muted-foreground">
-                {group.author.name ?? group.author.username}
-              </span>
-            </div>
-          ))}
+          {!tray.isLoading &&
+            otherGroups.map((group) => (
+              <div key={group.author.id} className="flex shrink-0 flex-col items-center gap-1.5">
+                <StoryRing
+                  avatarUrl={group.author.avatarUrl}
+                  name={group.author.name ?? group.author.username}
+                  hasUnviewed={group.hasUnviewed}
+                  onClick={() => openStory(group)}
+                />
+                <span className="w-16 truncate text-center text-[10px] text-muted-foreground">
+                  {group.author.name ?? group.author.username}
+                </span>
+              </div>
+            ))}
 
           {!tray.isLoading && otherGroups.length === 0 && !ownGroup && (
             <div className="flex items-center gap-3 px-4 py-2">
@@ -177,16 +191,19 @@ export function StoriesTray() {
         </div>
 
         {canScrollRight && !isMobile && (
-          <button type="button" onClick={() => scrollBy("right")}
+          <button
+            type="button"
+            onClick={() => scrollBy("right")}
             className="absolute end-0 top-1/2 z-10 -translate-y-1/2 rounded-full bg-card/90 p-1.5 shadow-md backdrop-blur-sm transition-all hover:bg-card"
-            aria-label="Scroll right">
+            aria-label="Scroll right"
+          >
             <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
           </button>
         )}
 
         {hasUnviewedStories && !tray.isLoading && (
           <div className="absolute end-4 top-2">
-            <span className="flex h-2 w-2 rounded-full bg-[hsl(var(--teal))] animate-pulse" />
+            <span className="flex h-2 w-2 animate-pulse rounded-full bg-[hsl(var(--teal))]" />
           </div>
         )}
       </div>
