@@ -57,8 +57,13 @@
 }
 
 @keyframes hb-ring-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(16 185 129 / 0.45); }
-  50% { box-shadow: 0 0 0 16px rgb(16 185 129 / 0); }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(16 185 129 / 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 16px rgb(16 185 129 / 0);
+  }
 }
 .hb-ringing {
   animation: hb-ring-pulse 1.6s ease-out infinite;

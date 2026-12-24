@@ -10,7 +10,10 @@ const paramsSchema = idParamSchema.extend({
   userId: z.string().min(1).max(64),
 });
 
-export const DELETE = withApi<Params>(async (_req: NextRequest, { auth, params }) => {
-  const { id, applicationId, userId } = parseParams(params, paramsSchema);
-  return ok(await unassignApplicationReviewer(id, auth!.userId, applicationId, userId));
-}, { auth: true });
+export const DELETE = withApi<Params>(
+  async (_req: NextRequest, { auth, params }) => {
+    const { id, applicationId, userId } = parseParams(params, paramsSchema);
+    return ok(await unassignApplicationReviewer(id, auth!.userId, applicationId, userId));
+  },
+  { auth: true },
+);

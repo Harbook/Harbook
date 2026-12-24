@@ -16,8 +16,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { storyMusic } from "@/lib/story-music";
 import {
-  STORY_FONTS, STORY_FILTERS, STORY_ANIMATIONS, DEFAULT_TEXT_COLOR,
-  sanitizeStickers, type StorySticker,
+  STORY_FONTS,
+  STORY_FILTERS,
+  STORY_ANIMATIONS,
+  DEFAULT_TEXT_COLOR,
+  sanitizeStickers,
+  type StorySticker,
 } from "@/config/story-studio";
 import { cn } from "@/lib/utils";
 import "./story-studio.css";
@@ -80,7 +84,11 @@ export function StoryViewer({ stories, author, initialIndex = 0, onClose }: Stor
   const paused = isPaused || isHoldPaused;
 
   // CHANGE (story-studio): music mute state (persisted, observable).
-  const musicMuted = useSyncExternalStore(storyMusic.subscribeMuted, storyMusic.getMuted, () => false);
+  const musicMuted = useSyncExternalStore(
+    storyMusic.subscribeMuted,
+    storyMusic.getMuted,
+    () => false,
+  );
   const [musicMounted, setMusicMounted] = useState(false);
   useEffect(() => {
     setMusicMounted(true);
@@ -154,10 +162,19 @@ export function StoryViewer({ stories, author, initialIndex = 0, onClose }: Stor
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       switch (e.key) {
-        case "Escape": onClose(); break;
-        case "ArrowRight": goNext(); break;
-        case "ArrowLeft": goPrev(); break;
-        case " ": e.preventDefault(); setIsPaused((prev) => !prev); break;
+        case "Escape":
+          onClose();
+          break;
+        case "ArrowRight":
+          goNext();
+          break;
+        case "ArrowLeft":
+          goPrev();
+          break;
+        case " ":
+          e.preventDefault();
+          setIsPaused((prev) => !prev);
+          break;
       }
     };
     document.addEventListener("keydown", handleKeyDown);
@@ -180,14 +197,19 @@ export function StoryViewer({ stories, author, initialIndex = 0, onClose }: Stor
 
   const replyMutation = useMutation({
     mutationFn: ({ storyId, body }: { storyId: string; body: string }) =>
-      api.post<{ conversationId: string; messageId: string }>(`/stories/${storyId}/reply`, { body }),
+      api.post<{ conversationId: string; messageId: string }>(`/stories/${storyId}/reply`, {
+        body,
+      }),
     onSuccess: () => {
       toast.success(t("replySent", { defaultValue: "Reply sent" }));
       setReplyText("");
       void queryClient.invalidateQueries({ queryKey: ["messages"] });
     },
     onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -229,25 +251,31 @@ export function StoryViewer({ stories, author, initialIndex = 0, onClose }: Stor
         onPointerLeave={() => setIsHoldPaused(false)}
       >
         {/* Progress bars */}
-        <div className="absolute start-0 end-0 top-0 z-20 flex gap-1 p-2">
+        <div className="absolute end-0 start-0 top-0 z-20 flex gap-1 p-2">
           {stories.map((_, i) => (
             <div key={i} className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/30">
               <div
                 className="h-full rounded-full bg-white transition-[width] duration-100"
-                style={{ width: i < currentIndex ? "100%" : i === currentIndex ? `${progress}%` : "0%" }}
+                style={{
+                  width: i < currentIndex ? "100%" : i === currentIndex ? `${progress}%` : "0%",
+                }}
               />
             </div>
           ))}
         </div>
 
         {/* Header */}
-        <div className="absolute start-0 end-0 top-5 z-20 flex items-center gap-3 px-4 pt-2">
+        <div className="absolute end-0 start-0 top-5 z-20 flex items-center gap-3 px-4 pt-2">
           <Link href={`/authors/${author.username}`} onClick={onClose}>
             <Avatar src={author.avatarUrl} name={author.name ?? author.username} size="sm" />
           </Link>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-white">{author.name ?? author.username}</p>
-            <p className="text-[10px] text-white/60">{formatRelativeTime(current.createdAt, locale)}</p>
+            <p className="truncate text-sm font-semibold text-white">
+              {author.name ?? author.username}
+            </p>
+            <p className="text-[10px] text-white/60">
+              {formatRelativeTime(current.createdAt, locale)}
+            </p>
           </div>
 
           {/* CHANGE (story-studio): visible music mute — silences story tracks. */}
@@ -259,12 +287,18 @@ export function StoryViewer({ stories, author, initialIndex = 0, onClose }: Stor
                 storyMusic.setMuted(!musicMuted);
               }}
               className="rounded-full bg-white/15 p-1.5 text-white transition-colors hover:bg-white/25"
-              aria-label={musicMuted
-                ? t("unmuteStoryMusic", { defaultValue: "Unmute story music" })
-                : t("muteStoryMusic", { defaultValue: "Mute story music" })}
+              aria-label={
+                musicMuted
+                  ? t("unmuteStoryMusic", { defaultValue: "Unmute story music" })
+                  : t("muteStoryMusic", { defaultValue: "Mute story music" })
+              }
               aria-pressed={musicMuted}
             >
-              {musicMuted ? <VolumeX className="h-4 w-4" aria-hidden="true" /> : <Music className="h-4 w-4" aria-hidden="true" />}
+              {musicMuted ? (
+                <VolumeX className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Music className="h-4 w-4" aria-hidden="true" />
+              )}
             </button>
           )}
 
@@ -273,19 +307,30 @@ export function StoryViewer({ stories, author, initialIndex = 0, onClose }: Stor
               <Pause className="h-4 w-4 text-white" aria-hidden="true" />
             </div>
           )}
-          <button type="button" onClick={(e) => { e.stopPropagation(); onClose(); }}
-            className="rounded-full p-1.5 text-white/80 transition-colors hover:bg-white/20">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onClose();
+            }}
+            className="rounded-full p-1.5 text-white/80 transition-colors hover:bg-white/20"
+          >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Media */}
-        <div className="flex flex-1 items-center justify-center overflow-hidden"
-          style={{ background: current.backgroundColor ?? "#000" }}>
+        <div
+          className="flex flex-1 items-center justify-center overflow-hidden"
+          style={{ background: current.backgroundColor ?? "#000" }}
+        >
           {current.mediaType === "VIDEO" ? (
             <video
               src={current.mediaUrl}
-              autoPlay muted={!isOwn} loop playsInline
+              autoPlay
+              muted={!isOwn}
+              loop
+              playsInline
               className="max-h-full max-w-full object-contain"
               style={{ filter: filterCss }}
               onPause={() => !isOwn && setIsPaused(true)}
@@ -340,10 +385,16 @@ export function StoryViewer({ stories, author, initialIndex = 0, onClose }: Stor
         </div>
 
         {/* Bottom bar */}
-        <div className="absolute start-0 end-0 bottom-0 z-20 flex items-center gap-2 p-4"
-          onClick={(e) => e.stopPropagation()}>
+        <div
+          className="absolute bottom-0 end-0 start-0 z-20 flex items-center gap-2 p-4"
+          onClick={(e) => e.stopPropagation()}
+        >
           {isOwn ? (
-            <StoryOwnerPanel storyId={current.id} onDeleted={onClose} onEdit={() => setEditingStory(true)} />
+            <StoryOwnerPanel
+              storyId={current.id}
+              onDeleted={onClose}
+              onEdit={() => setEditingStory(true)}
+            />
           ) : (
             <>
               <Input
@@ -359,23 +410,36 @@ export function StoryViewer({ stories, author, initialIndex = 0, onClose }: Stor
                 }}
               />
               <div className="relative">
-                <Button variant="ghost" size="icon" className="text-white hover:bg-white/20"
-                  onClick={() => setShowReactions((v) => !v)}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-white hover:bg-white/20"
+                  onClick={() => setShowReactions((v) => !v)}
+                >
                   <span className="text-lg">😊</span>
                 </Button>
                 {showReactions && (
                   <div className="absolute bottom-12 end-0 flex gap-1 rounded-full bg-card p-2 shadow-xl animate-in slide-in-from-bottom-2">
                     {REACTIONS.map((emoji) => (
-                      <button key={emoji} type="button" onClick={() => sendReaction(emoji)}
-                        className="text-xl transition-transform hover:scale-125 active:scale-95">
+                      <button
+                        key={emoji}
+                        type="button"
+                        onClick={() => sendReaction(emoji)}
+                        className="text-xl transition-transform hover:scale-125 active:scale-95"
+                      >
                         {emoji}
                       </button>
                     ))}
                   </div>
                 )}
               </div>
-              <Button variant="ghost" size="icon" className="text-white hover:bg-white/20"
-                onClick={sendReply} disabled={!replyText.trim() || replyMutation.isPending}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-white hover:bg-white/20"
+                onClick={sendReply}
+                disabled={!replyText.trim() || replyMutation.isPending}
+              >
                 <Send className="h-4 w-4" aria-hidden="true" />
               </Button>
             </>
@@ -383,16 +447,28 @@ export function StoryViewer({ stories, author, initialIndex = 0, onClose }: Stor
         </div>
 
         {currentIndex > 0 && (
-          <button type="button" onClick={(e) => { e.stopPropagation(); goPrev(); }}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              goPrev();
+            }}
             className="absolute start-2 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/40 p-2 text-white opacity-0 transition-opacity hover:bg-black/60 sm:opacity-100"
-            aria-label="Previous story">
+            aria-label="Previous story"
+          >
             <ChevronLeft className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
           </button>
         )}
         {currentIndex < stories.length - 1 && (
-          <button type="button" onClick={(e) => { e.stopPropagation(); goNext(); }}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              goNext();
+            }}
             className="absolute end-2 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/40 p-2 text-white opacity-0 transition-opacity hover:bg-black/60 sm:opacity-100"
-            aria-label="Next story">
+            aria-label="Next story"
+          >
             <ChevronRight className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
           </button>
         )}
@@ -401,7 +477,9 @@ export function StoryViewer({ stories, author, initialIndex = 0, onClose }: Stor
           <StoryEditDialog
             storyId={current.id}
             initialText={current.textOverlay}
-            initialVisibility={(current.visibility as "PUBLIC" | "FOLLOWERS" | "PRIVATE") ?? "FOLLOWERS"}
+            initialVisibility={
+              (current.visibility as "PUBLIC" | "FOLLOWERS" | "PRIVATE") ?? "FOLLOWERS"
+            }
             onClose={() => setEditingStory(false)}
             onSaved={() => setEditingStory(false)}
           />

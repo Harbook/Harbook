@@ -117,10 +117,7 @@ export function LibraryDownloadButton({
     } catch (error) {
       if (!alive.current) return;
       setPhase("error");
-      toast.error(
-        t("downloadFailed"),
-        error instanceof ApiClientError ? error.message : undefined,
-      );
+      toast.error(t("downloadFailed"), error instanceof ApiClientError ? error.message : undefined);
     }
   }, [format, locale, targetId, targetType, t, toast]);
 

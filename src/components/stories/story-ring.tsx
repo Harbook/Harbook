@@ -36,7 +36,12 @@ export function StoryRing({
   onAdd,
   className,
 }: StoryRingProps) {
-  const initials = name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const initials = name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
   const owns = hasStories ?? hasUnviewed;
 
   const ringClass = hasUnviewed
