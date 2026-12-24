@@ -19,8 +19,7 @@ const SPEAKER_KEY = "hb:speaker-volume";
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
-let muted =
-  typeof window !== "undefined" ? localStorage.getItem(MUTE_KEY) === "1" : true;
+let muted = typeof window !== "undefined" ? localStorage.getItem(MUTE_KEY) === "1" : true;
 let ringTimer: number | null = null;
 let ringbackTimer: number | null = null;
 let unlockInstalled = false;
@@ -32,8 +31,7 @@ function ensureCtx(): AudioContext | null {
   if (!ctx) {
     const AC =
       window.AudioContext ??
-      (window as unknown as { webkitAudioContext?: typeof AudioContext })
-        .webkitAudioContext;
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;
     ctx = new AC();
     master = ctx.createGain();

@@ -17,12 +17,36 @@ export interface Wallpaper {
 
 export const WALLPAPERS: Wallpaper[] = [
   { id: "default", label: "Default", className: "bg-gradient-to-b from-muted/20 to-background" },
-  { id: "aurora", label: "Aurora", className: "bg-gradient-to-br from-indigo-500/15 via-background to-fuchsia-500/15" },
-  { id: "sunset", label: "Sunset", className: "bg-gradient-to-br from-amber-500/15 via-background to-rose-500/15" },
-  { id: "ocean", label: "Ocean", className: "bg-gradient-to-br from-sky-500/15 via-background to-cyan-500/15" },
-  { id: "forest", label: "Forest", className: "bg-gradient-to-br from-emerald-500/15 via-background to-teal-500/15" },
-  { id: "rose", label: "Rose", className: "bg-gradient-to-br from-pink-500/15 via-background to-rose-500/10" },
-  { id: "midnight", label: "Midnight", className: "bg-gradient-to-b from-slate-900/30 to-background" },
+  {
+    id: "aurora",
+    label: "Aurora",
+    className: "bg-gradient-to-br from-indigo-500/15 via-background to-fuchsia-500/15",
+  },
+  {
+    id: "sunset",
+    label: "Sunset",
+    className: "bg-gradient-to-br from-amber-500/15 via-background to-rose-500/15",
+  },
+  {
+    id: "ocean",
+    label: "Ocean",
+    className: "bg-gradient-to-br from-sky-500/15 via-background to-cyan-500/15",
+  },
+  {
+    id: "forest",
+    label: "Forest",
+    className: "bg-gradient-to-br from-emerald-500/15 via-background to-teal-500/15",
+  },
+  {
+    id: "rose",
+    label: "Rose",
+    className: "bg-gradient-to-br from-pink-500/15 via-background to-rose-500/10",
+  },
+  {
+    id: "midnight",
+    label: "Midnight",
+    className: "bg-gradient-to-b from-slate-900/30 to-background",
+  },
   { id: "mono", label: "Mono", className: "bg-muted/30" },
 ];
 
@@ -42,9 +66,7 @@ function read(id: string): ConvSettings {
     if (!raw) return DEFAULTS;
     const parsed = JSON.parse(raw) as Partial<ConvSettings>;
     return {
-      wallpaper: WALLPAPERS.some((w) => w.id === parsed.wallpaper)
-        ? parsed.wallpaper!
-        : "default",
+      wallpaper: WALLPAPERS.some((w) => w.id === parsed.wallpaper) ? parsed.wallpaper! : "default",
       sounds: typeof parsed.sounds === "boolean" ? parsed.sounds : true,
     };
   } catch {
@@ -84,8 +106,7 @@ export function useConversationSettings(conversationId: string) {
     [conversationId],
   );
 
-  const wallpaper =
-    WALLPAPERS.find((w) => w.id === settings.wallpaper) ?? WALLPAPERS[0]!;
+  const wallpaper = WALLPAPERS.find((w) => w.id === settings.wallpaper) ?? WALLPAPERS[0]!;
 
   return {
     wallpaper,

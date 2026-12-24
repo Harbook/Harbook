@@ -32,7 +32,9 @@ export const DEFAULT_COLLABORATION_PREFERENCES: CollaborationPreferences = {
 };
 
 /** Read path never writes: a missing row simply means "defaults". */
-export async function getCollaborationPreferences(userId: string): Promise<CollaborationPreferences> {
+export async function getCollaborationPreferences(
+  userId: string,
+): Promise<CollaborationPreferences> {
   const row = await prisma.userCollaborationPreference.findUnique({ where: { userId } });
   if (!row) return { ...DEFAULT_COLLABORATION_PREFERENCES };
   return {
@@ -61,7 +63,9 @@ export async function updateCollaborationPreferences(
       select: { id: true },
     });
     if (found.length !== unique.length) {
-      throw badRequest("One or more categories are not available", { field: "preferredCategoryIds" });
+      throw badRequest("One or more categories are not available", {
+        field: "preferredCategoryIds",
+      });
     }
   }
 
@@ -120,7 +124,13 @@ async function projectNeeds(workspaceId: string) {
     ]),
   ];
   const categoryId = workspace.book?.categoryId ?? workspace.article?.categoryId ?? null;
-  return { ownerId: workspace.ownerId, opportunityId: workspace.opportunity.id, roles, skills, categoryId };
+  return {
+    ownerId: workspace.ownerId,
+    opportunityId: workspace.opportunity.id,
+    roles,
+    skills,
+    categoryId,
+  };
 }
 
 async function findMatchTargets(workspaceId: string, excludeUserId: string, limit: number) {
@@ -196,7 +206,8 @@ export async function queueApplicationDeadlineReminder(
   if (fireAt.getTime() <= Date.now()) return;
 
   await queueCollaborationEvent(
-    tx, activityId,
+    tx,
+    activityId,
     {
       event: "opportunity.deadline_approaching",
       workspaceId: input.workspaceId,
@@ -226,7 +237,8 @@ export async function queueOpportunityAudienceEvents(
 ): Promise<void> {
   if (input.matchTargets.length > 0) {
     await queueCollaborationEvent(
-      tx, activityId,
+      tx,
+      activityId,
       {
         event: "opportunity.matched",
         workspaceId: input.workspaceId,
@@ -333,7 +345,8 @@ export async function listSuggestedContributors(
     const reasons: Array<"ROLE" | "SKILL" | "CATEGORY"> = [];
     if (row.preferredRoles.some((role) => needs.roles.includes(role))) reasons.push("ROLE");
     if (row.skills.some((skill) => needs.skills.includes(skill))) reasons.push("SKILL");
-    if (needs.categoryId && row.preferredCategoryIds.includes(needs.categoryId)) reasons.push("CATEGORY");
+    if (needs.categoryId && row.preferredCategoryIds.includes(needs.categoryId))
+      reasons.push("CATEGORY");
     return {
       id: row.user.id,
       username: row.user.username,

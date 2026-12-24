@@ -4,8 +4,23 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import {
-  X, ImagePlus, Type, Palette, Sparkles, Globe, Users, Lock, Shield,
-  RotateCw, Move, Music, Wand2, SmilePlus, Trash2, Play, Square,
+  X,
+  ImagePlus,
+  Type,
+  Palette,
+  Sparkles,
+  Globe,
+  Users,
+  Lock,
+  Shield,
+  RotateCw,
+  Move,
+  Music,
+  Wand2,
+  SmilePlus,
+  Trash2,
+  Play,
+  Square,
 } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
@@ -16,9 +31,17 @@ import { cn } from "@/lib/utils";
 import { sanitizeImageUrl } from "@/lib/url";
 import { storyMusic } from "@/lib/story-music";
 import {
-  STORY_FONTS, STORY_TEXT_COLORS, STORY_FILTERS, STORY_ANIMATIONS,
-  STORY_MUSIC_TRACKS, STICKER_GROUPS, MAX_STICKERS,
-  STICKER_MIN_SCALE, STICKER_MAX_SCALE, TEXT_MIN_SCALE, TEXT_MAX_SCALE,
+  STORY_FONTS,
+  STORY_TEXT_COLORS,
+  STORY_FILTERS,
+  STORY_ANIMATIONS,
+  STORY_MUSIC_TRACKS,
+  STICKER_GROUPS,
+  MAX_STICKERS,
+  STICKER_MIN_SCALE,
+  STICKER_MAX_SCALE,
+  TEXT_MIN_SCALE,
+  TEXT_MAX_SCALE,
   DEFAULT_TEXT_COLOR,
 } from "@/config/story-studio";
 import "./story-studio.css";
@@ -55,8 +78,16 @@ const VISIBILITY_OPTIONS: Array<{ value: StoryVisibility; icon: typeof Globe }> 
 const MAX_TEXT_LENGTH = 200;
 const MAX_ACTIVE_STORIES = 10;
 
-interface Transform { x: number; y: number; scale: number; rotation: number; }
-interface StickerLayer extends Transform { id: string; emoji: string; }
+interface Transform {
+  x: number;
+  y: number;
+  scale: number;
+  rotation: number;
+}
+interface StickerLayer extends Transform {
+  id: string;
+  emoji: string;
+}
 type Selection = { kind: "text" } | { kind: "sticker"; id: string } | null;
 type Tab = "media" | "text" | "bg" | "stickers" | "fx" | "music";
 
@@ -89,14 +120,29 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
 
   const previewRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{
-    pointerId: number; target: Selection; startX: number; startY: number;
-    originX: number; originY: number; rect: DOMRect;
+    pointerId: number;
+    target: Selection;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+    rect: DOMRect;
   } | null>(null);
   const pinchRef = useRef<{
     pointers: Map<number, { x: number; y: number }>;
-    target: Selection; startDistance: number; startScale: number;
-    startAngle: number; startRotation: number;
-  }>({ pointers: new Map(), target: null, startDistance: 0, startScale: 1, startAngle: 0, startRotation: 0 });
+    target: Selection;
+    startDistance: number;
+    startScale: number;
+    startAngle: number;
+    startRotation: number;
+  }>({
+    pointers: new Map(),
+    target: null,
+    startDistance: 0,
+    startScale: 1,
+    startAngle: 0,
+    startRotation: 0,
+  });
 
   const font = STORY_FONTS.find((f) => f.id === textFontId) ?? STORY_FONTS[0]!;
   const filter = STORY_FILTERS.find((f) => f.id === filterId) ?? STORY_FILTERS[0]!;
@@ -142,7 +188,10 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
       onCreated();
     },
     onError: (error) => {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     },
   });
 
@@ -169,7 +218,9 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
     }
   };
   const scaleBounds = (sel: Selection): [number, number] =>
-    sel?.kind === "sticker" ? [STICKER_MIN_SCALE, STICKER_MAX_SCALE] : [TEXT_MIN_SCALE, TEXT_MAX_SCALE];
+    sel?.kind === "sticker"
+      ? [STICKER_MIN_SCALE, STICKER_MAX_SCALE]
+      : [TEXT_MIN_SCALE, TEXT_MAX_SCALE];
 
   const handleLayerPointerDown = (e: React.PointerEvent, sel: NonNullable<Selection>) => {
     e.stopPropagation();
@@ -200,9 +251,13 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
     const rect = previewRef.current?.getBoundingClientRect();
     if (!rect) return;
     dragRef.current = {
-      pointerId: e.pointerId, target: sel,
-      startX: e.clientX, startY: e.clientY,
-      originX: current.x, originY: current.y, rect,
+      pointerId: e.pointerId,
+      target: sel,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: current.x,
+      originY: current.y,
+      rect,
     };
     if (e.pointerType === "touch") {
       pinchRef.current.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -220,7 +275,10 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
       const dist = Math.hypot(dx, dy);
       const [min, max] = scaleBounds(pinchRef.current.target);
       if (pinchRef.current.startDistance > 0) {
-        const nextScale = Math.min(max, Math.max(min, pinchRef.current.startScale * (dist / pinchRef.current.startDistance)));
+        const nextScale = Math.min(
+          max,
+          Math.max(min, pinchRef.current.startScale * (dist / pinchRef.current.startDistance)),
+        );
         // CHANGE (story-studio): two-finger twist now rotates the layer too.
         const angle = Math.atan2(dy, dx);
         const deltaDeg = ((angle - pinchRef.current.startAngle) * 180) / Math.PI;
@@ -254,7 +312,9 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
     const [min, max] = scaleBounds(selected);
     if (e.ctrlKey || e.metaKey) {
       e.preventDefault();
-      setTransform(selected, { scale: Math.min(max, Math.max(min, current.scale * (e.deltaY < 0 ? 1.05 : 0.95))) });
+      setTransform(selected, {
+        scale: Math.min(max, Math.max(min, current.scale * (e.deltaY < 0 ? 1.05 : 0.95))),
+      });
     } else if (e.shiftKey) {
       e.preventDefault();
       setTransform(selected, { rotation: current.rotation + (e.deltaY > 0 ? 5 : -5) });
@@ -270,12 +330,30 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
       if (!current) return;
       const step = e.shiftKey ? 5 : 1;
       switch (e.key) {
-        case "ArrowLeft": e.preventDefault(); setTransform(selected, { x: current.x - step }); break;
-        case "ArrowRight": e.preventDefault(); setTransform(selected, { x: current.x + step }); break;
-        case "ArrowUp": e.preventDefault(); setTransform(selected, { y: current.y - step }); break;
-        case "ArrowDown": e.preventDefault(); setTransform(selected, { y: current.y + step }); break;
-        case "[": e.preventDefault(); setTransform(selected, { rotation: current.rotation - 2 }); break;
-        case "]": e.preventDefault(); setTransform(selected, { rotation: current.rotation + 2 }); break;
+        case "ArrowLeft":
+          e.preventDefault();
+          setTransform(selected, { x: current.x - step });
+          break;
+        case "ArrowRight":
+          e.preventDefault();
+          setTransform(selected, { x: current.x + step });
+          break;
+        case "ArrowUp":
+          e.preventDefault();
+          setTransform(selected, { y: current.y - step });
+          break;
+        case "ArrowDown":
+          e.preventDefault();
+          setTransform(selected, { y: current.y + step });
+          break;
+        case "[":
+          e.preventDefault();
+          setTransform(selected, { rotation: current.rotation - 2 });
+          break;
+        case "]":
+          e.preventDefault();
+          setTransform(selected, { rotation: current.rotation + 2 });
+          break;
         case "Delete":
         case "Backspace":
           if (selected.kind === "sticker") {
@@ -302,7 +380,10 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
       return;
     }
     const id = `st-${++stickerSeq.current}`;
-    setStickers((prev) => [...prev, { id, emoji, ...DEFAULT_TRANSFORM, x: 30 + prev.length * 5, y: 40 + prev.length * 4 }]);
+    setStickers((prev) => [
+      ...prev,
+      { id, emoji, ...DEFAULT_TRANSFORM, x: 30 + prev.length * 5, y: 40 + prev.length * 4 },
+    ]);
     setSelected({ kind: "sticker", id });
   };
 
@@ -344,13 +425,18 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
         {/* Header */}
         <div className="flex shrink-0 items-center justify-between border-b px-4 py-3 sm:px-5 sm:py-4">
           <div className="flex items-center gap-2">
-            <h2 className="text-base font-bold sm:text-lg">{t("createStory", { defaultValue: "Create Story" })}</h2>
+            <h2 className="text-base font-bold sm:text-lg">
+              {t("createStory", { defaultValue: "Create Story" })}
+            </h2>
             <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] tabular-nums text-muted-foreground">
               {activeCount}/{MAX_ACTIVE_STORIES}
             </span>
           </div>
-          <button type="button" onClick={onClose}
-            className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
@@ -415,7 +501,9 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
             {!safeMedia && !textOverlay && stickers.length === 0 && (
               <div className="flex flex-col items-center gap-2 text-white/60">
                 <Sparkles className="h-7 w-7 sm:h-8 sm:w-8" aria-hidden="true" />
-                <p className="text-xs sm:text-sm">{t("addPhotoOrText", { defaultValue: "Add a photo or text" })}</p>
+                <p className="text-xs sm:text-sm">
+                  {t("addPhotoOrText", { defaultValue: "Add a photo or text" })}
+                </p>
               </div>
             )}
           </div>
@@ -428,14 +516,20 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
               </span>
               <span className="flex items-center gap-1">
                 {selected?.kind === "sticker" && (
-                  <button type="button" onClick={deleteSelectedSticker}
-                    className="inline-flex items-center gap-1 rounded-full border border-destructive/40 px-2 py-0.5 text-destructive hover:bg-destructive/10">
+                  <button
+                    type="button"
+                    onClick={deleteSelectedSticker}
+                    className="inline-flex items-center gap-1 rounded-full border border-destructive/40 px-2 py-0.5 text-destructive hover:bg-destructive/10"
+                  >
                     <Trash2 className="h-3 w-3" aria-hidden="true" />
                     {t("deleteSticker", { defaultValue: "Delete" })}
                   </button>
                 )}
-                <button type="button" onClick={resetSelected}
-                  className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 hover:border-primary/40">
+                <button
+                  type="button"
+                  onClick={resetSelected}
+                  className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 hover:border-primary/40"
+                >
                   <RotateCw className="h-3 w-3" aria-hidden="true" />
                   {t("resetText", { defaultValue: "Reset" })}
                 </button>
@@ -453,7 +547,9 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
               onClick={() => setActiveTab(tab.key)}
               className={cn(
                 "flex min-w-[64px] flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium transition-colors sm:flex-row sm:gap-1.5 sm:text-xs",
-                activeTab === tab.key ? "border-b-2 border-primary text-primary" : "text-muted-foreground hover:text-foreground",
+                activeTab === tab.key
+                  ? "border-b-2 border-primary text-primary"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <tab.icon className="h-4 w-4" aria-hidden="true" />
@@ -468,16 +564,27 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
             <div className="space-y-3">
               <Button variant="outline" className="w-full" onClick={() => setPickerOpen((v) => !v)}>
                 <ImagePlus className="me-2 h-4 w-4" aria-hidden="true" />
-                {mediaUrl ? t("changeImage", { defaultValue: "Change Image" }) : t("addImage", { defaultValue: "Add Image" })}
+                {mediaUrl
+                  ? t("changeImage", { defaultValue: "Change Image" })
+                  : t("addImage", { defaultValue: "Add Image" })}
               </Button>
               {mediaUrl && (
-                <Button variant="ghost" className="w-full text-destructive" onClick={() => setMediaUrl(null)}>
+                <Button
+                  variant="ghost"
+                  className="w-full text-destructive"
+                  onClick={() => setMediaUrl(null)}
+                >
                   {t("removeImage", { defaultValue: "Remove Image" })}
                 </Button>
               )}
               {pickerOpen && (
-                <MediaPicker kind="IMAGE" label={t("uploadImage", { defaultValue: "Upload Image" })}
-                  aspect="9 / 16" value={mediaUrl} onChange={handleMediaChange} />
+                <MediaPicker
+                  kind="IMAGE"
+                  label={t("uploadImage", { defaultValue: "Upload Image" })}
+                  aspect="9 / 16"
+                  value={mediaUrl}
+                  onChange={handleMediaChange}
+                />
               )}
             </div>
           )}
@@ -502,15 +609,25 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
 
               {/* CHANGE (story-studio): font catalog grew from 4 to 10. */}
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">{t("textStyle", { defaultValue: "Text Style" })}</p>
+                <p className="text-xs font-medium text-muted-foreground">
+                  {t("textStyle", { defaultValue: "Text Style" })}
+                </p>
                 <div className="grid grid-cols-2 gap-2">
                   {STORY_FONTS.map((f) => (
-                    <button key={f.id} type="button" onClick={() => setTextFontId(f.id)}
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setTextFontId(f.id)}
                       className={cn(
                         "rounded-lg border px-3 py-2 text-xs transition-all",
-                        f.id === textFontId ? "border-primary bg-primary/10 text-primary" : "border-border hover:border-primary/50",
-                      )}>
-                      <span className={f.className} style={f.style}>{f.label}</span>
+                        f.id === textFontId
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "border-border hover:border-primary/50",
+                      )}
+                    >
+                      <span className={f.className} style={f.style}>
+                        {f.label}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -518,22 +635,35 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
 
               {/* CHANGE (story-studio): text color — palette + custom picker. */}
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">{t("textColor", { defaultValue: "Text Color" })}</p>
+                <p className="text-xs font-medium text-muted-foreground">
+                  {t("textColor", { defaultValue: "Text Color" })}
+                </p>
                 <div className="flex flex-wrap items-center gap-2">
                   {STORY_TEXT_COLORS.map((c) => (
-                    <button key={c} type="button" onClick={() => setTextColor(c)} aria-label={c}
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setTextColor(c)}
+                      aria-label={c}
                       aria-pressed={textColor === c}
                       className={cn(
                         "h-7 w-7 rounded-full border-2 transition-transform hover:scale-110",
-                        textColor === c ? "border-primary ring-2 ring-primary/30 scale-110" : "border-border",
+                        textColor === c
+                          ? "scale-110 border-primary ring-2 ring-primary/30"
+                          : "border-border",
                       )}
-                      style={{ background: c }} />
+                      style={{ background: c }}
+                    />
                   ))}
                   <label className="relative inline-flex h-7 w-7 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-border text-[10px] font-bold text-muted-foreground hover:border-primary/50">
                     🎨
-                    <input type="color" value={textColor} onChange={(e) => setTextColor(e.target.value)}
+                    <input
+                      type="color"
+                      value={textColor}
+                      onChange={(e) => setTextColor(e.target.value)}
                       className="absolute inset-0 cursor-pointer opacity-0"
-                      aria-label={t("customColor", { defaultValue: "Custom color" })} />
+                      aria-label={t("customColor", { defaultValue: "Custom color" })}
+                    />
                   </label>
                 </div>
               </div>
@@ -542,38 +672,59 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
 
           {activeTab === "bg" && !mediaUrl && (
             <div className="space-y-2">
-              <p className="text-xs font-medium text-muted-foreground">{t("chooseBackground", { defaultValue: "Choose Background" })}</p>
+              <p className="text-xs font-medium text-muted-foreground">
+                {t("chooseBackground", { defaultValue: "Choose Background" })}
+              </p>
               <div className="grid grid-cols-4 gap-2">
                 {BG_PRESETS.map((preset) => (
-                  <button key={preset.value} type="button" onClick={() => setBgPreset(preset)} title={preset.name}
+                  <button
+                    key={preset.value}
+                    type="button"
+                    onClick={() => setBgPreset(preset)}
+                    title={preset.name}
                     className={cn(
                       "aspect-square rounded-lg border-2 transition-all",
-                      bgPreset.value === preset.value ? "border-primary scale-105 shadow-md" : "border-transparent hover:border-primary/50",
+                      bgPreset.value === preset.value
+                        ? "scale-105 border-primary shadow-md"
+                        : "border-transparent hover:border-primary/50",
                     )}
-                    style={{ background: preset.value }} />
+                    style={{ background: preset.value }}
+                  />
                 ))}
               </div>
             </div>
           )}
           {activeTab === "bg" && mediaUrl && (
             <p className="py-8 text-center text-sm text-muted-foreground">
-              {t("bgDisabledWithImage", { defaultValue: "Background is disabled when an image is selected" })}
+              {t("bgDisabledWithImage", {
+                defaultValue: "Background is disabled when an image is selected",
+              })}
             </p>
           )}
 
           {activeTab === "stickers" && (
             <div className="space-y-3">
               <p className="text-xs text-muted-foreground">
-                {t("stickerHint", { defaultValue: "Tap to add · drag, pinch and twist on the preview" })}
-                <span className="ms-2 tabular-nums">{stickers.length}/{MAX_STICKERS}</span>
+                {t("stickerHint", {
+                  defaultValue: "Tap to add · drag, pinch and twist on the preview",
+                })}
+                <span className="ms-2 tabular-nums">
+                  {stickers.length}/{MAX_STICKERS}
+                </span>
               </p>
               {STICKER_GROUPS.map((group) => (
                 <div key={group.label}>
-                  <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{group.label}</p>
+                  <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {group.label}
+                  </p>
                   <div className="grid grid-cols-8 gap-1">
                     {group.emojis.map((emoji) => (
-                      <button key={emoji} type="button" onClick={() => addSticker(emoji)}
-                        className="rounded-lg p-1.5 text-2xl transition-transform hover:scale-125 hover:bg-accent active:scale-95">
+                      <button
+                        key={emoji}
+                        type="button"
+                        onClick={() => addSticker(emoji)}
+                        className="rounded-lg p-1.5 text-2xl transition-transform hover:scale-125 hover:bg-accent active:scale-95"
+                      >
                         {emoji}
                       </button>
                     ))}
@@ -586,35 +737,59 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
           {activeTab === "fx" && (
             <div className="space-y-4">
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">{t("filters", { defaultValue: "Filters" })}</p>
+                <p className="text-xs font-medium text-muted-foreground">
+                  {t("filters", { defaultValue: "Filters" })}
+                </p>
                 <div className="grid grid-cols-5 gap-2">
                   {STORY_FILTERS.map((f) => (
-                    <button key={f.id} type="button" onClick={() => setFilterId(f.id)}
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setFilterId(f.id)}
                       className={cn(
                         "overflow-hidden rounded-lg border-2 transition-all",
-                        f.id === filterId ? "border-primary ring-2 ring-primary/30" : "border-transparent hover:border-primary/50",
-                      )}>
-                      <span className="block aspect-square w-full"
-                        style={{ background: safeMedia ? undefined : bgPreset.value, filter: f.css }}>
+                        f.id === filterId
+                          ? "border-primary ring-2 ring-primary/30"
+                          : "border-transparent hover:border-primary/50",
+                      )}
+                    >
+                      <span
+                        className="block aspect-square w-full"
+                        style={{
+                          background: safeMedia ? undefined : bgPreset.value,
+                          filter: f.css,
+                        }}
+                      >
                         {safeMedia && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={safeMedia} alt="" className="h-full w-full object-cover" />
                         )}
                       </span>
-                      <span className="block truncate bg-card px-0.5 py-0.5 text-center text-[8px]">{f.label}</span>
+                      <span className="block truncate bg-card px-0.5 py-0.5 text-center text-[8px]">
+                        {f.label}
+                      </span>
                     </button>
                   ))}
                 </div>
               </div>
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">{t("animation", { defaultValue: "Motion" })}</p>
+                <p className="text-xs font-medium text-muted-foreground">
+                  {t("animation", { defaultValue: "Motion" })}
+                </p>
                 <div className="flex flex-wrap gap-1.5">
                   {STORY_ANIMATIONS.map((a) => (
-                    <button key={a.id} type="button" onClick={() => setAnimationId(a.id)} aria-pressed={a.id === animationId}
+                    <button
+                      key={a.id}
+                      type="button"
+                      onClick={() => setAnimationId(a.id)}
+                      aria-pressed={a.id === animationId}
                       className={cn(
                         "rounded-full border px-3 py-1.5 text-xs transition-colors",
-                        a.id === animationId ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:border-primary/40",
-                      )}>
+                        a.id === animationId
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "text-muted-foreground hover:border-primary/40",
+                      )}
+                    >
                       {a.label}
                     </button>
                   ))}
@@ -626,35 +801,68 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
           {activeTab === "music" && (
             <div className="space-y-2">
               <p className="text-xs text-muted-foreground">
-                {t("musicHint", { defaultValue: "Generated in-app · no downloads, plays while your story is viewed" })}
+                {t("musicHint", {
+                  defaultValue: "Generated in-app · no downloads, plays while your story is viewed",
+                })}
               </p>
-              <button type="button"
-                onClick={() => { setMusicId(null); storyMusic.stop(); setPreviewingId(null); }}
+              <button
+                type="button"
+                onClick={() => {
+                  setMusicId(null);
+                  storyMusic.stop();
+                  setPreviewingId(null);
+                }}
                 className={cn(
                   "flex w-full items-center gap-3 rounded-lg border p-3 text-sm transition-colors",
-                  musicId === null ? "border-primary bg-primary/10 text-primary" : "hover:border-primary/40",
-                )}>
+                  musicId === null
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "hover:border-primary/40",
+                )}
+              >
                 <Square className="h-4 w-4" aria-hidden="true" />
                 {t("noMusic", { defaultValue: "No music" })}
               </button>
               {STORY_MUSIC_TRACKS.map((track) => (
-                <div key={track.id}
+                <div
+                  key={track.id}
                   className={cn(
                     "flex items-center gap-3 rounded-lg border p-3 transition-colors",
-                    musicId === track.id ? "border-primary bg-primary/10" : "hover:border-primary/40",
-                  )}>
-                  <button type="button" onClick={() => setMusicId(track.id)} className="flex min-w-0 flex-1 items-center gap-3 text-start">
+                    musicId === track.id
+                      ? "border-primary bg-primary/10"
+                      : "hover:border-primary/40",
+                  )}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setMusicId(track.id)}
+                    className="flex min-w-0 flex-1 items-center gap-3 text-start"
+                  >
                     <span className="text-xl">{track.emoji}</span>
-                    <span className={cn("truncate text-sm font-medium", musicId === track.id && "text-primary")}>{track.label}</span>
+                    <span
+                      className={cn(
+                        "truncate text-sm font-medium",
+                        musicId === track.id && "text-primary",
+                      )}
+                    >
+                      {track.label}
+                    </span>
                   </button>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0"
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 shrink-0"
                     onClick={() => togglePreview(track.id)}
-                    aria-label={previewingId === track.id
-                      ? t("stopPreview", { defaultValue: "Stop preview" })
-                      : t("playPreview", { defaultValue: "Play preview" })}>
-                    {previewingId === track.id
-                      ? <Square className="h-4 w-4 text-primary" aria-hidden="true" />
-                      : <Play className="h-4 w-4" aria-hidden="true" />}
+                    aria-label={
+                      previewingId === track.id
+                        ? t("stopPreview", { defaultValue: "Stop preview" })
+                        : t("playPreview", { defaultValue: "Play preview" })
+                    }
+                  >
+                    {previewingId === track.id ? (
+                      <Square className="h-4 w-4 text-primary" aria-hidden="true" />
+                    ) : (
+                      <Play className="h-4 w-4" aria-hidden="true" />
+                    )}
                   </Button>
                 </div>
               ))}
@@ -674,15 +882,24 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
                 const Icon = opt.icon;
                 const active = visibility === opt.value;
                 const label =
-                  opt.value === "PUBLIC" ? t("storyVisibilityPublic", { defaultValue: "Public" })
-                  : opt.value === "FOLLOWERS" ? t("storyVisibilityFollowers", { defaultValue: "Followers" })
-                  : t("storyVisibilityPrivate", { defaultValue: "Private" });
+                  opt.value === "PUBLIC"
+                    ? t("storyVisibilityPublic", { defaultValue: "Public" })
+                    : opt.value === "FOLLOWERS"
+                      ? t("storyVisibilityFollowers", { defaultValue: "Followers" })
+                      : t("storyVisibilityPrivate", { defaultValue: "Private" });
                 return (
-                  <button key={opt.value} type="button" onClick={() => setVisibility(opt.value)} aria-pressed={active}
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setVisibility(opt.value)}
+                    aria-pressed={active}
                     className={cn(
                       "inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] transition-colors",
-                      active ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:border-primary/40",
-                    )}>
+                      active
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "text-muted-foreground hover:border-primary/40",
+                    )}
+                  >
                     <Icon className="h-3 w-3" aria-hidden="true" />
                     {label}
                   </button>
@@ -694,14 +911,20 @@ export function StoryComposer({ onClose, onCreated, activeCount = 0 }: StoryComp
 
         {/* Footer */}
         <div className="flex shrink-0 items-center justify-between gap-3 border-t px-4 py-3 sm:px-5 sm:py-4">
-          <Button variant="ghost" onClick={onClose}>{t("cancel", { defaultValue: "Cancel" })}</Button>
+          <Button variant="ghost" onClick={onClose}>
+            {t("cancel", { defaultValue: "Cancel" })}
+          </Button>
           <div className="flex items-center gap-2">
             {atLimit && (
               <span className="text-[10px] text-destructive">
                 {t("storyLimitReached", { defaultValue: "Story limit reached (10)" })}
               </span>
             )}
-            <Button onClick={() => mutation.mutate()} loading={mutation.isPending} disabled={!canPublish}>
+            <Button
+              onClick={() => mutation.mutate()}
+              loading={mutation.isPending}
+              disabled={!canPublish}
+            >
               <Sparkles className="me-1.5 h-4 w-4" aria-hidden="true" />
               {t("publishStory", { defaultValue: "Publish Story" })}
             </Button>

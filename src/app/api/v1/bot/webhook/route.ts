@@ -1,15 +1,8 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { after } from "next/server";
 import { createLogger } from "@/server/core/logger";
-import {
-  handleWebhookEvent,
-  type WebhookEvent,
-} from "@/server/bot/github-webhook.service";
-import {
-  appApiRequest,
-  isAppAuthConfigured,
-  repoPath,
-} from "@/server/bot/github-app-auth.service";
+import { handleWebhookEvent, type WebhookEvent } from "@/server/bot/github-webhook.service";
+import { appApiRequest, isAppAuthConfigured, repoPath } from "@/server/bot/github-app-auth.service";
 
 /**
  * GitHub Webhook receiver.
@@ -39,10 +32,7 @@ function verifySignature(raw: string, signature: string, secret: string): boolea
   return timingSafeEqual(a, b);
 }
 
-async function processDelivery(
-  payload: WebhookEvent,
-  eventName: string,
-): Promise<void> {
+async function processDelivery(payload: WebhookEvent, eventName: string): Promise<void> {
   let conclusion: "success" | "failure" = "success";
 
   try {
@@ -63,7 +53,7 @@ async function processDelivery(
     // This encodes owner/repo and validates the path shape before concatenation,
     // preventing path traversal or host redirection via malicious payload values.
     const checkRunsPath = repoPath(owner, repo, "/check-runs");
-    
+
     await appApiRequest(checkRunsPath, {
       method: "POST",
       body: JSON.stringify({

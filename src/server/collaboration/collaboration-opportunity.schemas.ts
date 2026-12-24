@@ -1,6 +1,10 @@
 import { paginationQuerySchema, z } from "@/server/core/validation";
 import { TITLE_MAX_LENGTH } from "@/config/constants";
-import { ASSIGNABLE_ROLES, OPPORTUNITY_INTERACTIONS, OPPORTUNITY_STATUSES } from "@/config/collaboration";
+import {
+  ASSIGNABLE_ROLES,
+  OPPORTUNITY_INTERACTIONS,
+  OPPORTUNITY_STATUSES,
+} from "@/config/collaboration";
 
 const skillList = z
   .array(z.string().trim().min(1).max(40))
