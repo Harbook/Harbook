@@ -16,6 +16,12 @@ interface StoryData {
   visibility?: string;
   textScale: number;
   textRotation: number;
+  textColor?: string | null;
+  textFont?: string | null;
+  musicTrack?: string | null;
+  mediaFilter?: string | null;
+  mediaAnimation?: string | null;
+  stickers?: Array<{ emoji: string; x: number; y: number; scale: number; rotation: number }>;
   createdAt: string;
   expiresAt: string;
   viewed: boolean;
