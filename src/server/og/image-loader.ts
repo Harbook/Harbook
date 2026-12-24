@@ -120,9 +120,7 @@ export async function loadOgImages(
   maxWidth = 600,
 ): Promise<Record<string, string | null>> {
   const entries = Object.entries(urls);
-  const results = await Promise.all(
-    entries.map(([, url]) => loadOgImage(url, maxWidth)),
-  );
+  const results = await Promise.all(entries.map(([, url]) => loadOgImage(url, maxWidth)));
   const output: Record<string, string | null> = {};
   entries.forEach(([key], index) => {
     output[key] = results[index]!;

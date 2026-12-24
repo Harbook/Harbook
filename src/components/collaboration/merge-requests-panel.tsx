@@ -16,16 +16,40 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar } from "@/components/ui/avatar";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { Capability } from "@/config/collaboration";
 import type { MemberOverview } from "@/hooks/use-collaboration";
-import { useBranches, useCreateMergeRequest, useMergeRequests } from "@/hooks/use-collaboration-merge";
+import {
+  useBranches,
+  useCreateMergeRequest,
+  useMergeRequests,
+} from "@/hooks/use-collaboration-merge";
 
-const STATUS_VARIANT: Record<string, "success" | "warning" | "destructive" | "secondary" | "outline"> = {
-  DRAFT: "secondary", OPEN: "outline", UNDER_REVIEW: "outline",
-  CHANGES_REQUESTED: "warning", APPROVED: "success", REJECTED: "destructive",
-  MERGED: "success", CLOSED: "secondary",
+const STATUS_VARIANT: Record<
+  string,
+  "success" | "warning" | "destructive" | "secondary" | "outline"
+> = {
+  DRAFT: "secondary",
+  OPEN: "outline",
+  UNDER_REVIEW: "outline",
+  CHANGES_REQUESTED: "warning",
+  APPROVED: "success",
+  REJECTED: "destructive",
+  MERGED: "success",
+  CLOSED: "secondary",
 };
 
 export interface MergeRequestsPanelProps {
@@ -55,11 +79,15 @@ export function MergeRequestsPanel({ workspaceId, overview }: MergeRequestsPanel
   const [reviewerId, setReviewerId] = useState("none");
 
   const available = (branches.data ?? []).filter(
-    (branch) => !branch.mergeRequest && (branch.status === "ACTIVE" || branch.status === "SUBMITTED"),
+    (branch) =>
+      !branch.mergeRequest && (branch.status === "ACTIVE" || branch.status === "SUBMITTED"),
   );
 
   const onError = (error: unknown) =>
-    toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+    toast.error(
+      tRoot("errors.generic"),
+      error instanceof ApiClientError ? error.message : undefined,
+    );
 
   const submit = async () => {
     try {
@@ -71,7 +99,10 @@ export function MergeRequestsPanel({ workspaceId, overview }: MergeRequestsPanel
       });
       toast.success(t("mr.created"));
       setOpen(false);
-      setTitle(""); setDescription(""); setBranchId(""); setReviewerId("none");
+      setTitle("");
+      setDescription("");
+      setBranchId("");
+      setReviewerId("none");
       router.push(`/collaboration/${workspaceId}/merge-requests/${request.id}`);
     } catch (error) {
       onError(error);
@@ -86,7 +117,8 @@ export function MergeRequestsPanel({ workspaceId, overview }: MergeRequestsPanel
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold tracking-tight">
-          {t("mr.title")} <span className="text-sm text-muted-foreground tabular-nums">({items.length})</span>
+          {t("mr.title")}{" "}
+          <span className="text-sm tabular-nums text-muted-foreground">({items.length})</span>
         </h2>
         {canCreate && (
           <Button size="sm" onClick={() => setOpen(true)} disabled={available.length === 0}>
@@ -102,13 +134,19 @@ export function MergeRequestsPanel({ workspaceId, overview }: MergeRequestsPanel
         <ul className="space-y-2">
           {items.map((request) => (
             <li key={request.id}>
-              <Link href={`/collaboration/${workspaceId}/merge-requests/${request.id}`} className="block">
+              <Link
+                href={`/collaboration/${workspaceId}/merge-requests/${request.id}`}
+                className="block"
+              >
                 <Card className="ink-card-hover">
                   <CardContent className="flex flex-wrap items-center gap-3 p-4">
-                    <GitPullRequest className="h-4 w-4 shrink-0 teal-text" aria-hidden="true" />
+                    <GitPullRequest className="teal-text h-4 w-4 shrink-0" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">
-                        <span className="text-muted-foreground tabular-nums">#{request.number}</span> {request.title}
+                        <span className="tabular-nums text-muted-foreground">
+                          #{request.number}
+                        </span>{" "}
+                        {request.title}
                       </p>
                       <p className="truncate text-[11px] text-muted-foreground">
                         {request.branch.name} → {request.branch.document?.title ?? "—"} ·{" "}
@@ -137,7 +175,9 @@ export function MergeRequestsPanel({ workspaceId, overview }: MergeRequestsPanel
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>{t("mr.create")}</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>{t("mr.create")}</DialogTitle>
+          </DialogHeader>
           <Select value={branchId} onValueChange={setBranchId}>
             <SelectTrigger label={t("mr.branch")}>
               <SelectValue />
@@ -150,8 +190,17 @@ export function MergeRequestsPanel({ workspaceId, overview }: MergeRequestsPanel
               ))}
             </SelectContent>
           </Select>
-          <Input label={t("mr.mrTitle")} value={title} onChange={(event) => setTitle(event.target.value)} />
-          <Textarea label={t("mr.description")} rows={3} value={description} onChange={(event) => setDescription(event.target.value)} />
+          <Input
+            label={t("mr.mrTitle")}
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+          />
+          <Textarea
+            label={t("mr.description")}
+            rows={3}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+          />
           <Select value={reviewerId} onValueChange={setReviewerId}>
             <SelectTrigger label={t("mr.reviewer")}>
               <SelectValue />
@@ -176,8 +225,14 @@ export function MergeRequestsPanel({ workspaceId, overview }: MergeRequestsPanel
             ))}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>{tCommon("cancel")}</Button>
-            <Button onClick={() => void submit()} loading={create.isPending} disabled={!branchId || !title.trim()}>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              {tCommon("cancel")}
+            </Button>
+            <Button
+              onClick={() => void submit()}
+              loading={create.isPending}
+              disabled={!branchId || !title.trim()}
+            >
               {t("mr.submit")}
             </Button>
           </DialogFooter>

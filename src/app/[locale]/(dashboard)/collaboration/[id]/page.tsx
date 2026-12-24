@@ -4,7 +4,15 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
-  Activity, BookOpen, ExternalLink, FileText, Layers, Mail, Send, UserPlus, Users,
+  Activity,
+  BookOpen,
+  ExternalLink,
+  FileText,
+  Layers,
+  Mail,
+  Send,
+  UserPlus,
+  Users,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
@@ -19,7 +27,13 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Pagination } from "@/components/ui/pagination";
 import { ASSIGNABLE_ROLES, type AssignableRole, type Capability } from "@/config/collaboration";
 import {
@@ -50,15 +64,29 @@ import { ApplicationsInbox } from "@/components/collaboration/applications-inbox
 import { SuggestedContributors } from "@/components/collaboration/suggested-contributors";
 
 type Tab =
-  | "overview" | "content" | "assignments" | "branches" | "mergeRequests"
-  | "discussions" | "attribution" | "readiness" | "withdrawals" | "revenue"
-  | "opportunity" | "applications" | "suggested" | "members" | "requests" | "activity" | "settings";
+  | "overview"
+  | "content"
+  | "assignments"
+  | "branches"
+  | "mergeRequests"
+  | "discussions"
+  | "attribution"
+  | "readiness"
+  | "withdrawals"
+  | "revenue"
+  | "opportunity"
+  | "applications"
+  | "suggested"
+  | "members"
+  | "requests"
+  | "activity"
+  | "settings";
 
 export default function WorkspacePage() {
   const { id } = useParams<{ id: string }>();
   const t = useTranslations("collaboration");
   const workspace = useWorkspace(id);
-    const { user } = useAuth();
+  const { user } = useAuth();
   const [tab, setTab] = useState<Tab>("overview");
   const [inviteOpen, setInviteOpen] = useState(false);
 
@@ -71,11 +99,15 @@ export default function WorkspacePage() {
     if (tab === "discussions") setTab("discussions");
     if (thread) setInitialThread(thread);
     const request = params.get("request");
-    if (request) { setInitialRequest(request); setTab("withdrawals"); }
+    if (request) {
+      setInitialRequest(request);
+      setTab("withdrawals");
+    }
   }, []);
 
   if (workspace.isLoading) return <LoadingState />;
-  if (workspace.isError || !workspace.data) return <ErrorState onRetry={() => void workspace.refetch()} />;
+  if (workspace.isError || !workspace.data)
+    return <ErrorState onRetry={() => void workspace.refetch()} />;
 
   if (workspace.data.visibility === "public") {
     return <PublicJoinView workspaceId={id} overview={workspace.data} />;
@@ -94,8 +126,16 @@ export default function WorkspacePage() {
     { key: "overview", label: t("tabs.overview"), visible: true },
     { key: "content", label: t("tabs.content"), visible: overview.workspace.targetType === "BOOK" },
     { key: "assignments", label: t("tabs.assignments"), visible: true },
-    { key: "branches", label: t("tabs.branches"), visible: overview.settings.editing.branchesEnabled },
-    { key: "mergeRequests", label: t("tabs.mergeRequests"), visible: overview.settings.editing.branchesEnabled },
+    {
+      key: "branches",
+      label: t("tabs.branches"),
+      visible: overview.settings.editing.branchesEnabled,
+    },
+    {
+      key: "mergeRequests",
+      label: t("tabs.mergeRequests"),
+      visible: overview.settings.editing.branchesEnabled,
+    },
     { key: "discussions", label: t("tabs.discussions"), visible: true },
     { key: "attribution", label: t("tabs.attribution"), visible: true },
     { key: "readiness", label: t("tabs.readiness"), visible: true },
@@ -112,10 +152,27 @@ export default function WorkspacePage() {
 
   const stats = [
     { key: "members", label: t("stats.members"), value: overview.counts.members, icon: Users },
-    { key: "invites", label: t("stats.pendingInvites"), value: overview.counts.pendingInvitations, icon: Mail },
-    { key: "requests", label: t("stats.pendingRequests"), value: overview.counts.pendingJoinRequests, icon: UserPlus },
+    {
+      key: "invites",
+      label: t("stats.pendingInvites"),
+      value: overview.counts.pendingInvitations,
+      icon: Mail,
+    },
+    {
+      key: "requests",
+      label: t("stats.pendingRequests"),
+      value: overview.counts.pendingJoinRequests,
+      icon: UserPlus,
+    },
     ...(overview.workspace.targetType === "BOOK"
-      ? [{ key: "chapters", label: t("stats.chapters"), value: overview.counts.chapters, icon: Layers }]
+      ? [
+          {
+            key: "chapters",
+            label: t("stats.chapters"),
+            value: overview.counts.chapters,
+            icon: Layers,
+          },
+        ]
       : []),
   ];
 
@@ -127,10 +184,14 @@ export default function WorkspacePage() {
         <CardContent className="flex flex-wrap items-center gap-4 p-6">
           {overview.content?.coverImageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={overview.content.coverImageUrl} alt="" className="h-20 w-14 rounded-md object-cover shadow-md" />
+            <img
+              src={overview.content.coverImageUrl}
+              alt=""
+              className="h-20 w-14 rounded-md object-cover shadow-md"
+            />
           ) : (
             <span className="aurora flex h-20 w-14 items-center justify-center rounded-md">
-              <Icon className="h-6 w-6 ink-text" aria-hidden="true" />
+              <Icon className="ink-text h-6 w-6" aria-hidden="true" />
             </span>
           )}
           <div className="min-w-0 flex-1 space-y-1">
@@ -149,7 +210,11 @@ export default function WorkspacePage() {
               {overview.content?.title ?? t("untitledProject")}
             </h1>
             <p className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Avatar src={overview.owner.avatarUrl} name={overview.owner.name ?? overview.owner.username} size="xs" />
+              <Avatar
+                src={overview.owner.avatarUrl}
+                name={overview.owner.name ?? overview.owner.username}
+                size="xs"
+              />
               {t("ownedBy")} {overview.owner.name ?? overview.owner.username}
             </p>
           </div>
@@ -174,23 +239,25 @@ export default function WorkspacePage() {
 
       {/* Tabs */}
       <div role="tablist" aria-label={t("title")} className="flex gap-1 overflow-x-auto border-b">
-        {tabs.filter((item) => item.visible).map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.key}
-            onClick={() => setTab(item.key)}
-            className={cn(
-              "-mb-px shrink-0 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
-              tab === item.key
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {item.label}
-          </button>
-        ))}
+        {tabs
+          .filter((item) => item.visible)
+          .map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              role="tab"
+              aria-selected={tab === item.key}
+              onClick={() => setTab(item.key)}
+              className={cn(
+                "-mb-px shrink-0 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
+                tab === item.key
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
       </div>
 
       {tab === "overview" && (
@@ -202,10 +269,12 @@ export default function WorkspacePage() {
                 <Card key={stat.key}>
                   <CardContent className="flex items-center gap-3 p-4">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--teal)/0.12)]">
-                      <StatIcon className="h-5 w-5 teal-text" aria-hidden="true" />
+                      <StatIcon className="teal-text h-5 w-5" aria-hidden="true" />
                     </span>
                     <div>
-                      <p className="text-xs uppercase tracking-wider text-muted-foreground">{stat.label}</p>
+                      <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                        {stat.label}
+                      </p>
                       <p className="text-lg font-bold tabular-nums">{formatCompact(stat.value)}</p>
                     </div>
                   </CardContent>
@@ -215,14 +284,17 @@ export default function WorkspacePage() {
           </div>
 
           {overview.workspace.targetType === "BOOK" && overview.counts.chapters > 0 && (
-            <p className="text-xs text-muted-foreground tabular-nums">
-              {t("publishedChapters", { published: overview.counts.publishedChapters, total: overview.counts.chapters })}
+            <p className="text-xs tabular-nums text-muted-foreground">
+              {t("publishedChapters", {
+                published: overview.counts.publishedChapters,
+                total: overview.counts.chapters,
+              })}
             </p>
           )}
 
           <section className="space-y-3">
             <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-              <Activity className="h-4 w-4 amber-text" aria-hidden="true" />
+              <Activity className="amber-text h-4 w-4" aria-hidden="true" />
               {t("recentActivity")}
             </h2>
             <ActivityFeed items={overview.recentActivity} />
@@ -237,11 +309,13 @@ export default function WorkspacePage() {
       {tab === "members" && <MembersPanel workspaceId={id} overview={overview} />}
       {tab === "content" && <ChaptersPanel workspaceId={id} overview={overview} />}
       {tab === "assignments" && user && (
-      <AssignmentsPanel workspaceId={id} overview={overview} viewerId={user.id} />
+        <AssignmentsPanel workspaceId={id} overview={overview} viewerId={user.id} />
       )}
       {tab === "branches" && <BranchesPanel workspaceId={id} overview={overview} />}
       {tab === "mergeRequests" && <MergeRequestsPanel workspaceId={id} overview={overview} />}
-      {tab === "discussions" && <DiscussionsPanel workspaceId={id} initialThreadId={initialThread} />}
+      {tab === "discussions" && (
+        <DiscussionsPanel workspaceId={id} initialThreadId={initialThread} />
+      )}
       {tab === "attribution" && (
         <div className="space-y-4">
           <ContributionsPanel workspaceId={id} overview={overview} />
@@ -255,7 +329,7 @@ export default function WorkspacePage() {
       {tab === "readiness" && <ReadinessPanel workspaceId={id} />}
       {tab === "withdrawals" && (
         <WithdrawalsPanel workspaceId={id} overview={overview} initialRequestId={initialRequest} />
-      )}      
+      )}
       {tab === "requests" && <RequestsPanel workspaceId={id} />}
       {tab === "activity" && <ActivityPanel workspaceId={id} />}
       {tab === "settings" && <WorkspaceSettingsPanel workspaceId={id} overview={overview} />}
@@ -279,7 +353,10 @@ function RequestsPanel({ workspaceId }: { workspaceId: string }) {
       await review.mutateAsync({ requestId, action, role: roles[requestId] ?? "WRITER" });
       toast.success(action === "APPROVE" ? t("requestApproved") : t("requestRejected"));
     } catch (error) {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     }
   };
 
@@ -294,29 +371,52 @@ function RequestsPanel({ workspaceId }: { workspaceId: string }) {
         <li key={request.id}>
           <Card>
             <CardContent className="flex flex-wrap items-center gap-3 p-4">
-              <Avatar src={request.user.avatarUrl} name={request.user.name ?? request.user.username} size="sm" />
+              <Avatar
+                src={request.user.avatarUrl}
+                name={request.user.name ?? request.user.username}
+                size="sm"
+              />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{request.user.name ?? request.user.username}</p>
+                <p className="truncate text-sm font-medium">
+                  {request.user.name ?? request.user.username}
+                </p>
                 <p className="text-xs text-muted-foreground">@{request.user.username}</p>
-                {request.message && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">“{request.message}”</p>}
+                {request.message && (
+                  <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                    “{request.message}”
+                  </p>
+                )}
               </div>
               <Select
                 value={roles[request.id] ?? "WRITER"}
-                onValueChange={(value) => setRoles((previous) => ({ ...previous, [request.id]: value as AssignableRole }))}
+                onValueChange={(value) =>
+                  setRoles((previous) => ({ ...previous, [request.id]: value as AssignableRole }))
+                }
               >
                 <SelectTrigger aria-label={t("role")} className="h-9 w-[150px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {ASSIGNABLE_ROLES.map((role) => (
-                    <SelectItem key={role} value={role}>{t(`roles.${role}`)}</SelectItem>
+                    <SelectItem key={role} value={role}>
+                      {t(`roles.${role}`)}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              <Button size="sm" onClick={() => void act(request.id, "APPROVE")} loading={review.isPending}>
+              <Button
+                size="sm"
+                onClick={() => void act(request.id, "APPROVE")}
+                loading={review.isPending}
+              >
                 {t("approve")}
               </Button>
-              <Button size="sm" variant="outline" onClick={() => void act(request.id, "REJECT")} disabled={review.isPending}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void act(request.id, "REJECT")}
+                disabled={review.isPending}
+              >
                 {t("reject")}
               </Button>
             </CardContent>
@@ -337,14 +437,24 @@ function ActivityPanel({ workspaceId }: { workspaceId: string }) {
     <div className="space-y-4">
       <ActivityFeed items={activity.data?.items ?? []} />
       {activity.data && activity.data.meta.totalPages > 1 && (
-        <Pagination page={activity.data.meta.page} totalPages={activity.data.meta.totalPages} onPageChange={setPage} />
+        <Pagination
+          page={activity.data.meta.page}
+          totalPages={activity.data.meta.totalPages}
+          onPageChange={setPage}
+        />
       )}
     </div>
   );
 }
 
 /** Non-member view — only rendered when public join requests are enabled. */
-function PublicJoinView({ workspaceId, overview }: { workspaceId: string; overview: PublicOverview }) {
+function PublicJoinView({
+  workspaceId,
+  overview,
+}: {
+  workspaceId: string;
+  overview: PublicOverview;
+}) {
   const t = useTranslations("collaboration");
   const tRoot = useTranslations();
   const toast = useToast();
@@ -356,7 +466,10 @@ function PublicJoinView({ workspaceId, overview }: { workspaceId: string; overvi
       await requestToJoin.mutateAsync(message.trim() || undefined);
       toast.success(t("requestSent"));
     } catch (error) {
-      toast.error(tRoot("errors.generic"), error instanceof ApiClientError ? error.message : undefined);
+      toast.error(
+        tRoot("errors.generic"),
+        error instanceof ApiClientError ? error.message : undefined,
+      );
     }
   };
 
@@ -365,7 +478,7 @@ function PublicJoinView({ workspaceId, overview }: { workspaceId: string; overvi
       <Card className="ink-card grain">
         <CardContent className="space-y-4 p-8 text-center">
           <span className="aurora mx-auto flex h-16 w-16 items-center justify-center rounded-2xl">
-            <Users className="h-7 w-7 ink-text" aria-hidden="true" />
+            <Users className="ink-text h-7 w-7" aria-hidden="true" />
           </span>
           <h1 className="text-balance text-2xl font-bold tracking-tight">
             {overview.content?.title ?? t("untitledProject")}
@@ -387,7 +500,11 @@ function PublicJoinView({ workspaceId, overview }: { workspaceId: string; overvi
                 value={message}
                 onChange={(event) => setMessage(event.target.value)}
               />
-              <Button className="w-full" onClick={() => void submit()} loading={requestToJoin.isPending}>
+              <Button
+                className="w-full"
+                onClick={() => void submit()}
+                loading={requestToJoin.isPending}
+              >
                 <Send className="me-1.5 h-4 w-4" aria-hidden="true" />
                 {t("requestToJoin")}
               </Button>

@@ -51,8 +51,10 @@ const PREF_KEY = ["collaboration", "preferences"] as const;
 export function useCollaborationPreferences(enabled = true) {
   return useQuery({
     queryKey: PREF_KEY,
-    queryFn: () => api.get<{ preferences: CollaborationPreferences }>("/collaboration/preferences")
-      .then((data) => data.preferences),
+    queryFn: () =>
+      api
+        .get<{ preferences: CollaborationPreferences }>("/collaboration/preferences")
+        .then((data) => data.preferences),
     enabled,
     staleTime: 60_000,
   });
@@ -62,7 +64,8 @@ export function useUpdateCollaborationPreferences() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: CollaborationPreferencePatch) =>
-      api.patch<{ preferences: CollaborationPreferences }>("/collaboration/preferences", input)
+      api
+        .patch<{ preferences: CollaborationPreferences }>("/collaboration/preferences", input)
         .then((data) => data.preferences),
     onSuccess: (preferences) => {
       queryClient.setQueryData(PREF_KEY, preferences);
@@ -74,9 +77,10 @@ export function useUpdateCollaborationPreferences() {
 export function useSuggestedContributors(workspaceId: string, enabled = true) {
   return useQuery({
     queryKey: ["collaboration", "suggested-contributors", workspaceId],
-    queryFn: () => api.get<{ contributors: SuggestedContributor[]; needsDeclared: boolean }>(
-      `/collaboration/workspaces/${workspaceId}/suggested-contributors`,
-    ),
+    queryFn: () =>
+      api.get<{ contributors: SuggestedContributor[]; needsDeclared: boolean }>(
+        `/collaboration/workspaces/${workspaceId}/suggested-contributors`,
+      ),
     enabled,
   });
 }
@@ -85,6 +89,8 @@ export function useSuggestedContributors(workspaceId: string, enabled = true) {
 export function useInvalidateSuggestions(workspaceId: string) {
   const queryClient = useQueryClient();
   return useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: ["collaboration", "suggested-contributors", workspaceId] });
+    void queryClient.invalidateQueries({
+      queryKey: ["collaboration", "suggested-contributors", workspaceId],
+    });
   }, [queryClient, workspaceId]);
 }

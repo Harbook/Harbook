@@ -1,26 +1,63 @@
 /* CHANGE (story-studio): media motion presets + transformable layer styling.
    Imported by the composer and the viewer. Durations match the 5s story slot. */
 
-@keyframes hb-ken-zoom-in { from { transform: scale(1); } to { transform: scale(1.18); } }
-@keyframes hb-ken-zoom-out { from { transform: scale(1.18); } to { transform: scale(1); } }
+@keyframes hb-ken-zoom-in {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.18);
+  }
+}
+@keyframes hb-ken-zoom-out {
+  from {
+    transform: scale(1.18);
+  }
+  to {
+    transform: scale(1);
+  }
+}
 @keyframes hb-ken-pan-left {
-  from { transform: scale(1.12) translateX(2.5%); }
-  to { transform: scale(1.12) translateX(-2.5%); }
+  from {
+    transform: scale(1.12) translateX(2.5%);
+  }
+  to {
+    transform: scale(1.12) translateX(-2.5%);
+  }
 }
 @keyframes hb-ken-pan-right {
-  from { transform: scale(1.12) translateX(-2.5%); }
-  to { transform: scale(1.12) translateX(2.5%); }
+  from {
+    transform: scale(1.12) translateX(-2.5%);
+  }
+  to {
+    transform: scale(1.12) translateX(2.5%);
+  }
 }
 @keyframes hb-story-float {
-  0%, 100% { transform: translateY(0) scale(1.05); }
-  50% { transform: translateY(-1.5%) scale(1.05); }
+  0%,
+  100% {
+    transform: translateY(0) scale(1.05);
+  }
+  50% {
+    transform: translateY(-1.5%) scale(1.05);
+  }
 }
 
-.hb-anim-zoom-in { animation: hb-ken-zoom-in 5s linear forwards; }
-.hb-anim-zoom-out { animation: hb-ken-zoom-out 5s linear forwards; }
-.hb-anim-pan-left { animation: hb-ken-pan-left 5s linear forwards; }
-.hb-anim-pan-right { animation: hb-ken-pan-right 5s linear forwards; }
-.hb-anim-float { animation: hb-story-float 5s ease-in-out forwards; }
+.hb-anim-zoom-in {
+  animation: hb-ken-zoom-in 5s linear forwards;
+}
+.hb-anim-zoom-out {
+  animation: hb-ken-zoom-out 5s linear forwards;
+}
+.hb-anim-pan-left {
+  animation: hb-ken-pan-left 5s linear forwards;
+}
+.hb-anim-pan-right {
+  animation: hb-ken-pan-right 5s linear forwards;
+}
+.hb-anim-float {
+  animation: hb-story-float 5s ease-in-out forwards;
+}
 
 .hb-story-layer {
   touch-action: none;
