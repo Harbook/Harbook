@@ -9,10 +9,18 @@ export function CommentBody({ body }: { body: string }) {
         if (/^@[a-z0-9_]{2,30}$/i.test(part)) {
           const username = part.slice(1).toLowerCase();
           if (username === "all") {
-            return <span key={index} className="font-semibold amber-text">{part}</span>;
+            return (
+              <span key={index} className="amber-text font-semibold">
+                {part}
+              </span>
+            );
           }
           return (
-            <Link key={index} href={`/authors/${username}`} className="font-medium text-primary hover:underline">
+            <Link
+              key={index}
+              href={`/authors/${username}`}
+              className="font-medium text-primary hover:underline"
+            >
               {part}
             </Link>
           );

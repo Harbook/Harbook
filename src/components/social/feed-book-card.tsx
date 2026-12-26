@@ -50,18 +50,12 @@ export function FeedBookCard({ book, compact = false }: FeedBookCardProps) {
           {book.coverImageUrl ? (
             <div className="shrink-0 overflow-hidden rounded-md">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={book.coverImageUrl}
-                alt=""
-                className="h-14 w-10 object-cover"
-              />
+              <img src={book.coverImageUrl} alt="" className="h-14 w-10 object-cover" />
             </div>
           ) : null}
           <div className="min-w-0 flex-1">
             <p className="line-clamp-2 text-xs font-semibold">{book.title}</p>
-            <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
-              {authorName}
-            </p>
+            <p className="mt-0.5 truncate text-[10px] text-muted-foreground">{authorName}</p>
           </div>
         </div>
       </Link>
@@ -105,18 +99,9 @@ export function FeedBookCard({ book, compact = false }: FeedBookCardProps) {
         </div>
 
         <div className="flex items-center justify-between border-t pt-3">
-          <Link
-            href={`/authors/${book.authorUsername}`}
-            className="flex items-center gap-2"
-          >
-            <Avatar
-              src={book.authorAvatarUrl}
-              name={authorName}
-              size="xs"
-            />
-            <span className="truncate text-[11px] text-muted-foreground">
-              {authorName}
-            </span>
+          <Link href={`/authors/${book.authorUsername}`} className="flex items-center gap-2">
+            <Avatar src={book.authorAvatarUrl} name={authorName} size="xs" />
+            <span className="truncate text-[11px] text-muted-foreground">{authorName}</span>
           </Link>
           <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
             <span className="inline-flex items-center gap-1 tabular-nums">

@@ -60,8 +60,7 @@ export async function generateMetadata({
     title: category.name,
     description: category.description,
     fallbackDescription: t("categoryFallbackDesc", {
-      defaultValue:
-        "Browse {articles} articles and {books} books in {name} on Harbook.",
+      defaultValue: "Browse {articles} articles and {books} books in {name} on Harbook.",
       name: category.name,
       articles: category._count.articles,
       books: category._count.books,

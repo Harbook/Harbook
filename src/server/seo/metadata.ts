@@ -64,9 +64,7 @@ export function cleanDescription(
 ): string {
   const collapsed = (text ?? "").replace(/\s+/g, " ").trim();
   if (!collapsed) return fallback;
-  return collapsed.length > max
-    ? collapsed.slice(0, max - 1).trimEnd() + "…"
-    : collapsed;
+  return collapsed.length > max ? collapsed.slice(0, max - 1).trimEnd() + "…" : collapsed;
 }
 
 export async function buildPageMetadata(input: PageSeoInput): Promise<Metadata> {
@@ -117,9 +115,7 @@ export async function buildPageMetadata(input: PageSeoInput): Promise<Metadata> 
         ? {
             ...(input.publishedTime ? { publishedTime: input.publishedTime } : {}),
             ...(input.modifiedTime ? { modifiedTime: input.modifiedTime } : {}),
-            ...(input.authors && input.authors.length > 0
-              ? { authors: input.authors }
-              : {}),
+            ...(input.authors && input.authors.length > 0 ? { authors: input.authors } : {}),
           }
         : {}),
     },
@@ -131,9 +127,6 @@ export async function buildPageMetadata(input: PageSeoInput): Promise<Metadata> 
         ? { images: images.map((image) => ({ url: image.url, alt: image.alt })) }
         : {}),
     },
-    robots:
-      input.noIndex || IS_PREVIEW_DEPLOYMENT
-        ? { index: false, follow: false }
-        : undefined,
+    robots: input.noIndex || IS_PREVIEW_DEPLOYMENT ? { index: false, follow: false } : undefined,
   };
 }

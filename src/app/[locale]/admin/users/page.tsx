@@ -72,7 +72,10 @@ export default function AdminUsersPage() {
   const [status, setStatus] = useState<string | undefined>(undefined);
   const [role, setRole] = useState<string | undefined>(undefined);
   const [page, setPage] = useState(1);
-  const [actionTarget, setActionTarget] = useState<{ user: AdminUser; action: "suspend" | "ban" | "role" } | null>(null);
+  const [actionTarget, setActionTarget] = useState<{
+    user: AdminUser;
+    action: "suspend" | "ban" | "role";
+  } | null>(null);
   const [reason, setReason] = useState("");
   const [newRole, setNewRole] = useState<string>("");
   const debounced = useDebounce(search, 300);
@@ -115,7 +118,10 @@ export default function AdminUsersPage() {
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-[220px] flex-1">
-          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Search
+            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
           <Input
             value={search}
             onChange={(event) => {
@@ -211,26 +217,39 @@ export default function AdminUsersPage() {
                   <TableCell className="text-end">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={tCommon("actions")}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          aria-label={tCommon("actions")}
+                        >
                           <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => {
-                          setActionTarget({ user, action: "role" });
-                          setNewRole(user.roleKey);
-                        }}>
+                        <DropdownMenuItem
+                          onClick={() => {
+                            setActionTarget({ user, action: "role" });
+                            setNewRole(user.roleKey);
+                          }}
+                        >
                           <Shield className="me-2 h-4 w-4" aria-hidden="true" />
                           Change role
                         </DropdownMenuItem>
                         {user.status !== "SUSPENDED" && (
-                          <DropdownMenuItem onClick={() => setActionTarget({ user, action: "suspend" })}>
+                          <DropdownMenuItem
+                            onClick={() => setActionTarget({ user, action: "suspend" })}
+                          >
                             <UserX className="me-2 h-4 w-4" aria-hidden="true" />
                             {t("suspend")}
                           </DropdownMenuItem>
                         )}
                         {user.status === "SUSPENDED" && (
-                          <DropdownMenuItem onClick={() => updateMutation.mutate({ id: user.id, body: { status: "ACTIVE" } })}>
+                          <DropdownMenuItem
+                            onClick={() =>
+                              updateMutation.mutate({ id: user.id, body: { status: "ACTIVE" } })
+                            }
+                          >
                             {t("reinstate")}
                           </DropdownMenuItem>
                         )}
@@ -242,7 +261,11 @@ export default function AdminUsersPage() {
             </TableBody>
           </Table>
           {data!.meta.totalPages > 1 && (
-            <Pagination page={data!.meta.page} totalPages={data!.meta.totalPages} onPageChange={setPage} />
+            <Pagination
+              page={data!.meta.page}
+              totalPages={data!.meta.totalPages}
+              onPageChange={setPage}
+            />
           )}
         </>
       )}

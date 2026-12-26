@@ -46,9 +46,12 @@ export const POST = withApi(
       actionLabel: "Open admin",
     });
 
-    await sendEmail({ to: supportAddress, subject: `[Contact · ${input.topic}] ${input.name}`, html, text }).catch((error) =>
-      logger.warn({ err: error }, "Contact notification email failed"),
-    );
+    await sendEmail({
+      to: supportAddress,
+      subject: `[Contact · ${input.topic}] ${input.name}`,
+      html,
+      text,
+    }).catch((error) => logger.warn({ err: error }, "Contact notification email failed"));
 
     logger.info({ key: record.key, topic: input.topic }, "Contact message received");
     return created({ received: true, reference: record.key });

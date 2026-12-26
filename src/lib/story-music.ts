@@ -18,8 +18,7 @@ let schedulerTimer: number | null = null;
 let nextLoopStart = 0;
 let activeDef: TrackDef | null = null;
 let unlockInstalled = false;
-let muted =
-  typeof window !== "undefined" ? localStorage.getItem(MUTE_KEY) === "1" : false;
+let muted = typeof window !== "undefined" ? localStorage.getItem(MUTE_KEY) === "1" : false;
 const muteListeners = new Set<() => void>();
 
 interface TrackDef {
@@ -40,7 +39,15 @@ const HIJAZ = [0, 1, 4, 5, 7, 8, 11];
 const TRACK_DEFS: Record<string, TrackDef> = {
   chill: { bpm: 84, root: 220, scale: PENT, wave: "sine", density: 0.55, seed: 11 },
   lofi: { bpm: 72, root: 196, scale: [0, 3, 5, 7, 10], wave: "triangle", density: 0.5, seed: 23 },
-  upbeat: { bpm: 120, root: 262, scale: MAJOR, wave: "triangle", density: 0.8, seed: 37, hats: true },
+  upbeat: {
+    bpm: 120,
+    root: 262,
+    scale: MAJOR,
+    wave: "triangle",
+    density: 0.8,
+    seed: 37,
+    hats: true,
+  },
   romantic: { bpm: 76, root: 233, scale: MAJOR, wave: "sine", density: 0.6, seed: 41 },
   dreamy: { bpm: 64, root: 247, scale: PENT, wave: "sine", density: 0.4, seed: 53 },
   epic: { bpm: 100, root: 175, scale: MINOR, wave: "square", density: 0.7, seed: 67, hats: true },
@@ -74,13 +81,7 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-function note(
-  freq: number,
-  start: number,
-  dur: number,
-  wave: OscillatorType,
-  gain: number,
-): void {
+function note(freq: number, start: number, dur: number, wave: OscillatorType, gain: number): void {
   if (!ctx || !musicGain) return;
   const osc = ctx.createOscillator();
   const g = ctx.createGain();

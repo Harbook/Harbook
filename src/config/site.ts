@@ -19,8 +19,7 @@ const PRODUCTION_ORIGIN = "https://harbook.vercel.app";
 
 function resolveSiteUrl(): string {
   // Validated public env first, then raw env, then the stable production host.
-  const explicit =
-    publicEnv.NEXT_PUBLIC_APP_URL?.trim() || process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const explicit = publicEnv.NEXT_PUBLIC_APP_URL?.trim() || process.env.NEXT_PUBLIC_APP_URL?.trim();
   if (explicit) return explicit.replace(/\/+$/, "");
   if (process.env.VERCEL_ENV === "production") return PRODUCTION_ORIGIN;
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
@@ -58,8 +57,7 @@ export const SITE_SOCIALS: string[] = [
 /** Public site metadata (client-safe). Used by layouts, SEO and emails. */
 export const siteConfig = {
   name: publicEnv.NEXT_PUBLIC_APP_NAME,
-  description:
-    "Publish articles and books, grow your audience, and earn — all in one platform.",
+  description: "Publish articles and books, grow your audience, and earn — all in one platform.",
   // CHANGE (seo): same value as before when NEXT_PUBLIC_APP_URL is set, but
   // now trailing-slash-free and with a stable production fallback, so email
   // links can never point at a per-deployment host or produce "//verify".

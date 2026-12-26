@@ -1,7 +1,10 @@
 import { badRequest, forbidden, notFound } from "@/server/core/errors";
 import { getPagination, paginatedResult } from "@/server/core/pagination";
 import { createLogger } from "@/server/core/logger";
-import { messagingRepository, type ConversationRecord } from "@/server/messaging/messaging.repository";
+import {
+  messagingRepository,
+  type ConversationRecord,
+} from "@/server/messaging/messaging.repository";
 import type { Paginated, PaginationQuery } from "@/types/api.types";
 
 const logger = createLogger("conversation-service");
@@ -69,7 +72,11 @@ export async function listConversations(
   const items = await Promise.all(
     rows.map(async (row) => {
       const mine = row.participants.find((p) => p.userId === userId);
-      const unread = await messagingRepository.countUnread(row.id, userId, mine?.lastReadAt ?? null);
+      const unread = await messagingRepository.countUnread(
+        row.id,
+        userId,
+        mine?.lastReadAt ?? null,
+      );
       return mapConversation(row, userId, unread, mine?.muted ?? false);
     }),
   );
@@ -77,7 +84,10 @@ export async function listConversations(
   return paginatedResult(items, total, page, pageSize);
 }
 
-export async function getConversation(conversationId: string, userId: string): Promise<ConversationSummary> {
+export async function getConversation(
+  conversationId: string,
+  userId: string,
+): Promise<ConversationSummary> {
   const record = await messagingRepository.findConversation(conversationId);
   if (!record) throw notFound("Conversation not found");
   const mine = record.participants.find((p) => p.userId === userId);
@@ -120,12 +130,19 @@ export async function startConversation(
   const existing = await messagingRepository.findDirectConversation(userId, recipient.id);
   if (existing) {
     const mine = existing.participants.find((p) => p.userId === userId);
-    const unread = await messagingRepository.countUnread(existing.id, userId, mine?.lastReadAt ?? null);
+    const unread = await messagingRepository.countUnread(
+      existing.id,
+      userId,
+      mine?.lastReadAt ?? null,
+    );
     return mapConversation(existing, userId, unread, mine?.muted ?? false);
   }
 
   const created = await messagingRepository.createDirectConversation(userId, recipient.id);
-  logger.info({ conversationId: created.id, userId, recipientId: recipient.id }, "Conversation started");
+  logger.info(
+    { conversationId: created.id, userId, recipientId: recipient.id },
+    "Conversation started",
+  );
   return mapConversation(created, userId, 0, false);
 }
 

@@ -78,9 +78,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...articles.flatMap((a) =>
         localizedEntries(`/articles/${a.slug}`, "weekly", 0.8, a.updatedAt),
       ),
-      ...books.flatMap((b) =>
-        localizedEntries(`/books/${b.slug}`, "weekly", 0.8, b.updatedAt),
-      ),
+      ...books.flatMap((b) => localizedEntries(`/books/${b.slug}`, "weekly", 0.8, b.updatedAt)),
       ...authors.flatMap((u) =>
         localizedEntries(`/authors/${u.username}`, "weekly", 0.7, u.updatedAt),
       ),

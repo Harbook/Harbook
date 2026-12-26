@@ -53,10 +53,5 @@ export async function SiteJsonLd() {
   // the script tag (standard JSON-LD hardening).
   const json = JSON.stringify(graph).replace(/</g, "\\u003c");
 
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: json }}
-    />
-  );
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
 }

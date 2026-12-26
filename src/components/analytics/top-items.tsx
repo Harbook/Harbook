@@ -68,7 +68,7 @@ export function TopItems({ items, className }: TopItemsProps) {
                     {formatCompact(item.views, locale)} views
                   </Badge>
                   {item.revenue > 0 && (
-                    <Badge variant="success" className="tabular-nums teal-text">
+                    <Badge variant="success" className="teal-text tabular-nums">
                       {formatCurrency(item.revenue, item.currencyCode, locale)}
                     </Badge>
                   )}

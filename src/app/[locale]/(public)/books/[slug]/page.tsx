@@ -59,9 +59,7 @@ export async function generateMetadata({
     }),
     path: `/books/${slug}`,
     type: "book",
-    ogImages: book.coverImageUrl
-      ? [{ url: book.coverImageUrl, alt: book.title }]
-      : undefined,
+    ogImages: book.coverImageUrl ? [{ url: book.coverImageUrl, alt: book.title }] : undefined,
     publishedTime: book.publishedAt?.toISOString() ?? null,
     modifiedTime: book.updatedAt.toISOString(),
     authors: [authorDisplay],

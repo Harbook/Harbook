@@ -62,7 +62,9 @@ export async function generateMetadata({
       fallbackDescription: `${authorName} on Harbook`,
       path: `/posts/${id}`,
       type: "article",
-      ogImages: image ? [{ url: image, alt: cleanDescription(post.body, authorName, 110) }] : undefined,
+      ogImages: image
+        ? [{ url: image, alt: cleanDescription(post.body, authorName, 110) }]
+        : undefined,
       publishedTime: post.publishedAt,
       authors: [authorName],
       noIndex: post.visibility !== "PUBLIC",

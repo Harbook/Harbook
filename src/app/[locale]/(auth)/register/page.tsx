@@ -22,17 +22,14 @@ export async function generateMetadata({
     locale,
     title: t("registerTitle"),
     description: tSeo("registerDesc", {
-      defaultValue: "Create a free Harbook account and start publishing articles and books, growing an audience and earning from your work.",
+      defaultValue:
+        "Create a free Harbook account and start publishing articles and books, growing an audience and earning from your work.",
     }),
     path: "/register",
   });
 }
 
-export default async function RegisterPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function RegisterPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   return (
