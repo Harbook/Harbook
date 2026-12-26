@@ -31,8 +31,18 @@ export function ProfileHeader({ profile, isOwner = false }: ProfileHeaderProps) 
     <section className="ink-card grain overflow-hidden">
       {profile.coverUrl ? (
         <div className="relative h-40 w-full sm:h-52">
+          {/* CHANGE (seo): the banner is user-chosen content, not decoration —
+              a descriptive alt lets it surface in image search and be announced
+              meaningfully by screen readers instead of as an unlabelled image. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={profile.coverUrl} alt="" className="h-full w-full object-cover" />
+          <img
+            src={profile.coverUrl}
+            alt={t("coverAlt", {
+              defaultValue: "{name} — profile cover",
+              name: displayName,
+            })}
+            className="h-full w-full object-cover"
+          />
           <div className="absolute inset-0 bg-gradient-to-t from-[hsl(var(--scrim)/0.55)] to-transparent" />
         </div>
       ) : (

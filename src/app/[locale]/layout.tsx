@@ -6,6 +6,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { isRtlLocale, routing } from "@/i18n/routing";
 import { getBranding } from "@/server/branding/branding.service";
+import { SITE_URL, IS_PREVIEW_DEPLOYMENT } from "@/config/site";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ToastProvider } from "@/components/providers/toast-provider";
@@ -34,13 +35,8 @@ export async function generateMetadata({
   const { locale } = await params;
   const branding = await getBranding();
 
-  // Resolve a real origin in production; localhost only for local development.
-  const appUrl =
-    process.env.NEXT_PUBLIC_APP_URL ??
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
-
   return {
-    metadataBase: new URL(appUrl),
+    metadataBase: new URL(SITE_URL),
     verification: {
       google: "P35JDmEamWQodm36Ipa9vRXkV4TDwUHk6AdpLr-f0m4",
     },
@@ -75,12 +71,38 @@ export async function generateMetadata({
       title: branding.appName,
       description: branding.tagline,
     },
-    robots: { index: true, follow: true },
+    /**
+     * CHANGE (seo-7): explicit Google directives.
+     * max-image-preview:large is REQUIRED for Google Discover / large image
+     * previews — without it our covers can only ever render as tiny thumbs.
+     * max-snippet:-1 and max-video-preview:-1 let Google show the full
+     * description and video preview instead of an arbitrary cut.
+     * Preview/dev deployments stay noindex so they never duplicate production.
+     */
+    robots: IS_PREVIEW_DEPLOYMENT
+      ? { index: false, follow: false, nocache: true }
+      : {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            "max-image-preview": "large",
+            "max-snippet": -1,
+            "max-video-preview": -1,
+          },
+        },
+    // Served dynamically by src/app/manifest.ts (branding-driven).
     manifest: "/manifest.webmanifest",
-    // Fall back to the static app icon when branding has no favicon configured.
-    icons: branding.faviconUrl
-      ? { icon: branding.faviconUrl, apple: branding.faviconUrl }
-      : { icon: "/favicon.ico", apple: "/favicon.ico" },
+    icons: {
+      icon: [
+        ...(branding.faviconUrl ? [{ url: branding.faviconUrl }] : []),
+        { url: "/favicon.ico", type: "image/x-icon" },
+        { url: "/Harbook.png", type: "image/png" },
+        { url: "/logo.svg", type: "image/svg+xml", sizes: "any" },
+      ],
+      apple: [{ url: "/Harbook.png", type: "image/png" }],
+    },
   };
 }
 

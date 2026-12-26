@@ -6,7 +6,9 @@ import { Link } from "@/i18n/navigation";
 import { ACCESS_TOKEN_COOKIE } from "@/config/constants";
 import { ROLE_PERMISSIONS } from "@/config/permissions";
 import { verifyAccessToken } from "@/server/auth/jwt.service";
+import { prisma } from "@/server/database/prisma";
 import { listProducts } from "@/server/marketplace/product.service";
+import { buildPageMetadata } from "@/server/seo/metadata";
 import { MarketplaceBrowser } from "@/components/marketplace/marketplace-browser";
 import type { MarketItem } from "@/components/marketplace";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -25,18 +27,56 @@ function normalizeSort(value: string | undefined): Sort {
   return SORTS.includes(value as Sort) ? (value as Sort) : "popular";
 }
 
+/**
+ * CHANGE (seo): the description now reports the live catalogue (active listings
+ * split into books and articles) instead of one static subtitle repeated across
+ * every sort permutation. Internal search (?q=) is noindex; sort permutations
+ * consolidate on the base canonical.
+ */
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Search>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "marketplace" });
-  return {
-    title: t("title"),
-    description: t("subtitle"),
-    alternates: { canonical: "/marketplace" },
-  };
+  const sp = await searchParams;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  const tMarket = await getTranslations({ locale, namespace: "marketplace" });
+  const q = single(sp.q)?.trim();
+
+  if (q) {
+    return buildPageMetadata({
+      locale,
+      title: tMarket("title"),
+      description: t("searchDesc", {
+        defaultValue: "Search results for “{query}” on Harbook.",
+        query: q,
+      }),
+      path: "/marketplace",
+      noIndex: true,
+    });
+  }
+
+  const [total, books, articles] = await Promise.all([
+    prisma.product.count({ where: { status: "ACTIVE" } }),
+    prisma.product.count({ where: { status: "ACTIVE", type: "BOOK" } }),
+    prisma.product.count({ where: { status: "ACTIVE", type: "ARTICLE" } }),
+  ]);
+
+  return buildPageMetadata({
+    locale,
+    title: tMarket("title"),
+    description: t("marketplaceDesc", {
+      defaultValue:
+        "{total} titles for sale on the Harbook marketplace — {books} books and {articles} articles, bought directly from their authors.",
+      total,
+      books,
+      articles,
+    }),
+    path: "/marketplace",
+  });
 }
 
 export default async function MarketplacePage({
@@ -48,7 +88,6 @@ export default async function MarketplacePage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-
   const sp = await searchParams;
   const q = single(sp.q)?.trim() || undefined;
   const sort = normalizeSort(single(sp.sort));
@@ -86,6 +125,7 @@ export default async function MarketplacePage({
       <header className="relative isolate overflow-hidden rounded-xl border">
         <div className="aurora absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
         <div className="grain absolute inset-0 -z-10" aria-hidden="true" />
+
         <div className="space-y-5 p-6 sm:p-10">
           <Badge
             variant="outline"

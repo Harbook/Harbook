@@ -2,14 +2,27 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ShieldCheck } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-// import { Card, CardContent } from "@/components/ui";
+import { buildPageMetadata } from "@/server/seo/metadata";
 import { Card, CardContent } from "@/components/ui/card";
 
-
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+/**
+ * CHANGE (seo): this page had a title ONLY, so Google showed the site-wide
+ * tagline as its description. The description now comes from the page's own
+ * intro copy (legal.privacyIntro), clamped to SERP length by the factory.
+ */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "legal" });
-  return { title: t("privacyTitle") };
+  return buildPageMetadata({
+    locale,
+    title: t("privacyTitle"),
+    description: t("privacyIntro"),
+    path: "/privacy",
+  });
 }
 
 const SECTIONS = ["collect", "use", "share", "cookies", "retention", "rights", "security", "children", "changes"] as const;

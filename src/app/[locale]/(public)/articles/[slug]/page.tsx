@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
@@ -10,13 +11,14 @@ import { verifyAccessToken } from "@/server/auth/jwt.service";
 import { prisma } from "@/server/database/prisma";
 import { getReadableArticle } from "@/server/content/content-access.service";
 import { isAppError } from "@/server/core/errors";
+import { buildPageMetadata } from "@/server/seo/metadata";
+import { ContentJsonLd } from "@/components/seo/content-jsonld";
 import { ArticleContent } from "@/components/articles/article-content";
 import { BuyButton } from "@/components/marketplace/buy-button";
 import { EngagementBar } from "@/components/shared/engagement-bar";
 import { AmbientCover } from "@/components/shared/ambient-cover";
 import { ReadAloudPlayer } from "@/components/reader/read-aloud-player";
 import { formatCompact, formatCurrency, formatDate } from "@/lib/format";
-import { truncate } from "@/lib/utils";
 import { CommentList } from "@/components/social/comment-list";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -25,31 +27,72 @@ import { LibraryDownloadButton } from "@/components/library/library-download-but
 import { CoverWithLock } from "@/components/shared/cover-with-lock";
 import { ContributorCredits } from "@/components/collaboration/contributor-credits";
 
-/** Metadata reads directly: getReadableArticle increments view counters. */
+/**
+ * CHANGE (seo-7): React.cache dedupes this row across generateMetadata and the
+ * page body within one request — the structured data gets updatedAt/wordCount
+ * for free, with no second database round-trip.
+ * getReadableArticle is never used here: it increments view counters.
+ */
+const loadArticleSeo = cache((slug: string) =>
+  prisma.article.findUnique({
+    where: { slug },
+    select: {
+      title: true,
+      seoTitle: true,
+      seoDescription: true,
+      excerpt: true,
+      contentText: true,
+      coverImageUrl: true,
+      status: true,
+      wordCount: true,
+      publishedAt: true,
+      updatedAt: true,
+      author: { select: { name: true, username: true } },
+    },
+  }),
+);
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
-  const article = await prisma.article.findUnique({
-    where: { slug },
-    select: { title: true, excerpt: true, coverImageUrl: true, status: true },
-  });
-  if (!article || article.status !== "PUBLISHED") return { title: "Article" };
+  const { locale, slug } = await params;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  const article = await loadArticleSeo(slug);
 
-  const description = article.excerpt ?? truncate(article.title, 150);
-  return {
-    title: article.title,
-    description,
-    alternates: { canonical: `/articles/${slug}` },
-    openGraph: {
+  if (!article || article.status !== "PUBLISHED") {
+    return buildPageMetadata({
+      locale,
+      title: article?.seoTitle ?? article?.title ?? "Article",
+      description: null,
+      path: `/articles/${slug}`,
+      noIndex: true,
+    });
+  }
+
+  const authorName = article.author.name ?? article.author.username;
+
+  return buildPageMetadata({
+    locale,
+    title: article.seoTitle ?? article.title,
+    description:
+      article.seoDescription ?? article.excerpt ?? article.contentText.slice(0, 240),
+    fallbackDescription: t("articleFallbackDesc", {
+      defaultValue: "{title} — an article by {author} on Harbook.",
       title: article.title,
-      description,
-      type: "article",
-      images: article.coverImageUrl ? [article.coverImageUrl] : undefined,
-    },
-  };
+      author: authorName,
+    }),
+    path: `/articles/${slug}`,
+    type: "article",
+    // CHANGE (seo-7): alt text on the social image, not just the URL.
+    ogImages: article.coverImageUrl
+      ? [{ url: article.coverImageUrl, alt: article.title }]
+      : undefined,
+    publishedTime: article.publishedAt?.toISOString() ?? null,
+    modifiedTime: article.updatedAt.toISOString(),
+    authors: [authorName],
+  });
 }
 
 export default async function ArticleDetailPage({
@@ -59,7 +102,6 @@ export default async function ArticleDetailPage({
 }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-
   const t = await getTranslations();
   const store = await cookies();
   const token = store.get(ACCESS_TOKEN_COOKIE)?.value;
@@ -77,15 +119,50 @@ export default async function ArticleDetailPage({
     throw error;
   }
 
-  // CHANGE (access-control): priceCents/currencyCode now come from the service
-  // response instead of the card, so the CTA always reflects the live record.
+  // CHANGE (access-control): priceCents/currencyCode come from the service
+  // response so the CTA always reflects the live record.
   const { article, content, contentText, locked, accessReason, priceCents, currencyCode } = data;
   const requiresSubscription = accessReason === "subscription_required";
   const authorHref = `/authors/${article.author.username}`;
   const authorName = article.author.name ?? article.author.username;
 
+  // Cached above — no extra query.
+  const seo = await loadArticleSeo(slug);
+
   return (
     <div className="relative isolate min-h-dvh" data-ambient="true">
+      {/* CHANGE (seo-7): Article + BreadcrumbList structured data. */}
+      {seo && (
+        <ContentJsonLd
+          kind="article"
+          locale={locale}
+          path={`/articles/${slug}`}
+          title={seo.title}
+          description={seo.seoDescription ?? seo.excerpt}
+          image={seo.coverImageUrl}
+          publishedAt={seo.publishedAt?.toISOString() ?? null}
+          modifiedAt={seo.updatedAt.toISOString()}
+          authorName={authorName}
+          authorUsername={article.author.username}
+          wordCount={seo.wordCount}
+          section={article.category?.name ?? null}
+          keywords={article.tags.map((tag) => tag.name)}
+          breadcrumb={[
+            { name: t("nav.home"), path: "" },
+            { name: t("nav.articles"), path: "/articles" },
+            ...(article.category
+              ? [
+                  {
+                    name: article.category.name,
+                    path: `/categories/${article.category.slug}`,
+                  },
+                ]
+              : []),
+            { name: article.title, path: `/articles/${slug}` },
+          ]}
+        />
+      )}
+
       {/* Full-viewport backdrop derived from this article's cover. */}
       <AmbientCover coverUrl={article.coverImageUrl} scope="page" intensity="strong" />
 
@@ -153,7 +230,9 @@ export default async function ArticleDetailPage({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={article.coverImageUrl}
-              alt=""
+              // CHANGE (seo-7): a real description instead of alt="" — this is
+              // the article's primary image and belongs in image search.
+              alt={article.title}
               className="mb-8 h-64 w-full rounded-2xl border border-white/15 object-cover shadow-2xl sm:h-80"
             />
           )}
@@ -161,14 +240,15 @@ export default async function ArticleDetailPage({
           {locked ? (
             <div className="space-y-8">
               <p className="text-pretty text-lg leading-8 text-foreground/80">{contentText}</p>
+
               <div className="glass-panel-strong space-y-5 rounded-2xl border p-8 text-center">
-                <CoverWithLock 
-                    coverUrl={article.coverImageUrl} 
-                    title={article.title} 
-                    type="ARTICLE" 
-                    locked 
-                    size="sm" 
-                    className="mx-auto" 
+                <CoverWithLock
+                  coverUrl={article.coverImageUrl}
+                  title={article.title}
+                  type="ARTICLE"
+                  locked
+                  size="sm"
+                  className="mx-auto"
                 />
                 <h2 className="text-xl font-semibold tracking-tight">
                   {requiresSubscription ? t("common.subscribersOnly") : t("common.paid")}
@@ -187,8 +267,6 @@ export default async function ArticleDetailPage({
                   access={article.access as "FREE" | "PAID" | "SUBSCRIBERS"}
                   className="mx-auto"
                 />
-                {/* CHANGE (access-control): give the reader a way back to the
-                    catalogue instead of a dead end behind the paywall. */}
                 <div className="flex justify-center gap-2">
                   <Link href="/marketplace" className="text-xs font-medium text-primary hover:underline">
                     {t("marketplace.title")}
@@ -212,7 +290,6 @@ export default async function ArticleDetailPage({
                 <ArticleContent content={content} dropCap />
               </div>
 
-              {/* Signed-in readers only: guests cannot queue an export job. */}
               {session && (
                 <div className="glass-panel mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4">
                   <p className="text-sm font-medium">{t("library.ownedHint")}</p>
@@ -269,22 +346,21 @@ export default async function ArticleDetailPage({
             </>
           )}
         </div>
+
         {!locked && (
           <div className="mx-auto max-w-3xl px-4 pb-10 sm:px-6">
             <ContributorCredits targetType="ARTICLE" targetId={article.id} />
           </div>
         )}
+
         <section id="comments" className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
           <div className="glass-panel rounded-2xl border p-6">
             <CommentList targetType="ARTICLE" targetId={article.id} />
           </div>
         </section>
+
         {!locked && (
-          <RecommendationsSection 
-              type="article" 
-              contentId={article.id} 
-              locale={locale} 
-          />
+          <RecommendationsSection type="article" contentId={article.id} locale={locale} />
         )}
       </article>
     </div>

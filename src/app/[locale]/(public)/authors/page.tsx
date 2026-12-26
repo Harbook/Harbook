@@ -3,7 +3,9 @@ import { ChevronLeft, ChevronRight, Search, Users } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { DEFAULT_PAGE_SIZE } from "@/config/constants";
+import { prisma } from "@/server/database/prisma";
 import { listPublicAuthors } from "@/server/users/profile.service";
+import { buildPageMetadata } from "@/server/seo/metadata";
 import { ProfileCard } from "@/components/profile/profile-card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Input } from "@/components/ui/input";
@@ -21,19 +23,59 @@ function normalizeSort(value: string | undefined): Sort {
   return SORTS.includes(value as Sort) ? (value as Sort) : "recent";
 }
 
+/**
+ * CHANGE (seo): the description used to call directoryDesc with a HARD-CODED
+ * count of 0, so every locale advertised "0 authors". It now counts real
+ * publishing accounts (ACTIVE users with at least one published article or
+ * book). Author search permutations are noindex; canonical + hreflang include
+ * the locale.
+ */
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Search_>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "nav" });
-  const tAuthors = await getTranslations({ locale, namespace: "authors" });
-  return {
-    title: t("authors"),
-    description: tAuthors("directoryDesc", { count: 0 }),
-    alternates: { canonical: "/authors" },
-  };
+  const sp = await searchParams;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  const tNav = await getTranslations({ locale, namespace: "nav" });
+  const q = single(sp.q)?.trim();
+
+  if (q) {
+    return buildPageMetadata({
+      locale,
+      title: tNav("authors"),
+      description: t("searchDesc", {
+        defaultValue: "Search results for “{query}” on Harbook.",
+        query: q,
+      }),
+      path: "/authors",
+      noIndex: true,
+    });
+  }
+
+  const count = await prisma.user.count({
+    where: {
+      status: "ACTIVE",
+      OR: [
+        { articles: { some: { status: "PUBLISHED" } } },
+        { books: { some: { status: "PUBLISHED" } } },
+      ],
+    },
+  });
+
+  return buildPageMetadata({
+    locale,
+    title: tNav("authors"),
+    description: t("authorsDesc", {
+      defaultValue:
+        "Discover {count} writers and creators publishing on Harbook. Follow your favourites and read their work.",
+      count,
+    }),
+    path: "/authors",
+  });
 }
 
 export default async function AuthorsPage({
@@ -45,7 +87,6 @@ export default async function AuthorsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-
   const sp = await searchParams;
   const q = single(sp.q)?.trim() || undefined;
   const sort = normalizeSort(single(sp.sort));

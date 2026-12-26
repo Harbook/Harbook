@@ -1,12 +1,11 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { BookOpen, Heart } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatDate } from "@/lib/format";
-import { useLocale } from "next-intl";
 
 export interface FeedArticleCard {
   id: string;
@@ -31,6 +30,14 @@ export interface FeedArticleCardProps {
 /**
  * Article recommendation card displayed in the social feed timeline
  * or sidebar. Shows cover, title, author and basic engagement stats.
+ *
+ * CHANGE (seo): alt policy per variant.
+ *  - compact: the thumbnail sits INSIDE the same link as the title, so it is
+ *    redundant for assistive tech and stays alt="" (avoids double announcing).
+ *  - full: the cover is its own link with no text of its own, so it now carries
+ *    the article title as alt + an aria-label, making it a named, crawlable
+ *    image instead of an anonymous one.
+ * Also merged the two separate next-intl imports into one.
  */
 export function FeedArticleCard({ article, compact = false }: FeedArticleCardProps) {
   const t = useTranslations("common");
@@ -76,11 +83,11 @@ export function FeedArticleCard({ article, compact = false }: FeedArticleCardPro
 
         <div className="flex gap-4">
           {article.coverImageUrl ? (
-            <Link href={href} className="shrink-0" tabIndex={-1}>
+            <Link href={href} className="shrink-0" tabIndex={-1} aria-label={article.title}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={article.coverImageUrl}
-                alt=""
+                alt={article.title}
                 className="h-20 w-28 rounded-lg object-cover shadow-md"
               />
             </Link>

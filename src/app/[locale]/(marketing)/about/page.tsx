@@ -2,14 +2,29 @@ import type { Metadata } from "next";
 import { BookOpen, Feather, Globe, Scale, ShieldCheck, Wallet } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { buildPageMetadata } from "@/server/seo/metadata";
 // import { Badge, Card, CardContent } from "@/components/ui";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+/**
+ * CHANGE (seo): keeps the existing unique description (about.subtitle) and
+ * adds the locale-aware canonical + hreflang + matching OG/Twitter that were
+ * missing. No content or layout changes.
+ */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "about" });
-  return { title: t("title"), description: t("subtitle") };
+  return buildPageMetadata({
+    locale,
+    title: t("title"),
+    description: t("subtitle"),
+    path: "/about",
+  });
 }
 
 const PILLARS = [

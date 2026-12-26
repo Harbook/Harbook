@@ -6,11 +6,11 @@ import { Link } from "@/i18n/navigation";
 import { ACCESS_TOKEN_COOKIE } from "@/config/constants";
 import { ROLE_PERMISSIONS } from "@/config/permissions";
 import { verifyAccessToken } from "@/server/auth/jwt.service";
+import { prisma } from "@/server/database/prisma";
 import { listArticles, listBooks, listCategories } from "@/server/content/content.service";
-// import { listCategories } from "@/server/content/content.service";
+import { buildPageMetadata } from "@/server/seo/metadata";
 import { ArticleGrid } from "@/components/articles/article-grid";
 import { BookCard } from "@/components/books/book-card";
-// import { Badge, Input } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -21,14 +21,81 @@ function single(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
+/**
+ * CHANGE (seo): data-driven description (live article + book counts, or the
+ * selected topic's own work count). Search permutations are noindex.
+ * Canonical + hreflang include the locale.
+ */
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Search>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "nav" });
-  return { title: t("explore") };
+  const sp = await searchParams;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  const tNav = await getTranslations({ locale, namespace: "nav" });
+  const q = single(sp.q)?.trim();
+  const categorySlug = single(sp.category);
+
+  if (q) {
+    return buildPageMetadata({
+      locale,
+      title: tNav("explore"),
+      description: t("searchDesc", {
+        defaultValue: "Search results for “{query}” on Harbook.",
+        query: q,
+      }),
+      path: "/explore",
+      noIndex: true,
+    });
+  }
+
+  if (categorySlug) {
+    const category = await prisma.category.findUnique({
+      where: { slug: categorySlug },
+      select: {
+        name: true,
+        _count: {
+          select: {
+            articles: { where: { status: "PUBLISHED" } },
+            books: { where: { status: "PUBLISHED" } },
+          },
+        },
+      },
+    });
+    if (category) {
+      return buildPageMetadata({
+        locale,
+        title: `${category.name} — ${tNav("explore")}`,
+        description: t("exploreCategoryDesc", {
+          defaultValue: "Explore {count} works in {category} on Harbook.",
+          count: category._count.articles + category._count.books,
+          category: category.name,
+        }),
+        path: "/explore",
+      });
+    }
+  }
+
+  const [articles, books] = await Promise.all([
+    prisma.article.count({ where: { status: "PUBLISHED" } }),
+    prisma.book.count({ where: { status: "PUBLISHED" } }),
+  ]);
+
+  return buildPageMetadata({
+    locale,
+    title: tNav("explore"),
+    description: t("exploreDesc", {
+      defaultValue:
+        "Explore {articles} articles and {books} books on Harbook — filter by topic and access.",
+      articles,
+      books,
+    }),
+    path: "/explore",
+  });
 }
 
 export default async function ExplorePage({
@@ -40,7 +107,6 @@ export default async function ExplorePage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-
   const search = await searchParams;
   const q = single(search.q)?.trim() || undefined;
   const categorySlug = single(search.category) || undefined;
@@ -53,11 +119,13 @@ export default async function ExplorePage({
   const session = token ? await verifyAccessToken(token) : null;
   const viewer = {
     userId: session?.sub ?? null,
-    permissions: session ? [...ROLE_PERMISSIONS[session.role]] : [],
+    // FIX: spreading ROLE_PERMISSIONS[role] without a fallback threw
+    // "undefined is not iterable" for any role missing from the static map
+    // (new/custom roles), 500-ing the whole page. Same guard as /articles.
+    permissions: session ? [...(ROLE_PERMISSIONS[session.role] ?? [])] : [],
   };
 
   const baseQuery = { page: 1, pageSize: 6, sort, order: "desc" as const, q, categorySlug };
-
   const [articles, books, categories] = await Promise.all([
     kind === "books" ? Promise.resolve(null) : listArticles(baseQuery, viewer),
     kind === "articles" ? Promise.resolve(null) : listBooks(baseQuery, viewer),

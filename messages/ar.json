@@ -300,7 +300,8 @@
     "coverImage": "صورة الغلاف",
     "coverHint": "صورة عريضة تظهر أعلى ملفك العام.",
     "imagesSavedInstantly": "يتم حفظ الصورة الشخصية والغلاف فور اختيارهما.",
-    "emailNotVerified": "أكّد بريدك الإلكتروني لتتمكن من النشر والتعليق."
+    "emailNotVerified": "أكّد بريدك الإلكتروني لتتمكن من النشر والتعليق.",
+    "coverAlt": "{name} — غلاف الملف الشخصي"
   },
   "settings": {
     "title": "الإعدادات",
@@ -1261,6 +1262,9 @@
     "editStory": "تعديل القصة",
     "deleteStory": "حذف القصة",
     "noViewersYet": "لا يوجد مشاهدون بعد",
+    "postImageAlt": "الصورة {index} من {total} في منشور {author}",
+    "postVideoAlt": "فيديو شاركه {author}",
+    "attachedImageAlt": "الصورة المرفقة {index}",
     "mediaPermissionDenied": "تم رفض الوصول للمايك/الكاميرا. اسمح بالوصول وحاول تاني.",
     "replySent": "تم إرسال الرد",
     "repliedToStory": "رد على قصة",
@@ -2815,5 +2819,35 @@
       "invitedBadge": "تمت الدعوة",
       "matchReason": { "ROLE": "مطابقة دور", "SKILL": "مطابقة مهارة", "CATEGORY": "مطابقة تصنيف" }
     }
+  },
+  "seo": {
+    "homeDescription": "هاربوك منصة نشر عالمية تتيح للكتّاب والمبدعين نشر المقالات والكتب واكتشافها وقراءتها وبيعها — بأي لغة.",
+    "articleFallbackDesc": "{title} — مقال بقلم {author} على هاربوك.",
+    "bookFallbackDesc": "{title} — كتاب بقلم {author}. اقرأه على هاربوك.",
+    "authorFallbackDesc": "{name} ينشر على هاربوك — {articles} مقالاً و{books} كتاباً. تابعه واقرأ أعماله.",
+    "categoryFallbackDesc": "تصفح {articles} مقالاً و{books} كتاباً في {name} على هاربوك.",
+    "productFallbackDesc": "{title} — متاح في سوق هاربوك.",
+    "searchDesc": "نتائج البحث عن «{query}» في هاربوك.",
+    "searchPageDesc": "ابحث في هاربوك — اعثر على المقالات والكتب والكتّاب وعناوين السوق في مكان واحد.",
+    "articlesDesc": "{count} مقالاً من كتّاب مستقلين على هاربوك — {categories} والمزيد.",
+    "articlesCategoryDesc": "اقرأ {count} مقالاً في {category} على هاربوك.",
+    "booksDesc": "{count} كتاباً لمؤلفين مستقلين على هاربوك — {categories} والمزيد.",
+    "booksCategoryDesc": "تصفح {count} كتاباً في {category} على هاربوك.",
+    "authorsDesc": "اكتشف {count} كاتباً ومبدعاً ينشرون على هاربوك. تابع مفضّليك واقرأ أعمالهم.",
+    "categoriesDesc": "تصفح هاربوك حسب الموضوع — {count} تصنيفاً منها {categories}.",
+    "exploreDesc": "استكشف {articles} مقالاً و{books} كتاباً على هاربوك — مع فلترة حسب الموضوع ونوع الوصول.",
+    "exploreCategoryDesc": "استكشف {count} عملاً في {category} على هاربوك.",
+    "publicationsDesc": "{count} عملاً منشوراً على هاربوك — {articles} مقالاً و{books} كتاباً، مجاني ومميّز.",
+    "publicationsCategoryDesc": "{count} عملاً منشوراً في {category} على هاربوك.",
+    "postsDesc": "{posts} منشوراً عاماً من {authors} كاتباً على هاربوك — أفكار وقصص ونقاشات جديدة كل يوم.",
+    "feedDesc": "خلاصة هاربوك العامة — {recent} منشوراً في الأسبوع الأخير من {authors} كاتباً نشطاً. اكتشف الرائج الآن.",
+    "marketplaceDesc": "{total} عنواناً للبيع في سوق هاربوك — {books} كتاباً و{articles} مقالاً، مباشرة من مؤلفيها.",
+    "storiesDesc": "{count} قصة مباشرة على هاربوك الآن — لحظات من الكتّاب والمبدعين، كل قصة متاحة 24 ساعة.",
+    "storyTitle": "قصة",
+    "storyTitleFallback": "قصة من {author}",
+    "storyDescFallback": "قصة مدتها 24 ساعة من {author} على هاربوك.",
+    "loginDesc": "سجّل الدخول إلى هاربوك للكتابة والنشر والقراءة وإدارة كتبك ومقالاتك وأرباحك.",
+    "registerDesc": "أنشئ حساب هاربوك مجاناً وابدأ نشر المقالات والكتب وبناء جمهورك والربح من أعمالك.",
+    "twoFactorDesc": "أدخل رمز التحقق بخطوتين لإتمام تسجيل الدخول إلى هاربوك."
   }
 }

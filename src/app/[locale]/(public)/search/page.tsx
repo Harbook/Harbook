@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-// import { cookies } from "next/headers";
 import { Search as SearchIcon } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { search, type SearchScope } from "@/server/search/search.service";
+import { buildPageMetadata } from "@/server/seo/metadata";
 import { SearchInput } from "@/components/search/search-input";
 import { ArticleCard, type ArticleCardData } from "@/components/articles/article-card";
 import { BookCard, type BookCardData } from "@/components/books/book-card";
@@ -19,10 +19,40 @@ function single(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+/**
+ * CHANGE (seo): stays noindex (internal search results must never be indexed),
+ * but now carries a real description — the query itself when present — plus a
+ * locale-aware canonical instead of inheriting the site tagline. The search
+ * service is NOT called here: it runs once in the page body only.
+ */
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<SearchParams>;
+}): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "search" });
-  return { title: t("title"), robots: { index: false, follow: false } };
+  const sp = await searchParams;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  const tSearch = await getTranslations({ locale, namespace: "search" });
+  const q = single(sp.q)?.trim();
+
+  return buildPageMetadata({
+    locale,
+    title: tSearch("title"),
+    description: q
+      ? t("searchDesc", {
+          defaultValue: "Search results for “{query}” on Harbook.",
+          query: q,
+        })
+      : t("searchPageDesc", {
+          defaultValue:
+            "Search Harbook — find articles, books, authors and marketplace titles in one place.",
+        }),
+    path: "/search",
+    noIndex: true,
+  });
 }
 
 export default async function SearchPage({
@@ -34,11 +64,11 @@ export default async function SearchPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-
   const sp = await searchParams;
   const q = single(sp.q)?.trim() ?? "";
   const scope = (single(sp.scope) as SearchScope) ?? "all";
   const page = Math.max(1, Number(single(sp.page) ?? 1) || 1);
+
   const t = await getTranslations();
 
   const results =
@@ -53,7 +83,7 @@ export default async function SearchPage({
     { key: "authors", label: t("nav.authors") },
     { key: "products", label: t("nav.marketplace") },
   ];
-  
+
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-14 sm:px-6">
       <header className="space-y-5">

@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { ACCESS_TOKEN_COOKIE } from "@/config/constants";
 import { verifyAccessToken } from "@/server/auth/jwt.service";
 import { prisma } from "@/server/database/prisma";
+import { buildPageMetadata } from "@/server/seo/metadata";
 import { PostCard } from "@/components/social";
 import { EmptyState } from "@/components/shared/empty-state";
 import { formatCompact } from "@/lib/format";
@@ -13,16 +14,50 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+/**
+ * CHANGE (seo): this page had NO canonical and reused /posts' description key.
+ * It now describes the fresher, trending angle with real numbers (posts published
+ * in the last 7 days + active publishing accounts), so the two timelines are
+ * distinct listings instead of duplicates.
+ */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "social" });
-  return { title: t("feed"), description: t("publicFeedDesc") };
+  const t = await getTranslations({ locale, namespace: "seo" });
+  const tSocial = await getTranslations({ locale, namespace: "social" });
+
+  const since = new Date(Date.now() - 7 * 86_400_000);
+  const [recent, authors] = await Promise.all([
+    prisma.post.count({
+      where: { visibility: "PUBLIC", deletedAt: null, publishedAt: { gte: since } },
+    }),
+    prisma.user.count({
+      where: {
+        status: "ACTIVE",
+        posts: { some: { visibility: "PUBLIC", deletedAt: null } },
+      },
+    }),
+  ]);
+
+  return buildPageMetadata({
+    locale,
+    title: tSocial("feed"),
+    description: t("feedDesc", {
+      defaultValue:
+        "Harbook public feed — {recent} posts published in the last week by {authors} active writers. Discover what is trending now.",
+      recent,
+      authors,
+    }),
+    path: "/feed",
+  });
 }
 
 export default async function PublicFeedPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-
   const t = await getTranslations();
   const store = await cookies();
   const token = store.get(ACCESS_TOKEN_COOKIE)?.value;
@@ -85,6 +120,7 @@ export default async function PublicFeedPage({ params }: { params: Promise<{ loc
       <header className="relative isolate overflow-hidden rounded-xl border">
         <div className="aurora absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
         <div className="grain absolute inset-0 -z-10" aria-hidden="true" />
+
         <div className="space-y-4 p-6 sm:p-10">
           <Badge variant="outline" className="gap-1.5 border-[hsl(var(--ink)/0.35)] bg-card/70 backdrop-blur">
             <Sparkles className="h-3 w-3 amber-text" aria-hidden="true" />
@@ -92,6 +128,7 @@ export default async function PublicFeedPage({ params }: { params: Promise<{ loc
           </Badge>
           <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl">{t("social.feed")}</h1>
           <p className="max-w-2xl text-pretty leading-8 text-muted-foreground">{t("social.publicFeedDesc")}</p>
+
           <div className="flex flex-wrap gap-2 pt-1">
             {session ? (
               <Link

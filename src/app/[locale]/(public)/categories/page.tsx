@@ -2,21 +2,48 @@ import type { Metadata } from "next";
 import { BookOpen, FileText, FolderTree } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { prisma } from "@/server/database/prisma";
 import { listCategories } from "@/server/content/content.service";
-// import { Badge, Card, CardContent } from "@/components/ui";
+import { buildPageMetadata } from "@/server/seo/metadata";
 import { EmptyState } from "@/components/shared/empty-state";
 import { truncate } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
+/**
+ * CHANGE (seo): title-only metadata (no description, no canonical) replaced
+ * with a description built from the live taxonomy: how many active categories
+ * exist and the first few topic names. Canonical + hreflang include the locale.
+ */
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "nav" });
-  return { title: t("categories") };
+  const t = await getTranslations({ locale, namespace: "seo" });
+  const tNav = await getTranslations({ locale, namespace: "nav" });
+
+  const [count, featured] = await Promise.all([
+    prisma.category.count({ where: { isActive: true } }),
+    prisma.category.findMany({
+      where: { isActive: true },
+      take: 4,
+      orderBy: { sortOrder: "asc" },
+      select: { name: true },
+    }),
+  ]);
+
+  return buildPageMetadata({
+    locale,
+    title: tNav("categories"),
+    description: t("categoriesDesc", {
+      defaultValue: "Browse Harbook by topic — {count} categories including {categories}.",
+      count,
+      categories: featured.map((c) => c.name).join(locale === "ar" ? "، " : ", "),
+    }),
+    path: "/categories",
+  });
 }
 
 export default async function CategoriesPage({
@@ -26,7 +53,6 @@ export default async function CategoriesPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-
   const t = await getTranslations();
   const categories = await listCategories(false);
 
@@ -55,7 +81,6 @@ export default async function CategoriesPage({
           {roots.map((category) => {
             const children = childrenOf(category.id);
             const total = category.stats.articles + category.stats.books;
-
             return (
               <Card key={category.id} className="ink-card ink-card-hover grain flex h-full flex-col">
                 <CardContent className="flex flex-1 flex-col gap-4 p-6">

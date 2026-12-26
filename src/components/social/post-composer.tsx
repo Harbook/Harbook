@@ -5,7 +5,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ImagePlus, Send, X } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api-client";
-import { Button, Textarea } from "@/components/ui";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MediaPicker } from "@/components/shared/media-picker";
 import { useToast } from "@/hooks/use-toast";
@@ -51,6 +52,9 @@ export function PostComposer({ onPosted }: PostComposerProps) {
     },
   });
 
+  // NOTE: /feed's schema requires body.min(1), so text stays mandatory here.
+  // See the media-only note in the review — enabling image-only posts needs a
+  // one-line schema change on that route, not a UI change.
   const isValid = body.trim().length > 0;
 
   return (
@@ -59,6 +63,7 @@ export function PostComposer({ onPosted }: PostComposerProps) {
         value={body}
         onChange={(e) => setBody(e.target.value)}
         placeholder={t("postPlaceholder")}
+        aria-label={t("postPlaceholder")}
         rows={3}
         maxLength={2000}
       />
@@ -73,7 +78,16 @@ export function PostComposer({ onPosted }: PostComposerProps) {
               <div key={`${url}-${index}`} className="relative overflow-hidden rounded-md border">
                 {safeUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={safeUrl} alt="" className="h-24 w-full object-cover" />
+                  <img
+                    src={safeUrl}
+                    // CHANGE (seo): the author's own attachment preview is now
+                    // announced by position instead of being an unlabelled image.
+                    alt={t("attachedImageAlt", {
+                      defaultValue: "Attached image {index}",
+                      index: index + 1,
+                    })}
+                    className="h-24 w-full object-cover"
+                  />
                 ) : (
                   <div className="flex h-24 w-full items-center justify-center bg-muted text-[10px] text-muted-foreground">
                     Invalid image

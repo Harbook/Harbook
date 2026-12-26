@@ -6,7 +6,9 @@ import { Link } from "@/i18n/navigation";
 import { ACCESS_TOKEN_COOKIE, DEFAULT_PAGE_SIZE } from "@/config/constants";
 import { ROLE_PERMISSIONS } from "@/config/permissions";
 import { verifyAccessToken } from "@/server/auth/jwt.service";
+import { prisma } from "@/server/database/prisma";
 import { listArticles, listCategories } from "@/server/content/content.service";
+import { buildPageMetadata } from "@/server/seo/metadata";
 import { ArticleGrid } from "@/components/articles/article-grid";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -25,14 +27,87 @@ function normalizeSort(value: string | undefined): Sort {
   return SORTS.includes(value as Sort) ? (value as Sort) : "recent";
 }
 
+/**
+ * CHANGE (seo): this page had a title ONLY, so Google reused the site-wide
+ * tagline. The description is now generated from live data:
+ *  - unfiltered → real published count + the three busiest topics,
+ *  - ?category= → that category's name and its own article count,
+ *  - ?q=        → an internal-search description AND noindex (Google asks us
+ *                 not to index internal search result pages).
+ * Canonical stays on the base path so filter permutations consolidate into
+ * one indexable listing; hreflang pairs en/ar.
+ */
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Search_>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "nav" });
-  return { title: t("articles"), alternates: { canonical: "/articles" } };
+  const sp = await searchParams;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  const tNav = await getTranslations({ locale, namespace: "nav" });
+  const q = single(sp.q)?.trim();
+  const categorySlug = single(sp.category);
+  const separator = locale === "ar" ? "، " : ", ";
+
+  if (q) {
+    return buildPageMetadata({
+      locale,
+      title: tNav("articles"),
+      description: t("searchDesc", {
+        defaultValue: "Search results for “{query}” on Harbook.",
+        query: q,
+      }),
+      path: "/articles",
+      noIndex: true,
+    });
+  }
+
+  if (categorySlug) {
+    const category = await prisma.category.findUnique({
+      where: { slug: categorySlug },
+      select: {
+        name: true,
+        _count: { select: { articles: { where: { status: "PUBLISHED" } } } },
+      },
+    });
+    if (category) {
+      return buildPageMetadata({
+        locale,
+        title: `${category.name} — ${tNav("articles")}`,
+        description: t("articlesCategoryDesc", {
+          defaultValue: "Read {count} articles in {category} on Harbook.",
+          count: category._count.articles,
+          category: category.name,
+        }),
+        path: "/articles",
+      });
+    }
+  }
+
+  const [count, topCategories] = await Promise.all([
+    prisma.article.count({ where: { status: "PUBLISHED" } }),
+    prisma.category.findMany({
+      where: { isActive: true, articles: { some: { status: "PUBLISHED" } } },
+      take: 3,
+      orderBy: { articles: { _count: "desc" } },
+      select: { name: true },
+    }),
+  ]);
+
+  return buildPageMetadata({
+    locale,
+    title: tNav("articles"),
+    description: t("articlesDesc", {
+      defaultValue:
+        "{count} articles from independent writers on Harbook — {categories} and more.",
+      count,
+      categories: topCategories.map((c) => c.name).join(separator),
+    }),
+    path: "/articles",
+  });
 }
 
 export default async function ArticlesPage({
@@ -44,7 +119,6 @@ export default async function ArticlesPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-
   const search = await searchParams;
   const q = single(search.q)?.trim() || undefined;
   const categorySlug = single(search.category) || undefined;
@@ -157,7 +231,9 @@ export default async function ArticlesPage({
               {tier.label}
             </Link>
           ))}
+
           <span className="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true" />
+
           {sorts.map((option) => (
             <Link
               key={option.key}

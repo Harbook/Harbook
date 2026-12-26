@@ -6,10 +6,11 @@ import { Link } from "@/i18n/navigation";
 import { ACCESS_TOKEN_COOKIE } from "@/config/constants";
 import { ROLE_PERMISSIONS } from "@/config/permissions";
 import { verifyAccessToken } from "@/server/auth/jwt.service";
+import { prisma } from "@/server/database/prisma";
 import { listArticles, listBooks, listCategories } from "@/server/content/content.service";
+import { buildPageMetadata } from "@/server/seo/metadata";
 import { ArticleGrid } from "@/components/articles/article-grid";
 import { BookCard } from "@/components/books/book-card";
-// import { Badge } from "@/components/ui";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 
@@ -19,10 +20,69 @@ function single(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+/**
+ * CHANGE (seo): the description now reports the real catalogue size (total
+ * works, split into articles and books) or the selected topic's work count,
+ * instead of a single static subtitle repeated across every filter.
+ * Canonical + hreflang include the locale.
+ */
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Search>;
+}): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "publications" });
-  return { title: t("title"), description: t("subtitle") };
+  const sp = await searchParams;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  const tPub = await getTranslations({ locale, namespace: "publications" });
+  const categorySlug = single(sp.category);
+
+  if (categorySlug) {
+    const category = await prisma.category.findUnique({
+      where: { slug: categorySlug },
+      select: {
+        name: true,
+        _count: {
+          select: {
+            articles: { where: { status: "PUBLISHED" } },
+            books: { where: { status: "PUBLISHED" } },
+          },
+        },
+      },
+    });
+    if (category) {
+      return buildPageMetadata({
+        locale,
+        title: `${category.name} — ${tPub("title")}`,
+        description: t("publicationsCategoryDesc", {
+          defaultValue: "{count} published works in {category} on Harbook.",
+          count: category._count.articles + category._count.books,
+          category: category.name,
+        }),
+        path: "/publications",
+      });
+    }
+  }
+
+  const [articles, books] = await Promise.all([
+    prisma.article.count({ where: { status: "PUBLISHED" } }),
+    prisma.book.count({ where: { status: "PUBLISHED" } }),
+  ]);
+
+  return buildPageMetadata({
+    locale,
+    title: tPub("title"),
+    description: t("publicationsDesc", {
+      defaultValue:
+        "{count} published works on Harbook — {articles} articles and {books} books, free and premium.",
+      count: articles + books,
+      articles,
+      books,
+    }),
+    path: "/publications",
+  });
 }
 
 export default async function PublicationsPage({
@@ -34,7 +94,6 @@ export default async function PublicationsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-
   const sp = await searchParams;
   const kind = single(sp.kind) === "books" ? "books" : single(sp.kind) === "articles" ? "articles" : "all";
   const categorySlug = single(sp.category) || undefined;
@@ -46,7 +105,9 @@ export default async function PublicationsPage({
   const session = token ? await verifyAccessToken(token) : null;
   const viewer = {
     userId: session?.sub ?? null,
-    permissions: session ? [...ROLE_PERMISSIONS[session.role]] : [],
+    // FIX: same crash guard as /explore — an unknown role made
+    // [...ROLE_PERMISSIONS[role]] throw and 500 the page.
+    permissions: session ? [...(ROLE_PERMISSIONS[session.role] ?? [])] : [],
   };
 
   const query = { page: 1, pageSize: 12, sort, order: "desc" as const, categorySlug };
@@ -73,6 +134,7 @@ export default async function PublicationsPage({
       <header className="relative isolate overflow-hidden rounded-xl border">
         <div className="aurora absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
         <div className="grain absolute inset-0 -z-10" aria-hidden="true" />
+
         <div className="space-y-5 p-6 sm:p-10">
           <Badge variant="outline" className="gap-1.5 border-[hsl(var(--ink)/0.35)] bg-card/70 backdrop-blur">
             <Sparkles className="h-3 w-3 amber-text" aria-hidden="true" />
@@ -93,7 +155,9 @@ export default async function PublicationsPage({
                 {value === "all" ? t("common.viewAll") : value === "articles" ? t("nav.articles") : t("nav.books")}
               </Link>
             ))}
+
             <span className="mx-1 hidden h-6 w-px bg-border sm:block" />
+
             {(["recent", "popular", "title"] as const).map((value) => (
               <Link
                 key={value}

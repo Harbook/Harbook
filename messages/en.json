@@ -300,7 +300,8 @@
     "coverImage": "Cover image",
     "coverHint": "Wide image shown at the top of your public profile.",
     "imagesSavedInstantly": "Avatar and cover are saved as soon as you pick them.",
-    "emailNotVerified": "Verify your email address to publish and comment."
+    "emailNotVerified": "Verify your email address to publish and comment.",
+    "coverAlt": "{name} — profile cover"
   },
   "settings": {
     "title": "Settings",
@@ -1238,6 +1239,9 @@
     "retry": "Retry",
     "noStoriesYet": "Follow people to see their stories here",
     "viewStory": "View story",
+    "postImageAlt": "Image {index} of {total} in {author}'s post",
+    "postVideoAlt": "Video shared by {author}",
+    "attachedImageAlt": "Attached image {index}",
     "viewProfilePicture": "View profile picture",
     "viewersList": "Viewers list coming soon",
     "replyPlaceholder": "Reply...",
@@ -2815,5 +2819,35 @@
       "invitedBadge": "Invited",
       "matchReason": { "ROLE": "Role match", "SKILL": "Skill match", "CATEGORY": "Category match" }
     }
+  },
+  "seo": {
+    "homeDescription": "Harbook is a global publishing platform where authors and creators publish, discover, read, and sell articles and books — in any language.",
+    "articleFallbackDesc": "{title} — an article by {author} on Harbook.",
+    "bookFallbackDesc": "{title} — a book by {author}. Read it on Harbook.",
+    "authorFallbackDesc": "{name} publishes on Harbook — {articles} articles and {books} books. Follow and read their work.",
+    "categoryFallbackDesc": "Browse {articles} articles and {books} books in {name} on Harbook.",
+    "productFallbackDesc": "{title} — available on the Harbook marketplace.",
+    "searchDesc": "Search results for “{query}” on Harbook.",
+    "searchPageDesc": "Search Harbook — find articles, books, authors and marketplace titles in one place.",
+    "articlesDesc": "{count} articles from independent writers on Harbook — {categories} and more.",
+    "articlesCategoryDesc": "Read {count} articles in {category} on Harbook.",
+    "booksDesc": "{count} books by independent authors on Harbook — {categories} and more.",
+    "booksCategoryDesc": "Browse {count} books in {category} on Harbook.",
+    "authorsDesc": "Discover {count} writers and creators publishing on Harbook. Follow your favourites and read their work.",
+    "categoriesDesc": "Browse Harbook by topic — {count} categories including {categories}.",
+    "exploreDesc": "Explore {articles} articles and {books} books on Harbook — filter by topic and access.",
+    "exploreCategoryDesc": "Explore {count} works in {category} on Harbook.",
+    "publicationsDesc": "{count} published works on Harbook — {articles} articles and {books} books, free and premium.",
+    "publicationsCategoryDesc": "{count} published works in {category} on Harbook.",
+    "postsDesc": "{posts} public posts from {authors} writers on Harbook — fresh ideas, stories and discussions every day.",
+    "feedDesc": "Harbook public feed — {recent} posts published in the last week by {authors} active writers. Discover what is trending now.",
+    "marketplaceDesc": "{total} titles for sale on the Harbook marketplace — {books} books and {articles} articles, bought directly from their authors.",
+    "storiesDesc": "{count} live stories on Harbook right now — moments from writers and creators, each available for 24 hours.",
+    "storyTitle": "Story",
+    "storyTitleFallback": "Story by {author}",
+    "storyDescFallback": "A 24-hour story by {author} on Harbook.",
+    "loginDesc": "Sign in to Harbook to write, publish, read and manage your books, articles and earnings.",
+    "registerDesc": "Create a free Harbook account and start publishing articles and books, growing an audience and earning from your work.",
+    "twoFactorDesc": "Enter your two-factor authentication code to finish signing in to Harbook."
   }
 }

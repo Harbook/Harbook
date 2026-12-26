@@ -5,6 +5,7 @@ import { ChevronLeft, FolderTree } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { prisma } from "@/server/database/prisma";
 import { listArticles, listBooks } from "@/server/content/content.service";
+import { buildPageMetadata } from "@/server/seo/metadata";
 import { ArticleGrid } from "@/components/articles/article-grid";
 import { BookCard, type BookCardData } from "@/components/books/book-card";
 import { CategoryCard, type CategoryData } from "@/components/categories/category-card";
@@ -12,19 +13,62 @@ import { AmbientCover } from "@/components/shared/ambient-cover";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 
+/**
+ * CHANGE (seo): `description ?? undefined` used to inherit the site tagline for
+ * every category without a description. Now the category's own description is
+ * first, and a count-aware sentence is the fallback. The metadata query is
+ * narrowed to the fields it needs (plus published counts) instead of loading
+ * the whole row. Canonical includes the locale; hreflang pairs en/ar; the
+ * category cover becomes the social card when present. Inactive → noindex.
+ */
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
-  const category = await prisma.category.findUnique({ where: { slug } });
-  if (!category || !category.isActive) return { title: "Category" };
-  return {
+  const { locale, slug } = await params;
+  const t = await getTranslations({ locale, namespace: "seo" });
+
+  const category = await prisma.category.findUnique({
+    where: { slug },
+    select: {
+      name: true,
+      description: true,
+      isActive: true,
+      coverImageUrl: true,
+      _count: {
+        select: {
+          articles: { where: { status: "PUBLISHED" } },
+          books: { where: { status: "PUBLISHED" } },
+        },
+      },
+    },
+  });
+
+  if (!category || !category.isActive) {
+    return buildPageMetadata({
+      locale,
+      title: category?.name ?? "Category",
+      description: null,
+      path: `/categories/${slug}`,
+      noIndex: true,
+    });
+  }
+
+  return buildPageMetadata({
+    locale,
     title: category.name,
-    description: category.description ?? undefined,
-    alternates: { canonical: `/categories/${slug}` },
-  };
+    description: category.description,
+    fallbackDescription: t("categoryFallbackDesc", {
+      defaultValue:
+        "Browse {articles} articles and {books} books in {name} on Harbook.",
+      name: category.name,
+      articles: category._count.articles,
+      books: category._count.books,
+    }),
+    path: `/categories/${slug}`,
+    ogImages: category.coverImageUrl ? [category.coverImageUrl] : undefined,
+  });
 }
 
 export default async function CategoryDetailPage({
@@ -34,7 +78,6 @@ export default async function CategoryDetailPage({
 }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-
   const t = await getTranslations();
 
   const category = await prisma.category.findUnique({
