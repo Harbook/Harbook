@@ -55,7 +55,7 @@ export function GatewayEndpoints({
       ? events
       : suggestedEvents && suggestedEvents.length > 0
         ? suggestedEvents
-        : ADAPTER_EVENTS[adapter] ?? [];
+        : (ADAPTER_EVENTS[adapter] ?? []);
 
   const copy = async () => {
     if (!url) return;
@@ -72,7 +72,7 @@ export function GatewayEndpoints({
     <div className="space-y-3 rounded-lg border bg-muted/30 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Webhook className="h-4 w-4 ink-text" aria-hidden="true" />
+          <Webhook className="ink-text h-4 w-4" aria-hidden="true" />
           <p className="text-sm font-semibold">{t("webhookUrl")}</p>
         </div>
         <Badge variant={enabled ? "success" : "secondary"}>

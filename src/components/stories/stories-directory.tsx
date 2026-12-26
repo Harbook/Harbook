@@ -40,17 +40,35 @@ function StoryThumb({ story }: { story: DirectoryStory }) {
   const isGradient = story.mediaUrl.startsWith("linear-gradient") || story.mediaUrl.startsWith("#");
   if (isGradient) {
     return (
-      <span className="flex h-full w-full items-center justify-center p-1 text-center text-[8px] font-semibold text-white"
-        style={{ background: story.backgroundColor ?? story.mediaUrl, filter: filterCss }}>
+      <span
+        className="flex h-full w-full items-center justify-center p-1 text-center text-[8px] font-semibold text-white"
+        style={{ background: story.backgroundColor ?? story.mediaUrl, filter: filterCss }}
+      >
         <span className="line-clamp-3">{story.textOverlay ?? "✨"}</span>
       </span>
     );
   }
   if (story.mediaType === "VIDEO") {
-    return <video src={story.mediaUrl} muted preload="metadata" className="h-full w-full object-cover" style={{ filter: filterCss }} />;
+    return (
+      <video
+        src={story.mediaUrl}
+        muted
+        preload="metadata"
+        className="h-full w-full object-cover"
+        style={{ filter: filterCss }}
+      />
+    );
   }
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={story.mediaUrl} alt="" loading="lazy" className="h-full w-full object-cover" style={{ filter: filterCss }} />;
+  return (
+    <img
+      src={story.mediaUrl}
+      alt=""
+      loading="lazy"
+      className="h-full w-full object-cover"
+      style={{ filter: filterCss }}
+    />
+  );
 }
 
 export function StoriesDirectory() {
@@ -74,7 +92,9 @@ export function StoriesDirectory() {
         <EmptyState
           icon={Sparkles}
           title={t("storiesTitle", { defaultValue: "Stories" })}
-          description={t("loginToSeeStories", { defaultValue: "Log in to see stories from people you follow" })}
+          description={t("loginToSeeStories", {
+            defaultValue: "Log in to see stories from people you follow",
+          })}
           action={
             <Button asChild>
               <Link href="/login?next=%2Fstories">{t("login", { defaultValue: "Log in" })}</Link>
@@ -98,7 +118,10 @@ export function StoriesDirectory() {
     <div className="mx-auto max-w-[1100px] space-y-8 px-4 py-10 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link href="/posts" className="mb-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+          <Link
+            href="/posts"
+            className="mb-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+          >
             <ChevronLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
             {t("backToFeed", { defaultValue: "Back to feed" })}
           </Link>
@@ -109,9 +132,16 @@ export function StoriesDirectory() {
             {t("storiesDesc", { defaultValue: "Moments from people you follow" })}
           </p>
         </div>
-        <Button variant="outline" size="icon" onClick={() => void tray.refetch()}
-          aria-label={t("retry", { defaultValue: "Refresh" })}>
-          <RefreshCw className={cn("h-4 w-4", tray.isFetching && "animate-spin")} aria-hidden="true" />
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => void tray.refetch()}
+          aria-label={t("retry", { defaultValue: "Refresh" })}
+        >
+          <RefreshCw
+            className={cn("h-4 w-4", tray.isFetching && "animate-spin")}
+            aria-hidden="true"
+          />
         </Button>
       </header>
 
@@ -121,17 +151,25 @@ export function StoriesDirectory() {
           {t("yourStories", { defaultValue: "Your stories" })}
         </h2>
         <div className="flex flex-wrap items-start gap-3">
-          <button type="button" onClick={() => setComposerOpen(true)}
-            className="flex h-40 w-24 shrink-0 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary/40 text-primary transition-colors hover:bg-primary/5">
+          <button
+            type="button"
+            onClick={() => setComposerOpen(true)}
+            className="flex h-40 w-24 shrink-0 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary/40 text-primary transition-colors hover:bg-primary/5"
+          >
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
               <Plus className="h-5 w-5" aria-hidden="true" />
             </span>
-            <span className="text-[11px] font-medium">{t("addStory", { defaultValue: "Add story" })}</span>
+            <span className="text-[11px] font-medium">
+              {t("addStory", { defaultValue: "Add story" })}
+            </span>
           </button>
 
           {(ownGroup?.stories ?? []).map((story) => (
-            <Link key={story.id} href={`/stories/${story.id}`}
-              className="group relative h-40 w-24 shrink-0 overflow-hidden rounded-xl border shadow-sm transition-transform hover:scale-[1.03]">
+            <Link
+              key={story.id}
+              href={`/stories/${story.id}`}
+              className="group relative h-40 w-24 shrink-0 overflow-hidden rounded-xl border shadow-sm transition-transform hover:scale-[1.03]"
+            >
               <StoryThumb story={story} />
               <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-1.5 text-[9px] text-white">
                 {formatRelativeTime(story.createdAt, locale)}
@@ -166,13 +204,22 @@ export function StoriesDirectory() {
             icon={Sparkles}
             title={t("noStoriesYet", { defaultValue: "Follow people to see their stories here" })}
             description={t("storiesDesc", { defaultValue: "Moments from people you follow" })}
-            action={<Button asChild variant="outline"><Link href="/authors">{t("browseAuthors", { defaultValue: "Browse authors" })}</Link></Button>}
+            action={
+              <Button asChild variant="outline">
+                <Link href="/authors">
+                  {t("browseAuthors", { defaultValue: "Browse authors" })}
+                </Link>
+              </Button>
+            }
           />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {others.map((group) => (
-              <Card key={group.author.id} className="ink-card-hover cursor-pointer"
-                onClick={() => openGroup(group)}>
+              <Card
+                key={group.author.id}
+                className="ink-card-hover cursor-pointer"
+                onClick={() => openGroup(group)}
+              >
                 <CardContent className="flex items-center gap-3 p-4">
                   <StoryRing
                     avatarUrl={group.author.avatarUrl}
@@ -182,16 +229,27 @@ export function StoriesDirectory() {
                     onClick={() => openGroup(group)}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">{group.author.name ?? group.author.username}</p>
+                    <p className="truncate text-sm font-semibold">
+                      {group.author.name ?? group.author.username}
+                    </p>
                     <p className="text-[11px] text-muted-foreground">
-                      {t("storyCount", { defaultValue: "{count} stories", count: group.stories.length })}
+                      {t("storyCount", {
+                        defaultValue: "{count} stories",
+                        count: group.stories.length,
+                      })}
                       {" · "}
-                      {formatRelativeTime(group.stories[group.stories.length - 1]!.createdAt, locale)}
+                      {formatRelativeTime(
+                        group.stories[group.stories.length - 1]!.createdAt,
+                        locale,
+                      )}
                     </p>
                   </div>
                   <div className="flex -space-x-2 rtl:space-x-reverse">
                     {group.stories.slice(-3).map((s) => (
-                      <span key={s.id} className="h-12 w-8 overflow-hidden rounded-md border-2 border-card shadow-sm">
+                      <span
+                        key={s.id}
+                        className="h-12 w-8 overflow-hidden rounded-md border-2 border-card shadow-sm"
+                      >
                         <StoryThumb story={s} />
                       </span>
                     ))}

@@ -33,8 +33,7 @@ export async function generateMetadata({
     },
   });
 
-  const isPublic =
-    story?.visibility === "PUBLIC" && story.expiresAt.getTime() > Date.now();
+  const isPublic = story?.visibility === "PUBLIC" && story.expiresAt.getTime() > Date.now();
 
   if (!story || !isPublic) {
     return buildPageMetadata({
@@ -65,11 +64,7 @@ export async function generateMetadata({
   });
 }
 
-export default async function StoryPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function StoryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return <StoryViewerModal storyId={id} />;
 }

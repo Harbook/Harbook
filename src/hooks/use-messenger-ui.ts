@@ -19,8 +19,7 @@ export const useMessengerUI = create<MessengerUIState>()(
   persist(
     (set) => ({
       sidebarCollapsed: false,
-      toggleSidebar: () =>
-        set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
+      toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
     }),
     { name: "hb-messenger-ui" },
   ),

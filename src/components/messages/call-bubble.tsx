@@ -29,10 +29,8 @@ export function CallBubble({ call, viewerId, disabled, onRedial }: CallBubblePro
   const t = useTranslations("messages");
   const locale = useLocale();
   const outgoing = call.callerId === viewerId;
-  const missed =
-    !outgoing && (call.status === "MISSED" || call.status === "CANCELLED");
-  const noAnswer =
-    outgoing && (call.status === "MISSED" || call.status === "CANCELLED");
+  const missed = !outgoing && (call.status === "MISSED" || call.status === "CANCELLED");
+  const noAnswer = outgoing && (call.status === "MISSED" || call.status === "CANCELLED");
   const declined = call.status === "REJECTED";
   const failed = call.status === "FAILED";
 
@@ -63,22 +61,13 @@ export function CallBubble({ call, viewerId, disabled, onRedial }: CallBubblePro
         <span
           className={cn(
             "flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
-            missed || failed
-              ? "bg-red-500/10 text-red-500"
-              : "bg-primary/10 text-primary",
+            missed || failed ? "bg-red-500/10 text-red-500" : "bg-primary/10 text-primary",
           )}
         >
           <Icon className="h-4 w-4" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p
-            className={cn(
-              "text-sm font-medium",
-              (missed || failed) && "text-red-500",
-            )}
-          >
-            {label}
-          </p>
+          <p className={cn("text-sm font-medium", (missed || failed) && "text-red-500")}>{label}</p>
           <p className="text-[11px] text-muted-foreground">
             {time}
             {call.status === "ENDED" && call.durationSec > 0 && (

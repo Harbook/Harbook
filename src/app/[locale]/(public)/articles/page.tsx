@@ -101,8 +101,7 @@ export async function generateMetadata({
     locale,
     title: tNav("articles"),
     description: t("articlesDesc", {
-      defaultValue:
-        "{count} articles from independent writers on Harbook — {categories} and more.",
+      defaultValue: "{count} articles from independent writers on Harbook — {categories} and more.",
       count,
       categories: topCategories.map((c) => c.name).join(separator),
     }),
@@ -140,7 +139,17 @@ export default async function ArticlesPage({
 
   const [result, categories] = await Promise.all([
     listArticles(
-      { page, pageSize: DEFAULT_PAGE_SIZE, sort, order: "desc", q, categorySlug, authorId, tag, access },
+      {
+        page,
+        pageSize: DEFAULT_PAGE_SIZE,
+        sort,
+        order: "desc",
+        q,
+        categorySlug,
+        authorId,
+        tag,
+        access,
+      },
       viewer,
     ),
     listCategories(false),
@@ -152,7 +161,16 @@ export default async function ArticlesPage({
    * happened to be that word.
    */
   const buildHref = (overrides: Record<string, string | undefined>) => {
-    const merged = { q, category: categorySlug, authorId, tag, access, sort, page: String(page), ...overrides };
+    const merged = {
+      q,
+      category: categorySlug,
+      authorId,
+      tag,
+      access,
+      sort,
+      page: String(page),
+      ...overrides,
+    };
     const next = new URLSearchParams();
     for (const [key, value] of Object.entries(merged)) {
       if (!value) continue;
@@ -184,7 +202,7 @@ export default async function ArticlesPage({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[hsl(var(--vermillion)/0.12)]">
-              <FileText className="h-5 w-5 vermillion-text" aria-hidden="true" />
+              <FileText className="vermillion-text h-5 w-5" aria-hidden="true" />
             </span>
             <div>
               <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("nav.articles")}</h1>

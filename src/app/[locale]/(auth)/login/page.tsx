@@ -24,17 +24,14 @@ export async function generateMetadata({
     locale,
     title: t("loginTitle"),
     description: tSeo("loginDesc", {
-      defaultValue: "Sign in to Harbook to write, publish, read and manage your books, articles and earnings.",
+      defaultValue:
+        "Sign in to Harbook to write, publish, read and manage your books, articles and earnings.",
     }),
     path: "/login",
   });
 }
 
-export default async function LoginPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function LoginPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   return (

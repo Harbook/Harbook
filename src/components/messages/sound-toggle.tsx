@@ -16,11 +16,7 @@ import { cn } from "@/lib/utils";
  */
 export function SoundToggle({ className }: { className?: string }) {
   const t = useTranslations("messages");
-  const muted = useSyncExternalStore(
-    sound.subscribeMuted,
-    sound.getMuted,
-    () => true,
-  );
+  const muted = useSyncExternalStore(sound.subscribeMuted, sound.getMuted, () => true);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const showMuted = mounted ? muted : true;

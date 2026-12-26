@@ -76,8 +76,7 @@ export async function generateMetadata({
   return buildPageMetadata({
     locale,
     title: article.seoTitle ?? article.title,
-    description:
-      article.seoDescription ?? article.excerpt ?? article.contentText.slice(0, 240),
+    description: article.seoDescription ?? article.excerpt ?? article.contentText.slice(0, 240),
     fallbackDescription: t("articleFallbackDesc", {
       defaultValue: "{title} — an article by {author} on Harbook.",
       title: article.title,
@@ -167,12 +166,14 @@ export default async function ArticleDetailPage({
       <AmbientCover coverUrl={article.coverImageUrl} scope="page" intensity="strong" />
 
       <article className="relative z-10">
-        <header className="border-b ambient-rule">
+        <header className="ambient-rule border-b">
           <div className="mx-auto max-w-3xl px-4 pb-12 pt-16 sm:px-6">
             <div className="stage-in stage-1 flex flex-wrap items-center gap-2">
               {article.category && (
                 <Link href={`/articles?category=${article.category.slug}`}>
-                  <Badge className="bg-primary text-primary-foreground">{article.category.name}</Badge>
+                  <Badge className="bg-primary text-primary-foreground">
+                    {article.category.name}
+                  </Badge>
                 </Link>
               )}
               {article.access === "FREE" ? (
@@ -197,7 +198,7 @@ export default async function ArticleDetailPage({
               </p>
             )}
 
-            <div className="stage-in stage-4 mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t ambient-rule pt-6">
+            <div className="stage-in stage-4 ambient-rule mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t pt-6">
               <Link href={authorHref} className="group flex items-center gap-3">
                 <Avatar src={article.author.avatarUrl} name={authorName} />
                 <div>
@@ -268,11 +269,17 @@ export default async function ArticleDetailPage({
                   className="mx-auto"
                 />
                 <div className="flex justify-center gap-2">
-                  <Link href="/marketplace" className="text-xs font-medium text-primary hover:underline">
+                  <Link
+                    href="/marketplace"
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
                     {t("marketplace.title")}
                   </Link>
                   <span className="text-xs text-muted-foreground">·</span>
-                  <Link href="/pricing" className="text-xs font-medium text-primary hover:underline">
+                  <Link
+                    href="/pricing"
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
                     {t("common.subscribersOnly")}
                   </Link>
                 </div>
@@ -297,7 +304,7 @@ export default async function ArticleDetailPage({
                 </div>
               )}
 
-              <div className="mt-8 border-t ambient-rule pt-6">
+              <div className="ambient-rule mt-8 border-t pt-6">
                 <EngagementBar
                   targetType="ARTICLE"
                   targetId={article.id}
@@ -313,7 +320,10 @@ export default async function ArticleDetailPage({
                   <Tag className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                   {article.tags.map((tag) => (
                     <Link key={tag.id} href={`/articles?tag=${encodeURIComponent(tag.slug)}`}>
-                      <Badge variant="outline" className="border-[hsl(var(--teal)/0.4)] backdrop-blur-sm">
+                      <Badge
+                        variant="outline"
+                        className="border-[hsl(var(--teal)/0.4)] backdrop-blur-sm"
+                      >
                         #{tag.name}
                       </Badge>
                     </Link>

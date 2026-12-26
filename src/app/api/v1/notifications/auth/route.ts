@@ -47,8 +47,7 @@ async function readPusherAuthBody(req: NextRequest): Promise<{
     try {
       const body = JSON.parse(text) as Record<string, unknown>;
       socketId = typeof body.socket_id === "string" ? body.socket_id : socketId;
-      channelName =
-        typeof body.channel_name === "string" ? body.channel_name : channelName;
+      channelName = typeof body.channel_name === "string" ? body.channel_name : channelName;
     } catch {
       // Body is neither form-encoded nor JSON — fall through to the 400 below.
     }
@@ -83,10 +82,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       { contentType: req.headers.get("content-type") },
       "Missing socket_id or channel_name",
     );
-    return NextResponse.json(
-      { error: "Missing socket_id or channel_name" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "Missing socket_id or channel_name" }, { status: 400 });
   }
 
   const match = channel_name.match(/^private-user-(.+)$/);

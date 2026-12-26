@@ -43,7 +43,9 @@ export function ContributorCredits({ targetType, targetId }: ContributorCreditsP
                 {credit.chapterTitle && ` · ${credit.chapterTitle}`}
               </p>
             </div>
-            <Badge variant="outline" className="text-[10px]">{t(`kind.${credit.kind}`)}</Badge>
+            <Badge variant="outline" className="text-[10px]">
+              {t(`kind.${credit.kind}`)}
+            </Badge>
           </li>
         ))}
       </ul>

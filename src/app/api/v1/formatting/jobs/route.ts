@@ -48,7 +48,9 @@ export const POST = withApi(
       options: input.options,
       force: input.force,
     };
-    const job = input.async ? await createJob(auth!.userId, payload) : await createAndRunJob(auth!.userId, payload);
+    const job = input.async
+      ? await createJob(auth!.userId, payload)
+      : await createAndRunJob(auth!.userId, payload);
     return created({ job });
   },
   {

@@ -129,8 +129,7 @@ function rating(avg?: number, count?: number) {
 export async function ContentJsonLd(props: ContentJsonLdProps) {
   const branding = await getBranding();
   const pageUrl = absoluteUrl(`/${props.locale}${props.path}`);
-  const authorUrl = (username: string) =>
-    absoluteUrl(`/${props.locale}/authors/${username}`);
+  const authorUrl = (username: string) => absoluteUrl(`/${props.locale}/authors/${username}`);
 
   /**
    * CHANGE (seo-7 fix): the publisher used to be a bare { "@id" } pointer to
@@ -278,7 +277,8 @@ export async function ContentJsonLd(props: ContentJsonLdProps) {
   if (props.kind === "post") {
     const interactions = [];
     if (props.likeCount !== undefined) interactions.push(counter(props.likeCount, "LikeAction"));
-    if (props.commentCount !== undefined) interactions.push(counter(props.commentCount, "CommentAction"));
+    if (props.commentCount !== undefined)
+      interactions.push(counter(props.commentCount, "CommentAction"));
     if (props.shareCount !== undefined) interactions.push(counter(props.shareCount, "ShareAction"));
 
     graph.push({
@@ -319,10 +319,5 @@ export async function ContentJsonLd(props: ContentJsonLdProps) {
     "\\u003c",
   );
 
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: json }}
-    />
-  );
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
 }

@@ -18,21 +18,55 @@ export const STORY_FONTS: StoryFontPreset[] = [
   { id: "mono", label: "Mono", className: "font-mono" },
   { id: "headline", label: "Headline", className: "font-sans font-black uppercase tracking-wider" },
   { id: "elegant", label: "Elegant", className: "font-serif", style: { letterSpacing: "0.06em" } },
-  { id: "handwritten", label: "Handwritten", className: "", style: { fontFamily: '"Segoe Script","Comic Sans MS",cursive' } },
+  {
+    id: "handwritten",
+    label: "Handwritten",
+    className: "",
+    style: { fontFamily: '"Segoe Script","Comic Sans MS",cursive' },
+  },
   { id: "typewriter", label: "Typewriter", className: "font-mono uppercase tracking-widest" },
-  { id: "neon", label: "Neon", className: "font-sans font-bold", style: { textShadow: "0 0 8px currentColor, 0 0 26px currentColor" } },
-  { id: "outline", label: "Outline", className: "font-sans font-black", style: { WebkitTextStroke: "1.5px currentColor", WebkitTextFillColor: "transparent" } },
-  { id: "shadow", label: "Shadow", className: "font-sans font-bold", style: { textShadow: "2px 3px 0 rgba(0,0,0,0.45)" } },
+  {
+    id: "neon",
+    label: "Neon",
+    className: "font-sans font-bold",
+    style: { textShadow: "0 0 8px currentColor, 0 0 26px currentColor" },
+  },
+  {
+    id: "outline",
+    label: "Outline",
+    className: "font-sans font-black",
+    style: { WebkitTextStroke: "1.5px currentColor", WebkitTextFillColor: "transparent" },
+  },
+  {
+    id: "shadow",
+    label: "Shadow",
+    className: "font-sans font-bold",
+    style: { textShadow: "2px 3px 0 rgba(0,0,0,0.45)" },
+  },
 ];
 
 export const STORY_TEXT_COLORS = [
-  "#ffffff", "#0f172a", "#ef4444", "#f97316", "#f59e0b", "#22c55e",
-  "#14b8a6", "#0ea5e9", "#3b82f6", "#8b5cf6", "#ec4899", "#f43f5e",
+  "#ffffff",
+  "#0f172a",
+  "#ef4444",
+  "#f97316",
+  "#f59e0b",
+  "#22c55e",
+  "#14b8a6",
+  "#0ea5e9",
+  "#3b82f6",
+  "#8b5cf6",
+  "#ec4899",
+  "#f43f5e",
 ] as const;
 
 export const DEFAULT_TEXT_COLOR = "#ffffff";
 
-export interface StoryFilterPreset { id: string; label: string; css: string; }
+export interface StoryFilterPreset {
+  id: string;
+  label: string;
+  css: string;
+}
 
 export const STORY_FILTERS: StoryFilterPreset[] = [
   { id: "none", label: "Original", css: "none" },
@@ -43,11 +77,19 @@ export const STORY_FILTERS: StoryFilterPreset[] = [
   { id: "noir", label: "Noir", css: "grayscale(1) contrast(1.4) brightness(0.9)" },
   { id: "fade", label: "Fade", css: "brightness(1.1) saturate(0.7) contrast(0.9)" },
   { id: "chrome", label: "Chrome", css: "saturate(1.3) contrast(1.15)" },
-  { id: "dreamy", label: "Dreamy", css: "brightness(1.05) saturate(1.2) contrast(0.95) sepia(0.12)" },
+  {
+    id: "dreamy",
+    label: "Dreamy",
+    css: "brightness(1.05) saturate(1.2) contrast(0.95) sepia(0.12)",
+  },
   { id: "dramatic", label: "Dramatic", css: "contrast(1.35) saturate(1.1) brightness(0.95)" },
 ];
 
-export interface StoryAnimationPreset { id: string; label: string; className: string; }
+export interface StoryAnimationPreset {
+  id: string;
+  label: string;
+  className: string;
+}
 
 export const STORY_ANIMATIONS: StoryAnimationPreset[] = [
   { id: "none", label: "None", className: "" },
@@ -58,7 +100,11 @@ export const STORY_ANIMATIONS: StoryAnimationPreset[] = [
   { id: "float", label: "Float", className: "hb-anim-float" },
 ];
 
-export interface StoryMusicPreset { id: string; label: string; emoji: string; }
+export interface StoryMusicPreset {
+  id: string;
+  label: string;
+  emoji: string;
+}
 
 /** Tracks are synthesized at runtime by lib/story-music.ts — zero audio
  *  assets, zero licensing. Ids here must match the engine's definitions. */

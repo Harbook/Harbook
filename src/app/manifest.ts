@@ -23,7 +23,12 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     theme_color: "#1B263B",
     categories: ["books", "education", "productivity"],
     icons: [
-      { src: branding.faviconUrl || branding.logoUrl, sizes: "any", type: "image/svg+xml", purpose: "any" },
+      {
+        src: branding.faviconUrl || branding.logoUrl,
+        sizes: "any",
+        type: "image/svg+xml",
+        purpose: "any",
+      },
       { src: branding.logoUrl, sizes: "any", type: "image/svg+xml", purpose: "maskable" },
       { src: "/Harbook.png", type: "image/png", purpose: "any" },
     ],
