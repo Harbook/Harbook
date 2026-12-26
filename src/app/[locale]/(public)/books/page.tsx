@@ -6,7 +6,9 @@ import { Link } from "@/i18n/navigation";
 import { ACCESS_TOKEN_COOKIE, DEFAULT_PAGE_SIZE } from "@/config/constants";
 import { ROLE_PERMISSIONS } from "@/config/permissions";
 import { verifyAccessToken } from "@/server/auth/jwt.service";
+import { prisma } from "@/server/database/prisma";
 import { listBooks, listCategories } from "@/server/content/content.service";
+import { buildPageMetadata } from "@/server/seo/metadata";
 import { BookCard } from "@/components/books/book-card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { cn } from "@/lib/utils";
@@ -26,14 +28,83 @@ function normalizeSort(value: string | undefined): Sort {
   return SORTS.includes(value as Sort) ? (value as Sort) : "recent";
 }
 
+/**
+ * CHANGE (seo): title-only metadata replaced with a data-driven description
+ * (published book count + busiest topics, or the selected category's own
+ * count). Internal search permutations are noindex. Canonical + hreflang now
+ * include the locale, so the canonical no longer points at a redirect.
+ */
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Search_>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "nav" });
-  return { title: t("books"), alternates: { canonical: "/books" } };
+  const sp = await searchParams;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  const tNav = await getTranslations({ locale, namespace: "nav" });
+  const q = single(sp.q)?.trim();
+  const categorySlug = single(sp.category);
+  const separator = locale === "ar" ? "، " : ", ";
+
+  if (q) {
+    return buildPageMetadata({
+      locale,
+      title: tNav("books"),
+      description: t("searchDesc", {
+        defaultValue: "Search results for “{query}” on Harbook.",
+        query: q,
+      }),
+      path: "/books",
+      noIndex: true,
+    });
+  }
+
+  if (categorySlug) {
+    const category = await prisma.category.findUnique({
+      where: { slug: categorySlug },
+      select: {
+        name: true,
+        _count: { select: { books: { where: { status: "PUBLISHED" } } } },
+      },
+    });
+    if (category) {
+      return buildPageMetadata({
+        locale,
+        title: `${category.name} — ${tNav("books")}`,
+        description: t("booksCategoryDesc", {
+          defaultValue: "Browse {count} books in {category} on Harbook.",
+          count: category._count.books,
+          category: category.name,
+        }),
+        path: "/books",
+      });
+    }
+  }
+
+  const [count, topCategories] = await Promise.all([
+    prisma.book.count({ where: { status: "PUBLISHED" } }),
+    prisma.category.findMany({
+      where: { isActive: true, books: { some: { status: "PUBLISHED" } } },
+      take: 3,
+      orderBy: { books: { _count: "desc" } },
+      select: { name: true },
+    }),
+  ]);
+
+  return buildPageMetadata({
+    locale,
+    title: tNav("books"),
+    description: t("booksDesc", {
+      defaultValue:
+        "{count} books by independent authors on Harbook — {categories} and more.",
+      count,
+      categories: topCategories.map((c) => c.name).join(separator),
+    }),
+    path: "/books",
+  });
 }
 
 export default async function BooksPage({
@@ -45,7 +116,6 @@ export default async function BooksPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-
   const search = await searchParams;
   const q = single(search.q)?.trim() || undefined;
   const categorySlug = single(search.category) || undefined;
@@ -149,7 +219,9 @@ export default async function BooksPage({
               {tier.label}
             </Link>
           ))}
+
           <span className="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true" />
+
           {sorts.map((option) => (
             <Link
               key={option.key}

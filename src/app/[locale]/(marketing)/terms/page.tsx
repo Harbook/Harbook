@@ -2,14 +2,26 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Scale } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-// import { Card, CardContent } from "@/components/ui";
+import { buildPageMetadata } from "@/server/seo/metadata";
 import { Card, CardContent } from "@/components/ui/card";
 
-
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+/**
+ * CHANGE (seo): title-only metadata replaced with a description drawn from
+ * this page's own intro copy (legal.termsIntro) + canonical/hreflang/OG.
+ */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "legal" });
-  return { title: t("termsTitle") };
+  return buildPageMetadata({
+    locale,
+    title: t("termsTitle"),
+    description: t("termsIntro"),
+    path: "/terms",
+  });
 }
 
 const SECTIONS = [

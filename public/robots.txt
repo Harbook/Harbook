@@ -1,3 +1,8 @@
+# Harbook — crawler policy
+# Private/app areas are blocked. Internal search results are blocked (Google
+# asks us not to index them). /stories is deliberately LEFT CRAWLABLE so Google
+# can read its noindex meta tag — blocking it here would hide that signal.
+
 User-agent: *
 Allow: /
 Disallow: /api/
@@ -10,6 +15,7 @@ Disallow: /notifications/
 Disallow: /editor/
 Disallow: /library/
 Disallow: /checkout/
+Disallow: /search/
 Disallow: /*/admin/
 Disallow: /*/dashboard/
 Disallow: /*/settings/
@@ -19,6 +25,7 @@ Disallow: /*/notifications/
 Disallow: /*/editor/
 Disallow: /*/library/
 Disallow: /*/checkout/
+Disallow: /*/search/
 
 User-agent: GPTBot
 Disallow: /

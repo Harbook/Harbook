@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import {
   ArrowRight,
@@ -17,11 +18,13 @@ import { Link } from "@/i18n/navigation";
 import { ACCESS_TOKEN_COOKIE } from "@/config/constants";
 import { verifyAccessToken } from "@/server/auth/jwt.service";
 import { listArticles, listBooks } from "@/server/content/content.service";
+import { getBranding } from "@/server/branding/branding.service";
+import { buildPageMetadata } from "@/server/seo/metadata";
+import { SiteJsonLd } from "@/components/seo/site-jsonld";
 import { ArticleCard } from "@/components/articles/article-card";
 import { BookCard } from "@/components/books/book-card";
 // import { Badge } from "@/components/ui";
 import { Badge } from "@/components/ui/badge";
-
 
 const CAPABILITIES = [
   { icon: Feather, tone: "ink", titleKey: "nav.editor", bodyKey: "editor.placeholder", needsCount: false },
@@ -56,6 +59,37 @@ function emptyPage<T>(pageSize: number) {
   };
 }
 
+/**
+ * CHANGE (seo): the home page had NO metadata at all — it inherited the bare
+ * brand title and the short tagline as its description, with no canonical and
+ * no hreflang. Now it ships a brand-first absolute title, a real marketing
+ * description per locale, locale-aware canonical + en/ar/x-default alternates,
+ * and the WebSite/Organization JSON-LD Google reads to pick the SITE NAME
+ * (currently "Vercel" because no WebSite data existed anywhere).
+ * No `images` declared on purpose — the generated opengraph-image /
+ * twitter-image files at the [locale] segment keep supplying the social card.
+ */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const branding = await getBranding();
+  const t = await getTranslations({ locale });
+
+  return buildPageMetadata({
+    locale,
+    title: `${branding.appName} — ${t("common.tagline")}`,
+    description: t("seo.homeDescription", {
+      defaultValue:
+        "Harbook is a global publishing platform where authors and creators publish, discover, read, and sell articles and books — in any language.",
+    }),
+    path: "",
+    absoluteTitle: true,
+  });
+}
+
 export default async function LandingPage({
   params,
 }: {
@@ -65,6 +99,7 @@ export default async function LandingPage({
   setRequestLocale(locale);
 
   const t = await getTranslations();
+  const branding = await getBranding();
   const store = await cookies();
   const token = store.get(ACCESS_TOKEN_COOKIE)?.value;
   const session = token ? await verifyAccessToken(token) : null;
@@ -100,6 +135,9 @@ export default async function LandingPage({
 
   return (
     <div className="overflow-hidden">
+      {/* CHANGE (seo): site-name structured data must live on the home page. */}
+      <SiteJsonLd />
+
       {/* ---------------- Hero ---------------- */}
       <section className="relative isolate">
         <div className="aurora absolute inset-0 -z-10" aria-hidden="true" />
@@ -115,11 +153,15 @@ export default async function LandingPage({
 
         <div className="mx-auto grid max-w-[1400px] items-center gap-14 px-4 pb-24 pt-28 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:pt-36">
           <div className="space-y-8">
+            {/* CHANGE (seo): the brand name is now VISIBLE on the home page —
+                Google corroborates structured data with real on-page content. */}
             <Badge
               variant="outline"
               className="stage-in stage-1 gap-2 border-[hsl(var(--ink)/0.35)] bg-card/70 px-3 py-1.5 text-xs backdrop-blur"
             >
               <Globe className="h-3.5 w-3.5 teal-text" aria-hidden="true" />
+              <span className="font-semibold">{branding.appName}</span>
+              <span aria-hidden="true">·</span>
               {t("common.tagline")}
             </Badge>
 

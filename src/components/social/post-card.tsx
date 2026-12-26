@@ -6,15 +6,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { Bookmark, Heart, MessageSquare, MoreHorizontal, Trash2 } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { api, ApiClientError } from "@/lib/api-client";
-import {
-  Avatar,
-  Badge,
-  Button,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { ShareMenu } from "@/components/shared/share-menu";
 import { CommentList } from "@/components/social/comment-list";
@@ -23,8 +14,11 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { formatRelativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { useMediaViewerParam } from "@/hooks/use-media-viewer-param"
-
+import { useMediaViewerParam } from "@/hooks/use-media-viewer-param";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger} from "@/components/ui/dropdown";
 export interface PostCardData {
   id: string;
   body: string;
@@ -96,6 +90,27 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
   const mediaViewer = useMediaViewerParam(`post:${post.id}`);
   const { images, videos } = extractMedia(post.media);
 
+  const authorName = post.author.name ?? post.author.username;
+
+  /**
+   * CHANGE (seo): user-uploaded media had alt="" everywhere, so image search
+   * saw the entire social graph as unlabelled pictures. Authors do not supply
+   * alt text, so we generate an honest, contextual label (position + author)
+   * instead of inventing a description of the pixels.
+   */
+  const imageAlt = (index: number) =>
+    t("postImageAlt", {
+      defaultValue: "Image {index} of {total} in {author}'s post",
+      index: index + 1,
+      total: images.length,
+      author: authorName,
+    });
+
+  const videoLabel = t("postVideoAlt", {
+    defaultValue: "Video shared by {author}",
+    author: authorName,
+  });
+
   const likeMutation = useMutation({
     mutationFn: (nextLiked: boolean): Promise<{ liked: boolean }> =>
       nextLiked
@@ -136,7 +151,7 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
       if (typeof previous === "boolean") setBookmarked(previous);
     },
   });
-  
+
   const deleteMutation = useMutation({
     mutationFn: () => api.del(`/posts/${post.id}`),
     onSuccess: () => {
@@ -209,7 +224,7 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={images[0]}
-            alt=""
+            alt={imageAlt(0)}
             loading="lazy"
             className="max-h-[600px] w-full object-cover transition-opacity hover:opacity-90"
           />
@@ -241,7 +256,7 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={src}
-                alt=""
+                alt={imageAlt(index)}
                 loading="lazy"
                 className={cn(
                   "w-full object-cover transition-opacity hover:opacity-90",
@@ -266,11 +281,9 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
         {/* Header */}
         <header className="flex items-start justify-between gap-3">
           <Link href={authorHref} className="flex min-w-0 items-center gap-3">
-            <Avatar src={post.author.avatarUrl} name={post.author.name ?? post.author.username} size="md" />
+            <Avatar src={post.author.avatarUrl} name={authorName} size="md" />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">
-                {post.author.name ?? post.author.username}
-              </p>
+              <p className="truncate text-sm font-semibold">{authorName}</p>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span>@{post.author.username}</span>
                 <span>·</span>
@@ -305,7 +318,7 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
         {/* Body */}
         {post.body && <p className="whitespace-pre-wrap text-sm leading-7">{post.body}</p>}
 
-        {/* Videos */}
+        {/* Videos — CHANGE (seo): named for assistive tech and crawlers. */}
         {videos.length > 0 && (
           <div className="space-y-2">
             {videos.map((src) => (
@@ -314,6 +327,7 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
                 src={src}
                 controls
                 preload="metadata"
+                aria-label={videoLabel}
                 className="w-full rounded-xl border"
                 style={{ maxHeight: "500px" }}
               >
@@ -411,12 +425,12 @@ export function PostCard({ post, onCommentsClick, defaultCommentsOpen = false }:
       </article>
 
       {/* Full-screen image viewer */}
-    <MediaViewer
-      images={images}
-      initialIndex={mediaViewer.index ?? 0}
-      open={mediaViewer.open}
-      onClose={mediaViewer.close}
-    />
+      <MediaViewer
+        images={images}
+        initialIndex={mediaViewer.index ?? 0}
+        open={mediaViewer.open}
+        onClose={mediaViewer.close}
+      />
 
       <ConfirmDialog
         open={deleteOpen}

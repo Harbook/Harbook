@@ -1,12 +1,11 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { BookOpen, Heart, Layers } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatDate } from "@/lib/format";
-import { useLocale } from "next-intl";
 
 export interface FeedBookCard {
   id: string;
@@ -31,6 +30,12 @@ export interface FeedBookCardProps {
 /**
  * Book recommendation card displayed in the social feed timeline
  * or sidebar. Shows cover, title, author and basic engagement stats.
+ *
+ * CHANGE (seo): same alt policy as FeedArticleCard — compact thumbnails are
+ * redundant inside their own titled link (alt=""), while the standalone cover
+ * link in the full card is named after the book so book covers become
+ * discoverable in image search.
+ * Also merged the two separate next-intl imports into one.
  */
 export function FeedBookCard({ book, compact = false }: FeedBookCardProps) {
   const t = useTranslations("common");
@@ -76,11 +81,11 @@ export function FeedBookCard({ book, compact = false }: FeedBookCardProps) {
 
         <div className="flex gap-4">
           {book.coverImageUrl ? (
-            <Link href={href} className="shrink-0" tabIndex={-1}>
+            <Link href={href} className="shrink-0" tabIndex={-1} aria-label={book.title}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={book.coverImageUrl}
-                alt=""
+                alt={book.title}
                 className="h-24 w-16 rounded-md object-cover shadow-md"
               />
             </Link>

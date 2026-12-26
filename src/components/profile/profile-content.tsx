@@ -145,7 +145,10 @@ export async function ProfileContent({
             const href = tab === "books" ? `/books/${item.slug}` : `/articles/${item.slug}`;
             const TypeIcon = tab === "books" ? BookOpen : FileText;
             return (
-              <Link key={item.id} href={href} className="group">
+              // CHANGE (seo): the whole card is ONE link, so aria-label gives it
+              // a single accessible name while the cover below carries a
+              // descriptive alt for image search — no double announcing.
+              <Link key={item.id} href={href} className="group" aria-label={item.title}>
                 <Card className="ink-card-hover h-full overflow-hidden">
                   <div className="flex gap-4 p-4">
                     <div className="h-24 w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
@@ -153,7 +156,7 @@ export async function ProfileContent({
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={item.coverImageUrl}
-                          alt=""
+                          alt={item.title}
                           className="h-full w-full object-cover"
                         />
                       ) : (
