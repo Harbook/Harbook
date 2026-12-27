@@ -66,12 +66,16 @@ export function ProfileStoryRing({
   // collides with PostCard viewers rendered further down the page.
   const mediaViewer = useMediaViewerParam(`profile:${username}`);
 
+  // CHANGE (db-load): same 24-hour reasoning as the tray. A profile page left
+  // open no longer wakes the database every minute.
   const storiesQuery = useQuery({
     queryKey: ["stories", "profile", username],
     queryFn: () =>
       api.get<{ stories: ProfileStory[] }>(`/profiles/${username}/stories`).then((d) => d.stories),
-    staleTime: 30_000,
-    refetchInterval: 60_000,
+    staleTime: 2 * 60_000,
+    refetchInterval: 5 * 60_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: false,
   });
 
   const stories = storiesQuery.data ?? [];

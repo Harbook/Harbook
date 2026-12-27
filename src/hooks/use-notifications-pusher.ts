@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import Pusher, { type Channel } from "pusher-js";
 import { api } from "@/lib/api-client";
 import { useAuth } from "@/hooks/use-auth";
+import { getPusherClient, subscribeShared } from "@/lib/pusher-client";
 import type { NotificationRecord } from "@/server/notifications/notification.service";
 
 interface UseNotificationsPusherOptions {
@@ -19,6 +19,12 @@ interface UseNotificationsPusherOptions {
  *
  * Initial unread count is fetched once via React Query; Pusher events
  * override it in real time as new notifications arrive or are marked read.
+ *
+ * CHANGE (db-load): rides the shared tab-wide Pusher connection instead of
+ * opening its own socket. The `private-user-{id}` channel is now shared with
+ * the messenger's conversation-list listener, so teardown unbinds ONLY this
+ * hook's handlers and releases its reference — it must never disconnect the
+ * socket or unbind_all the channel.
  */
 export function useNotificationsPusher(options: UseNotificationsPusherOptions = {}) {
   const { user } = useAuth();
@@ -42,46 +48,46 @@ export function useNotificationsPusher(options: UseNotificationsPusherOptions = 
   useEffect(() => {
     if (!user?.id) return;
 
-    const key = process.env.NEXT_PUBLIC_PUSHER_KEY;
-    const cluster = process.env.NEXT_PUBLIC_PUSHER_CLUSTER;
-    if (!key || !cluster) {
-      console.warn("[notifications] Pusher env vars missing — real-time disabled");
-      return;
-    }
+    const pusher = getPusherClient();
+    if (!pusher) return;
 
-    // CHANGE (pusher-auth): removed `auth: { headers: { "content-type":
-    // "application/json" } }`. pusher-js sends the auth XHR as form-encoded;
-    // XMLHttpRequest APPENDS a custom content-type to the default one
-    // ("application/x-www-form-urlencoded, application/json"), which made
-    // the server parse a form body as JSON and reject every subscription
-    // with 400. The default transport works as-is: the endpoint is
-    // same-origin, so the session cookie is sent automatically.
-    const pusher = new Pusher(key, {
-      cluster,
-      authEndpoint: "/api/v1/notifications/auth",
-    });
+    const subscription = subscribeShared(`private-user-${user.id}`);
+    if (!subscription) return;
+    const { channel, release } = subscription;
 
-    pusher.connection.bind("disconnected", () => setConnected(false));
-    pusher.connection.bind("error", () => setConnected(false));
+    // Seed from the live socket state so a warm connection does not flash the
+    // "offline" dot on remount.
+    setConnected(pusher.connection.state === "connected");
 
-    const channel: Channel = pusher.subscribe(`private-user-${user.id}`);
+    const onConnected = () => setConnected(true);
+    const onDisconnected = () => setConnected(false);
+    pusher.connection.bind("connected", onConnected);
+    pusher.connection.bind("disconnected", onDisconnected);
+    pusher.connection.bind("error", onDisconnected);
 
-    channel.bind("pusher:subscription_succeeded", () => setConnected(true));
-    channel.bind("pusher:subscription_error", () => setConnected(false));
-
-    channel.bind("notification:new", (notification: NotificationRecord) => {
+    const onSubscribed = () => setConnected(true);
+    const onSubscriptionError = () => setConnected(false);
+    const onNew = (notification: NotificationRecord) => {
       setLatestBatch([notification]);
       onNotificationRef.current?.(notification);
-    });
+    };
+    const onUnread = (data: { count: number }) => setPusherUnread(data.count);
 
-    channel.bind("notification:unread-count", (data: { count: number }) => {
-      setPusherUnread(data.count);
-    });
+    channel.bind("pusher:subscription_succeeded", onSubscribed);
+    channel.bind("pusher:subscription_error", onSubscriptionError);
+    channel.bind("notification:new", onNew);
+    channel.bind("notification:unread-count", onUnread);
 
     return () => {
-      channel.unbind_all();
-      pusher.unsubscribe(`private-user-${user.id}`);
-      pusher.disconnect();
+      channel.unbind("pusher:subscription_succeeded", onSubscribed);
+      channel.unbind("pusher:subscription_error", onSubscriptionError);
+      channel.unbind("notification:new", onNew);
+      channel.unbind("notification:unread-count", onUnread);
+      release();
+
+      pusher.connection.unbind("connected", onConnected);
+      pusher.connection.unbind("disconnected", onDisconnected);
+      pusher.connection.unbind("error", onDisconnected);
       setConnected(false);
     };
   }, [user?.id]);

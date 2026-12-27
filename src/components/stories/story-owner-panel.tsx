@@ -59,11 +59,15 @@ export function StoryOwnerPanel({ storyId, onDeleted, onEdit }: StoryOwnerPanelP
   const [expanded, setExpanded] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
+  // CHANGE (db-load): still only polls while the panel is expanded, but 45s
+  // instead of 15s. Viewer counts are a vanity metric — nobody perceives the
+  // difference, and it cuts this panel's traffic by 3×.
   const stats = useQuery({
     queryKey: ["stories", "owner-stats", storyId],
     queryFn: () => api.get<OwnerStats>(`/stories/${storyId}/viewers`),
-    staleTime: 10_000,
-    refetchInterval: expanded ? 15_000 : false,
+    staleTime: 30_000,
+    refetchInterval: expanded ? 45_000 : false,
+    refetchIntervalInBackground: false,
   });
 
   const deleteMutation = useMutation({

@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Pusher, { type Channel } from "pusher-js";
 import { api } from "@/lib/api-client";
 import { useAuth } from "@/hooks/use-auth";
+import { subscribeShared } from "@/lib/pusher-client";
 import { loadMicGain, saveMicGain, sound } from "@/lib/sound-engine";
 
 export type CallState =
@@ -22,6 +22,13 @@ export interface ActiveCall {
   status: CallState;
 }
 
+/**
+ * CHANGE (db-load-3): calls now ride the shared tab-wide Pusher connection.
+ * Previously this hook opened its own socket per conversation and disconnected
+ * it on unmount, so a tab with notifications + an open thread held three
+ * parallel connections against the Pusher quota. WebRTC behaviour, audio,
+ * guards and cleanup are unchanged.
+ */
 export function useCall(conversationId: string) {
   const { user } = useAuth();
   const [call, setCall] = useState<ActiveCall | null>(null);
@@ -39,7 +46,6 @@ export function useCall(conversationId: string) {
 
   const pcRef = useRef<RTCPeerConnection | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
-  const pusherRef = useRef<Pusher | null>(null);
   const pendingCandidatesRef = useRef<RTCIceCandidateInit[]>([]);
   const startInFlightRef = useRef(false);
   const acceptInFlightRef = useRef(false);
@@ -212,52 +218,42 @@ export function useCall(conversationId: string) {
     if (call.status === "connected") sound.playConnect();
   }, [call?.id, call?.status, call?.callType]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Pusher subscription
+  // Pusher subscription — shared connection, targeted unbind on teardown.
   useEffect(() => {
     if (!user?.id || !conversationId) return;
 
-    const key = process.env.NEXT_PUBLIC_PUSHER_KEY;
-    const cluster = process.env.NEXT_PUBLIC_PUSHER_CLUSTER;
-    if (!key || !cluster) {
-      console.warn("[useCall] Pusher env vars missing — calls disabled");
-      return;
-    }
+    const subscription = subscribeShared(`private-call-${conversationId}`);
+    if (!subscription) return;
+    const { channel, release } = subscription;
 
-    const pusher = new Pusher(key, {
-      cluster,
-      authEndpoint: "/api/v1/calls/auth",
-    });
-    pusherRef.current = pusher;
+    const onIncoming = (data: {
+      callId: string;
+      callType: "VOICE" | "VIDEO";
+      callerId: string;
+    }) => {
+      if (data.callerId === user.id) return;
+      setCall((prev) => {
+        if (prev) return prev;
+        hadCallRef.current = true;
+        return {
+          id: data.callId,
+          conversationId,
+          callType: data.callType,
+          callerId: data.callerId,
+          calleeId: user.id,
+          status: "ringing",
+        };
+      });
+    };
 
-    const channel: Channel = pusher.subscribe(`private-call-${conversationId}`);
-
-    channel.bind(
-      "call:incoming",
-      (data: { callId: string; callType: "VOICE" | "VIDEO"; callerId: string }) => {
-        if (data.callerId === user.id) return;
-        setCall((prev) => {
-          if (prev) return prev;
-          hadCallRef.current = true;
-          return {
-            id: data.callId,
-            conversationId,
-            callType: data.callType,
-            callerId: data.callerId,
-            calleeId: user.id,
-            status: "ringing",
-          };
-        });
-      },
-    );
-
-    channel.bind("call:accepted", (data: { callId: string; by: string }) => {
+    const onAccepted = (data: { callId: string; by: string }) => {
       if (data.by === user.id) return;
       setCall((prev) =>
         prev && prev.id === data.callId ? { ...prev, status: "connecting" } : prev,
       );
-    });
+    };
 
-    channel.bind("call:rejected", (data: { callId: string; by: string }) => {
+    const onRejected = (data: { callId: string; by: string }) => {
       if (data.by === user.id) return;
       setCall((prev) => {
         if (prev && prev.id === data.callId) {
@@ -266,9 +262,9 @@ export function useCall(conversationId: string) {
         }
         return prev;
       });
-    });
+    };
 
-    channel.bind("call:ended", (data: { callId: string; by: string }) => {
+    const onEnded = (data: { callId: string; by: string }) => {
       if (data.by === user.id) return;
       setCall((prev) => {
         if (prev && prev.id === data.callId) {
@@ -277,69 +273,81 @@ export function useCall(conversationId: string) {
         }
         return prev;
       });
-    });
+    };
 
-    channel.bind(
-      "webrtc:offer",
-      async (data: { offer: RTCSessionDescriptionInit; from: string }) => {
-        if (data.from === user.id) return;
-        const pc = pcRef.current ?? (await createPeerConnection());
-        pcRef.current = pc;
-        try {
-          await pc.setRemoteDescription(data.offer);
-          for (const c of pendingCandidatesRef.current) {
-            await pc.addIceCandidate(c).catch(() => undefined);
-          }
-          pendingCandidatesRef.current = [];
-          const answer = await pc.createAnswer();
-          await pc.setLocalDescription(answer);
-          await api.post("/calls/signal", {
-            conversationId,
-            event: "webrtc:answer",
-            data: { answer },
-          });
-        } catch (e) {
-          console.warn("[useCall] offer handling failed", e);
+    const onOffer = async (data: {
+      offer: RTCSessionDescriptionInit;
+      from: string;
+    }) => {
+      if (data.from === user.id) return;
+      const pc = pcRef.current ?? (await createPeerConnection());
+      pcRef.current = pc;
+      try {
+        await pc.setRemoteDescription(data.offer);
+        for (const c of pendingCandidatesRef.current) {
+          await pc.addIceCandidate(c).catch(() => undefined);
         }
-      },
-    );
+        pendingCandidatesRef.current = [];
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        await api.post("/calls/signal", {
+          conversationId,
+          event: "webrtc:answer",
+          data: { answer },
+        });
+      } catch (e) {
+        console.warn("[useCall] offer handling failed", e);
+      }
+    };
 
-    channel.bind(
-      "webrtc:answer",
-      async (data: { answer: RTCSessionDescriptionInit; from: string }) => {
-        if (data.from === user.id) return;
-        const pc = pcRef.current;
-        if (!pc) return;
-        try {
-          await pc.setRemoteDescription(data.answer);
-          for (const c of pendingCandidatesRef.current) {
-            await pc.addIceCandidate(c).catch(() => undefined);
-          }
-          pendingCandidatesRef.current = [];
-        } catch (e) {
-          console.warn("[useCall] answer handling failed", e);
+    const onAnswer = async (data: {
+      answer: RTCSessionDescriptionInit;
+      from: string;
+    }) => {
+      if (data.from === user.id) return;
+      const pc = pcRef.current;
+      if (!pc) return;
+      try {
+        await pc.setRemoteDescription(data.answer);
+        for (const c of pendingCandidatesRef.current) {
+          await pc.addIceCandidate(c).catch(() => undefined);
         }
-      },
-    );
+        pendingCandidatesRef.current = [];
+      } catch (e) {
+        console.warn("[useCall] answer handling failed", e);
+      }
+    };
 
-    channel.bind(
-      "webrtc:ice-candidate",
-      async (data: { candidate: RTCIceCandidateInit; from: string }) => {
-        if (data.from === user.id) return;
-        const pc = pcRef.current;
-        if (!pc || !pc.remoteDescription) {
-          pendingCandidatesRef.current.push(data.candidate);
-          return;
-        }
-        await pc.addIceCandidate(data.candidate).catch(() => undefined);
-      },
-    );
+    const onIceCandidate = async (data: {
+      candidate: RTCIceCandidateInit;
+      from: string;
+    }) => {
+      if (data.from === user.id) return;
+      const pc = pcRef.current;
+      if (!pc || !pc.remoteDescription) {
+        pendingCandidatesRef.current.push(data.candidate);
+        return;
+      }
+      await pc.addIceCandidate(data.candidate).catch(() => undefined);
+    };
+
+    channel.bind("call:incoming", onIncoming);
+    channel.bind("call:accepted", onAccepted);
+    channel.bind("call:rejected", onRejected);
+    channel.bind("call:ended", onEnded);
+    channel.bind("webrtc:offer", onOffer);
+    channel.bind("webrtc:answer", onAnswer);
+    channel.bind("webrtc:ice-candidate", onIceCandidate);
 
     return () => {
-      channel.unbind_all();
-      pusher.unsubscribe(`private-call-${conversationId}`);
-      pusher.disconnect();
-      pusherRef.current = null;
+      channel.unbind("call:incoming", onIncoming);
+      channel.unbind("call:accepted", onAccepted);
+      channel.unbind("call:rejected", onRejected);
+      channel.unbind("call:ended", onEnded);
+      channel.unbind("webrtc:offer", onOffer);
+      channel.unbind("webrtc:answer", onAnswer);
+      channel.unbind("webrtc:ice-candidate", onIceCandidate);
+      release();
     };
   }, [user?.id, conversationId, createPeerConnection, cleanup]);
 

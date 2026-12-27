@@ -53,12 +53,18 @@ export function StoriesTray() {
   const [canScrollRight, setCanScrollRight] = useState(false);
   const isMobile = useMediaQuery(BREAKPOINTS.mobile);
 
+  // CHANGE (db-load): stories live for 24 HOURS — polling them every 60s was
+  // 60× more often than the content can meaningfully change, and it kept the
+  // database awake on every /posts visit. 5 minutes + instant invalidation on
+  // publish (already wired below) is imperceptible and ~5× cheaper.
   const tray = useQuery({
     queryKey: TRAY_KEY,
     queryFn: () => api.get<{ items: StoryAuthorGroup[] }>("/stories").then((d) => d.items),
     enabled: Boolean(user),
-    staleTime: 30_000,
-    refetchInterval: 60_000,
+    staleTime: 2 * 60_000,
+    refetchInterval: 5 * 60_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: false,
   });
 
   const updateScrollButtons = useCallback(() => {

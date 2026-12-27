@@ -29,6 +29,7 @@ import { formatDate, formatRelativeTime } from "@/lib/format";
 import { usePresence } from "@/hooks/use-presence";
 import { useConversationSettings } from "@/hooks/use-conversation-settings";
 import { useMessengerUI, useSidebarCollapsed } from "@/hooks/use-messenger-ui";
+import { useConversationChannel } from "@/hooks/use-messenger-sync";
 import { sound } from "@/lib/sound-engine";
 import type { ConversationSummary } from "@/server/messaging/conversation.service";
 import type { CallSummary } from "@/server/calls/call.service";
@@ -78,24 +79,32 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
   const queryKey = useMemo(() => ["messages", "thread", conversationId], [conversationId]);
   const historyKey = useMemo(() => ["calls", "history", conversationId], [conversationId]);
 
+  /**
+   * CHANGE (db-load): no more 5-second polling. Pusher invalidates this query
+   * the instant a message lands, and the shell's 30s fingerprint probe is the
+   * safety net. Window focus still catches up immediately, so the thread is
+   * never stale — it is actually FRESHER than the old polling loop.
+   */
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey,
     queryFn: () =>
       api.get<ThreadResponse>(`/messages/${conversationId}`, {
         query: { page: 1, pageSize: 100 },
       }),
-    refetchInterval: 5_000,
     refetchOnWindowFocus: true,
     enabled: Boolean(user),
   });
 
-  // CHANGE (call-timeline): missed/finished calls appear in the thread itself.
+  /**
+   * CHANGE (db-load): call history no longer polls every 5s. It refreshes when
+   * a live call ends (effect below) and when the tab regains focus.
+   */
   const { data: historyData } = useQuery({
     queryKey: historyKey,
     queryFn: () =>
       api.get<{ calls: CallSummary[] }>("/calls", { query: { conversationId } }),
     enabled: Boolean(user),
-    refetchInterval: 5_000,
+    refetchOnWindowFocus: true,
   });
 
   // Refresh history whenever a live call ends (id → undefined).
@@ -105,6 +114,25 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
       void queryClient.invalidateQueries({ queryKey: historyKey });
     }
   }, [liveCallId, queryClient, historyKey]);
+
+  /**
+   * CHANGE (db-load): realtime invalidation. Own sends are skipped because the
+   * send mutation already invalidates — no duplicate round-trip.
+   */
+  useConversationChannel(conversationId, {
+    onMessage: (event) => {
+      if (event.senderId === user?.id) return;
+      void queryClient.invalidateQueries({ queryKey });
+      void queryClient.invalidateQueries({ queryKey: ["messages", "conversations"] });
+    },
+    onUpdated: () => {
+      void queryClient.invalidateQueries({ queryKey });
+    },
+    onRead: (event) => {
+      if (event.by === user?.id) return;
+      void queryClient.invalidateQueries({ queryKey });
+    },
+  });
 
   const presenceOtherId = data?.conversation.other?.id ?? null;
   const presence = usePresence(presenceOtherId ? [presenceOtherId] : []);
@@ -195,8 +223,8 @@ export function MessageThread({ conversationId }: MessageThreadProps) {
 
   const messages = useMemo(() => data?.messages ?? [], [data?.messages]);
 
-  // CHANGE (messaging-sounds): receive pop for genuinely NEW incoming messages
-  // (poll diffs by id; own messages and first load never beep).
+  // CHANGE (messaging-sounds): receive pop for genuinely NEW incoming messages.
+  // Still diffed by id — now it fires the moment Pusher delivers, not on a poll.
   const prevIdsRef = useRef<Set<string> | null>(null);
   useEffect(() => {
     prevIdsRef.current = null;

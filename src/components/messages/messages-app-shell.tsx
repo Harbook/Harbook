@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, PanelLeftClose, PanelLeftOpen, Plus, Search } from "lucide-react";
 import { api } from "@/lib/api-client";
@@ -9,6 +9,10 @@ import { useAuth } from "@/hooks/use-auth";
 import { useDebounce } from "@/hooks/use-debounce";
 import { usePresence, usePresenceHeartbeat } from "@/hooks/use-presence";
 import { useMessengerUI, useSidebarCollapsed } from "@/hooks/use-messenger-ui";
+import {
+  useConversationListChannel,
+  useConversationProbe,
+} from "@/hooks/use-messenger-sync";
 import { sound } from "@/lib/sound-engine";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -26,12 +30,19 @@ import "./messenger.css";
  * the full viewport. The inner column keeps its 360px width during the
  * transition (slide, not squish). The re-open toggle lives in the thread
  * header (shared zustand store) and, on the empty state, right here.
+ *
+ * CHANGE (db-load): the shell is now the messenger's single sync owner.
+ * It listens for conversation events on the user's existing private channel
+ * and runs ONE fingerprint probe every 30s for every conversation. When a
+ * fingerprint moves it invalidates that conversation's thread + call history,
+ * so an open thread stays fresh without polling on its own.
  */
 export function MessagesAppShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations("messages");
   const { user } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [newOpen, setNewOpen] = useState(false);
   const debouncedSearch = useDebounce(search, 250);
@@ -53,12 +64,40 @@ export function MessagesAppShell({ children }: { children: React.ReactNode }) {
 
   const hasActive = activeId !== null;
 
+  // CHANGE (db-load): no 15s polling. Pusher + the probe below drive updates.
   const { data, isLoading } = useQuery({
     queryKey: ["messages", "conversations"],
     queryFn: () =>
       api.getPage<ConversationSummary>("/messages", { query: { page: 1, pageSize: 50 } }),
-    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
     enabled: Boolean(user),
+  });
+
+  const invalidateList = () => {
+    void queryClient.invalidateQueries({ queryKey: ["messages", "conversations"] });
+  };
+
+  // Instant badge/preview refresh when someone messages us.
+  useConversationListChannel(user?.id, invalidateList);
+
+  const conversationIds = useMemo(
+    () => (data?.items ?? []).map((c) => c.id),
+    [data?.items],
+  );
+
+  // Always probe the open thread too, even if it falls outside the first page.
+  const probeIds = useMemo(() => {
+    const set = new Set(conversationIds);
+    if (activeId) set.add(activeId);
+    return Array.from(set);
+  }, [conversationIds, activeId]);
+
+  useConversationProbe(probeIds, (changedIds) => {
+    invalidateList();
+    for (const id of changedIds) {
+      void queryClient.invalidateQueries({ queryKey: ["messages", "thread", id] });
+      void queryClient.invalidateQueries({ queryKey: ["calls", "history", id] });
+    }
   });
 
   const partnerIds = useMemo(
